@@ -16,7 +16,11 @@ let T = [], cityBy = {}; // cities: [id, name, country, longitude, latitude], la
 let cityMax = 60, ready = false, sel = null, view = 'home', tab = 'countries', big = false, filt = 'all', kind = 'c', cityIn = '';
 let X = [], spotBy = {}; // places: [id, name, [countries], longitude, latitude, C|N|M|W|B|G, fame], see SETS
 let mode = 'flat';
-try { mode = localStorage.getItem('mode') || mode } catch {}
+function pref(key, value) {
+  try { return value === undefined ? localStorage.getItem(key) : localStorage.setItem(key, value) }
+  catch { return null } // storage can be blocked
+}
+mode = pref('mode') || mode;
 
 const st = id => rec(id)?.s || '';
 // The UN count always has one UK
@@ -331,7 +335,7 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 cv.addEventListener('pointerleave', () => $('tip').hidden = true);
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * .0016), ...at(e)) }, {passive: false});
 $('zin').onclick = () => zoomBy(1.6); $('zout').onclick = () => zoomBy(1 / 1.6);
-function setMode(m) { mode = m; try { localStorage.setItem('mode', m) } catch {} $('map').classList.toggle('flat', m === 'flat'); $('mode').textContent = m === 'flat' ? 'Globe' : 'Flat'; draw() }
+function setMode(m) { mode = m; pref('mode', m); $('map').classList.toggle('flat', m === 'flat'); $('mode').textContent = m === 'flat' ? 'Globe' : 'Flat'; draw() }
 $('mode').onclick = () => setMode(mode === 'flat' ? 'globe' : 'flat');
 function setBig(b) { big = b; $('map').classList.toggle('big', b); $('big').setAttribute('aria-pressed', b); $('big').setAttribute('aria-label', b ? 'Close full-screen map' : 'Full-screen map') }
 $('big').onclick = () => setBig(!big);
@@ -705,7 +709,7 @@ const LOOK = {
   coral: {bg: '#ff5436', card: '#ff806a', ink: '#2a0a04', soft: '#4a150b', sea: '#0a5f68', land: '#e3f0ec', been: '#ff5436'},
 };
 let look = 'light';
-try { look = LOOK[localStorage.getItem('look')] ? localStorage.getItem('look') : look } catch {}
+if (LOOK[pref('look')]) look = pref('look');
 function picture() {
   const w = 1080, h = 1920, m = 72, L = LOOK[look], k = document.createElement('canvas'), x = k.getContext('2d'); k.width = w; k.height = h;
   const set = countSet(), been = set.filter(c => st(c.id) === 'been'), n = been.length;
@@ -742,7 +746,7 @@ const png = () => $('pimg').src.split(',')[1];
 async function openShare() { close(); $('shr').hidden = false; $('shr').scrollTop = 0; await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); picture() }
 $('pic').onclick = $('pic2').onclick = openShare;
 $('pC').onchange = $('pW').onchange = picture; $('pX').onclick = () => $('shr').hidden = true;
-$('sw').onclick = e => { const v = e.target.dataset.w; if (v) { look = v; try { localStorage.setItem('look', v) } catch {} picture() } };
+$('sw').onclick = e => { const v = e.target.dataset.w; if (v) { look = v; pref('look', v); picture() } };
 const download = () => { const a = document.createElement('a'); a.href = $('pimg').src; a.download = 'my-country-map.png'; a.click() };
 $('pS').onclick = () => native ? native.sharePicture(png()) : download();
 $('pD').onclick = () => native ? native.savePicture(png()) : download();
