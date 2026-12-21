@@ -434,25 +434,57 @@ $('copy').onclick = async () => {
 };
 
 // ---------- share picture ----------
-
+const LOOK = {
+  light: {bg: '#eef3f2', card: '#fff', ink: '#0c2b30', soft: '#4b666a', sea: '#0e7c86', land: '#e3f0ec', been: '#ff5436'},
+  dark: {bg: '#08191d', card: '#11292f', ink: '#eef7f5', soft: '#a5bfc1', sea: '#0a3f47', land: '#3b6d72', been: '#ff6a4b'},
+  coral: {bg: '#ff5436', card: '#ff806a', ink: '#2a0a04', soft: '#4a150b', sea: '#0a5f68', land: '#e3f0ec', been: '#ff5436'},
+};
+let look = 'light';
+try { look = LOOK[localStorage.getItem('look')] ? localStorage.getItem('look') : look } catch {}
 function picture() {
-  const w = 1080, h = 1350, k = document.createElement('canvas'), x = k.getContext('2d'); k.width = w; k.height = h;
-  const set = C.filter(counts), been = set.filter(c => st(c.id) === 'been'), sw = $('pW').checked, F = (z, b = 800) => x.font = `${b} ${z}px Overpass, "Segoe UI", sans-serif`;
-  x.fillStyle = '#0e7c86'; x.fillRect(0, 0, w, h);
-  x.fillStyle = '#fff'; F(230); x.fillText(been.length, 60, 250); const nw = x.measureText(been.length).width;
-  F(50); x.fillText(been.length === 1 ? 'country' : 'countries', 90 + nw, 190); F(34, 600); x.fillText(`${Math.round(been.length / set.length * 100)}% of the world`, 90 + nw, 244);
-  const p = d3.geoEqualEarth().rotate([-11, 0]).fitExtent([[24, 320], [w - 24, 850]], G), gp = d3.geoPath(p, x);
-  const colr = id => st(id) === 'been' ? '#ff5436' : sw && st(id) === 'want' ? '#ffc93c' : '#e3f0ec';
-  feats.forEach(f => { x.beginPath(); gp(f); x.fillStyle = colr(f.id); x.fill(); x.strokeStyle = '#0e7c86'; x.lineWidth = .8; x.stroke() });
-  C.forEach(c => { if (colr(c.id) !== '#e3f0ec' && c.area * p.scale() ** 2 < 40) { const q = p(c.ll); x.beginPath(); x.arc(q[0], q[1], 6, 0, 7); x.fillStyle = colr(c.id); x.fill(); x.strokeStyle = '#0e7c86'; x.lineWidth = 1.5; x.stroke() } });
-  const cs = CONTS.slice(0, 6); cs.forEach((n, i) => { const a = 60 + (i % 3) * 330, b = 960 + (i / 3 | 0) * 120; x.fillStyle = '#fff'; F(54); x.fillText(been.filter(c => c.cont === n).length, a, b); F(28, 600); x.fillText(n, a, b + 38) });
-  const fl = been.map(c => flag(c.id)), per = Math.max(18, Math.ceil(fl.length / 3)), sz = Math.min(46, 960 / per / 1.5); x.font = `${sz}px sans-serif`; x.fillStyle = '#fff';
-  fl.forEach((f, i) => { if (i < per * 3) x.fillText(f, 60 + (i % per) * (960 / per), 1190 + (i / per | 0) * sz * 1.4) });
-  $('pimg').src = k.toDataURL('image/png');
+  const w = 1080, h = 1920, m = 72, L = LOOK[look], k = document.createElement('canvas'), x = k.getContext('2d'); k.width = w; k.height = h;
+  const set = C.filter(counts), been = set.filter(c => st(c.id) === 'been'), n = been.length;
+  const text = (t, X, Y, z, col = L.ink, b = 800, al = 'left') => { x.font = `${b} ${z}px Overpass, "Segoe UI", sans-serif`; x.fillStyle = col; x.textAlign = al; x.fillText(t, X, Y); return x.measureText(t).width };
+  const box = (X, Y, W, H, r, col) => { x.beginPath(); x.roundRect(X, Y, W, H, r); x.fillStyle = col; x.fill() };
+  x.fillStyle = L.bg; x.fillRect(0, 0, w, h);
+  text('My Country Map', m, 142, 40);
+  // headline: the count, then what is left of the goal
+  const word = n === 1 ? 'country' : 'countries', nw = text(n, m - 8, 420, 260);
+  text(word, m + nw + 18, 326, 88); text(n >= goal.n ? `past my goal of ${goal.n}` : `${goal.n - n} more to reach ${goal.n}`, m + nw + 20, 408, 46, L.soft, 600);
+  // map
+  const my = 510, mh = 560; box(m, my, w - 2 * m, mh, 56, L.sea);
+  x.save(); x.beginPath(); x.roundRect(m, my, w - 2 * m, mh, 56); x.clip();
+  const land = feats.filter(f => f.id !== 'AQ'), p = d3.geoEqualEarth().rotate([-11, 0]).fitExtent([[m + 18, my + 24], [w - m - 18, my + mh - 24]], {type: 'FeatureCollection', features: land}), gp = d3.geoPath(p, x);
+  const colr = id => st(id) === 'been' ? L.been : $('pW').checked && st(id) === 'want' ? '#ffc93c' : L.land;
+  land.forEach(f => { x.beginPath(); gp(f); x.fillStyle = colr(f.id); x.fill(); x.strokeStyle = L.sea; x.lineWidth = .9; x.stroke() });
+  const dot = (q, r, col, ring, lw) => { x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fillStyle = col; x.fill(); x.strokeStyle = ring; x.lineWidth = lw; x.stroke() };
+  C.forEach(c => { if (c.id !== 'AQ' && colr(c.id) !== L.land && c.area * p.scale() ** 2 < 40) dot(p(c.ll), 6, colr(c.id), L.sea, 1.5) });
+  if ($('pC').checked) towns.forEach(t => dot(p(cityBy[t].slice(3, 5)), 6, '#fff', '#0c2b30', 3));
+  x.restore();
+  // three figures
+  const conts = new Set(C.filter(c => st(c.id) === 'been' && (c.cont !== 'Antarctica' || c.id === 'AQ')).map(c => c.cont)).size, gap = 24, cw = (w - 2 * m - 2 * gap) / 3;
+  [[Math.round(n / set.length * 100) + '%', 'of the world'], [conts, conts === 1 ? 'continent' : 'continents'], [towns.length, towns.length === 1 ? 'city' : 'cities']].forEach(([a, b], i) => {
+    const X = m + i * (cw + gap); box(X, 1100, cw, 210, 44, L.card); text(a, X + 34, 1206, 82); text(b, X + 34, 1262, 34, L.soft, 600);
+  });
+  // flags, sized to fill the space that is left
+  if (n) {
+    const W = w - 2 * m, H = 400; let per = 6; while (Math.ceil(n / per) * (W / per) * .78 > H) per++;
+    const step = W / per, z = Math.min(96, step * .72), rows = Math.ceil(n / per), rh = step * .78, top = 1350 + (H - rows * rh) / 2;
+    x.font = `${z}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = L.ink;
+    been.forEach((c, i) => { const r = i / per | 0, inRow = r === rows - 1 ? n - r * per : per; x.fillText(flag(c.id), w / 2 + (i % per - (inRow - 1) / 2) * step, top + (r + .5) * rh) });
+    x.textBaseline = 'alphabetic';
+  }
+  text('Where have you been?', w / 2, 1846, 38, L.soft, 600, 'center');
+  $('pimg').src = k.toDataURL('image/png'); press('sw', 'w', look);
 }
-$('pic').onclick = async () => { close(); $('shr').hidden = false; await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); picture(); $('pS').hidden = !native };
-$('pW').onchange = picture; $('pX').onclick = () => $('shr').hidden = true;
-$('pS').onclick = () => native.sharePicture($('pimg').src.split(',')[1]);
+const png = () => $('pimg').src.split(',')[1];
+async function openShare() { close(); $('shr').hidden = false; $('shr').scrollTop = 0; await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); picture() }
+$('pic').onclick = $('pic2').onclick = openShare;
+$('pC').onchange = $('pW').onchange = picture; $('pX').onclick = () => $('shr').hidden = true;
+$('sw').onclick = e => { const v = e.target.dataset.w; if (v) { look = v; try { localStorage.setItem('look', v) } catch {} picture() } };
+const download = () => { const a = document.createElement('a'); a.href = $('pimg').src; a.download = 'my-country-map.png'; a.click() };
+$('pS').onclick = () => native ? native.sharePicture(png()) : download();
+$('pD').onclick = () => native ? native.savePicture(png()) : download();
 $('bOut').onclick = () => { flushNote(); if (native) native.exportBackup(pack()); else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pack()])); a.download = 'country-map-backup.json'; a.click() } };
 $('bIn').onclick = () => native ? native.importBackup() : $('bF').click();
 $('bF').onchange = async () => { const f = $('bF').files[0]; if (f) window.onBackup(await f.text()); $('bF').value = '' };

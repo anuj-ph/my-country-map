@@ -34,6 +34,7 @@
 
 <main id="you" class="page" hidden>
   <button id="pm" aria-label="Open the map"><canvas id="pc" role="img" aria-label="Flat map of the countries you have visited"></canvas></button>
+  <button class="btn wide" id="pic2"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share my map</button>
   <div id="pager" tabindex="0" aria-label="Totals, goal and this year. Swipe for more.">
     <section class="card"><h2>In total</h2><div class="tot"><p><b id="sN">0</b><i id="sO"></i><span id="sK">countries</span></p><p><b id="sW">0</b><i>%</i><span>of the world</span></p></div><div id="sA"></div><p class="sub mid" id="sT"></p></section>
     <section class="card"><h2>Your goal</h2><div class="tot"><p><b id="gA"></b><i id="gO"></i><span id="gD"></span></p></div><div id="sB"></div><p class="sub mid" id="sP"></p></section>
@@ -79,10 +80,13 @@
   <div class="line"><div><h2 id="rN"></h2><p class="sub" id="rS"></p></div><button class="x" id="rX" aria-label="Close">×</button></div>
   <svg id="rsvg" aria-hidden="true"></svg><div class="chips" id="rch"></div></div></div>
 
-<div class="full over" id="shr" role="dialog" aria-label="Share picture" hidden><div>
-  <div class="line"><h2>Your map picture</h2><button class="x" id="pX" aria-label="Close">×</button></div>
-  <label class="chk"><input type="checkbox" id="pW">Show places I want to go</label>
-  <img id="pimg" alt="Your visited countries map"><button class="btn" id="pS" hidden>Share picture</button></div></div>
+<div class="full over" id="shr" role="dialog" aria-labelledby="pT" hidden><div>
+  <div class="line"><h2 id="pT">Share my map</h2><button class="x" id="pX" aria-label="Close">×</button></div>
+  <img id="pimg" alt="Your map card">
+  <div class="opt"><span>Colour</span><div id="sw" role="group" aria-label="Card colour"><button data-w="light" aria-label="Light"></button><button data-w="dark" aria-label="Dark"></button><button data-w="coral" aria-label="Coral"></button></div></div>
+  <label class="opt"><span>Show my cities</span><input type="checkbox" id="pC" role="switch"></label>
+  <label class="opt"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
+  <div class="send"><button class="rnd" id="pD" aria-label="Save picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="pS"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share</button></div></div></div>
 <div id="toast" role="status" hidden><span id="tT"></span><button id="tU">Undo</button></div>
 
 <script src="lib/d3-array.min.js"></script>
