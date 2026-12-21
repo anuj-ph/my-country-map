@@ -12,9 +12,10 @@ Tap a country on the globe or the flat map to mark it as visited or as somewhere
 
 - Spin the globe or switch to a flat world map
 - 250 countries and territories, with a choice of what counts towards your total
-- States and provinces for Australia, Brazil, Canada, China, India, Indonesia, Russia, South Africa and the United States
+- Collections to complete: all 1,273 UNESCO World Heritage sites, the modern, natural and ancient wonders, and every Grand Prix circuit
+- Make your own lists
 - More than 7,000 cities to pin
-- A passport page with your totals, goal, continents, regions and cities
+- A passport page with your totals, goal, continents, cities and heritage sites
 - Badges for milestones, continents and more
 - Set a goal, such as 50 countries by 2030, and see how far your planned trips take you
 - Progress by continent, by year and by letter of the alphabet

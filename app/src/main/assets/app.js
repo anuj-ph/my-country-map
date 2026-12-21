@@ -3,15 +3,15 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const flag = id => String.fromCodePoint(...[...id].map(c => 127397 + c.charCodeAt(0)));
 const CONTS = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica'];
-const REGIONAL = {AU: 'states and territories', BR: 'states', CA: 'provinces', CN: 'provinces', ID: 'provinces', IN: 'states and territories', RU: 'regions', US: 'states', ZA: 'provinces'};
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wide = matchMedia('(min-width:860px)');
 
 // ---------- state ----------
-// places: {IN: {s: 'been'|'want', y: [years], n: note, r: [region codes]}}, towns: [city ids]
-let C = [], byId = {}, places = {}, towns = [], goal = {n: 50, y: new Date().getFullYear() + 4, c: 'un'};
-let T = [], cityBy = {}; // cities: [id, name, country, longitude, latitude, region code], largest first
-let ready = false, sel = null, view = 'home', tab = 'countries', big = false, filt = 'all', kind = 'c', cityIn = '', regs = null, regFor = null;
+// places: {IN: {s: 'been'|'want', y: [years], n: note}}, towns: [city ids], seen: [place ids], lists: [{id, name, items: [{t: text, d: done}]}]
+let C = [], byId = {}, places = {}, towns = [], seen = [], lists = [], goal = {n: 50, y: new Date().getFullYear() + 4, c: 'un'};
+let T = [], cityBy = {}; // cities: [id, name, country, longitude, latitude], largest first
+let ready = false, sel = null, view = 'home', tab = 'countries', big = false, filt = 'all', kind = 'c', cityIn = '';
+let X = [], spotBy = {}; // places: [id, name, [countries], longitude, latitude, C|N|M|F|W, fame], see SETS
 let mode = 'flat';
 try { mode = localStorage.getItem('mode') || mode } catch {}
 
@@ -21,7 +21,7 @@ const press = (box, key, val) => $(box).querySelectorAll('button').forEach(b => 
 
 // ---------- saving: a file kept by the Android app, or localStorage in a desktop browser ----------
 const LS = 'country-map', native = window.Android;
-const pack = () => JSON.stringify({app: 'country-map', v: 2, places, towns, goal});
+const pack = () => JSON.stringify({app: 'country-map', v: 3, places, towns, seen, lists, goal});
 function save() { try { native ? native.store(pack()) : localStorage.setItem(LS, pack()) } catch { toast('That change could not be saved. Check your phone’s free space.') } }
 // Accepts only known places and well-formed fields, so a damaged or edited file cannot break the app.
 function unpack(text) {
@@ -31,21 +31,21 @@ function unpack(text) {
     p[id] = {s: v.s};
     if (Array.isArray(v.y)) p[id].y = [...new Set(v.y.map(Number).filter(y => y >= 1900 && y <= 2100))].sort();
     if (typeof v.n === 'string') p[id].n = v.n.slice(0, 2000);
-    if (Array.isArray(v.r)) p[id].r = v.r.filter(k => typeof k === 'string' && k.startsWith(id + '-'));
   }
   const g = d.goal || {}, n = Math.round(+g.n), y = Math.round(+g.y);
-  return {places: p, towns: Array.isArray(d.towns) ? [...new Set(d.towns)].filter(t => cityBy[t]) : [],
+  return {places: p, towns: Array.isArray(d.towns) ? [...new Set(d.towns)].filter(t => cityBy[t]) : [], seen: Array.isArray(d.seen) ? [...new Set(d.seen)].filter(p => spotBy[p]) : [],
+    lists: (Array.isArray(d.lists) ? d.lists : []).filter(l => l && typeof l.name === 'string').slice(0, 100).map((l, i) => ({id: i + 1, name: l.name.slice(0, 60), items: (Array.isArray(l.items) ? l.items : []).filter(t => t && typeof t.t === 'string').slice(0, 500).map(t => ({t: t.t.slice(0, 100), d: !!t.d}))})),
     goal: {n: n >= 1 && n <= 250 ? n : goal.n, y: y >= 2000 && y <= 2100 ? y : goal.y, c: ['un', 'unva', 'obs', 'all'].includes(g.c) ? g.c : goal.c}};
 }
 function load() {
-  try { const t = native ? native.load() : localStorage.getItem(LS); if (t) ({places, towns, goal} = unpack(t)) } catch { toast('Your saved places could not be read. Restore a backup from Settings.') }
+  try { const t = native ? native.load() : localStorage.getItem(LS); if (t) ({places, towns, seen, lists, goal} = unpack(t)) } catch { toast('Your saved places could not be read. Restore a backup from Settings.') }
   ready = true; render();
 }
-const snap = () => JSON.stringify({places, towns, goal});
-const putBack = s => { ({places, towns, goal} = JSON.parse(s)); save(); render() };
+const snap = () => JSON.stringify({places, towns, seen, lists, goal});
+const putBack = s => { ({places, towns, seen, lists, goal} = JSON.parse(s)); save(); render() };
 window.onBackup = text => {
   let d; try { d = unpack(text) } catch { return toast('That file is not a backup from this app.') }
-  flushNote(); const old = snap(); ({places, towns, goal} = d); save(); render();
+  flushNote(); const old = snap(); ({places, towns, seen, lists, goal} = d); save(); render();
   toast(`Restored ${pl(Object.keys(places).length, 'country', 'countries')}` + (towns.length ? ` and ${pl(towns.length, 'city', 'cities')}` : ''), () => putBack(old));
 };
 window.onNote = t => toast(t);
@@ -54,18 +54,24 @@ function change(id, patch, msg) {
   if (!ready) return;
   const old = snap(), next = {...places[id], ...patch};
   if (next.s) places[id] = next; else delete places[id];
-  if (next.s !== 'been') { towns = towns.filter(t => cityBy[t][2] !== id); if (places[id]) delete places[id].r }
+  if (next.s !== 'been') { towns = towns.filter(t => cityBy[t][2] !== id); seen = seen.filter(p => p === 'waurora' || !(spotBy[p][2].length === 1 && spotBy[p][2][0] === id)) }
   save(); render(); if (msg) toast(msg, () => putBack(old));
 }
 function setStatus(id, s) {
   if (st(id) === s) return; const n = byId[id].name;
   change(id, {s}, s === 'been' ? `${n} marked as been` : s === 'want' ? `${n} is on your list` : `${n} cleared`);
 }
-// A visited city also marks its country and, where the app has them, its state or province.
+// A visited city also marks its country.
 function flipCity(id) {
   const t = cityBy[id], old = snap(), on = !towns.includes(id), p = places[t[2]] || {};
-  if (on) { towns = [...towns, id]; places[t[2]] = {...p, s: 'been'}; if (t[5]) places[t[2]].r = [...new Set([...(p.r || []), t[5]])] } else towns = towns.filter(v => v !== id);
+  if (on) { towns = [...towns, id]; places[t[2]] = {...p, s: 'been'}; } else towns = towns.filter(v => v !== id);
   save(); render(); toast(on ? `${t[1]} added` : `${t[1]} removed`, () => putBack(old));
+}
+// So does a place that lies in one country; a site shared by several cannot say which side you saw.
+function flipSpot(id) {
+  const p = spotBy[id], old = snap(), on = !seen.includes(id), c = p[2][0];
+  if (on) { seen = [...seen, id]; if (p[2].length === 1 && id !== 'waurora') places[c] = {...places[c], s: 'been'} } else seen = seen.filter(v => v !== id);
+  save(); render(); toast(on ? `${p[1]} ticked` : `${p[1]} removed`, () => putBack(old));
 }
 let tTimer;
 function toast(t, undo) {
@@ -105,21 +111,19 @@ function paint() {
   const dpr = Math.min(devicePixelRatio || 1, 2.5);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   let P, scale;
-  const faded = id => tab === 'cities' || (tab === 'regions' && REGIONAL[id]);
-  const colour = id => { const s = st(id); return s === 'been' && faded(id) ? pal.pale : pal[s] || pal.land };
+  const faded = () => tab !== 'countries';
+  const colour = id => { const s = st(id); return s === 'been' && faded() ? pal.pale : pal[s] || pal.land };
   if (mode === 'globe') {
     P = globe(); scale = P.scale(); const gp = d3.geoPath(P, ctx);
     ctx.beginPath(); gp(G); ctx.fillStyle = pal.sea; ctx.fill();
     ctx.beginPath(); gp(grat); ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = .7; ctx.stroke();
     for (const c of [pal.land, pal.want, pal.pale, pal.been]) { ctx.beginPath(); feats.forEach(f => { if (colour(f.id) === c) gp(f) }); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = pal.line; ctx.lineWidth = .7; ctx.stroke() }
-    if (tab === 'regions') { ctx.beginPath(); beenRegs().forEach(f => gp(f)); ctx.fillStyle = pal.been; ctx.fill(); ctx.stroke() }
     const f = sel && feats.find(f => f.id === sel); if (f) { ctx.beginPath(); gp(f); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke() }
   } else {
     P = q => { const a = flat.p(q); return [a[0] * fk + fx, a[1] * fk + fy] }; scale = flat.p.scale() * fk;
     ctx.save(); ctx.translate(fx, fy); ctx.scale(fk, fk);
     flat.items.forEach(i => { ctx.fillStyle = colour(i.id); ctx.fill(i.d) });
     ctx.strokeStyle = pal.line; ctx.lineWidth = .7 / fk; flat.items.forEach(i => ctx.stroke(i.d));
-    if (tab === 'regions') { const gp = d3.geoPath(flat.p, ctx); ctx.beginPath(); beenRegs().forEach(f => gp(f)); ctx.fillStyle = pal.been; ctx.fill(); ctx.stroke() }
     const i = sel && flat.items.find(i => i.id === sel); if (i) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 / fk; ctx.stroke(i.d) }
     ctx.restore();
   }
@@ -132,9 +136,10 @@ function paint() {
     ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = colour(c.id); ctx.fill();
     if (s || c.id === sel) { ctx.strokeStyle = c.id === sel ? '#fff' : pal.line; ctx.lineWidth = c.id === sel ? 2.5 : 1.2; ctx.stroke() }
   }
-  if (tab === 'cities') for (const id of towns) {
-    const t = cityBy[id]; if (!t || (mode === 'globe' && d3.geoDistance([t[3], t[4]], [-rot[0], -rot[1]]) > 1.55)) continue;
-    const q = P([t[3], t[4]]); ctx.beginPath(); ctx.arc(q[0], q[1], 4.5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = pal.been; ctx.lineWidth = 2.5; ctx.stroke();
+  const pins = tab === 'cities' ? towns.map(t => cityBy[t].slice(3, 5)) : tab === 'collections' ? seen.map(p => spotBy[p].slice(3, 5)) : [];
+  for (const ll of pins) {
+    if (mode === 'globe' && d3.geoDistance(ll, [-rot[0], -rot[1]]) > 1.55) continue;
+    const q = P(ll); ctx.beginPath(); ctx.arc(q[0], q[1], 4.5, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = pal.been; ctx.lineWidth = 2.5; ctx.stroke();
   }
 }
 let small = [];
@@ -223,8 +228,8 @@ function drawSheet() {
   $('yC').innerHTML = (p?.y || []).map(y => `<button data-y="${+y}" aria-label="Remove ${+y}">${+y} ×</button>`).join('');
   $('tC').innerHTML = towns.filter(t => cityBy[t][2] === sel).map(t => `<button data-c="${+t}" aria-label="Remove ${esc(cityBy[t][1])}">${esc(cityBy[t][1])} ×</button>`).join('');
   if (document.activeElement !== $('nI') && !noteTimer) $('nI').value = p?.n || '';
-  $('rB').hidden = !REGIONAL[sel] || s === 'want';
-  if (REGIONAL[sel]) $('rB').textContent = `Mark ${REGIONAL[sel]}` + (p?.r?.length ? ` (${p.r.length} so far)` : '');
+  const here = X.filter(p => p[0][0] === 'u' && p[2].includes(sel)); $('rB').hidden = !here.length;
+  $('rB').textContent = `World Heritage sites: ${here.filter(p => seen.includes(p[0])).length} of ${here.length}`;
 }
 $('cX').onclick = close;
 $('st').onclick = e => { const s = e.target.dataset.s; if (s !== undefined) setStatus(sel, s) };
@@ -238,37 +243,77 @@ addEventListener('pagehide', flushNote);
 addEventListener('visibilitychange', () => document.hidden && flushNote());
 // Returns true when there was something to close; the Android back button leaves the app otherwise.
 window.appBack = () => {
-  if (!$('shr').hidden) $('shr').hidden = true; else if (!$('reg').hidden) closeReg(); else if (!$('sheet').hidden) close();
-  else if (!$('add').hidden) $('add').hidden = true; else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
+  if (!$('shr').hidden) $('shr').hidden = true; else if (!$('sheet').hidden) close();
+  else if (!$('col').hidden) $('col').hidden = true; else if (!$('add').hidden) $('add').hidden = true; else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
 };
 addEventListener('keydown', e => { if (e.key === 'Escape') window.appBack() });
 
-// ---------- states and provinces ----------
-const beenRegs = () => regs ? regs.filter(f => places[f.id.slice(0, 2)]?.r?.includes(f.id)) : [];
-async function needRegs() {
-  if (!regs) try { const t = await (await fetch('data/regions.json')).json(); regs = topojson.feature(t, t.objects.g).features } catch { toast('The region map did not load. Try again.') }
-  return regs;
+// ---------- collections ----------
+const pick7 = (id, name, sub, ids) => ({id, name, sub, has: p => ids.includes(p[0])});
+const SETS = [
+  {id: 'unesco', name: 'World Heritage sites', sub: 'Cultural, natural and mixed', has: p => p[0][0] === 'u'},
+  pick7('modern', 'Modern wonders', 'Seven man-made icons', ['u438', 'u326', 'wcolosseum', 'u483', 'u274', 'u252', 'wchrist']),
+  pick7('natural', 'Natural wonders', 'Seven works of nature', ['waurora', 'wcanyon', 'wparicutin', 'weverest', 'wrio', 'u154', 'u509']),
+  pick7('ancient', 'Ancient wonders', 'Stand where they stood', ['wgiza', 'whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos']),
+  {id: 'f1', name: 'Grand Prix circuits', sub: 'Every F1 championship host', has: p => p[0][0] === 'f'},
+];
+const KIND = {C: 'Cultural', N: 'Natural', M: 'Mixed'};
+const inSet = {}, done = ps => ps.filter(p => seen.includes(p[0])).length;
+const where = p => p[0] === 'waurora' ? 'Skies near the Arctic Circle' : p[2].length > 3 ? `${byId[p[2][0]].name} and ${p[2].length - 1} more` : p[2].map(c => byId[c].name).join(', ');
+let colId = null, colF = 'all', colK = 'all', colC = '', colMax = 60;
+function openCol(id, country = '') { colId = id; colC = country; colF = 'all'; colK = 'all'; colMax = 60; $('cq').value = ''; $('col').hidden = false; $('col').scrollTop = 0; drawCol() }
+function drawCol() {
+  if (colId === null || $('col').hidden) return;
+  const own = typeof colId === 'number', L = own && lists.find(l => l.id === colId);
+  if (own && !L) { $('col').hidden = true; return }
+  $('cq').hidden = $('cf').hidden = own; $('ck').hidden = colId !== 'unesco'; $('of').hidden = $('od').hidden = !own;
+  const line = (on, name, sub, attr, fl) => `<button class="tk ${on ? 'been' : ''}" ${attr} aria-pressed="${on}"><span class="fl">${fl}</span><span>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="tick"><i></i></span></button>`;
+  if (own) {
+    $('ct').textContent = L.name; $('cs').textContent = L.items.length ? `${L.items.filter(i => i.d).length} of ${L.items.length} done` : 'Add the first place below';
+    $('cr').innerHTML = L.items.map((i, k) => `<div class="own">${line(i.d, i.t, '', `data-i="${k}"`, '')}<button class="del" data-x="${k}" aria-label="Remove ${esc(i.t)}">×</button></div>`).join('');
+    return;
+  }
+  const S = SETS.find(v => v.id === colId), all = inSet[S.id].filter(p => !colC || p[2].includes(colC)), q = plain($('cq').value.trim());
+  $('ct').textContent = colC ? `${S.name} in ${byId[colC].name}` : S.name; $('cs').textContent = `${done(all)} of ${all.length.toLocaleString('en')} visited`;
+  press('cf', 'f', colF); press('ck', 'k', colK);
+  $('cq').hidden = $('cf').hidden = all.length < 10;
+  const list = all.filter(p => (colK === 'all' || p[5] === colK) && (!q || p.p.includes(q)) && (colF === 'all' || (colF === 'yes' ? seen.includes(p[0]) : !seen.includes(p[0]) && p[2].some(c => st(c) === 'been'))));
+  if (q) list.sort((a, b) => b[6] - a[6]);
+  $('cr').innerHTML = (list.slice(0, colMax).map(p => line(seen.includes(p[0]), p[1], [colId === 'unesco' && KIND[p[5]], where(p)].filter(Boolean).join(', '), `data-p="${p[0]}"`, flag(colC || p[2][0]))).join('') || `<p class="none">${colF === 'yes' ? 'Nothing ticked yet.' : 'No places match.'}</p>`)
+    + (list.length > colMax ? `<button class="btn alt" id="more">Show more (${list.length - colMax} left)</button>` : '');
 }
-async function openReg(id) {
-  if (!await needRegs()) return;
-  regFor = id; $('reg').hidden = false; $('rN').textContent = byId[id].name;
-  const fs = regs.filter(f => f.id.startsWith(id + '-')).sort((a, b) => a.properties.n.localeCompare(b.properties.n)), fc = {type: 'FeatureCollection', features: fs};
-  const w = $('rsvg').clientWidth, h = $('rsvg').clientHeight, ll = byId[id].ll;
-  const p = (id === 'US' ? d3.geoAlbersUsa() : d3.geoAzimuthalEqualArea().rotate([-ll[0], -ll[1]])).fitExtent([[12, 12], [w - 12, h - 12]], fc), gp = d3.geoPath(p);
-  $('rsvg').setAttribute('viewBox', `0 0 ${w} ${h}`);
-  $('rsvg').innerHTML = fs.map(f => `<path data-r="${esc(f.id)}" d="${gp(f) || ''}"><title>${esc(f.properties.n)}</title></path>`).join('');
-  $('rch').innerHTML = fs.map(f => `<button data-r="${esc(f.id)}">${esc(f.properties.n)}</button>`).join('');
-  drawReg();
+$('cr').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, y = $('col').scrollTop, L = lists.find(l => l.id === colId);
+  if (b.id === 'more') { colMax += 100; drawCol() } else if (d.p) flipSpot(d.p);
+  else if (d.i) { const old = snap(); L.items[d.i].d = !L.items[d.i].d; save(); render(); toast(L.items[d.i].d ? 'Ticked' : 'Unticked', () => putBack(old)) }
+  else if (d.x) { const old = snap(), t = L.items.splice(d.x, 1)[0]; save(); render(); toast(`${t.t} removed`, () => putBack(old)) }
+  $('col').scrollTop = y;
+};
+$('cq').oninput = () => { colMax = 60; drawCol() };
+$('cf').onclick = e => { if (e.target.dataset.f) { colF = e.target.dataset.f; colMax = 60; drawCol() } };
+$('ck').onclick = e => { if (e.target.dataset.k) { colK = e.target.dataset.k; colMax = 60; drawCol() } };
+$('co').onclick = () => $('col').hidden = true;
+$('of').onsubmit = e => { e.preventDefault(); const t = $('oi').value.trim(), L = lists.find(l => l.id === colId); if (t && L) { L.items.push({t: t.slice(0, 100), d: false}); $('oi').value = ''; save(); render(); $('oi').focus() } };
+$('od').onclick = () => { const old = snap(), L = lists.find(l => l.id === colId); lists = lists.filter(l => l !== L); $('col').hidden = true; save(); render(); toast(`${L.name} deleted`, () => putBack(old)) };
+$('rB').onclick = () => { const id = sel; close(); openCol('unesco', id) };
+function colHome() {
+  const card = (attr, name, sub, v, of) => `<button class="card next" ${attr}>${medal(v, of || 1, of && v >= of ? '✓' : v)}<span><strong>${esc(name)}</strong><span class="sub">${esc(sub)}</span>${bar(v, of || 1)}<small>${v} of ${of.toLocaleString('en')}</small></span></button>`;
+  // near misses: the best-known places not ticked in countries already visited, at most two a country
+  const fame = [...X].sort((a, b) => b[6] - a[6]).filter(p => p[5] !== 'F' && p[0] !== 'waurora' && p[0] !== 'u286' && !seen.includes(p[0]));
+  const few = (ps, n, per) => { const k = {}; return ps.filter(p => (k[p[2][0]] = (k[p[2][0]] || 0) + 1) <= per).slice(0, n) };
+  const miss = few(fame.filter(p => p[2].length === 1 && st(p[2][0]) === 'been'), 6, 1);
+  const Y = new Date().getFullYear(), soon = C.filter(c => st(c.id) === 'want' && firstYear(c) >= Y && firstYear(c) < Infinity), first = Math.min(...soon.map(firstYear)), trip = soon.filter(c => firstYear(c) <= Math.max(first, Y + 1)).map(c => c.id);
+  const next = few(fame.filter(p => p[2].some(c => trip.includes(c))), 6, 2);
+  const group = (t, sub, ps) => ps.length ? `<div class="card"><h2>${t}</h2><p class="sub">${sub}</p>${ps.map(p => `<button class="tk" data-p="${p[0]}" aria-pressed="false"><span class="fl">${flag(p[2][0])}</span><span>${esc(p[1])}<small>${esc(where(p))}</small></span><span class="tick"><i></i></span></button>`).join('')}</div>` : '';
+  const full = SETS.filter(v => done(inSet[v.id]) === inSet[v.id].length).length + lists.filter(l => l.items.length && l.items.every(i => i.d)).length;
+  return `<div class="two"><div class="card"><b class="fig">${seen.length}</b><span>${seen.length === 1 ? 'place' : 'places'} ticked</span></div><div class="card"><b class="fig">${full}</b><span>of ${SETS.length + lists.length} sets complete</span></div></div>`
+    + SETS.map(v => card(`data-s="${v.id}"`, v.name, v.sub, done(inSet[v.id]), inSet[v.id].length)).join('')
+    + lists.map(l => card(`data-l="${l.id}"`, l.name, 'Your own list', l.items.filter(i => i.d).length, l.items.length)).join('')
+    + `<form class="card" id="nl"><h2>Make your own list</h2><p class="sub">Stadiums, restaurants, beaches, anything.</p><div class="line"><input id="ni" maxlength="60" placeholder="List name" aria-label="List name"><button class="btn">Create</button></div></form>`
+    + group('So close', 'Famous places in countries you’ve been to. Tick the ones you saw.', miss) + group('For your next trips', 'Worth a look where you plan to go.', next);
 }
-function drawReg() {
-  if (!regFor) return; const r = places[regFor]?.r || [];
-  $('reg').querySelectorAll('[data-r]').forEach(e => { const on = r.includes(e.dataset.r); e.classList.toggle('on', on); if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', on) });
-  $('rS').textContent = `${r.length} of ${$('rch').children.length} ${REGIONAL[regFor]}`;
-}
-const closeReg = () => { $('reg').hidden = true; regFor = null };
-$('rB').onclick = () => openReg(sel); $('rX').onclick = closeReg;
-$('reg').addEventListener('click', e => { const k = e.target.closest('[data-r]')?.dataset.r; if (!k) return; const r = places[regFor]?.r || []; change(regFor, r.includes(k) ? {r: r.filter(v => v !== k)} : {s: 'been', r: [...r, k]}) });
+$('hb').addEventListener('submit', e => { e.preventDefault(); const n = $('ni').value.trim(); if (!n) return; const id = Math.max(0, ...lists.map(l => l.id)) + 1; lists.push({id, name: n, items: []}); $('ni').value = ''; save(); render(); openCol(id) });
 
 // ---------- add places ----------
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -283,7 +328,7 @@ function drawList() {
     const pool = T.filter(t => (!cityIn || t[2] === cityIn) && (!q || t.p.includes(q)));
     if (q) pool.sort((a, b) => b.p.startsWith(q) - a.p.startsWith(q));
     const mine = q ? [] : pool.filter(t => towns.includes(t[0])), rest = q ? pool : pool.filter(t => !towns.includes(t[0]) && (cityIn || st(t[2]) === 'been'));
-    const line = t => row(towns.includes(t[0]) ? 'been' : '', towns.includes(t[0]), `data-c="${t[0]}"`, `data-c="${t[0]}"`, flag(t[2]), t[1], [t[5] && regName[t[5]], cityIn ? '' : byId[t[2]].name].filter(Boolean).join(', '));
+    const line = t => row(towns.includes(t[0]) ? 'been' : '', towns.includes(t[0]), `data-c="${t[0]}"`, `data-c="${t[0]}"`, flag(t[2]), t[1], cityIn ? '' : byId[t[2]].name);
     $('rows').innerHTML = (mine.length ? `<h3><span>Your cities</span><span>${mine.length}</span></h3>` + mine.map(line).join('') : '')
       + (rest.length ? `<h3><span>${q ? 'Matches' : cityIn ? 'Largest cities' : 'Largest cities in countries you’ve been to'}</span></h3>` + rest.slice(0, 60).map(line).join('') : '')
       || `<p class="none">${q ? 'No city matches. Smaller towns are not on the list, so try the nearest larger one.' : 'Search for a city you have been to.'}</p>`;
@@ -315,6 +360,7 @@ const bar = (v, of, plan = 0) => `<span class="bar"><i style="width:${Math.min(1
 const item = (attr, fl, name, sub, end = '') => `<button class="item" ${attr}><span class="fl">${fl}</span><span>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span>${end}</span></button>`;
 const medal = (v, of, text) => `<span class="md" style="--p:${Math.min(100, v / of * 100)};width:52px;height:52px"><i style="width:40px;height:40px;font-size:15px;color:var(--ink)">${text}</i></span>`;
 function drawHome() {
+  const typed = $('ni')?.value, at = document.activeElement === $('ni');
   press('tabs', 't', tab);
   const set = C.filter(counts), n = set.filter(c => st(c.id) === 'been').length, all = C.filter(c => st(c.id) === 'been');
   let h = '';
@@ -327,38 +373,35 @@ function drawHome() {
     else h += `<div id="jump">${groups.map(([k, cs]) => `<button data-j="${k}">${k}<b>${cs.length}</b></button>`).join('')}${want.length ? `<button data-j="want">Want to go<b>${want.length}</b></button>` : ''}</div>`;
     h += groups.map(([k, cs]) => `<div class="card" data-g="${k}"><div class="ch"><h2>${k}</h2><span>${pl(cs.length, 'country', 'countries')}</span></div>${cs.map(c => item(`data-id="${c.id}"`, flag(c.id), c.name, '', (places[c.id].y || []).slice(-1)[0] || '')).join('')}</div>`).join('');
     if (want.length) h += `<div class="card" data-g="want"><div class="ch"><h2>Want to go</h2><span>${pl(want.length, 'country', 'countries')}</span></div>${want.map(c => item(`data-id="${c.id}"`, flag(c.id), c.name, '', (places[c.id].y || [])[0] || '')).join('')}</div>`;
-  } else if (tab === 'regions') {
-    const R = Object.keys(REGIONAL).map(id => [id, places[id]?.r?.length || 0, regs ? regs.filter(f => f.id.startsWith(id + '-')).length : 0]).sort((a, b) => b[1] - a[1] || byId[a[0]].name.localeCompare(byId[b[0]].name));
-    h = `<div class="two"><div class="card"><b class="fig">${R.reduce((a, r) => a + r[1], 0)}</b><span>states and provinces</span></div><div class="card"><b class="fig">${R.filter(r => r[1]).length}</b><span>of ${R.length} countries with regions</span></div></div>`
-      + `<div class="card">${R.map(([id, k, of]) => `<button class="item" data-r="${id}"><span class="fl">${flag(id)}</span><span>${esc(byId[id].name)}${bar(k, of || 1)}</span><span>&ensp;${k}/${of || '–'}</span></button>`).join('')}</div>`;
-  } else {
+  } else if (tab === 'collections') h = colHome();
+  else {
     const cs = all.map(c => [c, towns.filter(t => cityBy[t][2] === c.id)]).filter(g => g[1].length);
     h = `<div class="two"><div class="card"><b class="fig">${towns.length}</b><span>${towns.length === 1 ? 'city' : 'cities'}</span></div><div class="card"><b class="fig">${cs.length}</b><span>${cs.length === 1 ? 'country' : 'countries'}</span></div></div>`
-      + (cs.length ? cs.sort((a, b) => b[1].length - a[1].length).map(([c, ts]) => `<div class="card"><div class="ch"><h2>${esc(c.name)}</h2><span>${pl(ts.length, 'city', 'cities')}</span></div>${ts.map(t => item(`data-id="${c.id}" data-c="${t}"`, flag(c.id), cityBy[t][1], regName[cityBy[t][5]] || '')).join('')}</div>`).join('')
+      + (cs.length ? cs.sort((a, b) => b[1].length - a[1].length).map(([c, ts]) => `<div class="card"><div class="ch"><h2>${esc(c.name)}</h2><span>${pl(ts.length, 'city', 'cities')}</span></div>${ts.map(t => item(`data-id="${c.id}" data-c="${t}"`, flag(c.id), cityBy[t][1], '')).join('')}</div>`).join('')
         : `<div class="card empty"><h2>No cities yet</h2><p>Add the cities you have been to and they appear as pins.</p></div>`)
       + `<div class="card empty" style="padding:14px"><button class="btn" data-go="city">Add a city</button></div>`;
   }
-  $('hb').innerHTML = h;
+  $('hb').innerHTML = h; if (typed && $('ni')) $('ni').value = typed; if (at) $('ni')?.focus();
 }
-async function setTab(t) { tab = t; drawHome(); draw(); $('home').scrollTop = 0; if (t === 'regions' && !regs && await needRegs()) { drawHome(); draw() } }
+function setTab(t) { tab = t; drawHome(); draw(); $('home').scrollTop = 0 }
 $('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t) };
 $('hb').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go === 'add') openAdd('c'); else if (d.go === 'city') openAdd('t'); else if (d.go) show(d.go);
   else if (d.j) $('hb').querySelector(`[data-g="${d.j}"]`).scrollIntoView({behavior: calm ? 'auto' : 'smooth'});
-  else if (d.r) openReg(d.r); else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
+  else if (d.s) openCol(d.s); else if (d.l) openCol(+d.l); else if (d.p) flipSpot(d.p); else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
 };
 
 // ---------- badges ----------
 const SMALL = ['VA', 'MC', 'SM', 'LI', 'AD', 'MT', 'SG', 'MV', 'BH', 'NR', 'TV', 'PW', 'MH', 'KN', 'GD', 'VC', 'BB', 'AG', 'SC', 'LC', 'DM', 'TO', 'KI', 'ST', 'FM'];
 function drawBadges() {
-  const set = C.filter(counts), been = set.filter(c => st(c.id) === 'been'), n = been.length, R = Object.values(places).reduce((a, p) => a + (p.r?.length || 0), 0);
+  const set = C.filter(counts), been = set.filter(c => st(c.id) === 'been'), n = been.length, U = done(inSet.unesco);
   const L = letters(set), have = L.filter(a => a[2] === 'been').length, conts = CONTS.filter(k => C.some(c => c.cont === k && (k !== 'Antarctica' || c.id === 'AQ') && st(c.id) === 'been'));
   const one = ([name, sub, mark, v, of]) => `<div class="bg ${v >= of ? 'on' : ''}"><span class="md" style="--p:${v / of * 100}"><i>${mark}</i></span><span>${name}<small>${v >= of ? sub : `${v} of ${of}`}</small></span></div>`;
   const group = (t, list) => `<div class="card"><h2>${t}</h2><div class="bgs">${list.map(one).join('')}</div></div>`;
   $('bb').innerHTML = group('Countries', [['First stamp', '1 country', 1, n, 1], ['Getting going', '10 countries', 10, n, 10], ['Well travelled', '25 countries', 25, n, 25], ['Half century', '50 countries', 50, n, 50], ['Globetrotter', '75 countries', 75, n, 75], ['Century club', '100 countries', 100, n, 100]])
     + group('Continents', [...CONTS.map(k => [k, 'Been there', k.split(' ').map(w => w[0]).join('') + (k.includes(' ') ? '' : k[1]), conts.includes(k) ? 1 : 0, 1]), ['All seven', 'Every continent', 7, conts.length, 7]])
-    + group('Explorer', [['City hopper', '10 cities', 10, towns.length, 10], ['Big city life', '50 cities', 50, towns.length, 50], ['State by state', '10 regions', 10, R, 10], ['Small wonders', '5 tiny countries', 5, been.filter(c => SMALL.includes(c.id)).length, 5], ['Both halves', 'North and south', 'N S', +been.some(c => c.ll[1] > 0) + +been.some(c => c.ll[1] < 0), 2], ['A to Z', 'Every letter', 'A Z', have, L.filter(a => a[1]).length]])
+    + group('Explorer', [['City hopper', '10 cities', 10, towns.length, 10], ['Big city life', '50 cities', 50, towns.length, 50], ['Heritage hunter', '25 UNESCO sites', 25, U, 25], ['Heritage hero', '100 UNESCO sites', 100, U, 100], ['Seven wonders', 'All modern ones', 7, done(inSet.modern), 7], ['Pit lane', '5 F1 circuits', 5, done(inSet.f1), 5], ['Small wonders', '5 tiny countries', 5, been.filter(c => SMALL.includes(c.id)).length, 5], ['Both halves', 'North and south', 'N S', +been.some(c => c.ll[1] > 0) + +been.some(c => c.ll[1] < 0), 2], ['A to Z', 'Every letter', 'A Z', have, L.filter(a => a[1]).length]])
     + `<div class="card"><h2>Alphabet</h2><p class="sub" style="padding:0 8px">${have} letters visited. Tap one to see its countries.</p><div id="abc">${L.map(([l, k, s]) => `<button class="${s}" data-l="${l}" ${k ? '' : 'disabled'} aria-label="${l}, ${s === 'been' ? 'visited' : s === 'want' ? 'planned' : 'not yet'}">${l}</button>`).join('')}</div></div>`;
 }
 const letters = set => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => { const cs = set.filter(c => c.p[0] === l.toLowerCase()); return [l, cs.length, cs.some(c => st(c.id) === 'been') ? 'been' : cs.some(c => st(c.id) === 'want') ? 'want' : ''] });
@@ -401,13 +444,14 @@ function drawYou() {
   }).join('')}</div>`;
   $('mine').innerHTML = mine('countries', 'My countries', all.some(c => !counts(c)) ? 'and places outside your total' : '', all.map(c => [c.id, c.name]), 'Add the countries you have been to')
     + conts
-    + mine('regions', 'My regions', '', all.flatMap(c => (places[c.id].r || []).map(r => [c.id, regName[r] || r, c.name])), 'Mark states and provinces')
-    + mine('cities', 'My cities', '', T.filter(t => towns.includes(t[0])).map(t => [t[2], t[1], byId[t[2]].name]), 'Add the cities you have been to');
+    + mine('cities', 'My cities', '', T.filter(t => towns.includes(t[0])).map(t => [t[2], t[1], byId[t[2]].name]), 'Add the cities you have been to')
+    + mine('unesco', 'My World Heritage sites', '', inSet.unesco.filter(p => seen.includes(p[0])).sort((a, b) => b[6] - a[6]).map(p => [p[2][0], p[1]]), 'Tick the UNESCO sites you have seen')
+    + `<button class="card my" data-go="sets"><span class="ch"><h2>My collections</h2></span>${SETS.slice(1).map(v => `<span class="cont two2"><span>${v.name}</span>${bar(done(inSet[v.id]), inSet[v.id].length)}<span>${done(inSet[v.id])}/${inSet[v.id].length}</span></span>`).join('')}</button>`;
   drawPass();
 }
 $('mine').onclick = e => {
   const g = e.target.closest('[data-go]')?.dataset.go; if (!g) return;
-  if (g === 'regions') { show('home'); setTab('regions') } else { openAdd({countries: 'c', cities: 't'}[g]); if (g === 'countries' && tally()) { filt = 'been'; drawList() } }
+  if (g === 'sets') { show('home'); setTab('collections') } else if (g === 'unesco') { openCol('unesco'); if (done(inSet.unesco)) { colF = 'yes'; drawCol() } } else { openAdd({countries: 'c', cities: 't'}[g]); if (g === 'countries' && tally()) { filt = 'been'; drawList() } }
 };
 const tally = () => C.filter(c => st(c.id) === 'been').length;
 $('pm').onclick = () => show('home');
@@ -499,18 +543,19 @@ function show(v) {
 }
 $('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { close(); show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
 wide.addEventListener('change', () => { setBig(false); show(view) });
-function render() { drawHome(); drawBadges(); drawYou(); drawGoal(); drawList(); drawSheet(); drawReg(); draw() }
+function render() { drawHome(); drawBadges(); drawYou(); drawGoal(); drawList(); drawSheet(); drawCol(); draw() }
 
 // ---------- start ----------
-const regName = {};
 async function start() {
   show('home'); readPal();
   try {
-    const [cs, t, ts, rn] = await Promise.all(['countries', 'world', 'cities', 'region-names'].map(u => fetch(`data/${u}.json`).then(r => { if (!r.ok) throw 0; return r.json() })));
-    C = cs; feats = topojson.feature(t, t.objects.g).features; T = ts; Object.assign(regName, rn);
+    const [cs, t, ts, ps] = await Promise.all(['countries', 'world', 'cities', 'places'].map(u => fetch(`data/${u}.json`).then(r => { if (!r.ok) throw 0; return r.json() })));
+    C = cs; feats = topojson.feature(t, t.objects.g).features; T = ts; X = ps;
     T.forEach(t => { cityBy[t[0]] = t; t.p = plain(t[1]) });
     const ar = {}; feats.forEach(f => ar[f.id] = d3.geoArea(f));
     C.forEach(c => { byId[c.id] = c; c.area = ar[c.id] || 0; c.p = plain(c.name) });
+    X.forEach(p => { spotBy[p[0]] = p; p.p = plain(p[1] + ' ' + p[2].map(c => byId[c].name).join(' ')) });
+    SETS.forEach(v => inSet[v.id] = X.filter(v.has).sort((a, b) => a[2][0] === b[2][0] ? a[1].localeCompare(b[1]) : byId[a[2][0]].name.localeCompare(byId[b[2][0]].name)));
   } catch { return toast('The map did not load. Close the app and open it again.') }
   sizeWatch.observe(cv); setMode(mode);
   if (W) { setupFlat(); homeFlat() }
