@@ -8,3 +8,4 @@ local.properties
 *.b64
 *backup*.json
 node_modules/
+*import*.json

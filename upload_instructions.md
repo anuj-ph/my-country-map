@@ -1,0 +1,44 @@
+# Upload your travels
+
+Load countries, cities and places into the app from one JSON file.
+
+## Upload
+
+1. Save the `.json` file on your phone.
+2. Open **Settings > Restore backup** and pick the file.
+3. Check the totals, then tap **Replace**.
+
+The file replaces everything in the app. To reverse it, tap **Go back to before the restore** in Settings.
+
+## File format
+
+```json
+{
+  "app": "country-map",
+  "v": 4,
+  "places": {
+    "IN": { "s": "been", "y": [2023, 2025], "n": "Optional note" },
+    "PH": { "s": "want", "y": [2026] }
+  },
+  "towns": [1159151563],
+  "seen": ["u252", "beiffeltower"],
+  "goal": { "n": 50, "y": 2030, "c": "un" }
+}
+```
+
+- `app`, `v`, `places`: required
+- `places`: two-letter country codes. `s` is `been` or `want`. `y` is a list of years.
+- `towns`: city ids from `app/src/main/assets/data/cities.json`
+- `seen`: place ids from `app/src/main/assets/data/places.json`
+- `goal`: `c` is `un` or `all`
+
+Unknown ids are skipped. Mark a city's country as `been` too, as the file doesn't do it for you.
+
+## Making the file from photos and flights
+
+- Use photo GPS to find the country, city and year.
+- Drop photos at latitude 0, longitude 0. Their location is blank.
+- Drop airport stops. Count a flight only if you stayed at least 24 hours.
+- Add booked trips as `want`.
+
+Don't commit your own travel file. It is personal data.
