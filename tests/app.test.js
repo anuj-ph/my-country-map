@@ -195,15 +195,33 @@ test('the list and search box follow the country count', async t => {
   await a.g.click('[data-opt=count]'); await a.g.click('#oB [data-c=un]'); await a.g.click('#oX'); await a.add(); assert.match(await hint(), /195 UN/); assert.equal(await a.g.isVisible('#rows [data-t=XSC]'), true);
 });
 
-test('stamps open from the badges page', async t => {
-  const a = await app(t, big); await a.page('badges'); await a.g.click('#stb'); assert.match(await a.g.innerText('#sc'), /2 stamps/);
+test('the passport opens on its cover and turns through every stamp', async t => {
+  const P = Object.fromEntries(['FR', 'DE', 'ES', 'IT', 'PT', 'GR', 'US', 'IN'].map(k => [k, { s: 'been', y: [2019] }])), a = await app(t, file(P)); await a.page('badges'); await a.g.click('#stb'); await a.g.waitForTimeout(100);
+  assert.match(await a.g.innerText('#sc'), /8 stamps/); assert.equal(await a.g.innerText('#bp'), 'Cover'); await a.g.click('#bR'); await a.g.waitForTimeout(700); assert.equal(await a.g.locator('#bk .stamp').count(), 6);
+  assert.doesNotMatch(await a.g.textContent('#bk'), /2019/); await a.g.click('#bR'); await a.g.waitForTimeout(700); assert.equal(await a.g.locator('#bk .stamp').count(), 2); assert.equal(await a.g.isDisabled('#bR'), true);
 });
 
-test('collection badges count what was ticked', async t => {
-  const a = await app(t, file({}, { seen: ['gniagarafalls', 'giguazufalls', 'u509', 'wcolosseum'] })); await a.page('badges');
-  const b = await a.g.$$eval('#bb .bg', e => Object.fromEntries(e.map(x => [x.querySelector('span:last-child').firstChild.textContent, x.classList.contains('on')])));
-  assert.deepEqual([b['Waterfall chaser'], b['Wonder seeker'], b['First find'], b['Peak collector'], b['All-rounder']], [true, true, true, false, false]);
+test('the home country is kept', async t => {
+  const a = await app(t, big); await a.page('settings'); await a.g.click('[data-opt=home]'); await a.g.click('#oB [data-home=AU]'); await a.g.click('#oX'); assert.equal((await a.saved()).opts.home, 'AU'); assert.equal(await a.g.innerText('#vH'), 'Australia');
 });
+
+test('the map is redrawn to follow each dispute choice', async t => {
+  const a = await app(t, big), at = (x, y) => a.g.evaluate(ll => areaAt(ll), [x, y]); await a.page('settings'); await a.g.click('[data-opt=dis]');
+  assert.deepEqual([await at(73.6, 34.2), await at(74.9, 35.9), await at(79.2, 35.3)], [['PK'], ['PK'], ['CN']]); await a.g.click('#oB [data-d=_KM][data-v=IN]');
+  assert.deepEqual([await at(73.6, 34.2), await at(74.9, 35.9), await at(79.2, 35.3), await at(74.8, 34.1)], [['IN'], ['IN'], ['IN'], ['IN']]);
+  for (const [id, to, x, y] of [['_ES', 'VE', -60, 6], ['_AP', 'CN', 94.5, 28], ['_HA', 'SD', 35, 22.5], ['_DO', 'RU', 37.8, 48], ['_NB', 'PH', 118, 5]]) { await a.g.click(`#oB [data-d=${id}][data-v=${to}]`); assert.deepEqual(await at(x, y), [to], id) }
+  await a.g.selectOption('#claim', 'PK'); assert.deepEqual(await at(74.8, 34.1), ['PK']); await a.g.click('#oB [data-reset]'); assert.deepEqual(await at(-60, 6), ['GY']);
+});
+
+
+test('badges have levels and count what was ticked', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } }, { seen: ['gniagarafalls', 'giguazufalls', 'u509', 'wcolosseum', 'apole', 'rcircle'] })); await a.page('badges');
+  assert.ok(await a.g.locator('#bb .rung').count() <= 3); await a.g.click('#bb [data-g="Nature and landmarks"]');
+  const rows = async () => a.g.$$eval('#oB .rung', e => Object.fromEntries(e.map(x => [x.querySelector('strong').textContent, x.querySelector('small').textContent])));
+  assert.match((await rows()).Waterfalls, /All levels done, 3/); await a.g.click('#oX'); await a.g.click('#bb [data-g=Polar]');
+  const p = await rows(); assert.match(p['Both ends'], /All levels done/); assert.match(p.Poles, /1 of 2/);
+});
+
 
 test('been and want to go have their own circles', async t => {
   const a = await app(t), on = () => a.g.$$eval('#rows .row:has([data-t=FR]) .tick', e => e.map(x => x.getAttribute('aria-pressed') === 'true')); await a.add();

@@ -140,6 +140,7 @@ public class MainActivity extends Activity {
             if (p.endsWith(".js")) return "text/javascript";
             if (p.endsWith(".json")) return "application/json";
             if (p.endsWith(".woff2")) return "font/woff2";
+            if (p.endsWith(".webp")) return "image/webp";
             return "application/octet-stream";
         }
     }
