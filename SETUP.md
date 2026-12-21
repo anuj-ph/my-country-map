@@ -2,6 +2,17 @@
 
 How to build My Country Map, sign it and put it on Google Play. For what the app does, see the [README](README.md).
 
+## How releases work
+
+Every release is one pull request, so the closed pull requests are the release history.
+
+1. Make the change on a new branch and raise `versionName` in `app/build.gradle`.
+2. Open a pull request to `main`. It builds a test app and posts it under **Releases** as `test-` and a number.
+3. Install the test app and try it.
+4. Merge the pull request. That builds the release and posts it under its version, such as `v1.6`.
+
+A merge that keeps the same version, such as a change to these documents, makes no release.
+
 ## 1. Build a test app
 
 1. Create an empty GitHub repository and push this folder to its `main` branch.
