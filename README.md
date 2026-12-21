@@ -16,8 +16,8 @@ An offline Android app for tracking where you've been. No ads, no account, no in
 - **Map:** globe or flat, 250 countries and territories
 - **Cities:** 7,341 to pin
 - **Collections:** 1,273 UNESCO sites, 21 wonders, 52 nature spots, 57 landmark buildings
-- **Passport:** totals, goal, timeline and a stamp for every country
-- **Badges** for milestones
+- **Passport:** totals, goal and timeline
+- **Badges** for milestones and collections, plus a stamp for every country
 - **Share** your map as a picture
 
 ## Settings

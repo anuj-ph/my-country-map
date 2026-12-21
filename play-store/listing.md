@@ -12,8 +12,8 @@ See everywhere you have been on one map.
 - Mark places as visited or want to go, with years and notes
 - 1,273 UNESCO sites, plus wonders, nature spots and landmark buildings
 - 7,341 cities to pin
-- Passport page with a stamp for every country
-- Badges and a travel goal
+- Passport page with your totals and timeline
+- Badges, stamps and a travel goal
 - Choose how disputed areas and the UK appear
 - Share your map as a picture
 - Save and restore your data
@@ -21,7 +21,7 @@ See everywhere you have been on one map.
 Works offline. No ads, no account.
 
 **Category:** Travel & Local
-**Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-4`
+**Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-5`
 
 # Form answers
 

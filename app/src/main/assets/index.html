@@ -30,11 +30,11 @@
   <div id="hb"></div>
 </main>
 
-<main id="badges" class="page" hidden><div id="bb"></div></main>
+<main id="badges" class="page" hidden><button class="btn wide alt" id="stb"><svg viewBox="0 0 24 24"><path d="M9 13c1-3-1-4-1-6a4 4 0 0 1 8 0c0 2-2 3-1 6M5 13h14v4H5zM5 21h14"/></svg>My stamps</button><div id="bb"></div></main>
 
 <main id="you" class="page" hidden>
   <button id="pm" aria-label="Open the map"><canvas id="pc" role="img" aria-label="Flat map of the countries you have visited"></canvas></button>
-  <div class="duo"><button class="btn wide alt" id="stb"><svg viewBox="0 0 24 24"><path d="M9 13c1-3-1-4-1-6a4 4 0 0 1 8 0c0 2-2 3-1 6M5 13h14v4H5zM5 21h14"/></svg>My stamps</button><button class="btn wide" id="pic2"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share my map</button></div>
+  <button class="btn wide" id="pic2"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share my map</button>
   <div id="pager" tabindex="0" aria-label="Totals, goal and this year. Swipe for more.">
     <section class="card"><h2>In total</h2><div class="tot"><p><b id="sN">0</b><i id="sO"></i><span id="sK">countries</span></p><p><b id="sW">0</b><i>%</i><span>of the world</span></p></div><div id="sA"></div><p class="sub mid" id="sT"></p></section>
     <section class="card"><h2>Your goal</h2><div class="tot"><p><b id="gA"></b><i id="gO"></i><span id="gD"></span></p></div><div id="sB"></div><p class="sub mid" id="sP"></p></section>
@@ -75,6 +75,7 @@
   <div class="tools"><div class="line"><input id="q" type="search" aria-label="Search" autocomplete="off"><button class="x" id="aX" aria-label="Close">×</button></div>
   <div class="seg" id="kind"><button data-k="c">Countries</button><button data-k="t">Cities</button></div>
   <div class="chips" id="filt"><button data-f="all">All</button><button data-f="been">Been</button><button data-f="want">Want to go</button><button data-f="not">Not yet</button></div></div>
+  <div class="chips" id="sort" role="group" aria-label="Sort by"><span>Sort</span><button data-o="cont">By continent</button><button data-o="az">All A to Z</button></div>
   <div id="rows"></div></div></div>
 
 <div id="sheet" role="dialog" tabindex="-1" aria-labelledby="cN" hidden>

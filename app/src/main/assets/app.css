@@ -24,7 +24,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 
 #map{position:relative;flex:none;height:31vh;min-height:190px;margin:0 16px 4px;border-radius:26px;background:var(--deep);overflow:hidden}
 #map.flat{background:var(--sea)}
-#map.big{position:fixed;inset:var(--y) 0 0;height:auto;margin:0;border-radius:0;z-index:4}
+#home #map{margin:0 0 4px}#home #map:not(.big) #cv{touch-action:pan-y}
+#map.big#map.big{position:fixed;inset:var(--y) 0 0;height:auto;margin:0;border-radius:0;z-index:4}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
 #mb{position:absolute;right:12px;top:12px;display:grid;gap:8px}#zoom{position:absolute;right:12px;bottom:calc(20px + var(--b,0px));display:none;gap:8px}.big #zoom{display:grid}
 #mb button,#zoom button{width:52px;height:52px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:14px}#zoom button{font-size:24px}
@@ -100,12 +101,14 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .x{font-size:26px;line-height:1;width:46px;flex:none;border-radius:50%;background:var(--fill)}
 .tools{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;display:grid;gap:10px;z-index:1}
 .seg{display:flex;background:var(--fill);border-radius:24px;padding:4px;gap:2px}.seg button{flex:1;border-radius:20px;padding:6px 8px;font-weight:600;min-height:42px;white-space:nowrap}.seg [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.2)}
+#sort{margin:-6px 0 -10px}#sort span{color:var(--soft);font-size:15px;font-weight:600;margin-right:2px}
 #rows h3{font-size:15px;font-weight:600;color:var(--soft);padding:12px 0 6px;display:flex;justify-content:space-between}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 48px;border-top:1px solid var(--rule);align-items:center}
 .row .go{display:grid;grid-template-columns:40px minmax(0,1fr);text-align:left;padding:8px 0;align-items:center;min-height:56px;font-weight:600}
 .tick{width:46px;height:46px;display:grid;place-items:center}.tick i{width:28px;height:28px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center}
-.row.been .tick i{background:var(--been);border-color:var(--been)}.row.want .tick i{background:var(--want);border-color:var(--want)}
-.row.been .tick i::after{content:"";width:12px;height:6px;border:solid #2a0a04;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+#rows .duo2{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px}#rows h3.duo2 span+span{text-align:center}
+.row.been .tick:not(.w) i{background:var(--been);border-color:var(--been)}.row.want .w i{background:var(--want);border-color:var(--want)}
+.row.been .tick:not(.w) i::after,.row.want .w i::after{content:"";width:12px;height:6px;border:solid #2a0a04;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
 .none{padding:32px 0;color:var(--soft)}
 
 #sheet{position:fixed;left:0;right:0;bottom:0;max-height:64%;overflow-y:auto;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -6px 30px rgb(0 0 0/.3);padding:18px 16px calc(20px + var(--b,0px));z-index:7;display:grid;gap:14px}
@@ -115,10 +118,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #toast{position:fixed;left:50%;bottom:calc(100px + var(--b,0px));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:24px;padding:4px 10px 4px 20px;display:flex;align-items:center;gap:10px;z-index:9;min-height:48px}
 #toast button{font-weight:800;padding:4px 12px;color:light-dark(#ffc93c,#8a3a00)}
 body:has(#sheet:not([hidden]),.over:not([hidden])) #toast{bottom:auto;top:calc(var(--y) + 10px)}
+body:has(#shr:not([hidden])) #toast{top:calc(var(--y) + 74px)}
 .tk{display:grid;grid-template-columns:40px minmax(0,1fr) 46px;align-items:center;width:100%;text-align:left;padding:8px 0;min-height:58px;font-weight:600;font-size:17px;border-top:1px solid var(--rule)}.tk small,.next small{display:block;color:var(--soft);font-size:14px;font-weight:400}
 .tk.been .tick i{background:var(--been);border-color:var(--been)}.tk.been .tick i::after{content:"";width:12px;height:6px;border:solid #2a0a04;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
 .next strong{margin-bottom:0}.next .sub{display:block;margin:0 0 8px;font-size:15px}.next small{margin-top:6px}#more{width:100%;margin-top:12px}.two2{grid-template-columns:9.5em minmax(0,1fr) 3.2em}
-#pimg{height:50vh;aspect-ratio:9/16;border-radius:22px;margin:4px auto 8px;box-shadow:var(--shade)}
+#pimg{height:clamp(150px,calc(100vh - 392px - var(--y) - var(--b,0px)),50vh);aspect-ratio:9/16;border-radius:22px;margin:4px auto 8px;box-shadow:var(--shade)}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;font-weight:600;font-size:17px}
 #sw{display:flex;gap:10px}#sw button{width:46px;height:46px;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 1.500px var(--rule)}#sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 #sw [data-w=light]{background:#fff}#sw [data-w=dark]{background:#08191d}#sw [data-w=coral]{background:#ff5436}
@@ -140,3 +144,8 @@ body{grid-template-columns:minmax(0,1fr) minmax(300px,46%)}#map{margin:8px 0 8px
 #tabs svg{display:none}#tabs button{padding:4px 0}
 #nav{width:auto;left:calc(54% + 12px);right:12px;bottom:calc(6px + var(--b,0px));padding:3px}#nav button{padding:4px 0 2px;font-size:13px;min-height:44px;gap:0}#nav svg{width:20px;height:20px}
 #sheet{left:12px;bottom:8px;width:calc(54% - 12px);max-height:calc(100% - 16px - var(--y))}#mb,#zoom{gap:6px}#mb button,#zoom button{width:44px;height:44px;font-size:13px}.tools{padding:8px 0}}
+@media(max-width:559px) and (max-height:620px){#map{min-height:140px;height:140px}.empty{padding:14px 20px}.empty p{margin:4px 0 10px}}
+@media(max-width:559px) and (max-height:520px){
+#top{padding:4px 16px}#map{height:84px;min-height:0}#mb{grid-auto-flow:column;top:8px}#mb button{width:44px;height:44px;font-size:12px}
+#tabs svg{display:none}#tabs button{padding:4px 0}#nav{padding:3px;bottom:calc(6px + var(--b,0px))}#nav button{padding:4px 0 2px;min-height:44px;gap:0}#nav svg{width:20px;height:20px}
+#map.big{height:auto}}
