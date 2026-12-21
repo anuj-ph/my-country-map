@@ -1,0 +1,44 @@
+# My Country Map
+
+An Android app for tracking the countries you have visited. It works offline, asks for no permissions and has no internet access.
+
+- `app/src/main/assets/`: the app's screens (`index.html`, `app.js`) and map data
+- `app/src/main/java/`: the Android shell (saving, back button, sharing, backup files)
+- `play-store/`: icon, feature graphic, screenshots, listing text and form answers
+- `.github/workflows/build.yml`: builds the app on GitHub
+
+## 1. Build a test app
+
+1. Create an empty GitHub repository and push this folder to its `main` branch.
+2. Open the repository's **Actions** tab and wait for **Build Android app** to finish.
+3. Download `test-app-apk`, unzip it and open the `.apk` on your phone.
+
+Or open this folder in Android Studio and press Run.
+
+The test app has its own ID, so it can sit beside the Play version. It is signed with a throwaway key, so a later test build may ask you to uninstall the old one first. Save a backup from Stats before you do.
+
+## 2. Make your signing key (once)
+
+Run this on your own computer, which needs Java installed:
+
+    keytool -genkeypair -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+
+Keep `upload.jks` and its password somewhere safe, and never commit them.
+
+In the repository, go to **Settings > Secrets and variables > Actions** and add:
+
+- `KEYSTORE_BASE64`: the output of `base64 -w0 upload.jks` (on a Mac, `base64 -i upload.jks`)
+- `KEYSTORE_PASSWORD`: the password you chose
+
+Run the workflow again. It now also produces `google-play-aab`, the file Google Play takes.
+
+## 3. Publish
+
+1. In Play Console, create the app and accept Play App Signing.
+2. Upload the `.aab` to **Internal testing** first and install it from there.
+3. Fill in the store listing and forms from `play-store/listing.md`.
+4. Personal developer accounts created after 13 November 2023 need a closed test with at least 12 testers opted in for 14 days in a row before you can apply for production.
+
+## Before the first upload
+
+Google Play never lets you change the app ID, `io.github.aph1985.countrymap`, after the first upload. To use another, change `namespace` and `applicationId` in `app/build.gradle`, the `package` line in both Java files, and their folder. The app name is in `res/values/values.xml` and in the heading in `index.html`.
