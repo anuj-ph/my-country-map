@@ -6,16 +6,15 @@ android {
     namespace 'io.github.aph1985.countrymap'
     compileSdk 36
     defaultConfig {
-        // Google Play never lets you change applicationId after the first upload.
+        // Permanent after the first Play upload
         applicationId 'io.github.aph1985.countrymap'
         minSdk 28
         targetSdk 36
-        // Each Play upload needs a higher number; the GitHub build uses its run number.
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
         versionName '1.8'
     }
     signingConfigs {
-        // A shared, non-secret key, so each test build installs over the last one.
+        // Not secret: lets test builds update each other
         debug {
             storeFile file('debug.keystore')
             storePassword 'android'

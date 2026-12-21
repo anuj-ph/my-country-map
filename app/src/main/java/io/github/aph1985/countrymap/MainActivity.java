@@ -35,7 +35,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
-/** One screen: the app's own bundled pages in a WebView. The app has no internet permission. */
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
     private static final int SAVE = 1, OPEN = 2, PICTURE = 3, MAX_BACKUP = 4 * 1024 * 1024;
@@ -55,7 +54,6 @@ public class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
-        // Draw behind the system bars on every version; Android 15 and later always do.
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
         } else {
@@ -102,14 +100,13 @@ public class MainActivity extends Activity {
 
     private void js(String code) { if (!isDestroyed()) web.evaluateJavascript(code, null); }
 
-    /** Closes whatever is open in the page, or leaves the app when nothing is. */
     private void goBack() {
         web.evaluateJavascript("!!(window.appBack && appBack())", r -> { if (!"true".equals(r)) finish(); });
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onBackPressed() { goBack(); } // Android 12L and earlier
+    public void onBackPressed() { goBack(); } // Android 12L and older
 
     @Override
     protected void onDestroy() {
@@ -117,7 +114,6 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** Serves files from the app's assets folder and refuses everything else. */
     private class Pages extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) {
@@ -125,7 +121,7 @@ public class MainActivity extends Activity {
             String p = u.getPath();
             if (HOST.equals(u.getHost()) && p != null && p.length() > 1) {
                 try { return new WebResourceResponse(type(p), "utf-8", getAssets().open(p.substring(1))); }
-                catch (IOException e) { /* answered below */ }
+                catch (IOException e) { /* 404 below */ }
             } else if ("data".equals(u.getScheme()) || "blob".equals(u.getScheme())) {
                 return null;
             }
@@ -148,17 +144,17 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Calls the page can make. They arrive on a background thread. */
+    // Runs on a background thread
     private class Bridge {
         private final AtomicFile file = open("countries.json"), copy = open("before-restore.json");
 
         private AtomicFile open(String name) { return new AtomicFile(new File(getFilesDir(), name)); }
 
-        /** AtomicFile also recovers a write that was cut short, so always ask it, even when the main file is missing. */
+        // AtomicFile recovers interrupted writes, even with the main file missing
         private String read(AtomicFile f) throws IOException {
             try { return new String(f.readFully(), StandardCharsets.UTF_8); }
             catch (FileNotFoundException e) {
-                if (f.getBaseFile().exists()) throw e; // there, but it cannot be opened
+                if (f.getBaseFile().exists()) throw e;
                 return "";
             }
         }
@@ -173,7 +169,7 @@ public class MainActivity extends Activity {
                 f.failWrite(out);
                 throw e;
             }
-            if (f.getBaseFile().length() != b.length) throw new IOException("incomplete"); // finishWrite only logs its failures
+            if (f.getBaseFile().length() != b.length) throw new IOException("incomplete"); // finishWrite hides failures
         }
 
         @JavascriptInterface
@@ -188,14 +184,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void storeCopy(String json) throws IOException { put(copy, json); }
 
-        /** Moves a file that cannot be read out of the way without deleting it. */
         @JavascriptInterface
         public void setAside() throws IOException {
             File f = file.getBaseFile();
             if (f.exists() && !f.renameTo(new File(getFilesDir(), "damaged-" + System.currentTimeMillis() + ".json"))) throw new IOException();
         }
 
-        /** Keeps the picture in the cache, where sharing and saving both read it. */
         private boolean keep(String base64) {
             try (OutputStream out = new FileOutputStream(PictureProvider.file(MainActivity.this))) {
                 out.write(Base64.decode(base64, Base64.DEFAULT));
@@ -252,10 +246,10 @@ public class MainActivity extends Activity {
         super.onActivityResult(code, result, data);
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri u = data.getData();
-        new Thread(() -> transfer(code, u)).start(); // a cloud folder can be slow
+        new Thread(() -> transfer(code, u)).start();
     }
 
-    /** Text waiting to be saved. It lives in a file so that it survives the app being closed behind the file picker. */
+    // A file, so it survives the app being killed behind the picker
     private File export() { return new File(getCacheDir(), "export.txt"); }
 
     private void transfer(int code, Uri u) {

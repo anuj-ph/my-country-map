@@ -1,4 +1,3 @@
-// Runs the app's own screens in Chrome, with the Android side replaced by a small stand-in that can be told to fail.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -24,7 +23,6 @@ after(async () => { await browser?.close(); server?.close() });
 const file = (places = {}, more = {}) => JSON.stringify({ app: 'country-map', v: 4, places, towns: [], seen: [], goal: { n: 50, y: 2030, c: 'un' }, ...more });
 const big = file({ FR: { s: 'been', y: [2020], n: 'Paris' }, DE: { s: 'been' }, JP: { s: 'want', y: [YEAR + 1] } });
 
-// Opens the app with `stored` already saved. disk.fail and disk.bad make writes and reads fail.
 async function app(t, stored = '', { width = 400, height = 860 } = {}) {
   const cx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), g = await cx.newPage(), errors = []; g.setDefaultTimeout(6000);
   g.on('pageerror', e => errors.push(e.message));

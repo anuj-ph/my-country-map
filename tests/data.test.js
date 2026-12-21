@@ -1,4 +1,3 @@
-// Checks the bundled lists against each other.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
