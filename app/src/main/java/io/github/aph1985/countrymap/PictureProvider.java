@@ -12,7 +12,6 @@ import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-/** Lets the app the person shares to read one file: the last map picture. */
 public class PictureProvider extends ContentProvider {
     private static final String NAME = "my-country-map.png";
 

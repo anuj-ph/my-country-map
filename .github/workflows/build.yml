@@ -1,5 +1,4 @@
 name: Build Android app
-# A pull request makes a test build. Merging it to main makes the release.
 on:
   pull_request:
     branches: [main]
@@ -40,7 +39,7 @@ jobs:
           fi
       - name: Build the Google Play file
         id: play
-        if: github.ref == 'refs/heads/main' # the signing key is never used for a pull request
+        if: github.ref == 'refs/heads/main'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
