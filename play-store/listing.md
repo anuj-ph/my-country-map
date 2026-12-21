@@ -10,9 +10,9 @@ See everywhere you have been on one map.
 
 - Globe or flat map with 250 countries and territories
 - Mark places as visited or want to go, with years and notes
-- 1,273 UNESCO sites, plus wonders, nature spots and landmark buildings
+- 1,273 UNESCO sites, plus wonders, nature, landmarks, Antarctica and the Arctic
 - 7,341 cities to pin
-- Passport page with your totals and timeline
+- A passport booklet with a stamp for every country
 - Badges, stamps and a travel goal
 - Choose how disputed areas and the UK appear
 - Share your map as a picture
@@ -21,7 +21,7 @@ See everywhere you have been on one map.
 Works offline. No ads, no account.
 
 **Category:** Travel & Local
-**Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-5`
+**Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-6`
 
 # Form answers
 

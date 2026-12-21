@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0
+
+- Passport booklet with a redrawn stamp for every country
+- Passport home country, with its real cover for some countries
+- Antarctica and Arctic collections
+- Simpler badges with levels
+- 54 disputed areas, and the map redraws to match each choice
+- Draw the map as one country claims it
+- New Journey page
+
 ## 1.9
 
 - Sort the country list by continent or A to Z

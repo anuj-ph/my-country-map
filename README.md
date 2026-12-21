@@ -8,16 +8,17 @@ An offline Android app for tracking where you've been. No ads, no account, no in
   <img src="play-store/screenshot-1-map.png" width="24%" alt="Map">
   <img src="play-store/screenshot-2-country.png" width="24%" alt="Country page">
   <img src="play-store/screenshot-5-collections.png" width="24%" alt="Collections">
-  <img src="play-store/screenshot-4-badges.png" width="24%" alt="Badges">
+  <img src="play-store/screenshot-6-passport.png" width="24%" alt="Passport booklet">
 </p>
 
 ## Features
 
 - **Map:** globe or flat, 250 countries and territories
 - **Cities:** 7,341 to pin
-- **Collections:** 1,273 UNESCO sites, 21 wonders, 52 nature spots, 57 landmark buildings
-- **Passport:** totals, goal and timeline
-- **Badges** for milestones and collections, plus a stamp for every country
+- **Collections:** 1,273 UNESCO sites, 21 wonders, nature, landmark buildings, Antarctica and the Arctic
+- **Journey:** totals, goal and timeline
+- **Passport:** a booklet with a stamp for every country
+- **Badges** with levels
 - **Share** your map as a picture
 
 ## Settings
