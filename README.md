@@ -25,7 +25,7 @@ It works offline. There are no ads and no account, and your travel history stays
 
 ### Cities
 
-- Search 7,342 cities and pin the ones you have visited.
+- Search 7,341 cities and pin the ones you have visited.
 - Adding a city also marks its country as visited.
 
 ### Collections
@@ -72,7 +72,7 @@ A place outside your total can still be marked.
 ## Privacy and backup
 
 - The app has no permission to use the internet, so it cannot send your data anywhere.
-- **Settings > Save backup** writes everything to a file you can restore on another phone. **Save as a text file** makes a copy you can read.
+- **Settings > Save backup** writes everything to a file you can restore on another phone. A restore asks first and can be reversed. **Save as a text file** makes a copy you can read.
 - If Android's own backup is on, your phone may include the app's data in it.
 
 The full policy is in [PRIVACY.md](PRIVACY.md).
@@ -89,6 +89,7 @@ The screens are plain HTML, CSS and JavaScript bundled inside a small Java app. 
 | --- | --- |
 | `app/src/main/assets/` | Screens, map shapes, countries, cities and collections |
 | `app/src/main/java/` | Android side: saving, sharing, backup files and the back button |
+| `tests/` | Automated tests |
 | `play-store/` | Store listing, icon and screenshots |
 
 To build it, install a test version or publish it, see [SETUP.md](SETUP.md). The release history is in [CHANGELOG.md](CHANGELOG.md).

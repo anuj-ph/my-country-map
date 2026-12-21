@@ -57,6 +57,7 @@
   <div class="card sets"><h2>Your data</h2><p class="sub">Your travels stay on this phone. Save a backup before you change phones.</p>
     <button class="set" id="bOut"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span>Save backup</span></button>
     <button class="set" id="bIn"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg><span>Restore backup</span></button>
+    <button class="set" id="unr" hidden><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 0 12h-3"/></svg><span>Go back to before the restore</span></button>
     <button class="set" id="txt"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span>Save as a text file</span></button>
     <button class="set" id="copy"><svg viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg><span>Copy my list</span></button>
     <input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div>
@@ -70,13 +71,13 @@
   <button data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</button>
 </nav>
 
-<div class="full" id="add" role="dialog" aria-label="Add places" hidden><div>
+<div class="full" id="add" role="dialog" tabindex="-1" aria-label="Add places" hidden><div>
   <div class="tools"><div class="line"><input id="q" type="search" aria-label="Search" autocomplete="off"><button class="x" id="aX" aria-label="Close">×</button></div>
   <div class="seg" id="kind"><button data-k="c">Countries</button><button data-k="t">Cities</button></div>
   <div class="chips" id="filt"><button data-f="all">All</button><button data-f="been">Been</button><button data-f="want">Want to go</button><button data-f="not">Not yet</button></div></div>
   <div id="rows"></div></div></div>
 
-<div id="sheet" role="dialog" aria-labelledby="cN" hidden>
+<div id="sheet" role="dialog" tabindex="-1" aria-labelledby="cN" hidden>
   <header><span class="fl" id="cF"></span><div><h2 id="cN"></h2><p id="cS"></p></div><button class="x" id="cX" aria-label="Close">×</button></header>
   <div class="seg" id="st"><button data-s="been">Been</button><button data-s="want">Want to go</button><button data-s="">Not yet</button></div>
   <div class="fld" id="yW"><span id="yL">Years visited</span><div class="chips"><span class="chips" id="yC"></span><form id="yF"><input id="yI" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Add a year"><button class="btn alt">Add</button></form></div></div>
@@ -85,29 +86,31 @@
   <label class="fld" id="nW">Note<textarea id="nI" rows="2" maxlength="2000"></textarea></label>
 </div>
 
-<div class="full" id="col" role="dialog" aria-labelledby="ct" hidden><div>
+<div class="full" id="col" role="dialog" tabindex="-1" aria-labelledby="ct" hidden><div>
   <div class="tools"><div class="line"><div><h2 id="ct"></h2><p class="sub" id="cs"></p></div><button class="x" id="co" aria-label="Close">×</button></div>
   <input id="cq" type="search" placeholder="Search by name or country" aria-label="Search places" autocomplete="off">
   <div class="seg" id="cf"><button data-f="all">All</button><button data-f="yes">Visited</button><button data-f="near">Missed</button></div>
   <div class="chips" id="ck"><button data-k="all">All types</button><button data-k="C">Cultural</button><button data-k="N">Natural</button><button data-k="M">Mixed</button></div></div>
   <div id="cr"></div></div></div>
 
-<div class="full" id="stm" role="dialog" aria-labelledby="stT" hidden><div>
+<div class="full" id="stm" role="dialog" tabindex="-1" aria-labelledby="stT" hidden><div>
   <div class="tools"><div class="line"><div><h2 id="stT">Passport stamps</h2><p class="sub" id="sc"></p></div><button class="x" id="sx" aria-label="Close">×</button></div>
   <input id="sq" type="search" placeholder="Find a country’s stamp" aria-label="Find a country’s stamp" autocomplete="off">
   <div class="chips" id="so"><button data-o="az">A to Z</button><button data-o="year">By year</button><button data-o="cont">By continent</button></div></div>
   <div id="sg"></div><p class="sub mid">These are original designs, not official stamps.</p></div></div>
 
-<div class="full" id="opt" role="dialog" aria-labelledby="oT" hidden><div>
+<div class="full" id="opt" role="dialog" tabindex="-1" aria-labelledby="oT" hidden><div>
   <div class="tools"><div class="line"><h2 id="oT"></h2><button class="x" id="oX" aria-label="Back">×</button></div><p class="sub" id="oS"></p></div><div id="oB"></div></div></div>
 
-<div class="full over" id="shr" role="dialog" aria-labelledby="pT" hidden><div>
+<div class="full over" id="shr" role="dialog" tabindex="-1" aria-labelledby="pT" hidden><div>
   <div class="line"><h2 id="pT">Share my map</h2><button class="x" id="pX" aria-label="Close">×</button></div>
   <img id="pimg" alt="Your map card">
   <div class="opt"><span>Colour</span><div id="sw" role="group" aria-label="Card colour"><button data-w="light" aria-label="Light"></button><button data-w="dark" aria-label="Dark"></button><button data-w="coral" aria-label="Coral"></button></div></div>
   <label class="opt"><span>Show my cities</span><input type="checkbox" id="pC" role="switch"></label>
   <label class="opt"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
   <div class="send"><button class="rnd" id="pD" aria-label="Save picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="pS"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share</button></div></div></div>
+<div class="veil" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="kT" aria-describedby="kB" tabindex="-1" hidden><div class="card"><h2 id="kT"></h2><div id="kB"></div><div class="acts"><button class="btn alt" id="kN">Cancel</button><button class="btn" id="kY"></button></div></div></div>
+<div id="warn" role="alert" hidden><p id="wT"></p><div class="acts"><button id="wA">Try again</button><button id="wR">Restore backup</button><button id="wD">Save the damaged file</button><button id="wN">Start empty</button></div></div>
 <div id="toast" role="status" hidden><span id="tT"></span><button id="tU">Undo</button></div>
 
 <script src="lib/d3-array.min.js"></script>

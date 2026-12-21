@@ -28,6 +28,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,12 +43,10 @@ public class MainActivity extends Activity {
     private WebView web;
     private int top, bottom;
     private boolean loaded;
-    private String pendingBackup;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        if (state != null) pendingBackup = state.getString("backup");
         final FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bg));
         web = new WebView(this);
@@ -101,7 +100,7 @@ public class MainActivity extends Activity {
                 + "document.documentElement.style.setProperty('--b','" + Math.round(bottom / d) + "px')");
     }
 
-    private void js(String code) { web.evaluateJavascript(code, null); }
+    private void js(String code) { if (!isDestroyed()) web.evaluateJavascript(code, null); }
 
     /** Closes whatever is open in the page, or leaves the app when nothing is. */
     private void goBack() {
@@ -111,12 +110,6 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() { goBack(); } // Android 12L and earlier
-
-    @Override
-    protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        out.putString("backup", pendingBackup);
-    }
 
     @Override
     protected void onDestroy() {
@@ -157,23 +150,49 @@ public class MainActivity extends Activity {
 
     /** Calls the page can make. They arrive on a background thread. */
     private class Bridge {
-        private final AtomicFile file = new AtomicFile(new File(getFilesDir(), "countries.json"));
+        private final AtomicFile file = open("countries.json"), copy = open("before-restore.json");
 
-        @JavascriptInterface
-        public String load() throws IOException {
-            return file.getBaseFile().exists() ? new String(file.readFully(), StandardCharsets.UTF_8) : "";
+        private AtomicFile open(String name) { return new AtomicFile(new File(getFilesDir(), name)); }
+
+        /** AtomicFile also recovers a write that was cut short, so always ask it, even when the main file is missing. */
+        private String read(AtomicFile f) throws IOException {
+            try { return new String(f.readFully(), StandardCharsets.UTF_8); }
+            catch (FileNotFoundException e) {
+                if (f.getBaseFile().exists()) throw e; // there, but it cannot be opened
+                return "";
+            }
+        }
+
+        private void put(AtomicFile f, String json) throws IOException {
+            byte[] b = json.getBytes(StandardCharsets.UTF_8);
+            FileOutputStream out = f.startWrite();
+            try {
+                out.write(b);
+                f.finishWrite(out);
+            } catch (IOException e) {
+                f.failWrite(out);
+                throw e;
+            }
+            if (f.getBaseFile().length() != b.length) throw new IOException("incomplete"); // finishWrite only logs its failures
         }
 
         @JavascriptInterface
-        public void store(String json) throws IOException {
-            FileOutputStream out = file.startWrite();
-            try {
-                out.write(json.getBytes(StandardCharsets.UTF_8));
-                file.finishWrite(out);
-            } catch (IOException e) {
-                file.failWrite(out);
-                throw e;
-            }
+        public String load() throws IOException { return read(file); }
+
+        @JavascriptInterface
+        public void store(String json) throws IOException { put(file, json); }
+
+        @JavascriptInterface
+        public String loadCopy() throws IOException { return read(copy); }
+
+        @JavascriptInterface
+        public void storeCopy(String json) throws IOException { put(copy, json); }
+
+        /** Moves a file that cannot be read out of the way without deleting it. */
+        @JavascriptInterface
+        public void setAside() throws IOException {
+            File f = file.getBaseFile();
+            if (f.exists() && !f.renameTo(new File(getFilesDir(), "damaged-" + System.currentTimeMillis() + ".json"))) throw new IOException();
         }
 
         /** Keeps the picture in the cache, where sharing and saving both read it. */
@@ -210,7 +229,8 @@ public class MainActivity extends Activity {
         public void exportText(String text) { write(text, "text/plain", "my-travels.txt"); }
 
         private void write(String text, String type, String name) {
-            pendingBackup = text;
+            try (OutputStream out = new FileOutputStream(export())) { out.write(text.getBytes(StandardCharsets.UTF_8)); }
+            catch (IOException e) { note("The file could not be saved."); return; }
             pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(type).putExtra(Intent.EXTRA_TITLE, name), SAVE);
         }
 
@@ -232,36 +252,41 @@ public class MainActivity extends Activity {
         super.onActivityResult(code, result, data);
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri u = data.getData();
+        new Thread(() -> transfer(code, u)).start(); // a cloud folder can be slow
+    }
+
+    /** Text waiting to be saved. It lives in a file so that it survives the app being closed behind the file picker. */
+    private File export() { return new File(getCacheDir(), "export.txt"); }
+
+    private void transfer(int code, Uri u) {
         try {
-            if (code == SAVE && pendingBackup != null) {
-                try (OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
-                    if (out == null) throw new IOException();
-                    out.write(pendingBackup.getBytes(StandardCharsets.UTF_8));
-                }
-                pendingBackup = null;
-                note("File saved");
-            } else if (code == PICTURE) {
-                try (InputStream in = new FileInputStream(PictureProvider.file(this));
-                     OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
-                    if (out == null) throw new IOException();
-                    byte[] b = new byte[8192];
-                    for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
-                }
-                note("Picture saved");
-            } else if (code == OPEN) {
-                ByteArrayOutputStream all = new ByteArrayOutputStream();
+            if (code == OPEN) {
                 try (InputStream in = getContentResolver().openInputStream(u)) {
-                    if (in == null) throw new IOException();
-                    byte[] b = new byte[8192];
-                    for (int n; (n = in.read(b)) > 0; ) {
-                        all.write(b, 0, n);
-                        if (all.size() > MAX_BACKUP) throw new IOException();
-                    }
+                    String text = new String(read(in, MAX_BACKUP), StandardCharsets.UTF_8);
+                    runOnUiThread(() -> js("window.onBackup(" + JSONObject.quote(text) + ")"));
                 }
-                js("window.onBackup(" + JSONObject.quote(new String(all.toByteArray(), StandardCharsets.UTF_8)) + ")");
+                return;
             }
+            File from = code == PICTURE ? PictureProvider.file(this) : export();
+            try (InputStream in = new FileInputStream(from); OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
+                if (out == null) throw new IOException();
+                out.write(read(in, Integer.MAX_VALUE));
+            }
+            if (code == SAVE) from.delete();
+            note(code == PICTURE ? "Picture saved" : "File saved");
         } catch (IOException | SecurityException e) {
             note(code == SAVE ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : "That file could not be opened.");
         }
+    }
+
+    private static byte[] read(InputStream in, int limit) throws IOException {
+        if (in == null) throw new IOException();
+        ByteArrayOutputStream all = new ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        for (int n; (n = in.read(b)) > 0; ) {
+            all.write(b, 0, n);
+            if (all.size() > limit) throw new IOException("too large");
+        }
+        return all.toByteArray();
     }
 }

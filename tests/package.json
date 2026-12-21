@@ -1,0 +1,7 @@
+{
+  "name": "my-country-map-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "playwright-core": "1.66.1" }
+}
