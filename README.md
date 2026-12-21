@@ -57,21 +57,21 @@ Earn badges for country milestones, continents, cities, World Heritage sites and
 
 Make a picture of your map in light, dark or coral. Choose whether to show your cities and the places you want to go, then save it or share it.
 
-## What counts as a country
+## Countries and borders
 
-You decide, in **Settings**:
+You decide what counts and how it looks, in **Settings**:
 
-- 193 UN members
-- UN members and Vatican City (194)
-- UN members, Vatican City and Palestine (195)
-- Every country and territory (250)
+- **Country count:** 193 UN members, add Vatican City (194), add Palestine too (195), every country and territory (250), or your own list.
+- **Countries on two continents:** choose where Türkiye, Russia, Egypt and others count.
+- **United Kingdom:** one country, or England, Scotland, Wales and Northern Ireland.
+- **Disputed territories:** choose how areas such as Kashmir, Crimea, Taiwan and Kosovo appear. The app does not take sides.
 
-A place outside your chosen list can still be marked. It just doesn't add to your total.
+A place outside your total can still be marked.
 
 ## Privacy and backup
 
 - The app has no permission to use the internet, so it cannot send your data anywhere.
-- **Settings > Save backup** writes everything to a file you can restore on another phone.
+- **Settings > Save backup** writes everything to a file you can restore on another phone. **Save as a text file** makes a copy you can read.
 - If Android's own backup is on, your phone may include the app's data in it.
 
 The full policy is in [PRIVACY.md](PRIVACY.md).
@@ -90,11 +90,11 @@ The screens are plain HTML, CSS and JavaScript bundled inside a small Java app. 
 | `app/src/main/java/` | Android side: saving, sharing, backup files and the back button |
 | `play-store/` | Store listing, icon and screenshots |
 
-To build it, install a test version or publish it, see [SETUP.md](SETUP.md).
+To build it, install a test version or publish it, see [SETUP.md](SETUP.md). The release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Data sources
 
-- **Map shapes and cities:** [Natural Earth](https://www.naturalearthdata.com), public domain. Borders follow who controls the ground today, so disputed areas may not match other maps.
+- **Map shapes and cities:** [Natural Earth](https://www.naturalearthdata.com), public domain. Disputed areas follow your choice in Settings.
 - **Countries:** [mledoze/countries](https://github.com/mledoze/countries), Open Database License.
 - **Collections:** [Wikidata](https://www.wikidata.org), CC0. World Heritage sites match UNESCO's totals from July 2026. Pins for sites spread over several places are approximate.
 

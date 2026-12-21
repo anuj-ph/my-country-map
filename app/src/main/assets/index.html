@@ -48,10 +48,19 @@
 <main id="settings" class="page" hidden>
   <div class="card"><h2>Your goal</h2><div class="form">
     <label>Countries<input id="gN" type="number" inputmode="numeric" min="1" max="250"></label>
-    <label>By end of<input id="gY" type="number" inputmode="numeric" min="2000" max="2100"></label>
-    <label>What counts<select id="gC"><option value="un">193 UN members</option><option value="unva">UN members and Vatican City (194)</option><option value="obs">UN members, Vatican City and Palestine (195)</option><option value="all">Every country and territory (250)</option></select></label></div></div>
-  <div class="card"><h2>Backup</h2><p class="sub">Your travels stay on this phone. Save a backup file before you change phones.</p><div class="acts"><button class="btn" id="bOut">Save backup</button><button class="btn alt" id="bIn">Restore backup</button><button class="btn alt" id="copy">Copy my list</button><input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div></div>
-  <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth, which draws borders by who controls the ground today, so disputed areas may not match the maps you know. Country list from mledoze/countries (ODbL). Heritage sites, nature spots and landmarks from Wikidata, matched to the UNESCO list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p></div>
+    <label>By end of<input id="gY" type="number" inputmode="numeric" min="2000" max="2100"></label></div></div>
+  <div class="card sets"><h2>Countries and borders</h2>
+    <button class="set" data-opt="count"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Country count</span><em id="vC"></em></button>
+    <button class="set" data-opt="cont"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Countries on two continents</span></button>
+    <button class="set" data-opt="uk"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg><span>United Kingdom</span><em id="vU"></em></button>
+    <button class="set" data-opt="dis"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9.500 10a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01"/></svg><span>Disputed territories</span></button></div>
+  <div class="card sets"><h2>Your data</h2><p class="sub">Your travels stay on this phone. Save a backup before you change phones.</p>
+    <button class="set" id="bOut"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span>Save backup</span></button>
+    <button class="set" id="bIn"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg><span>Restore backup</span></button>
+    <button class="set" id="txt"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span>Save as a text file</span></button>
+    <button class="set" id="copy"><svg viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg><span>Copy my list</span></button>
+    <input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div>
+  <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. You can change how disputed areas appear under Disputed territories. Country list from mledoze/countries (ODbL). Heritage sites, nature spots and landmarks from Wikidata, matched to the UNESCO list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p></div>
 </main>
 
 <nav id="nav" aria-label="Main">
@@ -82,6 +91,9 @@
   <div class="seg" id="cf"><button data-f="all">All</button><button data-f="yes">Visited</button><button data-f="near">Missed</button></div>
   <div class="chips" id="ck"><button data-k="all">All types</button><button data-k="C">Cultural</button><button data-k="N">Natural</button><button data-k="M">Mixed</button></div></div>
   <div id="cr"></div></div></div>
+
+<div class="full" id="opt" role="dialog" aria-labelledby="oT" hidden><div>
+  <div class="tools"><div class="line"><h2 id="oT"></h2><button class="x" id="oX" aria-label="Back">×</button></div><p class="sub" id="oS"></p></div><div id="oB"></div></div></div>
 
 <div class="full over" id="shr" role="dialog" aria-labelledby="pT" hidden><div>
   <div class="line"><h2 id="pT">Share my map</h2><button class="x" id="pX" aria-label="Close">×</button></div>

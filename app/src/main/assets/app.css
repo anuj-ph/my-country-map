@@ -82,7 +82,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .my{width:100%;text-align:left;display:block}.my .ch{align-items:center}.my .ch::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:2.500px 2.500px 0 0;transform:rotate(45deg);margin-right:6px}
 #mine .card:first-child{margin-top:0}
 .my p{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;min-height:46px;font-size:18px;font-weight:600}.my small{color:var(--soft);font-size:15px;font-weight:400;margin-left:8px}.my .more{color:var(--soft);font-size:16px;font-weight:400;display:block;padding-top:8px;min-height:0}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.form label{display:grid;gap:4px;font-size:15px;font-weight:600}.form label:last-child{grid-column:1/-1}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.form label{display:grid;gap:4px;font-size:15px;font-weight:600}
+.set{display:grid;grid-template-columns:36px minmax(0,1fr) auto 16px;align-items:center;width:100%;text-align:left;min-height:58px;font-weight:600;font-size:17px;border-top:1px solid var(--rule);gap:4px}.sets h2+.set{margin-top:10px}.set svg{width:24px;color:var(--act)}.set em{font-style:normal;font-weight:400;font-size:15px;color:var(--soft);text-align:right;grid-column:3}.set::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:2.500px 2.500px 0 0;transform:rotate(45deg);grid-column:4}.sets .sub{margin-bottom:10px}
+.pick{padding:14px 0;border-top:1px solid var(--rule)}.pick:first-child{border:0;padding-top:0}.pick h3{font-size:17px;margin-bottom:8px}
+#oB .card:first-child{margin-top:0}#oB>.btn{width:100%;margin-top:12px}.uk .card{text-align:center;justify-items:center;margin-top:0;border:3px solid transparent;gap:6px}.uk [aria-pressed=true]{border-color:var(--been)}.uk svg{width:100%;max-width:130px}.uk strong{font-size:18px}.uk .card span{font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 
 #nav{position:fixed;left:16px;right:16px;bottom:calc(12px + var(--b,0px));display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:34px;padding:6px;box-shadow:var(--shade);z-index:3}
