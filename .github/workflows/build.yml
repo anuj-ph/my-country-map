@@ -4,20 +4,25 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - name: Install Android 16 SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
       - name: Build the test app
         run: bash ./gradlew --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: test-app-apk, path: app/build/outputs/apk/debug/*.apk, if-no-files-found: error }
+      - name: Post the test app as a direct download
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk my-country-map-test.apk
+          gh release create "test-$GITHUB_RUN_NUMBER" my-country-map-test.apk --target "$GITHUB_SHA" --prerelease --title "Test build $GITHUB_RUN_NUMBER" --notes "Test build. Tap my-country-map-test.apk to download it."
       - name: Build the Google Play file
         id: play
         env:
@@ -29,6 +34,6 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
           bash ./gradlew --no-daemon bundleRelease
           echo "made=1" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: steps.play.outputs.made == '1'
         with: { name: google-play-aab, path: app/build/outputs/bundle/release/*.aab, if-no-files-found: error }

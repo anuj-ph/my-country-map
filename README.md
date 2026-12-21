@@ -11,11 +11,11 @@ An Android app for tracking the countries you have visited. It works offline, as
 
 1. Create an empty GitHub repository and push this folder to its `main` branch.
 2. Open the repository's **Actions** tab and wait for **Build Android app** to finish.
-3. Download `test-app-apk`, unzip it and open the `.apk` on your phone.
+3. Open **Releases** on your phone, tap `my-country-map-test.apk` in the newest test build, and open it.
 
 Or open this folder in Android Studio and press Run.
 
-The test app has its own ID, so it can sit beside the Play version. It is signed with a throwaway key, so a later test build may ask you to uninstall the old one first. Save a backup from Stats before you do.
+The test app has its own ID, so it can sit beside the Play version. It is signed with the shared test key in `app/debug.keystore`, which is not secret, so each new test build installs over the last one.
 
 ## 2. Make your signing key (once)
 

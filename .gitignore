@@ -4,5 +4,6 @@ local.properties
 .idea/
 *.jks
 *.keystore
+!app/debug.keystore
 *.b64
 *backup*.json

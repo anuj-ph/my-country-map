@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">My Country Map</string>
-    <color name="deep">#0a5f68</color>
+    <color name="bg">#eef3f2</color>
     <color name="icon_sea">#0e7c86</color>
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/deep</item>
+        <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">#66000000</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>

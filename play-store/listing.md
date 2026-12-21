@@ -13,6 +13,8 @@ Tap a country on the globe or the flat map to mark it as visited or as somewhere
 - Spin the globe or switch to a flat world map
 - 250 countries and territories, with a choice of what counts towards your total
 - States and provinces for Australia, Brazil, Canada, China, India, Indonesia, Russia, South Africa and the United States
+- More than 7,000 cities to pin
+- Badges for milestones, continents and more
 - Set a goal, such as 50 countries by 2030, and see how far your planned trips take you
 - Progress by continent, by year and by letter of the alphabet
 - Share a picture of your map
