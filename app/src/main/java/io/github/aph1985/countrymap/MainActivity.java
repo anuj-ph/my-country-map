@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         if (state != null) pendingBackup = state.getString("backup");
         final FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(getColor(R.color.deep));
+        root.setBackgroundColor(getColor(R.color.bg));
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -146,6 +146,7 @@ public class MainActivity extends Activity {
 
         private String type(String p) {
             if (p.endsWith(".html")) return "text/html";
+            if (p.endsWith(".css")) return "text/css";
             if (p.endsWith(".js")) return "text/javascript";
             if (p.endsWith(".json")) return "application/json";
             if (p.endsWith(".woff2")) return "font/woff2";
