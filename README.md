@@ -31,6 +31,7 @@ An offline Android app for tracking where you've been. No ads, no account, no in
 
 Needs Android 9 or later. Plain HTML, CSS and JavaScript in a small Java app.
 
+- [upload_instructions.md](upload_instructions.md): load your travels from a file
 - [SETUP.md](SETUP.md): build, test and publish
 - [CHANGELOG.md](CHANGELOG.md): releases
 - [PRIVACY.md](PRIVACY.md): privacy policy
