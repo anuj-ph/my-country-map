@@ -61,7 +61,7 @@ Make a picture of your map in light, dark or coral. Choose whether to show your 
 
 You decide what counts and how it looks, in **Settings**:
 
-- **Country count:** 193 UN members, add Vatican City (194), add Palestine too (195), every country and territory (250), or your own list.
+- **Country count:** 195 UN countries (members and observer states) or all 250 countries and territories.
 - **Countries on two continents:** choose where Türkiye, Russia, Egypt and others count.
 - **United Kingdom:** one country, or England, Scotland, Wales and Northern Ireland.
 - **Disputed territories:** choose how areas such as Kashmir, Crimea, Taiwan and Kosovo appear. The app does not take sides.

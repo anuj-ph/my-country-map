@@ -7,7 +7,7 @@ Newest first. From 1.5 on, each release has its own pull request and an entry un
 - Choose how 13 disputed areas, Hong Kong and Macau appear on the map and in your totals.
 - Show the United Kingdom as one country or as England, Scotland, Wales and Northern Ireland.
 - Choose which continent countries such as Türkiye, Russia and Egypt count towards.
-- Count your own list of countries.
+- Country count is now a simple choice: 195 UN countries or all territories.
 - Save your travels as a text file.
 - Crimea now appears as part of Ukraine, and Western Sahara as one area, unless you choose otherwise.
 

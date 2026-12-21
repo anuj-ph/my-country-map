@@ -19,9 +19,10 @@ let mode = 'flat';
 try { mode = localStorage.getItem('mode') || mode } catch {}
 
 const st = id => rec(id)?.s || '';
-const RULES = {un: c => c.un, unva: c => c.un || c.id === 'VA', obs: c => c.un || c.id === 'VA' || c.id === 'PS'};
-// The places that make up the total. In the UN counts the United Kingdom is one country even when its nations are shown apart.
-const countSet = () => goal.c === 'all' ? C : goal.c === 'custom' ? C.filter(c => (goal.pick || []).includes(c.id)) : ALL.filter(c => RULES[goal.c](c) && (c.id === 'GB' || !owner(c.id)));
+// The places that make up the total: the 195 UN members and observer states, or everything on the map.
+// In the UN count the United Kingdom is one country even when its nations are shown apart.
+const isUN = c => c.un || c.id === 'VA' || c.id === 'PS';
+const countSet = () => goal.c === 'all' ? C : ALL.filter(c => isUN(c) && (c.id === 'GB' || !owner(c.id)));
 const counts = c => PARTS.includes(c.id) || countSet().includes(c);
 
 // ---------- borders: the person chooses how disputed areas and the UK appear ----------
@@ -87,7 +88,7 @@ function unpack(text) {
   }
   const g = d.goal || {}, n = Math.round(+g.n), y = Math.round(+g.y);
   return {places: p, towns: Array.isArray(d.towns) ? [...new Set(d.towns)].filter(t => cityBy[t]) : [], seen: Array.isArray(d.seen) ? [...new Set(d.seen)].filter(p => spotBy[p]) : [],
-    goal: {n: n >= 1 && n <= 250 ? n : goal.n, y: y >= 2000 && y <= 2100 ? y : goal.y, c: ['un', 'unva', 'obs', 'all', 'custom'].includes(g.c) ? g.c : goal.c, pick: Array.isArray(g.pick) ? [...new Set(g.pick)].filter(c => byId[c]) : []}, opts: readOpts(d.opts)};
+    goal: {n: n >= 1 && n <= 250 ? n : goal.n, y: y >= 2000 && y <= 2100 ? y : goal.y, c: g.c === 'all' ? 'all' : 'un'}, opts: readOpts(d.opts)};
 }
 function load() {
   try { const t = native ? native.load() : localStorage.getItem(LS); if (t) ({places, towns, seen, goal, opts} = unpack(t)) } catch { toast('Your saved places could not be read. Restore a backup from Settings.') }
@@ -447,7 +448,7 @@ $('bb').onclick = e => { const l = e.target.dataset.l; if (l) openAdd('c', '', l
 
 // ---------- you ----------
 const firstYear = c => Math.min(...(rec(c.id)?.y?.length ? rec(c.id).y : [Infinity]));
-const RULE = {un: 'UN member countries', unva: 'UN members and Vatican City', obs: 'UN members and observer states', all: 'countries and territories', custom: 'places on your own list'};
+const RULE = {un: 'UN countries', all: 'countries and territories'};
 const flags = cs => `<div class="flags">${cs.map(c => `<button data-id="${c.id}" aria-label="${esc(c.name)}">${flag(c.id)}</button>`).join('')}</div>`;
 const drawPass = () => {
   const k = $('pc'), w = k.clientWidth, h = k.clientHeight; if (!w || !feats.length) return;
@@ -503,10 +504,10 @@ $('you').onclick = e => { const b = e.target.closest('[data-id]'); if (b) open(b
 
 // ---------- settings ----------
 const FIELDS = [['n', 'gN'], ['y', 'gY']];
-const COUNT = [['un', 'UN members', 'The countries in the United Nations'], ['unva', 'UN members and Vatican City', 'Adds one observer state'], ['obs', 'UN members and observers', 'Adds Vatican City and Palestine'], ['all', 'Countries and territories', 'Everything on the map, islands included'], ['custom', 'My own list', 'Pick exactly what counts']];
+const COUNT = [['un', 'UN countries', 'The 193 members, Vatican City and Palestine'], ['all', 'All territories', 'Every country, territory and island on the map']];
 function drawGoal() {
   FIELDS.forEach(([k, id]) => { if (document.activeElement !== $(id)) $(id).value = goal[k] });
-  $('vC').textContent = goal.c === 'custom' ? 'My own list' : pl(countSet().length, 'country', 'countries'); $('vU').textContent = opts.uk === 4 ? 'As 4 countries' : 'As 1 country';
+  $('vC').textContent = COUNT.find(c => c[0] === goal.c)[1]; $('vU').textContent = opts.uk === 4 ? 'As 4 countries' : 'As 1 country';
   drawOpt();
 }
 FIELDS.forEach(([k, id]) => $(id).onchange = () => {
@@ -521,14 +522,14 @@ const pill = (attr, on, fl, name) => `<button ${attr} aria-pressed="${on}">${fl 
 function drawOpt() {
   if ($('opt').hidden) return;
   const set = countSet(), n = set.filter(c => st(c.id) === 'been').length;
-  const names = {count: ['Country count', 'Choose what adds to your total.'], list: [goal.c === 'custom' ? 'My own list' : `The ${set.length} that count`, goal.c === 'custom' ? 'Tick everything that should count.' : 'Everything in your current total.'], cont: ['Countries on two continents', 'Choose which continent each one counts towards.'], uk: ['United Kingdom', 'Choose how it appears on the map and in your lists.'], dis: ['Disputed territories', 'Choose how each area appears on your map and in your totals. The app doesn’t take sides: you decide what you see.']};
+  const names = {count: ['Country count', 'Choose what adds to your total.'], list: [`The ${set.length} that count`, 'Everything in your current total.'], cont: ['Countries on two continents', 'Choose which continent each one counts towards.'], uk: ['United Kingdom', 'Choose how it appears on the map and in your lists.'], dis: ['Disputed territories', 'Choose how each area appears on your map and in your totals. The app doesn’t take sides: you decide what you see.']};
   $('oT').textContent = names[page][0]; $('oS').textContent = names[page][1];
   const areas = list => list.map(([id, t, cs]) => `<div class="pick"><h3>${t}</h3><div class="chips" role="group" aria-label="${t}">${cs.map(v => pill(`data-d="${id}" data-v="${v}"`, chosen(id) === v, v && flag(v), v ? byId[v].name : 'As controlled today')).join('')}</div></div>`).join('');
   $('oB').innerHTML = page === 'count' ? `<div class="card"><div class="tot"><p><b>${n}</b><i>/ ${set.length}</i><span>counted</span></p><p><b>${set.length ? Math.round(n / set.length * 100) : 0}</b><i>%</i><span>of the total</span></p></div></div>
-    <div class="card">${COUNT.map(([k, t, d]) => `<button class="tk ${goal.c === k ? 'been' : ''}" data-c="${k}" aria-pressed="${goal.c === k}"><span></span><span>${t}<small>${d}</small></span><span class="tick"><i></i></span></button>`).join('')}</div><button class="btn alt" data-go="list">${goal.c === 'custom' ? 'Choose what counts' : `See the ${set.length}`}</button>`
-  : page === 'list' ? CONTS.map(k => { const cs = (goal.c === 'custom' ? C : set).filter(c => c.cont === k); return cs.length ? `<div class="card"><div class="ch"><h2>${k}</h2><span>${set.filter(c => c.cont === k).length}</span></div>${cs.map(c => goal.c === 'custom' ? `<button class="tk ${set.includes(c) ? 'been' : ''}" data-l="${c.id}" aria-pressed="${set.includes(c)}"><span class="fl">${flag(c.id)}</span><span>${esc(c.name)}</span><span class="tick"><i></i></span></button>` : `<div class="item"><span class="fl">${flag(c.id)}</span><span>${esc(c.name)}</span><span>${st(c.id) === 'been' ? 'Been' : ''}</span></div>`).join('')}</div>` : '' }).join('')
+    <div class="card">${COUNT.map(([k, t, d]) => `<button class="tk ${goal.c === k ? 'been' : ''}" data-c="${k}" aria-pressed="${goal.c === k}"><span></span><span>${t}<small>${d}</small></span><span class="tick"><i></i></span></button>`).join('')}</div><button class="btn alt" data-go="list">See the ${set.length} ${goal.c === 'all' ? 'territories' : 'countries'}</button>`
+  : page === 'list' ? CONTS.map(k => { const cs = set.filter(c => c.cont === k); return cs.length ? `<div class="card"><div class="ch"><h2>${k}</h2><span>${set.filter(c => c.cont === k).length}</span></div>${cs.map(c => `<div class="item"><span class="fl">${flag(c.id)}</span><span>${esc(c.name)}</span><span>${st(c.id) === 'been' ? 'Been' : ''}</span></div>`).join('')}</div>` : '' }).join('')
   : page === 'cont' ? `<div class="card">${Object.keys(TWO).sort((a, b) => byId[a].name.localeCompare(byId[b].name)).map(id => `<div class="pick"><h3>${flag(id)} ${esc(byId[id].name)}</h3><div class="chips">${TWO[id].map(k => pill(`data-w="${id}" data-v="${k}"`, byId[id].cont === k, '', k)).join('')}</div></div>`).join('')}</div>`
-  : page === 'uk' ? `<div class="two uk">${[[1, 'As 1 country', 'Shown as the United Kingdom'], [4, 'As 4 countries', 'England, Scotland, Wales and Northern Ireland shown apart']].map(([v, t, d]) => `<button class="card" data-uk="${v}" aria-pressed="${opts.uk === v}">${ukMap(v)}<strong>${t}</strong><span>${d}</span></button>`).join('')}</div><p class="sub">The United Nations counts one United Kingdom, so a UN-based total still adds one. The other totals can count all four.</p>`
+  : page === 'uk' ? `<div class="two uk">${[[1, 'As 1 country', 'Shown as the United Kingdom'], [4, 'As 4 countries', 'England, Scotland, Wales and Northern Ireland shown apart']].map(([v, t, d]) => `<button class="card" data-uk="${v}" aria-pressed="${opts.uk === v}">${ukMap(v)}<strong>${t}</strong><span>${d}</span></button>`).join('')}</div><p class="sub">The United Nations counts one United Kingdom, so your UN total still adds one. The total for all territories counts all four.</p>`
   : `<div class="card">${areas(DISPUTES)}</div><div class="card"><h2>Special regions</h2><p class="sub">Not disputed, but many travellers list them separately.</p>${areas(SPECIAL)}</div>`;
 }
 function ukMap(v) {
@@ -539,8 +540,7 @@ function ukMap(v) {
 $('oB').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, y = $('opt').scrollTop;
   if (d.go) { page = d.go; drawOpt(); $('opt').scrollTop = 0; return }
-  if (d.c) goal = {...goal, c: d.c, pick: d.c === 'custom' && !goal.pick?.length ? countSet().map(c => c.id).filter(id => id !== 'GB' || opts.uk === 1) : goal.pick};
-  else if (d.l) goal = {...goal, pick: goal.pick.includes(d.l) ? goal.pick.filter(v => v !== d.l) : [...goal.pick, d.l]};
+  if (d.c) goal = {...goal, c: d.c};
   else if (d.w) opts = {...opts, cont: {...opts.cont, [d.w]: d.v}};
   else if (d.d) opts = {...opts, d: {...opts.d, [d.d]: d.v}};
   else if (d.uk) { const was = st('GB') === 'been' && !PARTS.some(id => places[id]); opts = {...opts, uk: +d.uk}; if (opts.uk === 4 && was) toast('Now mark the nations you have visited.') }
