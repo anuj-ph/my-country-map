@@ -13,6 +13,16 @@ Every release is one pull request, so the closed pull requests are the release h
 
 A merge that keeps the same version, such as a change to these documents, makes no release.
 
+## Tests
+
+The tests open the app's screens in Chrome and check saving, restoring, undo, totals, layout and the bundled lists. They run on every pull request, and a failure stops the release. To run them yourself you need Node and Chrome:
+
+    cd tests
+    npm install
+    npm test
+
+They use a stand-in for the Android side, so try saving, restoring and sharing on a phone before a release.
+
 ## 1. Build a test app
 
 1. Create an empty GitHub repository and push this folder to its `main` branch.

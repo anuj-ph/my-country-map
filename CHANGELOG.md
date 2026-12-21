@@ -2,6 +2,31 @@
 
 Newest first. From 1.5 on, each release has its own pull request and an entry under Releases with the app to download.
 
+## 1.8 (21 December 2026)
+
+Your data
+
+- If your saved travels cannot be opened, editing pauses so nothing is overwritten. You can try again, restore a backup or set the file aside.
+- A failed save now says so, and stays on screen until it works.
+- Restoring a backup shows what you have and what the file has, then asks. You can go back to before a restore at any time from Settings.
+- Undo takes back only its own change.
+- Clearing a country, or moving it to Want to go, warns you when cities, places, years or notes would go too.
+
+Totals
+
+- Planned trips no longer add to past years, and plans whose year has passed no longer count towards your goal.
+- A planned year in the future is no longer kept as a visit.
+- A goal cannot be higher than what counts.
+- A UK visit made before showing four nations can be moved to the nations you pick.
+
+Layout
+
+- Phones held sideways show the map beside the list.
+- Cities with the same name show their state or region, and long city lists have Show more.
+- Better focus for screen readers and keyboards.
+
+Automated tests now run on every pull request.
+
 ## 1.7 (21 December 2026)
 
 - Passport stamps: an original stamp for every country, with the years you visited.

@@ -7,3 +7,4 @@ local.properties
 !app/debug.keystore
 *.b64
 *backup*.json
+node_modules/

@@ -15,8 +15,11 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
+      - name: Test the app's screens and data
+        working-directory: tests
+        run: npm install --no-audit --no-fund && npm test
       - name: Install Android 16 SDK
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
+        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - name: Build the test app
         run: bash ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v6
@@ -31,12 +34,13 @@ jobs:
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             VERSION="v$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
             if gh release view "$VERSION" > /dev/null 2>&1; then echo "::notice::$VERSION is already released. Raise versionName to make a new release."; exit 0; fi
-            gh release create "$VERSION" my-country-map-test.apk --target "$COMMIT" --latest --title "$VERSION" --generate-notes
+            gh release create "$VERSION" my-country-map-test.apk --target "$COMMIT" --latest --title "$VERSION (test app)" --generate-notes
           else
             gh release create "test-$GITHUB_RUN_NUMBER" my-country-map-test.apk --target "$COMMIT" --prerelease --title "Test build $GITHUB_RUN_NUMBER${PR:+ for pull request #$PR}" --notes "Test build${PR:+ for #$PR}. Tap my-country-map-test.apk to download it."
           fi
       - name: Build the Google Play file
         id: play
+        if: github.ref == 'refs/heads/main' # the signing key is never used for a pull request
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
