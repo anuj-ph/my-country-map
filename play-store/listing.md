@@ -15,6 +15,7 @@ Tap a country on the globe or the flat map to mark it as visited or as somewhere
 - Collections to complete: all 1,273 UNESCO World Heritage sites, the modern, natural and ancient wonders, nature spots and landmark buildings
 - More than 7,000 cities to pin
 - A passport page with your totals, goal, continents, cities and heritage sites
+- A passport stamp for every country
 - Badges for milestones, continents and more
 - Choose how disputed areas and the United Kingdom appear
 - Set a goal, such as 50 countries by 2030, and see how far your planned trips take you
