@@ -12,8 +12,7 @@ Tap a country on the globe or the flat map to mark it as visited or as somewhere
 
 - Spin the globe or switch to a flat world map
 - 250 countries and territories, with a choice of what counts towards your total
-- Collections to complete: all 1,273 UNESCO World Heritage sites, the modern, natural and ancient wonders, and every Grand Prix circuit
-- Make your own lists
+- Collections to complete: all 1,273 UNESCO World Heritage sites, the modern, natural and ancient wonders, nature spots and landmark buildings
 - More than 7,000 cities to pin
 - A passport page with your totals, goal, continents, cities and heritage sites
 - Badges for milestones, continents and more

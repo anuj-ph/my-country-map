@@ -112,8 +112,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 body:has(#sheet:not([hidden]),.over:not([hidden])) #toast{bottom:auto;top:calc(var(--t,0px) + 10px)}
 .tk{display:grid;grid-template-columns:40px minmax(0,1fr) 46px;align-items:center;width:100%;text-align:left;padding:8px 0;min-height:58px;font-weight:600;font-size:17px;border-top:1px solid var(--rule)}.tk small,.next small{display:block;color:var(--soft);font-size:14px;font-weight:400}
 .tk.been .tick i{background:var(--been);border-color:var(--been)}.tk.been .tick i::after{content:"";width:12px;height:6px;border:solid #2a0a04;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
-.own{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}.own .tk{grid-template-columns:0 minmax(0,1fr) 46px}.del{font-size:22px;color:var(--soft)}
-.next strong{margin-bottom:0}.next .sub{display:block;margin:0 0 8px;font-size:15px}.next small{margin-top:6px}#nl .line{margin-top:12px}#more{width:100%;margin-top:12px}.two2{grid-template-columns:9.5em minmax(0,1fr) 3.2em}
+.next strong{margin-bottom:0}.next .sub{display:block;margin:0 0 8px;font-size:15px}.next small{margin-top:6px}#more{width:100%;margin-top:12px}.two2{grid-template-columns:9.5em minmax(0,1fr) 3.2em}
 #pimg{height:50vh;aspect-ratio:9/16;border-radius:22px;margin:4px auto 8px;box-shadow:var(--shade)}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;font-weight:600;font-size:17px}
 #sw{display:flex;gap:10px}#sw button{width:46px;height:46px;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 1.500px var(--rule)}#sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
