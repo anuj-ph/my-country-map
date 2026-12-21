@@ -2,6 +2,11 @@
 
 Newest first. From 1.5 on, each release has its own pull request and an entry under Releases with the app to download.
 
+## 1.7 (21 December 2026)
+
+- Passport stamps: an original stamp for every country, with the years you visited.
+- Browse stamps by name, year or continent, or search for a country and add its stamp.
+
 ## 1.6 (21 December 2026)
 
 - Choose how 13 disputed areas, Hong Kong and Macau appear on the map and in your totals.

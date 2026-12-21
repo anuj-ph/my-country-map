@@ -59,7 +59,7 @@ function readOpts(o) {
   return {uk: o?.uk === 4 ? 4 : 1, d, cont};
 }
 function rebuild() {
-  built = JSON.stringify(opts); kidsOf = {};
+  built = JSON.stringify(opts); kidsOf = {}; outlines = {};
   ALL.forEach(c => { const o = PARTS.includes(c.id) ? 'GB' : owner(c.id); if (o) (kidsOf[o] ??= []).push(c.id); const t = FOLLOW[c.id] || c.id; if (TWO[t]) c.cont = opts.cont[t] || TWO[t][0] });
   C = ALL.filter(c => !owner(c.id) && !(c.id === 'GB' && opts.uk === 4));
   const groups = {}; topo.objects.g.geometries.forEach(g => (groups[vis(g.id)] ??= []).push(g));
@@ -298,7 +298,7 @@ addEventListener('visibilitychange', () => document.hidden && flushNote());
 // Returns true when there was something to close; the Android back button leaves the app otherwise.
 window.appBack = () => {
   if (!$('shr').hidden) $('shr').hidden = true; else if (!$('sheet').hidden) close();
-  else if (!$('opt').hidden) optBack(); else if (!$('col').hidden) $('col').hidden = true; else if (!$('add').hidden) $('add').hidden = true; else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
+  else if (!$('opt').hidden) optBack(); else if (!$('stm').hidden) $('stm').hidden = true; else if (!$('col').hidden) $('col').hidden = true; else if (!$('add').hidden) $('add').hidden = true; else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
 };
 addEventListener('keydown', e => { if (e.key === 'Escape') window.appBack() });
@@ -430,6 +430,56 @@ $('hb').onclick = e => {
   else if (d.j) $('hb').querySelector(`[data-g="${d.j}"]`).scrollIntoView({behavior: calm ? 'auto' : 'smooth'});
   else if (d.s) openCol(d.s); else if (d.p) flipSpot(d.p); else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
 };
+
+// ---------- passport stamps ----------
+// Original artwork made from each country's outline, not copies of real immigration stamps.
+const INK = ['light-dark(#0a5f68,#5cc3cb)', 'light-dark(#c2331a,#ff8d74)', 'light-dark(#34408f,#9aa6f5)', 'light-dark(#7a2a6b,#dd92cf)', 'light-dark(#1d6b45,#6fcf9f)', 'light-dark(#8a5300,#f0bd62)'];
+const FRAME = [ // [outline, inner line] on a 200 by 150 sheet
+  g => `<rect x="${8 + g}" y="${16 + g}" width="${184 - 2 * g}" height="${118 - 2 * g}" rx="${12 - g}"/>`,
+  g => `<ellipse cx="100" cy="75" rx="${94 - g}" ry="${67 - g}"/>`,
+  g => `<path d="M${34 + g * .6} ${12 + g}H${166 - g * .6}L${194 - g} 75L${166 - g * .6} ${138 - g}H${34 + g * .6}L${6 + g} 75Z"/>`,
+  g => `<path d="M${28 + g * .4} ${14 + g}H${172 - g * .4}L${190 - g} ${32 + g * .4}V${118 - g * .4}L${172 - g * .4} ${136 - g}H${28 + g * .4}L${10 + g} ${118 - g * .4}V${32 + g * .4}Z"/>`,
+];
+const seed = id => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+let outlines = {};
+function outline(id) {
+  if (id in outlines) return outlines[id];
+  const f = feats.find(f => f.id === id); if (!f) return outlines[id] = '';
+  const ps = (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).map(c => ({type: 'Polygon', coordinates: [c[0]]})).map(g => [d3.geoArea(g), g]).sort((a, b) => b[0] - a[0]);
+  const g = {type: 'GeometryCollection', geometries: ps.filter(p => p[0] > ps[0][0] * .06).map(p => p[1])}, c = d3.geoCentroid(ps[0][1]);
+  const p = d3.geoAzimuthalEqualArea().rotate([-c[0], -c[1]]).fitExtent([[66, 52], [134, 104]], g);
+  const d = d3.geoPath(p).digits(1)(g) || '';
+  return outlines[id] = d.split('L').length < 14 ? '' : d; // too few corners to recognise: a star is drawn instead
+}
+function stamp(c) {
+  const h = seed(c.id), ys = rec(c.id)?.y || [], frame = FRAME[h % 4], thin = h % 4 === 1 || h % 4 === 2, room = h % 4 === 1 ? 98 : thin ? 116 : 148;
+  const fit = (t, max) => Math.min(max, room / (t.length * .64)).toFixed(1), name = c.name.toUpperCase();
+  const when = ys.length > 3 ? `${ys[0]} – ${ys[ys.length - 1]}` : ys.join(' · ') || (st(c.id) === 'been' ? 'VISITED' : ''), shape = outline(c.id);
+  const line = (t, y, size, w) => `<text x="100" y="${y}" font-size="${fit(t, size)}" font-weight="${w}">${esc(t)}</text>`, words = name.split(' ');
+  let cut = 1; for (let i = 1; i < words.length; i++) if (Math.abs(words.slice(0, i).join(' ').length - name.length / 2) < Math.abs(words.slice(0, cut).join(' ').length - name.length / 2)) cut = i;
+  const head = name.length > 17 && words.length > 1 ? line(words.slice(0, cut).join(' '), 33, 11.5, 800) + line(words.slice(cut).join(' '), 46, 11.5, 800) : c.nat ? line(name, 36, 14, 800) + line(c.nat, 48, 10.5, 600) : line(name, 40, 15, 800);
+  return `<svg viewBox="0 0 200 150" style="color:${INK[(h >>> 3) % 6]};transform:rotate(${(h >>> 6) % 9 - 4}deg)" aria-hidden="true"><g fill="none" stroke="currentColor"><g stroke-width="3">${frame(0)}</g><g stroke-width="1">${frame(5)}</g></g>
+    <g fill="currentColor" stroke="none" text-anchor="middle" font-weight="800">${head}
+    ${shape ? `<path d="${shape}" opacity=".85"/>` : '<path d="M100 56l6 15 16 1-12 11 4 16-14-9-14 9 4-16-12-11 16-1z" opacity=".85"/>'}<text x="100" y="122" font-size="${ys.length > 2 ? 11 : 14}">${when}</text></g></svg>`;
+}
+let order = 'az';
+function openStamps() { $('sq').value = ''; $('stm').hidden = false; $('stm').scrollTop = 0; drawStamps() }
+function drawStamps() {
+  if ($('stm').hidden) return;
+  const been = C.filter(c => st(c.id) === 'been'), q = plain($('sq').value.trim()); press('so', 'o', order); $('so').hidden = !!q || !been.length;
+  $('sc').textContent = `${pl(been.length, 'stamp', 'stamps')} in your passport`;
+  const tile = c => { const on = st(c.id) === 'been'; return `<button class="stp ${on ? '' : 'off'}" data-id="${c.id}" aria-label="${esc(c.name)}, ${on ? 'open' : 'add this stamp'}">${stamp(c)}<span>${esc(c.name)}${on ? '' : '<small>Tap to add</small>'}</span></button>` };
+  const block = (t, cs) => cs.length ? `${t ? `<h3>${t}</h3>` : ''}<div class="stps">${cs.map(tile).join('')}</div>` : '';
+  const lastYear = c => (rec(c.id).y || []).slice(-1)[0] || 0;
+  $('sg').innerHTML = q ? block('', C.filter(c => c.p.includes(q) || c.id.toLowerCase() === q).sort((a, b) => b.p.startsWith(q) - a.p.startsWith(q)).slice(0, 40)) || '<p class="none">No country matches.</p>'
+    : !been.length ? '<p class="none">Search for a country above and tap its stamp to add it.</p>'
+    : order === 'az' ? block('', been) : order === 'cont' ? CONTS.map(k => block(k, been.filter(c => c.cont === k))).join('')
+    : [...new Set(been.map(lastYear))].sort((a, b) => b - a).map(y => block(y || 'No year', been.filter(c => lastYear(c) === y))).join('');
+}
+$('sg').onclick = e => { const id = e.target.closest('[data-id]')?.dataset.id; if (!id) return; if (st(id) === 'been') open(id); else { const y = $('stm').scrollTop; setStatus(id, 'been'); $('stm').scrollTop = y } };
+$('sq').oninput = () => { drawStamps(); $('stm').scrollTop = 0 };
+$('so').onclick = e => { if (e.target.dataset.o) { order = e.target.dataset.o; drawStamps() } };
+$('sx').onclick = () => $('stm').hidden = true; $('stb').onclick = openStamps;
 
 // ---------- badges ----------
 const SMALL = ['VA', 'MC', 'SM', 'LI', 'AD', 'MT', 'SG', 'MV', 'BH', 'NR', 'TV', 'PW', 'MH', 'KN', 'GD', 'VC', 'BB', 'AG', 'SC', 'LC', 'DM', 'TO', 'KI', 'ST', 'FM'];
@@ -627,7 +677,7 @@ function show(v) {
 $('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { close(); show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
 wide.addEventListener('change', () => { setBig(false); show(view) });
 function render() {
-  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawYou(); drawGoal(); drawList(); drawSheet(); drawCol(); draw() }
+  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawYou(); drawGoal(); drawList(); drawSheet(); drawCol(); drawStamps(); draw() }
 
 // ---------- start ----------
 async function start() {

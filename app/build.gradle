@@ -12,7 +12,7 @@ android {
         targetSdk 36
         // Each Play upload needs a higher number; the GitHub build uses its run number.
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName '1.6'
+        versionName '1.7'
     }
     signingConfigs {
         // A shared, non-secret key, so each test build installs over the last one.

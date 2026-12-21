@@ -48,6 +48,7 @@ It works offline. There are no ads and no account, and your travel history stays
 - Your total, your share of the world and your progress on each continent.
 - A goal, such as 50 countries by 2030, and how far your planned trips take you.
 - Your year in travel, and a timeline of new countries by year.
+- Passport stamps: an original design for every country, with your years on it. Search for a country to add its stamp.
 
 ### Badges
 
