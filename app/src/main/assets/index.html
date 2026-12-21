@@ -51,7 +51,7 @@
     <label>By end of<input id="gY" type="number" inputmode="numeric" min="2000" max="2100"></label>
     <label>What counts<select id="gC"><option value="un">193 UN members</option><option value="unva">UN members and Vatican City (194)</option><option value="obs">UN members, Vatican City and Palestine (195)</option><option value="all">Every country and territory (250)</option></select></label></div></div>
   <div class="card"><h2>Backup</h2><p class="sub">Your travels stay on this phone. Save a backup file before you change phones.</p><div class="acts"><button class="btn" id="bOut">Save backup</button><button class="btn alt" id="bIn">Restore backup</button><button class="btn alt" id="copy">Copy my list</button><input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div></div>
-  <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth, which draws borders by who controls the ground today, so disputed areas may not match the maps you know. Country list from mledoze/countries (ODbL). Heritage sites and circuits from Wikidata, matched to the UNESCO list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO or Formula 1.</p></div>
+  <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth, which draws borders by who controls the ground today, so disputed areas may not match the maps you know. Country list from mledoze/countries (ODbL). Heritage sites, nature spots and landmarks from Wikidata, matched to the UNESCO list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p></div>
 </main>
 
 <nav id="nav" aria-label="Main">
@@ -81,9 +81,7 @@
   <input id="cq" type="search" placeholder="Search by name or country" aria-label="Search places" autocomplete="off">
   <div class="seg" id="cf"><button data-f="all">All</button><button data-f="yes">Visited</button><button data-f="near">Missed</button></div>
   <div class="chips" id="ck"><button data-k="all">All types</button><button data-k="C">Cultural</button><button data-k="N">Natural</button><button data-k="M">Mixed</button></div></div>
-  <div id="cr"></div>
-  <form class="line" id="of" hidden><input id="oi" maxlength="100" placeholder="Add a place" aria-label="Add a place"><button class="btn">Add</button></form>
-  <button class="btn alt" id="od" hidden>Delete this list</button></div></div>
+  <div id="cr"></div></div></div>
 
 <div class="full over" id="shr" role="dialog" aria-labelledby="pT" hidden><div>
   <div class="line"><h2 id="pT">Share my map</h2><button class="x" id="pX" aria-label="Close">×</button></div>

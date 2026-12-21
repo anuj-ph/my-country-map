@@ -181,5 +181,5 @@ Source: https://github.com/mledoze/countries
 == Natural Earth (map shapes) ==
 Public domain
 
-== Wikidata (heritage sites and circuits) ==
+== Wikidata (heritage sites, nature spots and landmarks) ==
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
