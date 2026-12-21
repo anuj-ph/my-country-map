@@ -33,10 +33,15 @@
 <main id="badges" class="page" hidden><div id="bb"></div></main>
 
 <main id="you" class="page" hidden>
-  <div class="card hero"><b id="sN">0</b><p id="sT"></p><div class="goalbar" id="sB"></div><p id="sP"></p></div>
-  <div class="card" id="rc"></div>
+  <button id="pm" aria-label="Open the map"><canvas id="pc" role="img" aria-label="Flat map of the countries you have visited"></canvas></button>
+  <div id="pager" tabindex="0" aria-label="Totals, goal and this year. Swipe for more.">
+    <section class="card"><h2>In total</h2><div class="tot"><p><b id="sN">0</b><i id="sO"></i><span id="sK">countries</span></p><p><b id="sW">0</b><i>%</i><span>of the world</span></p></div><div id="sA"></div><p class="sub mid" id="sT"></p></section>
+    <section class="card"><h2>Your goal</h2><div class="tot"><p><b id="gA"></b><i id="gO"></i><span id="gD"></span></p></div><div id="sB"></div><p class="sub mid" id="sP"></p></section>
+    <section class="card" id="rc"></section>
+  </div>
+  <div id="dots"><button aria-label="In total"></button><button aria-label="Your goal"></button><button aria-label="This year"></button></div>
+  <div id="mine"></div>
   <div class="card"><h2>Year by year</h2><p class="sub" id="sYn"></p><div id="sY"></div></div>
-  <div class="card"><h2>Continents</h2><div id="sC"></div></div>
 </main>
 
 <main id="settings" class="page" hidden>
@@ -51,7 +56,7 @@
 <nav id="nav" aria-label="Main">
   <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Map</button>
   <button data-v="badges"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.500 14L7 21l5-2.500L17 21l-1.500-7"/></svg>Badges</button>
-  <button data-v="you"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>You</button>
+  <button data-v="you"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.500"/><circle cx="12" cy="10" r="3.500"/><path d="M8.500 10h7M9 17.500h6"/></svg>Passport</button>
   <button data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</button>
 </nav>
 
