@@ -27,6 +27,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,7 +37,7 @@ import java.nio.charset.StandardCharsets;
 /** One screen: the app's own bundled pages in a WebView. The app has no internet permission. */
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
-    private static final int SAVE = 1, OPEN = 2, MAX_BACKUP = 4 * 1024 * 1024;
+    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, MAX_BACKUP = 4 * 1024 * 1024;
 
     private WebView web;
     private int top, bottom;
@@ -175,14 +176,26 @@ public class MainActivity extends Activity {
             }
         }
 
-        @JavascriptInterface
-        public void sharePicture(String base64) {
+        /** Keeps the picture in the cache, where sharing and saving both read it. */
+        private boolean keep(String base64) {
             try (OutputStream out = new FileOutputStream(PictureProvider.file(MainActivity.this))) {
                 out.write(Base64.decode(base64, Base64.DEFAULT));
+                return true;
             } catch (IOException e) {
                 note("The picture could not be made.");
-                return;
+                return false;
             }
+        }
+
+        @JavascriptInterface
+        public void savePicture(String base64) {
+            if (keep(base64)) pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/png")
+                    .putExtra(Intent.EXTRA_TITLE, "my-country-map.png"), PICTURE);
+        }
+
+        @JavascriptInterface
+        public void sharePicture(String base64) {
+            if (!keep(base64)) return;
             Uri u = PictureProvider.uri(MainActivity.this);
             Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -223,6 +236,14 @@ public class MainActivity extends Activity {
                 }
                 pendingBackup = null;
                 note("Backup saved");
+            } else if (code == PICTURE) {
+                try (InputStream in = new FileInputStream(PictureProvider.file(this));
+                     OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
+                    if (out == null) throw new IOException();
+                    byte[] b = new byte[8192];
+                    for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
+                }
+                note("Picture saved");
             } else if (code == OPEN) {
                 ByteArrayOutputStream all = new ByteArrayOutputStream();
                 try (InputStream in = getContentResolver().openInputStream(u)) {
@@ -236,7 +257,7 @@ public class MainActivity extends Activity {
                 js("window.onBackup(" + JSONObject.quote(new String(all.toByteArray(), StandardCharsets.UTF_8)) + ")");
             }
         } catch (IOException | SecurityException e) {
-            note(code == SAVE ? "The backup could not be saved." : "That file could not be opened.");
+            note(code == SAVE ? "The backup could not be saved." : code == PICTURE ? "The picture could not be saved." : "That file could not be opened.");
         }
     }
 }
