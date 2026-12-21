@@ -8,22 +8,17 @@ Mark the countries you've visited on a globe and track your travel goal.
 **Full description:**
 See everywhere you have been on one map.
 
-Tap a country on the globe or the flat map to mark it as visited or as somewhere you want to go. Add the years you went and a note for each place.
+- Globe or flat map with 250 countries and territories
+- Mark places as visited or want to go, with years and notes
+- 1,273 UNESCO sites, plus wonders, nature spots and landmark buildings
+- 7,341 cities to pin
+- Passport page with a stamp for every country
+- Badges and a travel goal
+- Choose how disputed areas and the UK appear
+- Share your map as a picture
+- Save and restore your data
 
-- Spin the globe or switch to a flat world map
-- 250 countries and territories, with a choice of what counts towards your total
-- Collections to complete: all 1,273 UNESCO World Heritage sites, the modern, natural and ancient wonders, nature spots and landmark buildings
-- More than 7,000 cities to pin
-- A passport page with your totals, goal, continents, cities and heritage sites
-- A passport stamp for every country
-- Badges for milestones, continents and more
-- Choose how disputed areas and the United Kingdom appear
-- Set a goal, such as 50 countries by 2030, and see how far your planned trips take you
-- Progress by continent, by year and by letter of the alphabet
-- Share a picture of your map
-- Save and restore a backup file
-
-It works offline. There are no ads and no account, and your travel history stays on your phone.
+Works offline. No ads, no account.
 
 **Category:** Travel & Local
 **Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-4`
