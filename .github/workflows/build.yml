@@ -1,5 +1,8 @@
 name: Build Android app
+# A pull request makes a test build. Merging it to main makes the release.
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -18,11 +21,20 @@ jobs:
         run: bash ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v6
         with: { name: test-app-apk, path: app/build/outputs/apk/debug/*.apk, if-no-files-found: error }
-      - name: Post the test app as a direct download
-        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: Post the app as a direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk my-country-map-test.apk
-          gh release create "test-$GITHUB_RUN_NUMBER" my-country-map-test.apk --target "$GITHUB_SHA" --prerelease --title "Test build $GITHUB_RUN_NUMBER" --notes "Test build. Tap my-country-map-test.apk to download it."
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            VERSION="v$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
+            if gh release view "$VERSION" > /dev/null 2>&1; then echo "::notice::$VERSION is already released. Raise versionName to make a new release."; exit 0; fi
+            gh release create "$VERSION" my-country-map-test.apk --target "$COMMIT" --latest --title "$VERSION" --generate-notes
+          else
+            gh release create "test-$GITHUB_RUN_NUMBER" my-country-map-test.apk --target "$COMMIT" --prerelease --title "Test build $GITHUB_RUN_NUMBER${PR:+ for pull request #$PR}" --notes "Test build${PR:+ for #$PR}. Tap my-country-map-test.apk to download it."
+          fi
       - name: Build the Google Play file
         id: play
         env:
