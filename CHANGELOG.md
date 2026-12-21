@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.9
+
+- Sort the country list by continent or A to Z
+- Separate Been and Want to go circles in the list
+- The map scrolls with the list
+- The country list and search follow your country count
+- 16 new badges for collections
+- My stamps moved to Badges
+- Old plans no longer turn into visit years
+- Plans count towards your goal only in years still ahead
+- A restored goal can't exceed the total
+- Same-name cities show their state everywhere
+- Buttons no longer covered on small screens
+
 ## 1.8
 
 - Editing pauses if saved travels can't be opened

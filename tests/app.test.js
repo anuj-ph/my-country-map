@@ -165,7 +165,81 @@ test('focus goes into a window and comes back', async t => {
   await a.g.click('#aX'); await a.g.waitForTimeout(50); assert.equal(await at(), 'plus'); assert.equal(await a.g.evaluate(() => document.querySelector('#nav').inert), false);
 });
 
-for (const [width, height] of [[320, 568], [400, 860], [640, 360], [800, 360], [915, 412], [1280, 800]])
+test('an old plan does not become a visit year', async t => {
+  const a = await app(t, file({ JP: { s: 'want', y: [2021] }, IT: { s: 'want', y: [2021, YEAR, YEAR + 2] } })); await a.tick('JP'); await a.tick('IT');
+  const p = (await a.saved()).places; assert.deepEqual([p.JP, p.IT], [{ s: 'been', y: [] }, { s: 'been', y: [YEAR] }]);
+});
+
+test('a plan counts only in a year still ahead and inside the goal', async t => {
+  const a = await app(t, file({ FR: { s: 'been' }, JP: { s: 'want', y: [2021, 2090] }, IT: { s: 'want', y: [2021, YEAR + 1] } })); assert.match(await a.g.textContent('#sP'), /to 2,/);
+});
+
+test('a restored goal is cut to what counts', async t => {
+  const a = await app(t), over = n => file({ FR: { s: 'been' } }, { goal: { n, y: 2030, c: 'un' } });
+  await a.restore(over(220)); assert.equal((await a.saved()).goal.n, 195); assert.match(await a.toast(), /195/);
+  const b = await app(t, over(220)); assert.equal(await b.g.textContent('#gO'), '/ 195');
+});
+
+test('the country list sorts by continent or A to Z, and remembers', async t => {
+  const a = await app(t), heads = () => a.g.locator('#rows h3').count(), names = () => a.g.$$eval('#rows .go > span:last-child', e => e.map(x => x.textContent));
+  await a.add(); assert.equal(await heads(), 6); await a.g.click('#sort [data-o=az]'); assert.equal(await heads(), 1);
+  const n = await names(); assert.equal(n.length, 195); assert.deepEqual(n, [...n].sort((x, y) => x.localeCompare(y)));
+  await a.g.reload(); await a.g.waitForSelector('#hb .card'); await a.add(); assert.equal(await heads(), 1); await a.g.click('#kind [data-k=t]'); assert.equal(await a.g.isVisible('#sort'), false);
+});
+
+test('the list and search box follow the country count', async t => {
+  const a = await app(t), n = () => a.g.locator('#rows .row').count(), hint = () => a.g.getAttribute('#q', 'placeholder'); await a.add();
+  assert.equal(await n(), 195); assert.match(await hint(), /195 UN/); await a.g.fill('#q', 'greenland'); assert.match(await a.g.innerText('#rows'), /Not in the UN count/); await a.g.click('#aX');
+  await a.page('settings'); await a.g.click('[data-opt=count]'); await a.g.click('#oB [data-c=all]'); await a.g.click('#oX'); await a.add(); assert.equal(await n(), 250); assert.match(await hint(), /250/); await a.g.click('#aX');
+  await a.g.click('[data-opt=uk]'); await a.g.click('#oB [data-uk="4"]'); await a.g.click('#oX'); await a.add(); assert.equal(await n(), 253); assert.match(await hint(), /253/); await a.g.click('#aX');
+  await a.g.click('[data-opt=count]'); await a.g.click('#oB [data-c=un]'); await a.g.click('#oX'); await a.add(); assert.match(await hint(), /195 UN/); assert.equal(await a.g.isVisible('#rows [data-t=XSC]'), true);
+});
+
+test('stamps open from the badges page', async t => {
+  const a = await app(t, big); await a.page('badges'); await a.g.click('#stb'); assert.match(await a.g.innerText('#sc'), /2 stamps/);
+});
+
+test('collection badges count what was ticked', async t => {
+  const a = await app(t, file({}, { seen: ['gniagarafalls', 'giguazufalls', 'u509', 'wcolosseum'] })); await a.page('badges');
+  const b = await a.g.$$eval('#bb .bg', e => Object.fromEntries(e.map(x => [x.querySelector('span:last-child').firstChild.textContent, x.classList.contains('on')])));
+  assert.deepEqual([b['Waterfall chaser'], b['Wonder seeker'], b['First find'], b['Peak collector'], b['All-rounder']], [true, true, true, false, false]);
+});
+
+test('been and want to go have their own circles', async t => {
+  const a = await app(t), on = () => a.g.$$eval('#rows .row:has([data-t=FR]) .tick', e => e.map(x => x.getAttribute('aria-pressed') === 'true')); await a.add();
+  await a.g.click('#rows [data-want=FR]'); assert.deepEqual(await on(), [false, true]); assert.equal((await a.saved()).places.FR.s, 'want');
+  await a.tick('FR'); assert.deepEqual(await on(), [true, false]); await a.tick('FR'); assert.deepEqual(await on(), [false, false]); assert.deepEqual((await a.saved()).places, {});
+});
+
+test('the map scrolls away with the list, tabs stay, and full screen still works', async t => {
+  const P = Object.fromEntries(['FR', 'DE', 'ES', 'IT', 'PT', 'GR', 'US', 'JP', 'IN', 'EG'].map(k => [k, { s: 'been' }])), a = await app(t, file(P)), y = s => a.g.$eval(s, e => e.getBoundingClientRect().top), top = await y('#map');
+  const c = await a.g.context().newCDPSession(a.g); const touch = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 150, y }] : [] });
+  await touch('touchStart', 260); for (let y = 245; y > 60; y -= 15) { await touch('touchMove', y); await a.g.waitForTimeout(16) } await touch('touchEnd'); await a.g.waitForTimeout(300);
+  assert.ok(await y('#map') < top - 120, 'swiping on the map scrolls the page'); await a.g.evaluate(() => { document.querySelector('#home').scrollTop = 400 }); assert.ok(Math.abs(await y('#tabs') - await y('#home')) < 6, 'tabs stay at the top');
+  await a.g.evaluate(() => { document.querySelector('#home').scrollTop = 0 }); await a.g.click('#big');
+  assert.deepEqual(await a.g.$eval('#map', e => { const r = e.getBoundingClientRect(); return [r.left, r.width, r.height] }), [0, 400, 860]);
+});
+
+test('turning the phone moves the map beside the list and back', async t => {
+  const a = await app(t, big), inside = () => a.g.$eval('#map', e => e.parentNode.id); assert.equal(await inside(), 'home');
+  await a.g.setViewportSize({ width: 860, height: 400 }); await a.g.waitForTimeout(100); assert.equal(await inside(), ''); assert.ok(await a.g.$eval('#map', e => e.offsetHeight > 300));
+  await a.page('badges'); await a.g.setViewportSize({ width: 400, height: 860 }); await a.g.waitForTimeout(100); await a.page('home'); assert.equal(await inside(), 'home'); assert.ok(await a.g.isVisible('#map'));
+});
+
+test('same-name cities are told apart when removing them', async t => {
+  const a = await app(t, file({ US: { s: 'been' } }, { towns: [1159124605, 1159147387] })); await a.open('US');
+  const l = await a.g.$$eval('#tC button', e => e.map(x => x.getAttribute('aria-label'))); assert.equal(new Set(l).size, 2);
+});
+
+for (const [width, height] of [[320, 568], [360, 640], [390, 844], [412, 892]])
+  test(`main buttons are not covered at ${width} by ${height}`, async t => {
+    const free = (a, s) => a.g.$eval(s, e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) });
+    const a = await app(t, '', { width, height }); assert.ok(await free(a, '#hb .btn[data-go=add]'), 'add countries');
+    const P = Object.fromEntries(['FR', 'DE', 'ES', 'IT', 'PT', 'GR', 'US'].map(k => [k, { s: 'been' }])); await a.restore(file(P, { towns: [1159124605] })); await a.g.click('#pic'); await a.g.waitForTimeout(150);
+    assert.match(await a.toast(), /Restored/); assert.ok(await free(a, '#pX'), 'close'); assert.ok(await free(a, '#pS'), 'share');
+  });
+
+for (const [width, height] of [[320, 568], [360, 640], [540, 360], [559, 320], [400, 360], [400, 860], [640, 360], [800, 360], [915, 412], [1280, 800]])
   test(`everything can be reached at ${width} by ${height}`, async t => {
     const a = await app(t, big, { width, height });
     const m = await a.g.evaluate(async () => {
