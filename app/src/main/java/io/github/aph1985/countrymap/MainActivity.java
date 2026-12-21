@@ -204,10 +204,14 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void exportBackup(String json) {
-            pendingBackup = json;
-            pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
-                    .putExtra(Intent.EXTRA_TITLE, "country-map-backup.json"), SAVE);
+        public void exportBackup(String json) { write(json, "application/json", "country-map-backup.json"); }
+
+        @JavascriptInterface
+        public void exportText(String text) { write(text, "text/plain", "my-travels.txt"); }
+
+        private void write(String text, String type, String name) {
+            pendingBackup = text;
+            pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(type).putExtra(Intent.EXTRA_TITLE, name), SAVE);
         }
 
         @JavascriptInterface
@@ -235,7 +239,7 @@ public class MainActivity extends Activity {
                     out.write(pendingBackup.getBytes(StandardCharsets.UTF_8));
                 }
                 pendingBackup = null;
-                note("Backup saved");
+                note("File saved");
             } else if (code == PICTURE) {
                 try (InputStream in = new FileInputStream(PictureProvider.file(this));
                      OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
@@ -257,7 +261,7 @@ public class MainActivity extends Activity {
                 js("window.onBackup(" + JSONObject.quote(new String(all.toByteArray(), StandardCharsets.UTF_8)) + ")");
             }
         } catch (IOException | SecurityException e) {
-            note(code == SAVE ? "The backup could not be saved." : code == PICTURE ? "The picture could not be saved." : "That file could not be opened.");
+            note(code == SAVE ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : "That file could not be opened.");
         }
     }
 }

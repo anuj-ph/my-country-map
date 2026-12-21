@@ -16,6 +16,7 @@ Tap a country on the globe or the flat map to mark it as visited or as somewhere
 - More than 7,000 cities to pin
 - A passport page with your totals, goal, continents, cities and heritage sites
 - Badges for milestones, continents and more
+- Choose how disputed areas and the United Kingdom appear
 - Set a goal, such as 50 countries by 2030, and see how far your planned trips take you
 - Progress by continent, by year and by letter of the alphabet
 - Share a picture of your map
