@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2
+
+- Tap a badge to open its list
+- Aksai Chin is its own choice
+- Sources page for disputed territories
+
 ## 2.1
 
 - Been and Want to go for every collection place
@@ -14,7 +20,7 @@
 - Passport home country, with its real cover for some countries
 - Antarctica and Arctic collections
 - Simpler badges with levels
-- 54 disputed areas, and the map redraws to match each choice
+- 55 disputed areas, and the map redraws to match each choice
 - Draw the map as one country claims it
 - New Journey page
 
