@@ -27,7 +27,7 @@ mode = pref('mode') || mode;
 const st = id => rec(id)?.s || '';
 // The UN count always has one UK
 const isUN = c => c.un || c.id === 'VA' || c.id === 'PS';
-const countSet = () => goal.c === 'all' ? C : ALL.filter(c => isUN(c) && (c.id === 'GB' || !owner(c.id)));
+const countSet = (by = goal.c) => by === 'all' ? C : ALL.filter(c => isUN(c) && (c.id === 'GB' || !owner(c.id)));
 const counts = c => PARTS.includes(c.id) || countSet().includes(c);
 
 // Borders
@@ -991,8 +991,11 @@ const asPic = (key, svg) => new Promise(ok => { const i = new Image(); i.onload 
 // Stamps in inks that suit the card behind them
 const stampPics = list => { const L = LOOK[look], ink = Object.fromEntries(Object.entries(INKS).map(([k, v]) => [v, L.inks?.[k] || L.inks?.all || v]));
   return Promise.all(list.map(c => asPic(c, stamp(c).replace('<svg class="stamp" ', '<svg xmlns="http://www.w3.org/2000/svg" width="416" height="296" font-family="Overpass, sans-serif" ').replace('style="', `style="--paper:${L.card};`).replace('<g fill="none"', inkCss() + '<g fill="none"').replace(/#[0-9a-f]{6}/g, h => ink[h] || h)))).then(a => a.filter(Boolean)) };
-let discs = null;
-const flagPics = async list => { discs ??= await (await fetch('data/flags.json')).json(); return (await Promise.all(list.map(c => asPic(c, discs[c.id])))).filter(Boolean) };
+const art = {};
+const flagPics = async (list, file) => { const all = art[file] ??= await (await fetch(`data/${file}.json`)).json(); return (await Promise.all(list.map(c => asPic(c, all[c.id])))).filter(Boolean) };
+// The flag grid follows the country count in Settings until changed here
+let gridBy = '';
+const gridSet = () => countSet(gridBy || goal.c);
 let drawing = 0;
 // No sharing until the picture matches the choices
 const hold = on => $('pS').disabled = $('pD').disabled = on;
@@ -1000,7 +1003,7 @@ async function picture() {
   const run = ++drawing, latest = countSet().filter(c => st(c.id) === 'been').sort((a, b) => firstYear(a) - firstYear(b) || a.name.localeCompare(b.name));
   hold(true);
   try {
-    const pics = below === 'stamps' ? (await loadFont(), await stampPics(latest)) : below === 'none' ? [] : await flagPics([...(below === 'all' ? countSet() : latest)].sort((a, b) => a.name.localeCompare(b.name)));
+    const pics = below === 'stamps' ? (await loadFont(), await stampPics(latest)) : below === 'none' ? [] : await flagPics([...(below === 'all' ? gridSet() : latest)].sort((a, b) => a.name.localeCompare(b.name)), below === 'all' ? 'flags-wide' : 'flags');
     if (run !== drawing) return;
     drawCard(pics); hold(false);
   } catch { if (run === drawing) toast('The picture could not be made. Try another style.') }
@@ -1026,19 +1029,20 @@ function flatMerc([[x0, y0], [x1, y1]]) {
   return p;
 }
 function drawCard(pics) {
-  const w = 1080, m = 72, W = w - 2 * m, L = LOOK[look], k = document.createElement('canvas'), x = k.getContext('2d'), my = 500, mh = proj === 'merc' ? 640 : 540, sy = my + mh + 24, by = sy + 210 + 24;
+  const w = 1080, m = 72, W = w - 2 * m, L = LOOK[look], full = below === 'all', k = document.createElement('canvas'), x = k.getContext('2d'), my = 500, mh = proj === 'merc' ? 640 : 540, sy = full ? 490 : my + mh + 24, by = sy + 210 + 24;
   // Biggest stamps or flags that fit them all, then a card just big enough
-  const N = pics.length, tall = below === 'stamps' ? .71 : 1, room = (below === 'all' ? 1880 : 1790) - by - 56, biggest = below === 'stamps' ? 290 : 96; let cols = 1, cell = 0;
+  const N = pics.length, tall = below === 'stamps' ? .71 : full ? .72 : 1, room = (full ? 1786 : 1790) - by - 56, biggest = below === 'stamps' ? 290 : 96; let cols = 1, cell = 0;
   for (let q = 1; q <= N; q++) { const z = Math.min((W - 48) / q, biggest, room / Math.ceil(N / q) / tall); if (z > cell) { cell = z; cols = q } }
   const rows = Math.ceil(N / cols), sw = Math.min((W - 48) / cols, cell * 1.3), sh = cell * tall, bh = N ? rows * sh + 56 : 0, h = Math.round(by + (N ? bh + 24 : 0) + 110);
   k.width = w; k.height = h;
-  const set = countSet(), been = set.filter(c => st(c.id) === 'been'), n = been.length;
+  const set = full ? gridSet() : countSet(), been = set.filter(c => st(c.id) === 'been'), n = been.length;
   const text = (t, X, Y, z, col = L.ink, b = 800, al = 'left') => { x.font = `${b} ${z}px Overpass, "Segoe UI", sans-serif`; x.fillStyle = col; x.textAlign = al; x.fillText(t, X, Y); return x.measureText(t).width };
   const box = (X, Y, W, H, r, col) => { x.beginPath(); x.roundRect(X, Y, W, H, r); x.fillStyle = col; x.fill() };
   x.fillStyle = L.bg; x.fillRect(0, 0, w, h);
   text('My Country Map', m, 142, 40);
   const word = n === 1 ? 'country' : 'countries', nw = text(n, m - 8, 420, 260);
-  text(word, m + nw + 18, 326, 88); text(n === goal.n ? `my goal of ${goal.n}, reached` : n > goal.n ? `past my goal of ${goal.n}` : `${goal.n - n} more to reach ${goal.n}`, m + nw + 20, 408, 46, L.soft, 600);
+  text(word, m + nw + 18, 326, 88); text(full ? `out of ${set.length}${(gridBy || goal.c) === 'all' ? ' with territories' : ''}` : n === goal.n ? `my goal of ${goal.n}, reached` : n > goal.n ? `past my goal of ${goal.n}` : `${goal.n - n} more to reach ${goal.n}`, m + nw + 20, 408, 46, L.soft, 600);
+  if (!full) {
   box(m, my, w - 2 * m, mh, 56, L.sea);
   x.save(); x.beginPath(); x.roundRect(m, my, w - 2 * m, mh, 56); x.clip();
   const land = feats.filter(f => f.id !== 'AQ'), p = proj === 'merc' ? flatMerc([[m + 18, my + 24], [w - m - 18, my + mh - 24]]) : d3.geoEqualEarth().rotate([-11, 0]).fitExtent([[m + 18, my + 24], [w - m - 18, my + mh - 24]], {type: 'FeatureCollection', features: land}), gp = d3.geoPath(proj === 'merc' ? p.stream : p, x), shape = proj === 'merc' ? f => p.shift(f) : f => f;
@@ -1050,6 +1054,7 @@ function drawCard(pics) {
   C.forEach(c => { if (c.id !== 'AQ' && colr(c.id) !== L.land && c.area * p.scale() ** 2 < 40) dot(p(c.ll), 6, colr(c.id), L.sea, 1.5) });
   if ($('pC').checked) towns.forEach(t => dot(p(cityBy[t].slice(3, 5)), 6, '#fff', '#0c2b30', 3));
   x.restore();
+  }
   const conts = new Set(C.filter(c => st(c.id) === 'been' && (c.cont !== 'Antarctica' || c.id === 'AQ')).map(c => c.cont)).size, gap = 24, cw = (w - 2 * m - 2 * gap) / 3;
   [[Math.round(n / set.length * 100) + '%', 'of the world'], [conts, conts === 1 ? 'continent' : 'continents'], [towns.length, towns.length === 1 ? 'city' : 'cities']].forEach(([a, b], i) => {
     const X = m + i * (cw + gap); box(X, sy, cw, 210, 44, L.card); text(a, X + 34, sy + 106, 82); text(b, X + 34, sy + 162, 34, L.soft, 600);
@@ -1058,24 +1063,28 @@ function drawCard(pics) {
     if (below !== 'flags') box(m, by, W, bh, 44, L.card);
     pics.forEach(([c, i], j) => {
       const r = j / cols | 0, inRow = r === rows - 1 ? N - r * cols : cols, cx = w / 2 + (j % cols - (inRow - 1) / 2) * sw, cy = by + (below === 'flags' ? 20 : 28) + (r + .5) * sh; x.save(); x.translate(cx, cy);
-      if (below !== 'stamps') { const z = cell * (below === 'all' ? .42 : .4), on = below === 'flags' || st(c.id) === 'been'; if (!on) { x.filter = 'grayscale(1)'; x.globalAlpha = L.dim } x.drawImage(i, -z, -z, 2 * z, 2 * z); x.filter = 'none'; x.beginPath(); x.arc(0, 0, z, 0, 7); x.lineWidth = 2; x.strokeStyle = L.ring; x.stroke() }
+      if (full) {
+        const fw = cell * .88, fh = fw * 2 / 3, edge = () => { x.beginPath(); x.roundRect(-fw / 2, -fh / 2, fw, fh, cell * .1) }; x.save(); edge(); x.clip();
+        if (st(c.id) !== 'been') { x.filter = 'grayscale(1)'; x.globalAlpha = L.dim } x.drawImage(i, -fw / 2, -fh / 2, fw, fh); x.restore(); edge(); x.lineWidth = 1.5; x.strokeStyle = L.ring; x.stroke();
+      } else if (below === 'flags') { const z = cell * .4; x.drawImage(i, -z, -z, 2 * z, 2 * z); x.beginPath(); x.arc(0, 0, z, 0, 7); x.lineWidth = 2; x.strokeStyle = L.ring; x.stroke() }
       else { let hsh = 0; for (const ch of c.id) hsh = hsh * 31 + ch.charCodeAt(0); x.rotate(((hsh % 13) - 6) * Math.PI / 180); x.drawImage(i, -cell * .46, -sh * .46, cell * .92, sh * .92) }
       x.restore();
     });
   }
   text('Where have you been?', w / 2, h - 52, 36, L.soft, 600, 'center');
-  $('pimg').src = k.toDataURL('image/png'); press('sw', 'w', look); press('pP', 'p', proj); press('pB', 'b', below);
+  $('pimg').src = k.toDataURL('image/png'); press('sw', 'w', look); press('pP', 'p', proj); press('pB', 'b', below); $('shr').querySelectorAll('.onmap').forEach(e => e.hidden = full); $('pU').parentElement.hidden = !full; press('pU', 'u', gridBy || goal.c);
 }
 function setPrefs(p) {
   for (const k in p) pref(k, p[k]);
   if (p.look) look = p.look; if (p.proj) proj = p.proj; if (p.below) below = p.below; if (p.sort) sort = p.sort; if (p.mode && p.mode !== mode) setMode(p.mode);
 }
 const png = () => $('pimg').src.split(',')[1];
-async function openShare() { hold(true); close(); $('shr').hidden = false; $('shr').scrollTop = 0; await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); picture() }
+async function openShare() { hold(true); gridBy = ''; close(); $('shr').hidden = false; $('shr').scrollTop = 0; await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); picture() }
 $('pic').onclick = $('pic2').onclick = openShare;
 $('pC').onchange = $('pW').onchange = picture; $('pX').onclick = () => $('shr').hidden = true;
 $('sw').onclick = e => { const v = e.target.dataset.w; if (v) { look = v; pref('look', v); picture() } };
 $('pP').onclick = e => { const v = e.target.dataset.p; if (v) { proj = v; pref('proj', v); picture() } };
+$('pU').onclick = e => { const v = e.target.dataset.u; if (v) { gridBy = v; picture() } };
 $('pB').onclick = e => { const v = e.target.dataset.b; if (v) { below = v; pref('below', v); picture() } };
 const zoomPic = on => { $('shr').classList.toggle('zoomed', on); $('pZ').setAttribute('aria-label', on ? 'Close the large picture' : 'See the picture larger') };
 $('pZ').onclick = () => zoomPic(!$('shr').classList.contains('zoomed'));

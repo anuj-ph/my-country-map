@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.1
+
+- All flags fills the whole picture with rectangular flags, without the map
+- Choose 195 countries or all territories for it; it starts with your country count setting
+
 ## 4.0
 
 - Welcome guide: where you live, what to count, map style, goal and first countries. Also in Settings

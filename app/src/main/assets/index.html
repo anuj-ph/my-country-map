@@ -118,10 +118,11 @@
   <div class="line"><h2 id="pT">Share my map</h2><button class="x" id="pX" aria-label="Close">×</button></div>
   <button id="pZ" aria-label="See the picture larger"><img id="pimg" alt="Your map card"></button>
   <div class="opt"><span>Colour</span><div id="sw" role="group" aria-label="Card colour"><button data-w="light" aria-label="Light"></button><button data-w="dark" aria-label="Dark"></button><button data-w="coral" aria-label="Coral"></button></div></div>
-  <div class="opt"><span>Map</span><div class="seg" id="pP" role="group" aria-label="Map shape"><button data-p="ee">Equal Earth</button><button data-p="merc">Mercator</button></div></div>
-  <div class="opt"><span>Below the map</span><div class="seg" id="pB" role="group" aria-label="Below the map"><button data-b="flags">My flags</button><button data-b="all">All flags</button><button data-b="stamps">Stamps</button><button data-b="none">None</button></div></div>
-  <label class="opt"><span>Show my cities</span><input type="checkbox" id="pC" role="switch"></label>
-  <label class="opt"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
+  <div class="opt onmap"><span>Map</span><div class="seg" id="pP" role="group" aria-label="Map shape"><button data-p="ee">Equal Earth</button><button data-p="merc">Mercator</button></div></div>
+  <div class="opt"><span>Show</span><div class="seg" id="pB" role="group" aria-label="What to show"><button data-b="flags">My flags</button><button data-b="all">All flags</button><button data-b="stamps">Stamps</button><button data-b="none">Map only</button></div></div>
+  <div class="opt" hidden><span>Flags to include</span><div class="seg" id="pU" role="group" aria-label="Flags to include"><button data-u="un">195 countries</button><button data-u="all">All territories</button></div></div>
+  <label class="opt onmap"><span>Show my cities</span><input type="checkbox" id="pC" role="switch"></label>
+  <label class="opt onmap"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
   <div class="send"><button class="rnd" id="pD" aria-label="Save picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="pS"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share</button></div></div></div>
 <div class="full over" id="hi" role="dialog" tabindex="-1" aria-labelledby="hiT" hidden><div>
   <div class="line"><p class="sub" id="hiN"></p><button class="btn alt" id="hiX">Skip</button></div>
