@@ -211,6 +211,11 @@ test('collection places can be been or want to go, lost wonders cannot', async t
   await a.g.click('#co'); await a.g.click('#home [data-s=unesco]'); await a.g.click('#cf [data-f=want]'); assert.match(await a.g.innerText('#cr'), /Nothing here yet/);
 });
 
+test('a badge opens its list', async t => {
+  const a = await app(t, big); await a.page('badges'); await a.g.click('#bb [data-g=Wonders]'); await a.g.click('#oB [data-b="Modern wonders"]');
+  assert.equal(await a.g.innerText('#ct'), 'Modern wonders'); await a.g.click('#co'); await a.page('badges'); await a.g.click('#bb [data-g=Travel]'); await a.g.click('#oB [data-b=Cities]'); assert.equal(await a.g.isVisible('#add'), true);
+});
+
 test('the home country is kept', async t => {
   const a = await app(t, big); await a.page('settings'); await a.g.click('[data-opt=home]'); await a.g.click('#oB [data-home=AU]'); await a.g.click('#oX'); assert.equal((await a.saved()).opts.home, 'AU'); assert.equal(await a.g.innerText('#vH'), 'Australia');
 });
@@ -218,7 +223,8 @@ test('the home country is kept', async t => {
 test('the map is redrawn to follow each dispute choice', async t => {
   const a = await app(t, big), at = (x, y) => a.g.evaluate(ll => areaAt(ll), [x, y]); await a.page('settings'); await a.g.click('[data-opt=dis]');
   assert.deepEqual([await at(73.6, 34.2), await at(74.9, 35.9), await at(79.2, 35.3)], [['PK'], ['PK'], ['CN']]); await a.g.click('#oB [data-d=_KM][data-v=IN]');
-  assert.deepEqual([await at(73.6, 34.2), await at(74.9, 35.9), await at(79.2, 35.3), await at(74.8, 34.1)], [['IN'], ['IN'], ['IN'], ['IN']]);
+  assert.deepEqual([await at(73.6, 34.2), await at(74.9, 35.9), await at(79.2, 35.3), await at(74.8, 34.1)], [['IN'], ['IN'], ['CN'], ['IN']]); await a.g.click('#oB [data-d=_KA][data-v=IN]'); assert.deepEqual(await at(79.2, 35.3), ['IN']);
+  await a.g.click('#oB [data-go=src]'); assert.match(await a.g.innerText('#oB'), /Natural Earth/); await a.g.click('#oX'); assert.equal(await a.g.innerText('#oT'), 'Disputed territories');
   for (const [id, to, x, y] of [['_ES', 'VE', -60, 6], ['_AP', 'CN', 94.5, 28], ['_HA', 'SD', 35, 22.5], ['_DO', 'RU', 37.8, 48], ['_NB', 'PH', 118, 5]]) { await a.g.click(`#oB [data-d=${id}][data-v=${to}]`); assert.deepEqual(await at(x, y), [to], id) }
   await a.g.selectOption('#claim', 'PK'); assert.deepEqual(await at(74.8, 34.1), ['PK']); await a.g.click('#oB [data-reset]'); assert.deepEqual(await at(-60, 6), ['GY']);
 });

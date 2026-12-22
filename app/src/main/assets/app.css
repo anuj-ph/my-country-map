@@ -146,7 +146,7 @@ body{grid-template-columns:minmax(0,1fr) minmax(300px,46%)}#map{margin:8px 0 8px
 #tabs svg{display:none}#tabs button{padding:4px 0}#nav{padding:3px;bottom:calc(6px + var(--b,0px))}#nav button{padding:4px 0 2px;min-height:44px;gap:0}#nav svg{width:20px;height:20px}
 #map.big{height:auto}}
 .md{flex:none}.md.on i{background:light-dark(#0a5f68,#0e7c86);color:#fff}.next>.md,.rung .md{width:56px;height:56px}.next>.md i,.rung .md i{width:44px;height:44px;font-size:17px}.md.sm{width:44px;height:44px}.md.sm i{width:35px;height:35px;font-size:13px}
-.rung{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--rule)}.rung:first-child,h2+.rung{border:0}.rung small,.shelf small{display:block;color:var(--soft);font-size:15px;margin:2px 0 8px}
+.rung{width:100%;text-align:left;display:grid;grid-template-columns:56px minmax(0,1fr) 14px;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--rule)}.rung:first-child,h2+.rung{border:0}.rung small,.shelf small{display:block;color:var(--soft);font-size:15px;margin:2px 0 8px}
 .shelf{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;min-height:72px;border-top:1px solid var(--rule);font-size:17px}.shelf:first-child{border:0}.shelf small{margin:0}.row3{display:flex;gap:6px;flex:none}
 #stb svg{width:34px;justify-self:center;color:var(--act)}
 .pick h3{display:flex;justify-content:space-between;align-items:center;gap:10px}.pick h3 button{color:var(--act);font-weight:600;font-size:15px;padding:0 6px}.view{display:grid;gap:8px;font-weight:600}
@@ -161,3 +161,5 @@ background:repeating-radial-gradient(circle at 20% 15%,transparent 0 7px,rgb(14 
 .stp .stamp{background:#f3eddd;border-radius:12px;padding:8px;--paper:#f3eddd}
 .row.gone{opacity:.45}.row.gone .go{min-height:56px}
 .ic{width:28px;height:28px;fill:none;stroke:var(--act);stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}.ic.nat{stroke:light-dark(#2f7a4d,#7fcf9a)}
+.chev{font-size:24px;color:var(--soft)}
+.url{font-family:monospace;font-size:14px;user-select:text;overflow-wrap:anywhere;color:var(--act)}
