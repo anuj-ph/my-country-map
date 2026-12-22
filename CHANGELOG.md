@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.0
+
+- Welcome guide: where you live, what to count, map style, goal and first countries. Also in Settings
+- One tap on the map does one thing, and opens the land under your finger
+- Tap a pin to open its place or country
+- The app asks before a plan or note would be lost, including when you add a city
+- Back returns to the country you were editing, with the same filter, search and scroll position
+- Search all places from the + button, next to countries and cities
+- Lists start at the top after a search or filter, and fit short and sideways screens
+- Tap the share picture to see it larger; round flags sit straight on the background
+- Better with a keyboard, larger text and small screens
+
 ## 3.4
 
 - Tap any badge level to see what earned it and what is left

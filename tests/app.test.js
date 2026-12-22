@@ -23,11 +23,11 @@ after(async () => { await browser?.close(); server?.close() });
 const file = (places = {}, more = {}) => JSON.stringify({ app: 'country-map', v: 4, places, towns: [], seen: [], goal: { n: 50, y: 2030, c: 'un' }, ...more });
 const big = file({ FR: { s: 'been', y: [2020], n: 'Paris' }, DE: { s: 'been' }, JP: { s: 'want', y: [YEAR + 1] } });
 
-async function app(t, stored = '', { width = 400, height = 860 } = {}) {
+async function app(t, stored = '', { width = 400, height = 860, hello = false } = {}) {
   const cx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), g = await cx.newPage(), errors = []; g.setDefaultTimeout(6000);
   g.on('pageerror', e => errors.push(e.message));
-  await g.addInitScript(s => {
-    if (!sessionStorage.on) { sessionStorage.on = 1; localStorage.main = s }
+  await g.addInitScript(([s, hello]) => {
+    if (!sessionStorage.on) { sessionStorage.on = 1; localStorage.main = s; if (!hello) localStorage.hello = '1' }
     const on = k => localStorage[k] === '1';
     window.Android = {
       load() { if (on('bad')) throw Error('io'); return localStorage.main || '' }, store(j) { if (on('fail')) throw Error('full'); localStorage.main = j },
@@ -35,7 +35,7 @@ async function app(t, stored = '', { width = 400, height = 860 } = {}) {
       setAside() { localStorage.aside = localStorage.main; delete localStorage.main }, exportText(x) { localStorage.text = x }, exportBackup(x) { localStorage.backup = x }, importBackup() {},
       sharePicture() {}, savePicture() {},
     };
-  }, stored);
+  }, [stored, hello]);
   await g.goto(url); await g.waitForFunction(() => document.querySelector('#hb')?.children.length);
   t.after(async () => { await cx.close(); assert.deepEqual(errors, [], 'no script errors') });
   const o = {
@@ -111,7 +111,7 @@ test('files from elsewhere are refused', async t => {
 });
 
 test('a backup comes back exactly as it was', async t => {
-  const a = await app(t, big); await a.city('tokyo'); await a.g.evaluate(() => { document.querySelector('#add').hidden = true }); await a.page('settings'); await a.g.click('#bOut');
+  const a = await app(t, big); await a.city('paris'); await a.g.evaluate(() => { document.querySelector('#add').hidden = true }); await a.page('settings'); await a.g.click('#bOut');
   const b = await a.g.evaluate(() => localStorage.backup), c = await app(t); await c.restore(b); assert.deepEqual(await c.saved(), JSON.parse(b));
 });
 
@@ -132,7 +132,7 @@ test('plans never add to past totals, and expired plans add nothing', async t =>
 });
 
 test('a future plan does not become a visit year', async t => {
-  const a = await app(t, big); await a.open('JP'); await a.status('been'); assert.deepEqual((await a.saved()).places.JP.y, []);
+  const a = await app(t, big); await a.open('JP'); await a.status('been'); await a.g.click('#kY'); assert.deepEqual((await a.saved()).places.JP.y, []);
   await a.g.fill('#yI', String(YEAR + 1)); await a.g.click('#yF button'); assert.match(await a.toast(), /not come yet/); assert.deepEqual((await a.saved()).places.JP.y, []);
 });
 
@@ -166,7 +166,7 @@ test('focus goes into a window and comes back', async t => {
 });
 
 test('an old plan does not become a visit year', async t => {
-  const a = await app(t, file({ JP: { s: 'want', y: [2021] }, IT: { s: 'want', y: [2021, YEAR, YEAR + 2] } })); await a.tick('JP'); await a.tick('IT');
+  const a = await app(t, file({ JP: { s: 'want', y: [2021] }, IT: { s: 'want', y: [2021, YEAR, YEAR + 2] } })); await a.tick('JP'); await a.g.click('#kY'); await a.tick('IT'); await a.g.click('#kY');
   const p = (await a.saved()).places; assert.deepEqual([p.JP, p.IT], [{ s: 'been', y: [] }, { s: 'been', y: [YEAR] }]);
 });
 
@@ -459,4 +459,81 @@ test('no country is drawn over open sea', async t => {
   const a = await app(t), at = ll => a.g.evaluate(ll => window.areaAt(ll), ll);
   for (const sea of [[45, 71], [165, 71.3], [40, 75], [100, 80], [-170, 72.5], [179, 72.5]]) assert.deepEqual(await at(sea), [], sea.join());
   for (const land of [[100, 65], [179.5, 67.5], [-175, 67], [60, 60], [57, 73.5]]) assert.deepEqual(await at(land), ['RU'], land.join());
+});
+
+const tapAt = async (a, ll) => { const [x, y] = await a.g.evaluate(ll => window.xyOf(ll), ll); await a.g.touchscreen.tap(x, y); await a.g.waitForTimeout(150) };
+
+test('a map tap opens one country and changes nothing', async t => {
+  const a = await app(t, file({ FR: { s: 'been' }, DE: { s: 'been' }, CD: { s: 'been' }, IN: { s: 'been' }, EG: { s: 'been' } })), before = JSON.stringify((await a.saved()).places ?? {}); await a.g.click('#big'); await a.g.waitForTimeout(200);
+  for (const [name, ll] of [['France', [2.5, 46.8]], ['Germany', [10.3, 51.5]], ['DR Congo', [23, -3]], ['India', [78, 22]], ['Egypt', [29, 27]]]) {
+    await tapAt(a, ll); assert.ok(await a.g.isVisible('#sheet'), name + ' stays open'); assert.equal(await a.g.innerText('#cN'), name); assert.equal(JSON.stringify((await a.saved()).places), before);
+    await a.g.click('#cX');
+  }
+  const spots = await a.g.evaluate(() => [...Array(12)].map((_, i) => [1 + i % 4, 45 + (i / 4 | 0) * 1.3])); for (const ll of spots) { await tapAt(a, ll); assert.equal(await a.g.innerText('#cN'), 'France', ll.join()); await a.g.click('#cX') }
+});
+
+test('plans and notes are never lost without asking', async t => {
+  const plan = { s: 'want', y: [YEAR + 1], n: 'Reef' }, a = await app(t, file({ AU: plan, JP: plan }));
+  await a.city('melbourne').catch(() => {}); assert.match(await a.g.innerText('#kB'), new RegExp(`your plan for ${YEAR + 1}`)); await a.g.click('#kN');
+  assert.deepEqual((await a.saved()).places?.AU ?? plan, plan); assert.deepEqual((await a.saved()).towns ?? [], []);
+  await a.g.click('#rows .tick >> nth=0'); await a.g.click('#kY'); assert.deepEqual((await a.saved()).places.AU, { s: 'been', y: [], n: 'Reef' }); assert.match(await a.toast(), /Melbourne.* added, Australia marked as been/);
+  await a.g.click('#kind [data-k=c]'); await a.open('JP'); await a.status(''); assert.match(await a.g.innerText('#kB'), /your plan for .* and your note/); await a.g.click('#kN'); assert.deepEqual((await a.saved()).places.JP, plan);
+});
+
+test('Back returns to the country, filter, search and place in the list', async t => {
+  const a = await app(t, big); await a.add(); await a.g.click('#filt [data-f=been]'); await a.g.fill('#q', 'fr'); await a.open('FR');
+  for (const go of ['#tA', '#rB']) {
+    await a.g.click(go); await a.g.evaluate(() => appBack()); assert.equal(await a.g.innerText('#cN'), 'France');
+    assert.deepEqual(await a.g.evaluate(() => [document.querySelector('#filt [aria-pressed=true]').dataset.f, document.querySelector('#q').value]), ['been', 'fr']);
+  }
+  await a.g.evaluate(() => { appBack(); appBack() }); await a.page('settings'); await a.page('home'); await a.g.click('#big'); await a.g.evaluate(() => appBack());
+  assert.equal(await a.g.innerText('#ttl'), 'My Country Map'); assert.equal(await a.g.getAttribute('#big', 'aria-pressed'), 'false');
+});
+
+test('a new search or filter starts at the top', async t => {
+  const a = await app(t, big), top = s => a.g.$eval(s, e => e.scrollTop); await a.g.click('#tabs [data-t=collections]'); await a.g.click('#home [data-s=unesco]');
+  await a.g.$eval('#col', e => e.scrollTop = 1500); await a.g.fill('#cq', 'india'); assert.equal(await top('#col'), 0);
+  await a.g.evaluate(() => { appBack() }); await a.add(); await a.g.$eval('#add', e => e.scrollTop = 1500); await a.g.click('#kind [data-k=t]', { force: true }); assert.equal(await top('#add'), 0);
+});
+
+test('the keyboard keeps its place', async t => {
+  const a = await app(t, big); await a.add(); await a.g.focus('#rows [data-t=IN]'); await a.g.keyboard.press('Space');
+  assert.equal(await a.g.evaluate(() => document.activeElement.dataset.t), 'IN'); assert.equal((await a.saved()).places.IN.s, 'been');
+  await a.open('FR'); await a.g.focus('#nI'); for (let i = 0; i < 6; i++) { await a.g.keyboard.press('Tab'); assert.ok(await a.g.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest('#sheet, #toast'))) }
+});
+
+test('plus finds places from Collections', async t => {
+  const a = await app(t, big); await a.g.click('#tabs [data-t=collections]'); await a.g.click('#plus'); assert.equal(await a.g.getAttribute('#kind [data-k=p]', 'aria-pressed'), 'true');
+  await a.g.fill('#q', 'colosseum'); await a.g.click('#rows [data-p=wcolosseum]'); assert.deepEqual((await a.saved()).seen, ['wcolosseum']);
+});
+
+test('heritage results stay reachable on short screens', async t => {
+  for (const [width, height] of [[568, 320], [360, 340], [540, 360], [800, 360], [915, 412], [320, 568]]) {
+    const a = await app(t, big, { width, height }); await a.g.evaluate(() => { document.documentElement.style.setProperty('--t', '24px'); document.documentElement.style.setProperty('--b', '24px') });
+    await a.g.click('#tabs [data-t=collections]'); await a.g.click('#home [data-s=unesco]'); await a.g.fill('#cq', 'galapagos'); await a.g.locator('#cr .row').first().scrollIntoViewIfNeeded();
+    await a.g.click('#cr .tick >> nth=1', { timeout: 2000 }); assert.equal((await a.saved()).wish.length, 1, `${width} by ${height}`);
+  }
+});
+
+test('the first button is clear of the bar on small phones', async t => {
+  for (const [width, height] of [[320, 568], [360, 640], [390, 844]]) {
+    const a = await app(t, '', { width, height }); await a.g.evaluate(() => { document.documentElement.style.setProperty('--t', '24px'); document.documentElement.style.setProperty('--b', '24px') }); await a.g.waitForTimeout(100);
+    assert.ok(await a.g.evaluate(() => document.querySelector('#hb .btn').getBoundingClientRect().bottom <= document.querySelector('#nav').getBoundingClientRect().top), `${width} by ${height}`);
+  }
+});
+
+test('labels keep to their buttons with larger text', async t => {
+  const a = await app(t, big, { width: 320, height: 640 }); await a.open('FR');
+  assert.deepEqual(await a.g.evaluate(() => { const b = [...document.querySelectorAll('#st button')]; b.forEach(e => e.style.fontSize = '20.800px'); return b.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent) }), []);
+});
+
+test('the welcome guide sets home, choices and goal, once', async t => {
+  const a = await app(t, '', { hello: true }), g = a.g; assert.equal(await g.innerText('#hiT'), 'Where do you live?');
+  await g.fill('#hiQ', 'austr'); await g.click('#hiL [data-home=AU]'); await g.click('#hiF'); assert.equal((await a.saved()).opts.home, 'AU'); assert.equal((await a.saved()).places.AU.s, 'been');
+  await g.click('#hi [data-v=all]'); await g.click('#hi [data-v=globe]'); await g.fill('#hiG', '900'); await g.click('#hiF'); assert.match(await a.toast(), /Pick a goal/);
+  await g.fill('#hiG', '60'); await g.click('#hiF'); const s = await a.saved(); assert.deepEqual([s.goal.c, s.goal.n, s.prefs.mode], ['all', 60, 'globe']);
+  await g.evaluate(() => appBack()); assert.equal(await g.innerText('#hiT'), 'A few choices'); await g.click('#hiF'); await g.click('#hi [data-do=add]'); assert.ok(await g.isVisible('#add'));
+  await g.reload(); await g.waitForSelector('#hb [data-id=AU]'); assert.equal(await g.isVisible('#hi'), false);
+  const b = await app(t, '', { hello: true }); await b.g.click('#hiX'); await b.g.reload(); await b.g.waitForSelector('#hb .btn'); assert.equal(await b.g.isVisible('#hi'), false);
+  const c = await app(t, big, { hello: true }); assert.equal(await c.g.isVisible('#hi'), false); await c.page('settings'); await c.g.click('#hiS2'); await c.g.click('#hiF'); await c.g.click('#hiF'); await c.g.click('#hiF'); assert.deepEqual((await c.saved()).places.FR.y, [2020]);
 });
