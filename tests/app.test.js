@@ -448,11 +448,12 @@ test('every badge level opens what earned it and what is left', async t => {
 test('the share picture fits its content', async t => {
   const a = await app(t, file(Object.fromEntries('FR DE IT IN US BR EG JP AU'.split(' ').map(k => [k, { s: 'been' }])))), g = a.g, size = {}; await g.click('#pic');
   for (const w of ['dark', 'light', 'coral']) for (const p of ['merc', 'ee']) for (const b of ['none', 'flags', 'all', 'stamps']) {
-    for (const s of [`#sw [data-w=${w}]`, `#pP [data-p=${p}]`, `#pB [data-b=${b}]`]) await g.click(s); await g.waitForSelector('#pS:enabled');
+    if (await g.isVisible('#pP')) await g.click(`#pP [data-p=${p}]`); for (const s of [`#sw [data-w=${w}]`, `#pB [data-b=${b}]`]) await g.click(s); await g.waitForSelector('#pS:enabled');
     size[p + b] = await g.evaluate(async () => { const i = document.querySelector('#pimg'); await i.decode(); return [i.naturalWidth, i.naturalHeight] }); assert.equal(size[p + b][0], 1080); assert.ok(size[p + b][1] < 2060);
   }
   for (const p of ['merc', 'ee']) assert.ok(size[p + 'none'][1] < size[p + 'flags'][1] - 150);
-  assert.deepEqual(await g.evaluate(async () => { const f = await (await fetch('data/flags.json')).json(), c = await (await fetch('data/countries.json')).json(); return c.filter(x => !f[x.id]).map(x => x.id) }), []);
+  assert.deepEqual(await g.evaluate(async () => { const [f, w, c] = await Promise.all(['flags', 'flags-wide', 'countries'].map(async n => (await fetch(`data/${n}.json`)).json())); return c.filter(x => !f[x.id] || !w[x.id]).map(x => x.id) }), []);
+  await g.click('#pB [data-b=all]'); await g.waitForSelector('#pS:enabled'); assert.equal(await g.isVisible('#pP'), false); assert.equal(await g.isVisible('#pC'), false); assert.equal(await g.getAttribute('#pU [data-u=un]', 'aria-pressed'), 'true'); const un = await g.getAttribute('#pimg', 'src'); await g.click('#pU [data-u=all]'); await g.waitForSelector('#pS:enabled'); assert.notEqual(await g.getAttribute('#pimg', 'src'), un); assert.equal((await a.saved()).goal?.c ?? 'un', 'un'); await g.click('#pB [data-b=flags]'); await g.waitForSelector('#pS:enabled'); assert.ok(await g.isVisible('#pP'));
 });
 
 test('no country is drawn over open sea', async t => {
