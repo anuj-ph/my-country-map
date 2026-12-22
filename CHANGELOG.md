@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4
+
+- Removed Junagadh, which is claimed only on paper
+
 ## 2.3
 
 - Back and × return to the screen you came from
@@ -24,7 +28,7 @@
 - Passport home country, with its real cover for some countries
 - Antarctica and Arctic collections
 - Simpler badges with levels
-- 55 disputed areas, and the map redraws to match each choice
+- 54 disputed areas, and the map redraws to match each choice
 - Draw the map as one country claims it
 - New Journey page
 
