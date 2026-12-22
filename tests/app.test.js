@@ -91,7 +91,7 @@ test('undoing a city also undoes the country it marked', async t => {
 
 test('restore asks first, and can be refused', async t => {
   const a = await app(t, big); await a.g.evaluate(x => { window.onBackup(x) }, file()); await a.g.waitForSelector('#ask:not([hidden])');
-  assert.match(await a.g.innerText('#kB'), /2 countries visited, 1 planned[\s\S]*empty/); await a.g.click('#kN'); assert.equal((await a.saved()).places.FR.n, 'Paris');
+  assert.match(await a.g.innerText('#kB'), /2 countries been, 1 want to go[\s\S]*empty/); await a.g.click('#kN'); assert.equal((await a.saved()).places.FR.n, 'Paris');
 });
 
 test('a restore can be reversed after a restart', async t => {
@@ -201,6 +201,16 @@ test('the passport opens on its cover and turns through every stamp', async t =>
   assert.doesNotMatch(await a.g.textContent('#bk'), /2019/); await a.g.click('#bR'); await a.g.waitForTimeout(700); assert.equal(await a.g.locator('#bk .stamp').count(), 2); assert.equal(await a.g.isDisabled('#bR'), true);
 });
 
+test('collection places can be been or want to go, lost wonders cannot', async t => {
+  const a = await app(t, big); await a.g.click('#tabs [data-t=collections]'); await a.g.click('#home [data-s=modern]');
+  const on = () => a.g.$$eval('#cr .row:has([data-p=wcolosseum]) .tick', e => e.map(x => x.getAttribute('aria-pressed') === 'true'));
+  await a.g.click('#cr [data-pw=wcolosseum]'); assert.deepEqual(await on(), [false, true]); assert.deepEqual((await a.saved()).wish, ['wcolosseum']); assert.match(await a.g.innerText('#cs'), /1 want to go/);
+  await a.g.click('#cr [data-p=wcolosseum]'); assert.deepEqual(await on(), [true, false]); const s = await a.saved(); assert.deepEqual([s.seen, s.wish], [['wcolosseum'], []]);
+  assert.doesNotMatch(await a.g.innerText('#col'), /Visited|Missed/); await a.g.click('#co'); await a.g.click('#home [data-s=ancient]');
+  assert.equal(await a.g.locator('#cr .tick').count(), 2); assert.equal(await a.g.locator('#cr .gone').count(), 6); assert.match(await a.g.innerText('#cs'), /0 of 1 been/);
+  await a.g.click('#co'); await a.g.click('#home [data-s=unesco]'); await a.g.click('#cf [data-f=want]'); assert.match(await a.g.innerText('#cr'), /Nothing here yet/);
+});
+
 test('the home country is kept', async t => {
   const a = await app(t, big); await a.page('settings'); await a.g.click('[data-opt=home]'); await a.g.click('#oB [data-home=AU]'); await a.g.click('#oX'); assert.equal((await a.saved()).opts.home, 'AU'); assert.equal(await a.g.innerText('#vH'), 'Australia');
 });
@@ -214,7 +224,7 @@ test('the map is redrawn to follow each dispute choice', async t => {
 });
 
 
-test('badges have levels and count what was ticked', async t => {
+test('badges have levels and count what was marked', async t => {
   const a = await app(t, file({ FR: { s: 'been' } }, { seen: ['gniagarafalls', 'giguazufalls', 'u509', 'wcolosseum', 'apole', 'rcircle'] })); await a.page('badges');
   assert.ok(await a.g.locator('#bb .rung').count() <= 3); await a.g.click('#bb [data-g="Nature and landmarks"]');
   const rows = async () => a.g.$$eval('#oB .rung', e => Object.fromEntries(e.map(x => [x.querySelector('strong').textContent, x.querySelector('small').textContent])));

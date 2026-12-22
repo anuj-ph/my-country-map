@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1
+
+- Been and Want to go for every collection place
+- Drawn icons for each kind of place instead of flags
+- Lost ancient wonders are shown but can't be marked
+- Removed the So close list
+- Been and Want to go wording everywhere
+
 ## 2.0
 
 - Passport booklet with a redrawn stamp for every country

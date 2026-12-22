@@ -13,7 +13,7 @@
   <button class="rnd hot" id="plus" aria-label="Add a country or city"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
 
 <section id="map" aria-label="World map">
-  <canvas id="cv" role="img" aria-label="World map with visited countries highlighted. Use the add button to change countries by keyboard."></canvas>
+  <canvas id="cv" role="img" aria-label="World map with the countries you have been to highlighted. Use the add button to change countries by keyboard."></canvas>
   <div id="key"><span><i style="background:var(--been)"></i>Been</span><span><i style="background:var(--want)"></i>Want to go</span></div>
   <div id="mb"><button id="big" aria-label="Full-screen map" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
   <button id="mode" aria-label="Switch between globe and flat map"></button></div>
@@ -81,7 +81,7 @@
 <div id="sheet" role="dialog" tabindex="-1" aria-labelledby="cN" hidden>
   <header><span class="fl" id="cF"></span><div><h2 id="cN"></h2><p id="cS"></p></div><button class="x" id="cX" aria-label="Close">×</button></header>
   <div class="seg" id="st"><button data-s="been">Been</button><button data-s="want">Want to go</button><button data-s="">Not yet</button></div>
-  <div class="fld" id="yW"><span id="yL">Years visited</span><div class="chips"><span class="chips" id="yC"></span><form id="yF"><input id="yI" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Add a year"><button class="btn alt">Add</button></form></div></div>
+  <div class="fld" id="yW"><span id="yL">Years</span><div class="chips"><span class="chips" id="yC"></span><form id="yF"><input id="yI" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Add a year"><button class="btn alt">Add</button></form></div></div>
   <div class="fld" id="tW"><span>Cities</span><div class="chips"><span class="chips" id="tC"></span><button id="tA">Add a city</button></div></div>
   <button class="btn alt" id="rB"></button>
   <label class="fld" id="nW">Note<textarea id="nI" rows="2" maxlength="2000"></textarea></label>
@@ -90,7 +90,7 @@
 <div class="full" id="col" role="dialog" tabindex="-1" aria-labelledby="ct" hidden><div>
   <div class="tools"><div class="line"><div><h2 id="ct"></h2><p class="sub" id="cs"></p></div><button class="x" id="co" aria-label="Close">×</button></div>
   <input id="cq" type="search" placeholder="Search by name or country" aria-label="Search places" autocomplete="off">
-  <div class="seg" id="cf"><button data-f="all">All</button><button data-f="yes">Visited</button><button data-f="near">Missed</button></div>
+  <div class="seg" id="cf"><button data-f="all">All</button><button data-f="yes">Been</button><button data-f="want">Want to go</button></div>
   <div class="chips" id="ck"><button data-k="all">All types</button><button data-k="C">Cultural</button><button data-k="N">Natural</button><button data-k="M">Mixed</button></div></div>
   <div id="cr"></div></div></div>
 

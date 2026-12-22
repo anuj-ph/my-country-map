@@ -22,6 +22,7 @@ The file replaces everything in the app. To reverse it, tap **Go back to before 
   },
   "towns": [1159151563],
   "seen": ["u252", "beiffeltower"],
+  "wish": ["wgiza"],
   "goal": { "n": 50, "y": 2030, "c": "un" }
 }
 ```
@@ -29,7 +30,7 @@ The file replaces everything in the app. To reverse it, tap **Go back to before 
 - `app`, `v`, `places`: required
 - `places`: two-letter country codes. `s` is `been` or `want`. `y` is a list of years.
 - `towns`: city ids from `app/src/main/assets/data/cities.json`
-- `seen`: place ids from `app/src/main/assets/data/places.json`
+- `seen`: places you have been to, `wish`: places you want to go. Ids are in `app/src/main/assets/data/places.json`
 - `goal`: `c` is `un` or `all`
 
 Unknown ids are skipped. Mark a city's country as `been` too, as the file doesn't do it for you.

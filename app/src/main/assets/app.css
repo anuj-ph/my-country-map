@@ -101,7 +101,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .row{display:grid;grid-template-columns:minmax(0,1fr) 48px;border-top:1px solid var(--rule);align-items:center}
 .row .go{display:grid;grid-template-columns:40px minmax(0,1fr);text-align:left;padding:8px 0;align-items:center;min-height:56px;font-weight:600}
 .tick{width:46px;height:46px;display:grid;place-items:center}.tick i{width:28px;height:28px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center}
-#rows .duo2{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px}#rows h3.duo2 span+span{text-align:center}
+#rows .duo2,#cr .duo2,.spots .duo2{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px}:is(#rows,#cr,.spots) h3.duo2 span+span{text-align:center}
+:is(#cr,.spots) h3{font-size:15px;font-weight:600;color:var(--soft);padding:4px 0 6px;margin:0}
 .row.been .tick:not(.w) i{background:var(--been);border-color:var(--been)}.row.want .w i{background:var(--want);border-color:var(--want)}
 .row.been .tick:not(.w) i::after,.row.want .w i::after{content:"";width:12px;height:6px;border:solid #2a0a04;border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
 .none{padding:32px 0;color:var(--soft)}
@@ -158,3 +159,5 @@ background:repeating-radial-gradient(circle at 20% 15%,transparent 0 7px,rgb(14 
 .flip{animation:flip .55s ease-in forwards;z-index:2}.flip.back{animation:flip .55s ease-out reverse forwards}@keyframes flip{to{transform:rotateY(-105deg)}}
 #bn{display:flex;justify-content:center;align-items:center;gap:18px;font-weight:600}#bp{min-width:120px;text-align:center}#bn :disabled{opacity:.35}
 .stp .stamp{background:#f3eddd;border-radius:12px;padding:8px;--paper:#f3eddd}
+.row.gone{opacity:.45}.row.gone .go{min-height:56px}
+.ic{width:28px;height:28px;fill:none;stroke:var(--act);stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}.ic.nat{stroke:light-dark(#2f7a4d,#7fcf9a)}

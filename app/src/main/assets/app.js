@@ -11,7 +11,7 @@ const wide = matchMedia('(min-width:860px), (min-width:560px) and (max-height:52
 
 // State
 // places: {IN: {s: 'been'|'want', y: [years], n: note}}
-let C = [], byId = {}, places = {}, towns = [], seen = [], goal = {n: 50, y: new Date().getFullYear() + 4, c: 'un'};
+let C = [], byId = {}, places = {}, towns = [], seen = [], wish = [], goal = {n: 50, y: new Date().getFullYear() + 4, c: 'un'};
 let T = [], cityBy = {}; // cities: [id, name, country, longitude, latitude], largest first
 let cityMax = 60, ready = false, sel = null, view = 'home', tab = 'countries', big = false, filt = 'all', kind = 'c', cityIn = '';
 let X = [], spotBy = {}; // places: [id, name, [countries], longitude, latitude, C|N|M|W|B|G, fame], see SETS
@@ -86,7 +86,7 @@ const press = (box, key, val) => $(box).querySelectorAll('button').forEach(b => 
 
 // Saving
 const LS = 'country-map', native = window.Android;
-const pack = () => JSON.stringify({app: 'country-map', v: 4, places, towns, seen, goal, opts});
+const pack = () => JSON.stringify({app: 'country-map', v: 4, places, towns, seen, wish, goal, opts});
 // locked: saved file unreadable, so never write. unsaved: last write failed
 let locked = null, unsaved = false;
 function save() {
@@ -112,15 +112,16 @@ function unpack(text) {
   }
   const g = d.goal || {}, n = Math.round(+g.n), y = Math.round(+g.y);
   return {places: p, towns: Array.isArray(d.towns) ? [...new Set(d.towns)].filter(t => cityBy[t]) : [], seen: Array.isArray(d.seen) ? [...new Set(d.seen)].filter(p => spotBy[p]) : [],
+    wish: Array.isArray(d.wish) ? [...new Set(d.wish)].filter(p => spotBy[p] && !d.seen?.includes(p)) : [],
     goal: {n: n >= 1 && n <= 260 ? n : goal.n, y: y >= 2000 && y <= 2100 ? y : goal.y, c: g.c === 'all' ? 'all' : 'un'}, opts: readOpts(d.opts)};
 }
 function fitGoal() { if (JSON.stringify(opts) !== built) rebuild(); const m = countSet().length; if (goal.n > m) { goal = {...goal, n: m}; return true } }
 function load() {
   let text = null; locked = null;
-  try { text = native ? native.load() : localStorage.getItem(LS); if (text) ({places, towns, seen, goal, opts} = unpack(text)) } catch { locked = {text} }
+  try { text = native ? native.load() : localStorage.getItem(LS); if (text) ({places, towns, seen, wish, goal, opts} = unpack(text)) } catch { locked = {text} }
   fitGoal(); ready = true; warn(); render();
 }
-const snap = () => JSON.stringify({places, towns, seen, goal, opts});
+const snap = () => JSON.stringify({places, towns, seen, wish, goal, opts});
 // Reverts one change, keeps later edits
 function undoOf(before) {
   const a = JSON.parse(before), b = JSON.parse(snap()), J = JSON.stringify;
@@ -132,7 +133,7 @@ function undoOf(before) {
       if (J(places[id]) !== J(b.places[id])) { newer = true; continue }
       if (a.places[id]) places[id] = a.places[id]; else delete places[id];
     }
-    towns = list(towns, 'towns'); seen = list(seen, 'seen'); save(); render();
+    towns = list(towns, 'towns'); seen = list(seen, 'seen'); wish = list(wish, 'wish'); save(); render();
     if (newer) toast('Your newer changes to that country were kept.');
   };
 }
@@ -144,7 +145,7 @@ const copy = {
   get() { try { return this.text ??= (native ? native.loadCopy() : localStorage.getItem(LS + '-before')) || '' } catch { return '' } },
   set(t) { native ? native.storeCopy(t) : localStorage.setItem(LS + '-before', t); this.text = t },
 };
-const sizeOf = d => { const been = Object.values(d.places).filter(p => p.s === 'been').length, want = Object.keys(d.places).length - been; return `${pl(been, 'country', 'countries')} visited, ${want} planned, ${pl(d.towns.length, 'city', 'cities')} and ${pl(d.seen.length, 'place', 'places')}` };
+const sizeOf = d => { const been = Object.values(d.places).filter(p => p.s === 'been').length, want = Object.keys(d.places).length - been; return `${pl(been, 'country', 'countries')} been, ${want} want to go, ${pl(d.towns.length, 'city', 'cities')} and ${pl(d.seen.length, 'place', 'places')}` };
 const total = d => Object.keys(d.places).length + d.towns.length + d.seen.length;
 window.onBackup = async text => {
   flushNote();
@@ -157,7 +158,7 @@ window.onBackup = async text => {
 };
 function swap(d) {
   try { if (locked) { if (native) native.setAside(); else localStorage.setItem(LS + '-damaged', localStorage.getItem(LS) || '') } else copy.set(pack()) } catch { return toast('A safety copy could not be made, so nothing was changed. Check your phone’s free space.') }
-  const kept = !locked; locked = null; ({places, towns, seen, goal, opts} = d); const cut = fitGoal(); save(); render();
+  const kept = !locked; locked = null; ({places, towns, seen, wish, goal, opts} = d); const cut = fitGoal(); save(); render();
   told(`Restored ${pl(Object.keys(places).length, 'country', 'countries')}` + (towns.length ? ` and ${pl(towns.length, 'city', 'cities')}` : '') + (cut ? `. Goal lowered to ${goal.n}` : ''), kept && (() => swapBack(true)));
 }
 async function swapBack(sure) {
@@ -176,7 +177,7 @@ $('kY').onclick = () => answer?.(true); $('kN').onclick = () => answer?.(false);
 $('wA').onclick = () => { if (locked) load(); else save(); if (!locked && !unsaved) toast('All your travels are saved.') };
 $('wD').onclick = () => { if (native) native.exportText(locked.text); else saveAs(locked.text, 'damaged-travels.txt') };
 $('wR').onclick = () => $('bIn').click();
-$('wN').onclick = async () => { if (await ask('Start with an empty map?', ['The file that could not be opened is set aside, not deleted.', 'If you have a backup, restore it instead.'], 'Start empty')) swap({places: {}, towns: [], seen: [], goal, opts}) };
+$('wN').onclick = async () => { if (await ask('Start with an empty map?', ['The file that could not be opened is set aside, not deleted.', 'If you have a backup, restore it instead.'], 'Start empty')) swap({places: {}, towns: [], seen: [], wish: [], goal, opts}) };
 const saveAs = (text, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text])); a.download = name; a.click() };
 
 // Changes
@@ -203,7 +204,7 @@ function setStatus(id, s) {
   if (st(id) === s || blocked()) return;
   const n = byId[id].name, p = rec(id) || {}, go = () => change(id, s ? {...p, s, ...(s === 'want' && p.y ? {y: p.y.filter(y => y >= thisYear())} : {})} : {}, s === 'been' ? `${n} marked as been` : s === 'want' ? `${n} is on your list` : `${n} cleared`);
   if (p.s !== 'been') return go();
-  const c = citiesIn(id).length, v = spotsIn(id).length, lose = [c && pl(c, 'city', 'cities'), v && pl(v, 'ticked place', 'ticked places'), p.y?.length && 'the years you visited', !s && p.n && 'your note'].filter(Boolean);
+  const c = citiesIn(id).length, v = spotsIn(id).length, lose = [c && pl(c, 'city', 'cities'), v && pl(v, 'place', 'places'), p.y?.length && 'your years', !s && p.n && 'your note'].filter(Boolean);
   if (!lose.length) return go();
   ask(`${s ? 'Move' : 'Clear'} ${n}?`, [`This also removes ${lose.length > 1 ? lose.slice(0, -1).join(', ') + ' and ' + lose[lose.length - 1] : lose[0]}.`], s ? 'Move to Want to go' : 'Clear').then(ok => ok && go());
 }
@@ -214,11 +215,13 @@ function flipCity(id) {
   save(); render(); told(`${cityName(id)} ${on ? 'added' : 'removed'}`, undoOf(old));
 }
 // Shared sites don't mark a country
-function flipSpot(id) {
+function flipSpot(id, to = 'been') {
   if (blocked()) return;
-  const p = spotBy[id], old = snap(), on = !seen.includes(id);
-  if (on) { seen = [...seen, id]; if (p.c.length === 1 && id !== 'waurora') places[p.c[0]] = visited(p.c[0]) } else seen = seen.filter(v => v !== id);
-  save(); render(); told(on ? `${p[1]} ticked` : `${p[1]} removed`, undoOf(old));
+  const p = spotBy[id], old = snap(), list = to === 'been' ? seen : wish, on = !list.includes(id);
+  seen = seen.filter(v => v !== id); wish = wish.filter(v => v !== id);
+  if (on && to === 'been') { seen = [...seen, id]; if (p.c.length === 1 && id !== 'waurora') places[p.c[0]] = visited(p.c[0]) }
+  if (on && to === 'want') wish = [...wish, id];
+  save(); render(); told(on ? `${p[1]}: ${to === 'been' ? 'Been' : 'Want to go'}` : `${p[1]} removed`, undoOf(old));
 }
 let tTimer;
 function toast(t, undo) {
@@ -370,7 +373,7 @@ function drawSheet() {
   $('cS').textContent = [c.cont === c.name ? '' : c.cont, c.un || c.id === 'AQ' ? '' : c.id === 'VA' || c.id === 'PS' ? 'UN observer' : PARTS.includes(c.id) ? 'United Kingdom' : 'not a UN member', c.cap && c.cap !== c.name ? 'capital ' + c.cap : ''].filter(Boolean).join(', ');
   press('st', 's', s);
   $('yW').hidden = $('nW').hidden = !s; $('tW').hidden = s !== 'been';
-  $('yL').textContent = s === 'want' ? 'Planned for' : 'Years visited';
+  $('yL').textContent = s === 'want' ? 'Planned for' : 'Years';
   $('yC').innerHTML = (p?.y || []).map(y => `<button data-y="${+y}" aria-label="Remove ${+y}">${+y} ×</button>`).join('');
   $('tC').innerHTML = towns.filter(t => cityBy[t].c === sel).map(t => `<button data-c="${+t}" aria-label="Remove ${esc(cityName(t))}">${esc(cityName(t))} ×</button>`).join('');
   if (document.activeElement !== $('nI') && !noteTimer) $('nI').value = p?.n || '';
@@ -403,35 +406,55 @@ const SETS = [
   {id: 'unesco', name: 'World Heritage sites', sub: 'Cultural, natural and mixed', has: p => p[0][0] === 'u'},
   pick7('modern', 'Modern wonders', 'Seven man-made icons', ['u438', 'u326', 'wcolosseum', 'u483', 'u274', 'u252', 'wchrist']),
   pick7('natural', 'Natural wonders', 'Seven works of nature', ['waurora', 'wcanyon', 'wparicutin', 'weverest', 'wrio', 'u154', 'u509']),
-  pick7('ancient', 'Ancient wonders', 'Stand where they stood', ['wgiza', 'whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos']),
+  pick7('ancient', 'Ancient wonders', 'Only the Great Pyramid still stands', ['wgiza', 'whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos']),
   {id: 'antarctica', name: 'Antarctica', sub: 'The white continent and its islands', has: p => p[5] === 'A'},
   {id: 'arctic', name: 'The Arctic', sub: 'From Nordkapp to the North Pole', has: p => p[5] === 'R' || ['waurora', 'u774', 'u1023', 'u1149'].includes(p[0])},
   {id: 'nature', name: 'Nature', sub: 'Waterfalls, peaks, parks and coasts', has: p => p[5] === 'G' || ['u1', 'u28', 'u98', 'u154', 'u156', 'u447', 'u509', 'u672', 'wcanyon', 'weverest'].includes(p[0])},
   {id: 'landmarks', name: 'Landmark buildings', sub: 'Towers, temples, palaces and bridges', has: p => p[5] === 'B' || ['u83', 'u166', 'u252', 'u307', 'u314', 'u707', 'wcolosseum'].includes(p[0])},
 ];
 const KIND = {C: 'Cultural', N: 'Natural', M: 'Mixed'};
-const inSet = {}, done = ps => ps.filter(p => seen.includes(p[0])).length;
-const AT = {waurora: ['', 'Skies near the Arctic Circle'], rpole: ['\u{1F9ED}', 'Arctic Ocean'], rcircle: ['\u{1F9ED}', 'Latitude 66°34′ north'], acircle: ['\u{1F9ED}', 'Latitude 66°34′ south'], adrake: ['\u{1F9ED}', 'Between Cape Horn and Antarctica'], rpassage: ['\u{1F9ED}', 'Through Arctic Canada']};
-const pin = p => AT[p[0]]?.[0] || flag(p.c[0]);
+const inSet = {}, done = ps => ps.filter(p => seen.includes(p[0]) && !GONE.includes(p[0])).length, live = ps => ps.filter(p => !GONE.includes(p[0])).length;
+const AT = {waurora: [, 'Skies near the Arctic Circle'], rpole: [, 'Arctic Ocean'], rcircle: [, 'Latitude 66°34′ north'], acircle: [, 'Latitude 66°34′ south'], adrake: [, 'Between Cape Horn and Antarctica'], rpassage: [, 'Through Arctic Canada']};
+// A drawn icon for each kind of place, picked from its name
+const ICON = {
+  pyramid: 'M2 20h20L12 5zM12 5l3 15', mosque: 'M6 20v-7a6 6 0 0 1 12 0v7M12 7V4M3 20h18M3 20V9l1-2 1 2v11M19 20V9l1-2 1 2', temple: 'M12 2v2M5 7h14l-3-3H8zM4 12h16l-3-3H7zM6 12v8M18 12v8M3 20h18M10 20v-4h4v4',
+  church: 'M12 2v5M10 4h4M6 20v-9l6-4 6 4v9M3 20h18M10 20v-4a2 2 0 0 1 4 0v4', castle: 'M4 20V7h3v2h3V7h4v2h3V7h3v13M2 20h20M10 20v-4a2 2 0 0 1 4 0v4M4 12h16', tower: 'M9 21l1-15h4l1 15M12 2v4M7 21h10M10 13h4M9.500 17h5',
+  bridge: 'M2 14h20M2 14c4 0 6-5 10-5s6 5 10 5M6 14v6M18 14v6M12 9v5', town: 'M3 20v-9l4-3 4 3v9M11 20V8l5-4 5 4v12M2 20h20M14 11h4M14 15h4M5 14h4', ruins: 'M3 20h18M5 20v-8M9 20v-5M15 20V9M19 20v-4M4 12h3M14 9h3M8 15h2',
+  monument: 'M3 20h18M5 17h14M6 17v-7M10 17v-7M14 17v-7M18 17v-7M4 10l8-6 8 6z', statue: 'M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4M9 9l3-2 3 2v5h-2v6h-2v-6H9zM7 22h10', lighthouse: 'M10 21l1-14h2l1 14M9 7h6M10 3h4v4h-4zM7 21h10M2 4l5 1M22 4l-5 1',
+  dome: 'M5 20v-6a7 7 0 0 1 14 0v6M12 7V4M3 20h18M10 20v-4a2 2 0 0 1 4 0v4M2 20V10M22 20V10',
+  mountain: 'M2 20l7-13 4 6 3-4 6 11zM7.500 10l1.500 1 1.500-1', water: 'M2 8c2.500-2 4.500 2 7 0s4.500 2 7 0 4.500 2 6 0M2 13c2.500-2 4.500 2 7 0s4.500 2 7 0 4.500 2 6 0M2 18c2.500-2 4.500 2 7 0s4.500 2 7 0 4.500 2 6 0', falls: 'M3 4h18M7 4v9M12 4v13M17 4v9M3 19c3-2 6 2 9 0s6 2 9 0',
+  forest: 'M8 3l-5 8h3l-4 6h12l-4-6h3zM8 17v4M17 8l-3 5h2l-3 4h8l-3-4h2zM17 17v4', desert: 'M2 18c4-6 8-6 12-2s6-4 8-4M2 21h20M18 4a2 2 0 1 0 0.100 0', ice: 'M3 15h18M6 15l3-9 3 4 2-5 4 10M8 15l2 6h4l2-6', sky: 'M3 18c4-10 14-10 18 0M6 18c3-6 9-6 12 0M9 18c2-3 4-3 6 0M5 6l1 1M19 6l-1 1M12 3v1',
+};
+const KINDS = [['sky', /aurora|northern lights/], ['pyramid', /pyramid|giza|teotihuac|chichen|tikal|maya|uxmal|pre-hispanic/], ['falls', /falls|waterfall|cataratas|iguaz|foss\b/], ['lighthouse', /lighthouse|pharos/], ['statue', /statue|colossus|christ the|redeemer|liberty|moai|rapa nui|buddha\b/], ['dome', /taj mahal|mausoleum|mahal\b|gol gumbaz|capitol|opera|tomb of|humayun/],
+  ['mosque', /mosque|minaret|masjid|islamic|medina|kasbah|casbah|ksar/], ['church', /cathedral|church|basilica|abbey|chapel|convent|sagrada|kirkja|notre[- ]dame/], ['temple', /temple|pagoda|stupa|buddhis|angkor|shrine|borobudur|monaster|wat |pantheon/],
+  ['tower', /tower|burj|skytree|needle|spire|taipei 101|minar\b/], ['castle', /castle|fort|citadel|kremlin|walls|fortif|palace|alhambra|ch[âa]teau|residence|royal|great wall/], ['bridge', /bridge|aqueduct|viaduct|canal|railway|dam\b|boat lift/],
+  ['mountain', /\bmount|mountains?\b|volcan|\bpeak|massif|\balps|everest|fuji|kilimanjaro|matterhorn|\brange\b|himalaya|vinson|erebus|machu picchu/], ['ice', /antarctic|arctic|glacier|\bice\b|polar|penguin|\bpole\b|svalbard|drake|circle crossing|passage|cape horn|nordkapp/],
+  ['water', /lake|river|delta|reef|lagoon|bay|sea\b|coast|fjord|islands?\b|wetland|marine|sound|bank/], ['desert', /desert|sahara|dune|salar|uyuni|outback/], ['forest', /forest|rainforest|jungle|\bwoods?\b/], ['ruins', /ruin|archaeolog|ancient|necropolis|tomb|acropolis|petra|remains|rock art|cave|petroglyph|mausoleum|colosse|pompeii/],
+  ['town', /historic (centre|center|town|city)|old (town|city)|town of|city of|quarter|village|centre of|historic city/], ['forest', /forest|rainforest|park|reserve|jungle|wood|canyon|valley|landscape|gorge|garden/]];
+const NAT = ['falls', 'mountain', 'water', 'desert', 'forest', 'ice', 'sky'];
+const kindOf = p => { const n = plain(p[1]), wild = 'NGAR'.includes(p[5]), k = KINDS.filter(k => k[1].test(n)).map(k => k[0]); return (wild && k.find(x => NAT.includes(x))) || k[0] || {N: 'forest', G: 'forest', A: 'ice', R: 'ice'}[p[5]] || 'monument' };
+const pin = p => `<svg class="ic ${NAT.includes(p.k ??= kindOf(p)) ? 'nat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[p.k ??= kindOf(p)]}"/></svg>`;
 const where = p => AT[p[0]]?.[1] || (p.c.length > 3 ? `${byId[p.c[0]].name} and ${p.c.length - 1} more` : p.c.map(c => byId[c].name).join(', '));
 let colId = '', colF = 'all', colK = 'all', colC = '', colMax = 60;
 function openCol(id, country = '') { colId = id; colC = country; colF = 'all'; colK = 'all'; colMax = 60; $('cq').value = ''; $('col').hidden = false; $('col').scrollTop = 0; drawCol() }
+const HEAD = '<h3 class="duo2"><span></span><span>Been</span><span>Want</span></h3>';
+const GONE = ['whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos'];
+const spotRow = (p, sub, fl) => { if (GONE.includes(p[0])) return `<div class="row gone duo2"><span class="go"><span class="fl">${fl}</span><span>${esc(p[1])}<small>No longer standing</small></span></span><span></span><span></span></div>`; const s = seen.includes(p[0]) ? 'been' : wish.includes(p[0]) ? 'want' : ''; return `<div class="row ${s} duo2"><span class="go"><span class="fl">${fl}</span><span>${esc(p[1])}${sub ? `<small>${esc(sub)}</small>` : ''}</span></span><button class="tick" data-p="${p[0]}" aria-pressed="${s === 'been'}" aria-label="Been to ${esc(p[1])}"><i></i></button><button class="tick w" data-pw="${p[0]}" aria-pressed="${s === 'want'}" aria-label="Want to go to ${esc(p[1])}"><i></i></button></div>` };
 function drawCol() {
   if (!colId || $('col').hidden) return;
   $('ck').hidden = colId !== 'unesco';
-  const line = (on, name, sub, attr, fl) => `<button class="tk ${on ? 'been' : ''}" ${attr} aria-pressed="${on}"><span class="fl">${fl}</span><span>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="tick"><i></i></span></button>`;
   const S = SETS.find(v => v.id === colId), all = inSet[S.id].filter(p => !colC || p.c.includes(colC)), q = plain($('cq').value.trim());
-  $('ct').textContent = colC ? `${S.name} in ${byId[colC].name}` : S.name; $('cs').textContent = `${done(all)} of ${all.length.toLocaleString('en')} visited`;
+  $('ct').textContent = colC ? `${S.name} in ${byId[colC].name}` : S.name; $('cs').textContent = `${done(all)} of ${live(all).toLocaleString('en')} been, ${all.filter(p => wish.includes(p[0])).length} want to go`;
   press('cf', 'f', colF); press('ck', 'k', colK);
   $('cq').hidden = $('cf').hidden = all.length < 10;
-  const list = all.filter(p => (colK === 'all' || p[5] === colK) && (!q || p.p.includes(q)) && (colF === 'all' || (colF === 'yes' ? seen.includes(p[0]) : !seen.includes(p[0]) && p.c.some(c => st(c) === 'been'))));
+  const list = all.filter(p => (colK === 'all' || p[5] === colK) && (!q || p.p.includes(q)) && (colF === 'all' || (colF === 'yes' ? seen : wish).includes(p[0])));
   if (q) list.sort((a, b) => b[6] - a[6]);
-  $('cr').innerHTML = (list.slice(0, colMax).map(p => line(seen.includes(p[0]), p[1], [colId === 'unesco' && KIND[p[5]], where(p)].filter(Boolean).join(', '), `data-p="${p[0]}"`, colC ? flag(colC) : pin(p))).join('') || `<p class="none">${colF === 'yes' ? 'Nothing ticked yet.' : 'No places match.'}</p>`)
+  $('cr').innerHTML = (list.length ? HEAD + list.slice(0, colMax).map(p => spotRow(p, [colId === 'unesco' && KIND[p[5]], where(p)].filter(Boolean).join(', '), pin(p))).join('') : `<p class="none">${colF === 'all' ? 'No places match.' : 'Nothing here yet.'}</p>`)
     + (list.length > colMax ? `<button class="btn alt" id="more">Show more (${list.length - colMax} left)</button>` : '');
 }
 $('cr').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, y = $('col').scrollTop;
-  if (b.id === 'more') { colMax += 100; drawCol() } else if (d.p) flipSpot(d.p);
+  if (b.id === 'more') { colMax += 100; drawCol() } else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want');
   $('col').scrollTop = y;
 };
 $('cq').oninput = () => { colMax = 60; drawCol() };
@@ -443,14 +466,13 @@ function colHome() {
   const card = (attr, name, sub, v, of) => `<button class="card next" ${attr}>${medal(v, of || 1, of && v >= of ? '✓' : v)}<span><strong>${esc(name)}</strong><span class="sub">${esc(sub)}</span>${bar(v, of || 1)}<small>${v} of ${of.toLocaleString('en')}</small></span></button>`;
   const fame = [...X].sort((a, b) => b[6] - a[6]).filter(p => !AT[p[0]] && p[0] !== 'u286' && !seen.includes(p[0]));
   const few = (ps, n, per) => { const k = {}; return ps.filter(p => (k[p.c[0]] = (k[p.c[0]] || 0) + 1) <= per).slice(0, n) };
-  const miss = few(fame.filter(p => p.c.length === 1 && st(p.c[0]) === 'been'), 6, 1);
   const Y = new Date().getFullYear(), soon = C.filter(c => st(c.id) === 'want' && planYear(c) >= Y && planYear(c) < Infinity), first = Math.min(...soon.map(planYear)), trip = soon.filter(c => planYear(c) <= Math.max(first, Y + 1)).map(c => c.id);
   const next = few(fame.filter(p => p.c.some(c => trip.includes(c))), 6, 2);
-  const group = (t, sub, ps) => ps.length ? `<div class="card"><h2>${t}</h2><p class="sub">${sub}</p>${ps.map(p => `<button class="tk" data-p="${p[0]}" aria-pressed="false"><span class="fl">${pin(p)}</span><span>${esc(p[1])}<small>${esc(where(p))}</small></span><span class="tick"><i></i></span></button>`).join('')}</div>` : '';
-  const full = SETS.filter(v => done(inSet[v.id]) === inSet[v.id].length).length;
-  return `<div class="two"><div class="card"><b class="fig">${seen.length}</b><span>${seen.length === 1 ? 'place' : 'places'} ticked</span></div><div class="card"><b class="fig">${full}</b><span>of ${SETS.length} sets complete</span></div></div>`
-    + SETS.map(v => card(`data-s="${v.id}"`, v.name, v.sub, done(inSet[v.id]), inSet[v.id].length)).join('')
-    + group('So close', 'Famous places in countries you’ve been to. Tick the ones you saw.', miss) + group('For your next trips', 'Worth a look where you plan to go.', next);
+  const group = (t, sub, ps) => ps.length ? `<div class="card"><h2>${t}</h2><p class="sub">${sub}</p><div class="spots">${HEAD}${ps.map(p => spotRow(p, where(p), pin(p))).join('')}</div></div>` : '';
+  const full = SETS.filter(v => done(inSet[v.id]) === live(inSet[v.id])).length;
+  return `<div class="two"><div class="card"><b class="fig">${seen.length}</b><span>${seen.length === 1 ? 'place' : 'places'} been</span></div><div class="card"><b class="fig">${full}</b><span>of ${SETS.length} sets complete</span></div></div>`
+    + SETS.map(v => card(`data-s="${v.id}"`, v.name, v.sub, done(inSet[v.id]), live(inSet[v.id]))).join('')
+    + group('For your next trips', 'Worth a look where you plan to go.', next);
 }
 // Add places
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -512,7 +534,7 @@ function drawHome() {
     if (n < set.length && next <= set.length) h += `<button class="card next" data-go="you">${medal(n, next, next)}<span><strong>${next - n} to go until ${next} countries</strong>${bar(n, next)}</span></button>`;
     const groups = CONTS.map(k => [k, all.filter(c => c.cont === k)]).filter(g => g[1].length);
     if (all.length) h += `<div id="jump">${groups.map(([k, cs]) => `<button data-j="${k}">${k}<b>${cs.length}</b></button>`).join('')}${want.length ? `<button data-j="want">Want to go<b>${want.length}</b></button>` : ''}</div>`;
-    if (opts.uk === 4 && places.GB?.s === 'been') h += `<div class="card empty"><h2>Which UK nations have you visited?</h2><p>Your UK visit still counts. Pick the nations and it moves to them, with its years and note.</p><button class="btn" data-go="uk">Choose nations</button></div>`;
+    if (opts.uk === 4 && places.GB?.s === 'been') h += `<div class="card empty"><h2>Which UK nations have you been to?</h2><p>Your UK visit still counts. Pick the nations and it moves to them, with its years and note.</p><button class="btn" data-go="uk">Choose nations</button></div>`;
     h += groups.map(([k, cs]) => `<div class="card" data-g="${k}"><div class="ch"><h2>${k}</h2><span>${pl(cs.length, 'country', 'countries')}</span></div>${cs.map(c => item(`data-id="${c.id}"`, flag(c.id), c.name, '', (rec(c.id).y || []).slice(-1)[0] || '')).join('')}</div>`).join('');
     if (want.length) h += `<div class="card" data-g="want"><div class="ch"><h2>Want to go</h2><span>${pl(want.length, 'country', 'countries')}</span></div>${want.map(c => item(`data-id="${c.id}"`, flag(c.id), c.name, '', planYear(c) < Infinity ? planYear(c) : '')).join('')}</div>`;
   } else if (tab === 'collections') h = colHome();
@@ -531,7 +553,7 @@ $('hb').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go === 'add') openAdd('c'); else if (d.go === 'uk') openAdd('c', '', 'united kingdom'); else if (d.go === 'city') openAdd('t'); else if (d.go) show(d.go);
   else if (d.j) $('hb').querySelector(`[data-g="${d.j}"]`).scrollIntoView({behavior: calm ? 'auto' : 'smooth'});
-  else if (d.s) openCol(d.s); else if (d.p) flipSpot(d.p); else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
+  else if (d.s) openCol(d.s); else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want'); else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
 };
 
 // Passport booklet
@@ -587,7 +609,7 @@ function countBadges() {
   ladders = {
     Travel: [['Countries', 'countries', been.length, [1, 10, 25, 50, 75, 100, 150]], ['Continents', 'continents', conts, [2, 4, 7]], ['Cities', 'cities', towns.length, [1, 10, 50, 100]], ['Small wonders', 'tiny countries', been.filter(c => SMALL.includes(c.id)).length, [1, 5, 10]], ['Both halves', 'hemispheres', +been.some(c => c.ll[1] > 0) + +been.some(c => c.ll[1] < 0), [2]], ['A to Z', 'letters', L.filter(a => a[2] === 'been').length, [10, 20, L.filter(a => a[1]).length]]],
     Heritage: [['World Heritage', 'UNESCO sites', sites.length, [1, 10, 25, 50, 100]], ['Natural world', 'natural sites', sites.filter(p => p[5] === 'N').length, [1, 5, 10]], ['Heritage trail', 'countries with a site', new Set(sites.filter(p => p.c.length === 1).map(p => p.c[0])).size, [5, 10, 25]]],
-    Wonders: [['Modern wonders', 'wonders', done(inSet.modern), [1, 4, 7]], ['Natural wonders', 'wonders', done(inSet.natural), [1, 4, 7]], ['Ancient wonders', 'wonders', done(inSet.ancient), [1, 4, 7]]],
+    Wonders: [['Modern wonders', 'wonders', done(inSet.modern), [1, 4, 7]], ['Natural wonders', 'wonders', done(inSet.natural), [1, 4, 7]], ['Great Pyramid', 'last ancient wonder', has('wgiza'), [1]]],
     'Nature and landmarks': [['Wild side', 'nature spots', done(inSet.nature), [1, 10, 25]], ['Waterfalls', 'great waterfalls', some(FALLS), [1, 3]], ['Mountains', 'famous peaks', some(PEAKS), [1, 3, 5]], ['Skyline', 'landmark buildings', done(inSet.landmarks), [1, 10, 25]], ['Towers', 'famous towers', some(TOWERS), [1, 5]], ['Sacred places', 'places of worship', some(SACRED), [1, 5]], ['Palaces', 'palaces and castles', some(ROYAL), [1, 3]]],
     Polar: [['Antarctica', 'Antarctic places', south, [1, 5, 10]], ['The Arctic', 'Arctic places', north, [1, 5, 10]], ['Both ends', 'polar regions', +!!south + +!!north, [2]], ['Polar circles', 'circles crossed', has('rcircle') + has('acircle'), [1, 2]], ['Poles', 'poles reached', has('rpole') + has('apole'), [1, 2]]],
   };
@@ -603,7 +625,7 @@ function drawBadges() {
     + (next.length ? `<div class="card"><h2>Up next</h2>${next.map(rung).join('')}</div>` : '')
     + `<div class="card sets">${Object.entries(ladders).map(([k, list]) => `<button class="shelf" data-g="${k}"><span><strong>${k}</strong><small>${list.reduce((a, b) => a + level(b), 0)} of ${list.reduce((a, b) => a + b[3].length, 0)}</small></span><span class="row3">${[...list].sort((a, b) => level(b) - level(a)).slice(0, 3).map(b => disc(b, 'sm')).join('')}</span></button>`).join('')}</div>`;
 }
-const shelf = k => `<div class="card">${ladders[k].map(rung).join('')}</div>` + (k === 'Travel' ? `<div class="card"><h2>Alphabet</h2><p class="sub">Tap a letter to see its countries.</p><div id="abc">${letters(countSet()).map(([l, n, s]) => `<button class="${s}" data-l="${l}" ${n ? '' : 'disabled'} aria-label="${l}, ${s === 'been' ? 'visited' : s === 'want' ? 'planned' : 'not yet'}">${l}</button>`).join('')}</div></div>` : '');
+const shelf = k => `<div class="card">${ladders[k].map(rung).join('')}</div>` + (k === 'Travel' ? `<div class="card"><h2>Alphabet</h2><p class="sub">Tap a letter to see its countries.</p><div id="abc">${letters(countSet()).map(([l, n, s]) => `<button class="${s}" data-l="${l}" ${n ? '' : 'disabled'} aria-label="${l}, ${s === 'been' ? 'been' : s === 'want' ? 'want to go' : 'not yet'}">${l}</button>`).join('')}</div></div>` : '');
 const letters = set => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => { const cs = set.filter(c => c.p[0] === l.toLowerCase()); return [l, cs.length, cs.some(c => st(c.id) === 'been') ? 'been' : cs.some(c => st(c.id) === 'want') ? 'want' : ''] });
 $('bb').onclick = e => { const g = e.target.closest('[data-g]')?.dataset.g; if (g) { group = g; openOpt('shelf') } };
 
@@ -622,13 +644,13 @@ function drawYou() {
   $('gA').textContent = n; $('gO').textContent = '/ ' + goal.n; $('gD').textContent = `by the end of ${goal.y}`; $('sB').innerHTML = bar(n, goal.n, planned.length);
   $('sP').textContent = n >= goal.n ? `Goal of ${goal.n} reached.` : planned.length ? `Trips you have dated bring you to ${tot}` + (tot >= goal.n ? ', which gets you there.' : `, ${goal.n - tot} short.`) : `${goal.n - n} to go. Add a year to places you want to go to see your plan here.`;
   const Y = new Date().getFullYear(), all = C.filter(c => st(c.id) === 'been'), now = all.filter(c => rec(c.id).y?.includes(Y)), fresh = now.filter(c => firstYear(c) === Y).length;
-  $('rc').innerHTML = `<h2>Your ${Y} in travel</h2>` + (now.length ? `<p class="sub">${pl(now.length, 'country', 'countries')}, ${fresh === now.length ? 'all new to you' : fresh ? `${fresh} of them new` : 'none of them new'}</p>${flags(now)}` : `<p class="sub">Add ${Y} to a country you visited this year and it shows up here.</p>`);
+  $('rc').innerHTML = `<h2>Your ${Y} in travel</h2>` + (now.length ? `<p class="sub">${pl(now.length, 'country', 'countries')}, ${fresh === now.length ? 'all new to you' : fresh ? `${fresh} of them new` : 'none of them new'}</p>${flags(now)}` : `<p class="sub">Add ${Y} to a country you have been to this year and it shows up here.</p>`);
   const by = {}, undated = been.filter(c => firstYear(c) === Infinity); let run = undated.length; const rows = [];
   [...been, ...want].forEach(c => { const y = st(c.id) === 'want' ? planYear(c) : firstYear(c); if (y < Infinity) (by[y] ??= []).push(c) });
   if (undated.length) rows.push(`<div class="yr"><b>No year</b>${flags(undated)}<span>${run}</span></div>`);
   for (const s of ['been', 'want']) Object.keys(by).sort().forEach(y => {
     const cs = by[y].filter(c => st(c.id) === s), late = s === 'want' && y < thisYear(); if (!cs.length) return;
-    if (!late) run += cs.length; rows.push(`<div class="yr ${s === 'want' ? 'p' : ''}"><b>${y}${late ? '<small>not visited</small>' : ''}</b>${flags(cs)}<span>${late ? '–' : run}</span></div>`);
+    if (!late) run += cs.length; rows.push(`<div class="yr ${s === 'want' ? 'p' : ''}"><b>${y}${late ? '<small>not been</small>' : ''}</b>${flags(cs)}<span>${late ? '–' : run}</span></div>`);
   });
   $('sY').innerHTML = rows.join('');
   $('sYn').textContent = rows.length ? 'New countries each year and the running total. Grey years are plans, counted only while they are still ahead.' : 'Mark a country and add a year to start your timeline.';
@@ -641,8 +663,8 @@ function drawYou() {
   $('mine').innerHTML = mine('countries', 'My countries', all.some(c => !counts(c)) ? 'and places outside your total' : '', all.map(c => [c.id, c.name]), 'Add the countries you have been to')
     + conts
     + mine('cities', 'My cities', '', T.filter(t => towns.includes(t[0])).map(t => [t.c, cityName(t[0]), byId[t.c].name]), 'Add the cities you have been to')
-    + mine('unesco', 'My World Heritage sites', '', inSet.unesco.filter(p => seen.includes(p[0])).sort((a, b) => b[6] - a[6]).map(p => [p.c[0], p[1]]), 'Tick the UNESCO sites you have seen')
-    + `<button class="card my" data-go="sets"><span class="ch"><h2>My collections</h2></span>${SETS.slice(1).map(v => `<span class="cont two2"><span>${v.name}</span>${bar(done(inSet[v.id]), inSet[v.id].length)}<span>${done(inSet[v.id])}/${inSet[v.id].length}</span></span>`).join('')}</button>`;
+    + mine('unesco', 'My World Heritage sites', '', inSet.unesco.filter(p => seen.includes(p[0])).sort((a, b) => b[6] - a[6]).map(p => [p.c[0], p[1]]), 'Mark the UNESCO sites you have been to')
+    + `<button class="card my" data-go="sets"><span class="ch"><h2>My collections</h2></span>${SETS.slice(1).map(v => `<span class="cont two2"><span>${v.name}</span>${bar(done(inSet[v.id]), live(inSet[v.id]))}<span>${done(inSet[v.id])}/${live(inSet[v.id])}</span></span>`).join('')}</button>`;
 }
 $('mine').onclick = e => {
   const g = e.target.closest('[data-go]')?.dataset.go; if (!g) return;
@@ -706,7 +728,7 @@ $('oB').onclick = e => {
   else if (d.c) goal = {...goal, c: d.c};
   else if (d.w) opts = {...opts, cont: {...opts.cont, [d.w]: d.v}};
   else if (d.d) opts = {...opts, d: {...opts.d, [d.d]: d.v}};
-  else if (d.uk) { const was = st('GB') === 'been' && !PARTS.some(id => places[id]); opts = {...opts, uk: +d.uk}; if (opts.uk === 4 && was) setTimeout(() => toast('Now choose the UK nations you have visited, on the Map page.')) }
+  else if (d.uk) { const was = st('GB') === 'been' && !PARTS.some(id => places[id]); opts = {...opts, uk: +d.uk}; if (opts.uk === 4 && was) setTimeout(() => toast('Now choose the UK nations you have been to, on the Map page.')) }
   if (JSON.stringify(opts) !== built) rebuild();
   if (fitGoal()) toast(`Your goal is now ${goal.n}, the most that can count.`);
   save(); render(); $('opt').scrollTop = y;
@@ -724,8 +746,8 @@ $('oX').onclick = optBack;
 document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => openOpt(b.dataset.opt));
 $('txt').onclick = () => {
   flushNote(); const b = C.filter(c => st(c.id) === 'been'), w = C.filter(c => st(c.id) === 'want'), line = c => '  ' + c.name + ((rec(c.id).y || []).length ? ` (${rec(c.id).y.join(', ')})` : '') + (rec(c.id).n ? `: ${rec(c.id).n.replace(/\s+/g, ' ')}` : '');
-  const t = ['My Country Map', '', `Countries and territories visited: ${b.length}`, ...CONTS.flatMap(k => { const cs = b.filter(c => c.cont === k); return cs.length ? ['', `${k} (${cs.length})`, ...cs.map(line)] : [] }),
-    '', `Want to go: ${w.length}`, ...w.map(line), '', `Cities: ${towns.length}`, ...towns.map(t => `  ${cityName(t)}, ${byId[cityBy[t].c].name}`), '', `Places: ${seen.length}`, ...seen.map(p => `  ${spotBy[p][1]}, ${where(spotBy[p])}`), ''].join('\n');
+  const t = ['My Country Map', '', `Been: ${b.length}`, ...CONTS.flatMap(k => { const cs = b.filter(c => c.cont === k); return cs.length ? ['', `${k} (${cs.length})`, ...cs.map(line)] : [] }),
+    '', `Want to go: ${w.length}`, ...w.map(line), '', `Cities: ${towns.length}`, ...towns.map(t => `  ${cityName(t)}, ${byId[cityBy[t].c].name}`), '', `Places been: ${seen.length}`, ...seen.map(p => `  ${spotBy[p][1]}, ${where(spotBy[p])}`), '', `Places I want to go: ${wish.length}`, ...wish.map(p => `  ${spotBy[p][1]}, ${where(spotBy[p])}`), ''].join('\n');
   if (native) native.exportText(t); else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = 'my-travels.txt'; a.click() }
 };
 $('copy').onclick = async () => {
