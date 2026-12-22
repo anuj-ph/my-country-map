@@ -205,7 +205,7 @@ test('collection places can be been or want to go, lost wonders cannot', async t
   const a = await app(t, big); await a.g.click('#tabs [data-t=collections]'); await a.g.click('#home [data-s=modern]');
   const on = () => a.g.$$eval('#cr .row:has([data-p=wcolosseum]) .tick', e => e.map(x => x.getAttribute('aria-pressed') === 'true'));
   await a.g.click('#cr [data-pw=wcolosseum]'); assert.deepEqual(await on(), [false, true]); assert.deepEqual((await a.saved()).wish, ['wcolosseum']); assert.match(await a.g.innerText('#cs'), /1 want to go/);
-  await a.g.click('#cr [data-p=wcolosseum]'); assert.deepEqual(await on(), [true, false]); const s = await a.saved(); assert.deepEqual([s.seen, s.wish], [['wcolosseum'], []]); assert.equal(await a.g.isVisible('#psh'), true); await a.g.click('#qX');
+  await a.g.click('#cr [data-p=wcolosseum]'); assert.deepEqual(await on(), [true, false]); const s = await a.saved(); assert.deepEqual([s.seen, s.wish], [['wcolosseum'], []]); assert.equal(await a.g.isVisible('#psh'), true); await a.g.click('#qX'); await a.g.waitForSelector('#won:not([hidden])'); await a.g.click('#wnX');
   assert.doesNotMatch(await a.g.innerText('#col'), /Visited|Missed/); await a.g.click('#co'); await a.g.click('#home [data-s=ancient]');
   assert.equal(await a.g.locator('#cr .tick').count(), 2); assert.equal(await a.g.locator('#cr .gone').count(), 6); assert.match(await a.g.innerText('#cs'), /0 of 1 been/);
   await a.g.click('#co'); await a.g.click('#home [data-s=unesco]'); await a.g.click('#cf [data-f=want]'); assert.match(await a.g.innerText('#cr'), /Nothing here yet/);

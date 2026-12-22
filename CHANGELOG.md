@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1
+
+- Simple line icons for more than 200 places: every wonder, landmark, nature and polar spot, and the best-known heritage sites
+
 ## 3.0
 
 - Badges are medals with their own picture, from bronze, silver and gold through platinum, titanium and diamond to astronaut, for ticking everything
