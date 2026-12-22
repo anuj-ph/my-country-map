@@ -174,7 +174,7 @@ background:repeating-radial-gradient(circle at 20% 15%,transparent 0 7px,rgb(14 
 #psh .ic.pic{width:44px;height:44px}
 .mdl{display:block;width:100%;height:auto;stroke:none}.rung .mdl{width:56px}
 .mdls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px;margin-top:14px}.mdls button{display:grid;gap:6px;justify-items:center;align-content:start;font-weight:600;font-size:15px;line-height:1.25;text-align:center}.mdls .mdl{max-width:92px}.off{color:var(--soft)}
-.rank{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center}.rank small{display:block;color:var(--soft);font-size:15px}.rank .bar{margin:10px 0 6px}
+.rank{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;text-align:left}.rank strong{display:block;font-size:22px;font-weight:800}.rank small{display:block;color:var(--soft);font-size:15px}.rank .bar{margin:10px 0 6px}
 .hero{display:grid;justify-items:center;text-align:center;gap:4px;padding:8px 0 20px}.hero .mdl{width:168px;margin-bottom:10px}
 .lvl{width:100%;text-align:left;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}.lvl:first-child{border:0}.lvl small{display:block;color:var(--soft);font-size:15px}.lvl .bar{margin-top:6px}.lvl>span:last-child{font-weight:600;font-size:15px;color:var(--soft)}
 #oB>.acts .btn{flex:1}#won .card{text-align:center}#won .acts{justify-content:center}#won .acts .btn{flex:1}#wnM .mdl{width:190px;margin:0 auto 12px}
