@@ -1,3 +1,8 @@
+My Country Map
+Copyright 2026 Anuj Haribhakti. All rights reserved.
+
+Third-party software and data used in this app, each under its own licence:
+
 == d3-array ==
 Copyright 2010-2026 Mike Bostock
 

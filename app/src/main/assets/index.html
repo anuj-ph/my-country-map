@@ -10,7 +10,7 @@
 <body>
 <header id="top"><h1 id="ttl">My Country Map</h1>
   <button class="rnd" id="pic" aria-label="Share a picture of your map"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button>
-  <button class="rnd hot" id="plus" aria-label="Add a country or city"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
+  <button class="rnd hot" id="plus" aria-label="Add a country, city or place"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
 
 <section id="map" aria-label="World map">
   <canvas id="cv" role="img" aria-label="World map with the countries you have been to highlighted. Use the add button to change countries by keyboard."></canvas>
@@ -49,7 +49,7 @@
     <label>Countries<input id="gN" type="number" inputmode="numeric" min="1" max="250"></label>
     <label>By end of<input id="gY" type="number" inputmode="numeric" min="2000" max="2100"></label></div></div>
   <div class="card sets"><h2>Countries and borders</h2>
-    <button class="set" data-opt="home"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.500"/><circle cx="12" cy="10" r="3.500"/><path d="M8.500 10h7M9 17.500h6"/></svg><span>Passport home country</span><em id="vH"></em></button>
+    <button class="set" data-opt="home"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.500"/><circle cx="12" cy="10" r="3.500"/><path d="M8.500 10h7M9 17.500h6"/></svg><span>Home country</span><em id="vH"></em></button>
     <button class="set" data-opt="count"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Country count</span><em id="vC"></em></button>
     <button class="set" data-opt="cont"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Countries on two continents</span></button>
     <button class="set" data-opt="uk"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg><span>United Kingdom</span><em id="vU"></em></button>
@@ -58,9 +58,10 @@
     <button class="set" id="bOut"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span>Save backup</span></button>
     <button class="set" id="bIn"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg><span>Restore backup</span></button>
     <button class="set" id="unr" hidden><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 0 12h-3"/></svg><span>Go back to before the restore</span></button>
-    <button class="set" id="txt"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span>Save as a text file</span></button>
-    <button class="set" id="copy"><svg viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg><span>Copy my list</span></button>
+    <button class="set" id="txt"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span>Save travels and notes as text</span></button>
+    <button class="set" id="copy"><svg viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg><span>Copy visited countries</span></button>
     <button class="set" data-opt="privacy"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4"/></svg><span>Privacy policy</span></button>
+    <button class="set" id="hiS2"><svg viewBox="0 0 24 24"><path d="M12 3l2.500 6.500L21 12l-6.500 2.500L12 21l-2.500-6.500L3 12l6.500-2.500z"/></svg><span>Welcome guide</span></button>
     <input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div>
   <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. Passport covers and place icons are drawn for this app. You can change how disputed areas appear under Disputed territories. Country list from mledoze/countries (ODbL). Heritage sites, nature spots and landmarks from Wikidata, matched to the UNESCO list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p></div>
 </main>
@@ -74,7 +75,7 @@
 
 <div class="full" id="add" role="dialog" tabindex="-1" aria-label="Add places" hidden><div>
   <div class="tools"><div class="line"><input id="q" type="search" aria-label="Search" autocomplete="off"><button class="x" id="aX" aria-label="Close">×</button></div>
-  <div class="seg" id="kind"><button data-k="c">Countries</button><button data-k="t">Cities</button></div>
+  <div class="seg" id="kind"><button data-k="c">Countries</button><button data-k="t">Cities</button><button data-k="p">Places</button></div>
   <div class="chips" id="filt"><button data-f="all">All</button><button data-f="been">Been</button><button data-f="want">Want to go</button><button data-f="not">Not yet</button></div></div>
   <div class="chips" id="sort" role="group" aria-label="Sort by"><span>Sort</span><button data-o="cont">By continent</button><button data-o="az">All A to Z</button></div>
   <div id="rows"></div></div></div>
@@ -115,13 +116,18 @@
 
 <div class="full over" id="shr" role="dialog" tabindex="-1" aria-labelledby="pT" hidden><div>
   <div class="line"><h2 id="pT">Share my map</h2><button class="x" id="pX" aria-label="Close">×</button></div>
-  <img id="pimg" alt="Your map card">
+  <button id="pZ" aria-label="See the picture larger"><img id="pimg" alt="Your map card"></button>
   <div class="opt"><span>Colour</span><div id="sw" role="group" aria-label="Card colour"><button data-w="light" aria-label="Light"></button><button data-w="dark" aria-label="Dark"></button><button data-w="coral" aria-label="Coral"></button></div></div>
   <div class="opt"><span>Map</span><div class="seg" id="pP" role="group" aria-label="Map shape"><button data-p="ee">Equal Earth</button><button data-p="merc">Mercator</button></div></div>
   <div class="opt"><span>Below the map</span><div class="seg" id="pB" role="group" aria-label="Below the map"><button data-b="flags">My flags</button><button data-b="all">All flags</button><button data-b="stamps">Stamps</button><button data-b="none">None</button></div></div>
   <label class="opt"><span>Show my cities</span><input type="checkbox" id="pC" role="switch"></label>
   <label class="opt"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
   <div class="send"><button class="rnd" id="pD" aria-label="Save picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="pS"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share</button></div></div></div>
+<div class="full over" id="hi" role="dialog" tabindex="-1" aria-labelledby="hiT" hidden><div>
+  <div class="line"><p class="sub" id="hiN"></p><button class="btn alt" id="hiX">Skip</button></div>
+  <div><h1 id="hiT"></h1><p class="sub" id="hiS"></p></div>
+  <div id="hiB"></div>
+  <div class="acts" id="hiA"><button class="btn alt" id="hiP">Back</button><button class="btn" id="hiF">Next</button></div></div></div>
 <div class="veil" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="kT" aria-describedby="kB" tabindex="-1" hidden><div class="card"><h2 id="kT"></h2><div id="kB"></div><div class="acts"><button class="btn alt" id="kN">Cancel</button><button class="btn" id="kY"></button></div></div></div>
 <div class="veil" id="won" role="dialog" aria-modal="true" aria-labelledby="wnT" aria-describedby="wnB" tabindex="-1" hidden><div class="card"><div id="wnM"></div><p class="sub">New badge</p><h2 id="wnT"></h2><p class="sub" id="wnB"></p><div class="acts"><button class="btn alt" id="wnX">Close</button><button class="btn" id="wnS">Share</button></div></div></div>
 <div id="warn" role="alert" hidden><p id="wT"></p><div class="acts"><button id="wA">Try again</button><button id="wR">Restore backup</button><button id="wD">Save the damaged file</button><button id="wN">Start empty</button></div></div>
