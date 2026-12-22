@@ -169,3 +169,4 @@ background:repeating-radial-gradient(circle at 20% 15%,transparent 0 7px,rgb(14 
 #shr .send{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + var(--b,0px))}
 #yAdd{width:100%;margin-top:14px}
 #shr .opt:has(.seg){display:grid;gap:8px;justify-content:stretch}#shr .opt .seg{width:100%}
+.plain span{letter-spacing:.3em;font-size:20px}.plain b{letter-spacing:.25em;font-size:17px;font-weight:600}.plain .chip{width:22%;stroke-width:2}
