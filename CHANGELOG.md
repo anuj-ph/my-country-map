@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.3.3
+
+- The UNESCO list filters by Wildlife, Nature, Architecture and Ancient world, and places show the same names
+
 ## 4.3.2
 
 - Shorter names and descriptions for collections, with the source on each card

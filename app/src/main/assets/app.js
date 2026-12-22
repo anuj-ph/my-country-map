@@ -510,7 +510,7 @@ const CATS = [['Wildlife', p => p[7]?.includes('0'), 'Homes of rare animals and 
   ['Architecture', p => p[9] === 'A', 'Palaces, temples, forts and famous buildings'], ['Ancient world', p => p[9] === 'H', 'Ruins, tombs, caves and rock art']];
 const LIST = 'Source: UNESCO World Heritage List, July 2026';
 const SETS = [
-  {id: 'unesco', name: 'UNESCO World Heritage', sub: 'Every cultural, natural and mixed site', by: 'UNESCO', src: LIST, has: p => p[0][0] === 'u'},
+  {id: 'unesco', name: 'UNESCO World Heritage', sub: 'Every site on the UNESCO list', by: 'UNESCO', src: LIST, has: p => p[0][0] === 'u'},
   {...pick7('modern', 'Modern wonders', 'Seven man-made icons', ['u438', 'u326', 'wcolosseum', 'u483', 'u274', 'u252', 'wchrist']), by: 'New7Wonders', src: 'Source: New7Wonders of the World, 2007'},
   {...pick7('natural', 'Natural wonders', 'Seven works of nature', ['gamazonrainforest', 'u672', 'giguazufalls', 'u1264', 'u609', 'u652', 'gtablemountain']), by: 'New7Wonders', src: 'Source: New7Wonders of Nature, 2011'},
   {...pick7('ancient', 'Ancient wonders', 'Only the Great Pyramid still stands', ['wgiza', 'whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos']), by: 'ancient Greek writers', src: 'Source: ancient Greek writers'},
@@ -520,7 +520,8 @@ const SETS = [
   {id: 'arctic', hide: 1, name: 'UNESCO sites in the Arctic', src: LIST + '. North of the Arctic Circle', has: p => p[0][0] === 'u' && p[4] > 66.56},
 ];
 const SHOWN = SETS.filter(v => !v.hide);
-const KIND = {C: 'Cultural', N: 'Natural', M: 'Mixed'};
+// Such as 'Wildlife and nature'
+const kinds = p => { const k = p[0][0] === 'u' ? CATS.filter(c => c[1](p)).map((c, i) => i ? c[0].toLowerCase() : c[0]) : []; return k.length ? listOf(k) : '' };
 const inSet = {}, done = ps => ps.filter(p => seen.includes(p[0]) && !GONE.includes(p[0])).length, live = ps => ps.filter(p => !GONE.includes(p[0])).length;
 const AT = {rpole: [, 'Arctic Ocean'], rcircle: [, 'Latitude 66°34′ north'], r80: [, 'Reached by some Svalbard cruises'], a60: [, 'Where Antarctica starts under its treaty'], acircle: [, 'Latitude 66°34′ south']};
 // A drawn icon for each kind of place, picked from its name
@@ -544,7 +545,7 @@ const kindOf = p => { const n = plain(p[1]), wild = 'NAP'.includes(p[5]) || p[0]
 const pin = p => SIGHTS[p[0]] ? `<svg class="ic ${NAT.includes(p.k ??= kindOf(p)) ? 'nat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGHTS[p[0]]}"/></svg>` : `<svg class="ic ${NAT.includes(p.k ??= kindOf(p)) ? 'nat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[p.k ??= kindOf(p)]}"/></svg>`;
 const where = p => (p.c.length > 1 && byId[log[p[0]]?.c]?.name) || AT[p[0]]?.[1] || (p.c.length > 3 ? `${byId[p.c[0]].name} and ${p.c.length - 1} more` : p.c.map(c => byId[c].name).join(', '));
 let colId = '', colF = 'all', colK = 'all', colC = '', colMax = 60;
-function openCol(id, country = '') { mark(); colId = id; colC = country; colF = 'all'; colK = 'all'; colMax = 60; $('cq').value = ''; $('col').hidden = false; $('col').scrollTop = 0; drawCol() }
+function openCol(id, country = '') { mark(); colId = id; colC = country; colF = 'all'; colK = 'all'; colMax = 60; $('cq').value = ''; $('col').hidden = false; $('col').scrollTop = $('ck').scrollLeft = 0; drawCol() }
 const HEAD = '<h3 class="duo2"><span></span><span>Been</span><span>Want</span></h3>';
 const GONE = ['whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos'];
 const spotRow = (p, sub, fl) => { if (GONE.includes(p[0])) return `<div class="row gone duo2"><span class="go"><span class="fl">${fl}</span><span>${esc(p[1])}<small>No longer standing</small></span></span><span></span><span></span></div>`; const s = seen.includes(p[0]) ? 'been' : wish.includes(p[0]) ? 'want' : ''; const yr = (log[p[0]]?.y || []).join(', '); sub = [sub, yr].filter(Boolean).join(' · '); return `<div class="row ${s} duo2"><button class="go" data-sp="${p[0]}" aria-label="${esc(p[1])}, years and details"><span class="fl">${fl}</span><span>${esc(p[1])}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button><button class="tick" data-p="${p[0]}" aria-pressed="${s === 'been'}" aria-label="Been to ${esc(p[1])}"><i></i></button><button class="tick w" data-pw="${p[0]}" aria-pressed="${s === 'want'}" aria-label="Want to go to ${esc(p[1])}"><i></i></button></div>` };
@@ -555,9 +556,9 @@ function drawCol() {
   $('ct').textContent = colC ? `${S.name} in ${byId[colC].name}` : S.name; $('cs').textContent = `${done(all)} of ${live(all).toLocaleString('en')} been, ${all.filter(p => wish.includes(p[0])).length} want to go`; $('cw').textContent = S.src || '';
   press('cf', 'f', colF); press('ck', 'k', colK); $('cf').classList.toggle('used', colF !== 'all'); $('ck').classList.toggle('used', colK !== 'all');
   $('cq').hidden = $('cf').hidden = $('col').querySelector('.fb').hidden = all.length < 10;
-  const list = all.filter(p => (colK === 'all' || p[5] === colK) && (!q || p.p.includes(q)) && (colF === 'all' || (colF === 'yes' ? seen : wish).includes(p[0])));
+  const list = all.filter(p => (colK === 'all' || CATS.find(c => c[0] === colK)[1](p)) && (!q || p.p.includes(q)) && (colF === 'all' || (colF === 'yes' ? seen : wish).includes(p[0])));
   if (q) list.sort((a, b) => b[6] - a[6]);
-  $('cH').hidden = !list.length; $('cr').innerHTML = (list.length ? list.slice(0, colMax).map(p => spotRow(p, [colId === 'unesco' && KIND[p[5]], where(p)].filter(Boolean).join(', '), pin(p))).join('') : `<p class="none">${colF === 'all' ? 'No places match.' : 'Nothing here yet.'}</p>`)
+  $('cH').hidden = !list.length; $('cr').innerHTML = (list.length ? list.slice(0, colMax).map(p => spotRow(p, [colId === 'unesco' && kinds(p), where(p)].filter(Boolean).join(', '), pin(p))).join('') : `<p class="none">${colF === 'all' ? 'No places match.' : 'Nothing here yet.'}</p>`)
     + (list.length > colMax ? `<button class="btn alt" id="more">Show more (${list.length - colMax} left)</button>` : '');
 }
 $('cr').onclick = e => {
@@ -612,7 +613,7 @@ const spotSt = id => seen.includes(id) ? 'been' : wish.includes(id) ? 'want' : '
 function drawPlace() {
   if (!pSel || $('psh').hidden) return;
   const p = spotBy[pSel], s = spotSt(pSel), L = log[pSel] || {};
-  $('qF').innerHTML = pin(p); $('qN').textContent = p[1]; $('qS').textContent = [KIND[p[5]], where(p)].filter(Boolean).join(', '); drawInfo();
+  $('qF').innerHTML = pin(p); $('qN').textContent = p[1]; $('qS').textContent = [kinds(p), where(p)].filter(Boolean).join(', '); drawInfo();
   $('qU').hidden = !p[7]; if (p[7]) $('qU').innerHTML = `<h3>Why UNESCO listed it</h3><ul>${[...p[7]].map(k => `<li>${WHY[k]} (${ROMAN[k]})</li>`).join('')}</ul><p>World Heritage since ${p[8]}</p>`;
   press('qst', 's', s); $('qyW').hidden = !s || GONE.includes(pSel); $('qyL').textContent = s === 'want' ? 'Planned for' : 'Years';
   $('qyC').innerHTML = (L.y || []).map(y => `<button data-y="${+y}" aria-label="Remove ${+y}">${+y} ×</button>`).join('');

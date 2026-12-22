@@ -674,3 +674,13 @@ test('restoring from the welcome guide ends on the map', async t => {
   const a = await app(t, '', { hello: true }), g = a.g; await g.waitForSelector('#hi:not([hidden])'); await g.click('#hiF'); await g.click('#hiF'); await g.click('#hiB [data-do=restore]');
   assert.equal(await g.isVisible('#hi'), false); await a.restore(big); assert.equal(await g.isVisible('#home'), true); assert.equal(await g.isVisible('#settings'), false); assert.equal(await g.getAttribute('#nav [data-v=home]', 'aria-current'), 'true'); await g.waitForSelector('#hb [data-id=FR]');
 });
+
+test('the UNESCO list filters by the four categories, in one country too', async t => {
+  const a = await app(t, file({ IN: { s: 'been' } })), g = a.g, count = async () => { while (await g.locator('#more').count()) await g.click('#more'); return g.locator('#cr .row').count() };
+  await g.click('#tabs [data-t=collections]'); const cards = await g.$$eval('#home [data-s^=cat]', e => e.map(x => [x.querySelector('strong').textContent, +x.querySelector('small').textContent.match(/of ([\d,]+)/)[1]]));
+  await g.click('#home [data-s=unesco]'); const chips = await g.$$eval('#ck button', e => e.map(x => x.textContent)); assert.deepEqual(chips.slice(1), cards.map(c => c[0]));
+  for (const [name, n] of cards) { await g.click(`#ck [data-k="${name}"]`); assert.equal(await count(), n, name) }
+  assert.doesNotMatch(await g.innerText('#col'), /Cultural,|Natural,|Mixed/); await g.click('#co');
+  await a.page('home'); await g.click('#tabs [data-t=countries]'); await a.open('IN'); await g.click('#rB'); assert.equal(await g.getAttribute('#ck [data-k=all]', 'aria-pressed'), 'true');
+  await g.click('#ck [data-k=Architecture]'); assert.match(await g.innerText('#cr'), /Taj Mahal\s+Architecture, India/); assert.doesNotMatch(await g.innerText('#cr'), /Ajanta/); await g.click('#cr [data-sp=u252]'); assert.equal(await g.innerText('#qS'), 'Architecture, India');
+});
