@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.11
+
+- Pictograms for 25 more places, including Pisa, Florence, Pompeii and the penguin colonies
+
 ## 2.10
 
 - Pictograms for 209 more places
