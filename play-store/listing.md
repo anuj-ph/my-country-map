@@ -3,13 +3,13 @@
 **App name:** My Country Map
 
 **Short description:**
-Mark the countries you've visited on a globe and track your travel goal.
+Mark the countries you've been to on a globe and track your travel goal.
 
 **Full description:**
 See everywhere you have been on one map.
 
 - Globe or flat map with 250 countries and territories
-- Mark places as visited or want to go, with years and notes
+- Mark places as Been or Want to go, with years and notes
 - 1,273 UNESCO sites, plus wonders, nature, landmarks, Antarctica and the Arctic
 - 7,341 cities to pin
 - A passport booklet with a stamp for every country
