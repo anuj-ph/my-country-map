@@ -18,7 +18,7 @@ An Android app for tracking where you've been. No ads, no account, and your trav
 - **Collections:** all 1,273 UNESCO World Heritage sites, also sorted into wildlife, nature, architecture and the ancient world, plus 21 wonders and steps to both poles. Each list names its source
 - **Journey:** totals, goal and timeline
 - **Passport:** a booklet with a stamp for every country
-- **Badges** from bronze to diamond, and astronaut for every country
+- **Badges** from bronze to diamond, and astronaut for every country or every UNESCO site
 - **Share** your map as a picture
 
 ## Settings

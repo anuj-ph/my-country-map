@@ -268,7 +268,30 @@ test('each badge matches its collection, and finishing one is diamond', async t 
     await a.page('badges'); await g.click(`#bb .mdls [data-b="${name}"]`); const all = await g.innerText('#oB .lvl:last-child small'), of = /Pyramid/.test(all) ? 1 : num(all)[0]; assert.deepEqual([num(await g.innerText('#oS'))[0], of], num(count), name);
     await g.click('#oB .acts [data-b]'); assert.deepEqual([await g.innerText('#ct'), num(await g.innerText('#cs')).slice(0, 2)], [name, num(count)]); await g.evaluate(() => { appBack(); appBack() });
   }
-  await a.page('badges'); for (const n of await g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b))) { await a.page('badges'); await g.click(`#bb .mdls [data-b="${n}"]`); const l = await g.$$eval('#oB .lvl strong', e => e.map(x => x.textContent)); if (n !== 'Countries') { assert.equal(l.at(-1), 'Diamond', n); assert.equal(new Set(l).size, l.length, n) } await g.click('#oX') }
+  await a.page('badges'); for (const n of await g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b))) { await a.page('badges'); await g.click(`#bb .mdls [data-b="${n}"]`); const l = await g.$$eval('#oB .lvl strong', e => e.map(x => x.textContent)); if (n !== 'Countries') { assert.equal(l.at(-1), n === 'UNESCO World Heritage' ? 'Astronaut' : 'Diamond', n); assert.equal(new Set(l).size, l.length, n) } await g.click('#oX') }
+});
+
+test('A to Z counts the UK nations when they are apart', async t => {
+  const a = await app(t, file({ XWA: { s: 'been' } }, { opts: { uk: 4 } })); await a.page('badges'); await a.g.click('#bb .mdls [data-b="A to Z"]');
+  assert.match(await a.g.innerText('#oS'), /1 letter so far/); assert.equal(await a.g.getAttribute('#abc [data-l=W]', 'class'), 'been'); await a.g.click('#abc [data-l=W]'); assert.match(await a.g.innerText('#rows'), /Wales/);
+});
+
+test('pinned headings never cover the first row', async t => {
+  const a = await app(t, big), g = a.g; await a.add();
+  for (const k of ['c', 'p', 'c']) { await g.click(`#kind [data-k=${k}]`); await g.waitForTimeout(60); assert.ok(await g.evaluate(() => { const h = document.querySelector('#rows h3').getBoundingClientRect(), r = document.querySelector('#rows .row').getBoundingClientRect(); return r.top >= h.bottom - 1 }), k) }
+  await g.evaluate(() => document.querySelector('#rows [data-t=ZW]').scrollIntoView()); const y = await g.evaluate(() => [document.querySelector('.tools').getBoundingClientRect().bottom, ...[...document.querySelectorAll('#rows h3')].map(h => h.getBoundingClientRect().top)]);
+  assert.ok(y.slice(1).some(v => Math.abs(v - y[0]) < 3), String(y));
+});
+
+test('UNESCO sites show their famous name and are found by both', async t => {
+  const a = await app(t, big), g = a.g; await g.click('#tabs [data-t=collections]'); await g.click('#home [data-s=unesco]');
+  for (const q of ['eiffel', 'louvre', 'banks of the seine']) { await g.fill('#cq', q); assert.match(await g.innerText('#cr .row:has([data-p=u600])'), /^Eiffel Tower, Louvre and Notre-Dame/, q) }
+  await g.click('#cr [data-sp=u600]'); assert.match(await g.innerText('#qO'), /UNESCO site: Paris, Banks of the Seine/);
+});
+
+test('A to Z climbs in fives', async t => {
+  const a = await app(t, big); await a.page('badges'); await a.g.click('#bb .mdls [data-b="A to Z"]');
+  assert.deepEqual(await a.g.$$eval('#oB .lvl small', e => e.map(x => +x.textContent.match(/\d+/)[0])), [5, 10, 15, 20, 22, 24]);
 });
 
 test('astronaut is only for every country, 195 or 253', async t => {
@@ -465,7 +488,7 @@ test('every badge level opens what earned it and what is left', async t => {
     await a.g.click('#oX');
   }
   await a.g.click('#bb .mdls [data-b="Architecture"]'); await a.g.locator('#oB .lvl').first().click();
-  assert.match(await a.g.innerText('#oB .card'), /Piazza dei Miracoli.*\s+Italy, 2019/); await a.g.click('#oB [data-sp=u252]'); assert.match(await a.g.innerText('#qN'), /Taj Mahal/);
+  assert.match(await a.g.innerText('#oB .card'), /Leaning Tower of Pisa.*\s+Italy, 2019/); await a.g.click('#oB [data-sp=u252]'); assert.match(await a.g.innerText('#qN'), /Taj Mahal/);
 });
 
 test('the share picture fits its content', async t => {
