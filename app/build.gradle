@@ -11,7 +11,7 @@ android {
         minSdk 28
         targetSdk 36
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName '4.4'
+        versionName '4.4-rc1'
     }
     signingConfigs {
         // Not secret: lets test builds update each other
@@ -31,6 +31,8 @@ android {
     buildTypes {
         release { if (key) signingConfig signingConfigs.upload }
         debug { applicationIdSuffix '.debug' }
+        // The release build, signed so it updates the test app
+        candidate { initWith release; applicationIdSuffix '.debug'; signingConfig signingConfigs.debug }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

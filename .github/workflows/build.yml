@@ -20,9 +20,9 @@ jobs:
       - name: Install Android 16 SDK
         run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - name: Build and check the test app
-        run: bash ./gradlew --no-daemon assembleDebug lintRelease
+        run: bash ./gradlew --no-daemon assembleCandidate lintRelease
       - uses: actions/upload-artifact@v6
-        with: { name: test-app-apk, path: app/build/outputs/apk/debug/*.apk, if-no-files-found: error }
+        with: { name: test-app-apk, path: app/build/outputs/apk/candidate/*.apk, if-no-files-found: error }
       - name: Build the Google Play file
         id: play
         if: github.ref == 'refs/heads/main'
@@ -44,11 +44,13 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk my-country-map-test.apk
+          cp app/build/outputs/apk/candidate/app-candidate.apk my-country-map-test.apk
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             VERSION="v$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
             if gh release view "$VERSION" > /dev/null 2>&1; then echo "::notice::$VERSION is already released. Raise versionName to make a new release."; exit 0; fi
-            gh release create "$VERSION" my-country-map-test.apk --target "$COMMIT" --latest --title "$VERSION (test app)" --generate-notes
+            KIND="--latest"; NAME="$VERSION (test app)"
+            case "$VERSION" in *-rc*) KIND="--prerelease"; NAME="${VERSION%-rc*} release candidate ${VERSION##*-rc}" ;; esac
+            gh release create "$VERSION" my-country-map-test.apk --target "$COMMIT" $KIND --title "$NAME" --generate-notes
           else
             gh release create "test-$GITHUB_RUN_NUMBER" my-country-map-test.apk --target "$COMMIT" --prerelease --title "Test build $GITHUB_RUN_NUMBER${PR:+ for pull request #$PR}" --notes "Test build${PR:+ for #$PR}. Tap my-country-map-test.apk to download it."
           fi
