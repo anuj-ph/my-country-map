@@ -326,7 +326,7 @@ test('backups carry settings and place years', async t => {
   const a = await app(t, big); await a.g.click('#pic'); await a.g.click('#pP [data-p=merc]'); await a.g.click('#pB [data-b=stamps]'); await a.g.click('#pX');
   const s = await a.saved(); assert.deepEqual([s.v, s.prefs.proj, s.prefs.below], [5, 'merc', 'stamps']);
   await a.g.evaluate(() => { localStorage.setItem('proj', 'ee'); localStorage.setItem('below', 'none') });
-  await a.restore(JSON.stringify({...s, log: {u1: {y: [2015]}, nope: {y: [2000]}}})); assert.deepEqual(await a.g.evaluate(() => [localStorage.getItem('proj'), localStorage.getItem('below')]), ['merc', 'stamps']);
+  await a.restore(JSON.stringify({...s, seen: ['u1'], log: {u1: {y: [2015]}, nope: {y: [2000]}}})); assert.deepEqual(await a.g.evaluate(() => [localStorage.getItem('proj'), localStorage.getItem('below')]), ['merc', 'stamps']);
   assert.deepEqual((await a.saved()).log, {u1: {y: [2015]}});
 });
 
@@ -363,4 +363,100 @@ test('badges climb from bronze to astronaut', async t => {
   assert.match(await a.g.innerText('#oB .lvl:last-child'), /All 195 countries/); await a.g.click('#oX');
   await a.g.click(M); await a.g.click('#oB .acts [data-b]'); await a.g.click('#cr [data-p=u438]'); await a.g.click('#qX'); await a.g.waitForSelector('#won:not([hidden])');
   assert.match(await a.g.innerText('#won'), /Modern wonders, astronaut/); assert.match(await a.g.innerText('#won'), /every single one/);
+});
+
+test('an empty start after a damaged file is saved at once', async t => {
+  const a = await app(t, '{broken'); await a.g.click('#wN'); await a.g.click('#kY');
+  await a.g.waitForFunction(() => localStorage.main); assert.equal(await a.g.evaluate(() => localStorage.aside), '{broken');
+  assert.ok(!await a.g.isVisible('#warn')); await a.tick('FR'); assert.equal((await a.saved()).places.FR.s, 'been');
+});
+
+const spot = async (t, list, log) => {
+  const a = await app(t, file({ IT: { s: 'been' } }, { v: 5, [list]: ['wcolosseum'], log: { wcolosseum: log } }));
+  for (const s of ['#tabs [data-t=collections]', '#home [data-s=modern]', '#cr [data-sp=wcolosseum]']) await a.g.click(s);
+  a.log = async () => (await a.saved()).log.wcolosseum; return a;
+};
+
+test('undo brings back a place with its years and country', async t => {
+  const a = await spot(t, 'seen', { y: [2019], c: 'IT' });
+  await a.g.click('#qst [data-s=""]'); assert.equal(await a.log(), undefined); await a.g.click('#tU');
+  assert.deepEqual((await a.saved()).seen, ['wcolosseum']); assert.deepEqual(await a.log(), { y: [2019], c: 'IT' });
+  await a.g.reload(); await a.g.waitForSelector('#hb [data-id=IT]'); assert.deepEqual(await a.log(), { y: [2019], c: 'IT' });
+});
+
+test('plans and visits do not share years', async t => {
+  const a = await spot(t, 'wish', { y: [YEAR, YEAR + 1] });
+  await a.g.click('#qst [data-s=been]'); assert.deepEqual(await a.log(), { y: [YEAR] });
+  await a.g.click('#tU'); assert.deepEqual(await a.log(), { y: [YEAR, YEAR + 1] }); assert.deepEqual((await a.saved()).wish, ['wcolosseum']);
+  const b = await spot(t, 'seen', { y: [2019] }); await b.g.click('#qst [data-s=want]'); assert.equal(await b.log(), undefined);
+  await b.g.click('#tU'); assert.deepEqual(await b.log(), { y: [2019] });
+});
+
+test('clearing a country clears its places and their years, and undo returns both', async t => {
+  const a = await app(t, file({ IT: { s: 'been' } }, { v: 5, seen: ['wcolosseum'], log: { wcolosseum: { y: [2019] } } }));
+  await a.open('IT'); await a.status(''); await a.g.click('#kY');
+  assert.deepEqual([(await a.saved()).seen, (await a.saved()).log], [[], {}]);
+  await a.g.click('#tU'); assert.deepEqual([(await a.saved()).seen, (await a.saved()).log], [['wcolosseum'], { wcolosseum: { y: [2019] } }]);
+});
+
+test('clearing the UK asks before losing a nation’s note', async t => {
+  const a = await app(t, file({ XSC: { s: 'been', n: 'Skye' } })); await a.open('GB'); await a.status('');
+  assert.match(await a.g.innerText('#kB'), /your note for Scotland/); await a.g.click('#kN'); assert.equal((await a.saved()).places.XSC.n, 'Skye');
+  await a.status(''); await a.g.click('#kY'); assert.deepEqual((await a.saved()).places, {}); await a.g.click('#tU'); assert.equal((await a.saved()).places.XSC.n, 'Skye');
+});
+
+test('a backup with only places to see is not called empty', async t => {
+  const a = await app(t); await a.g.evaluate(x => { window.onBackup(x) }, file({}, { v: 5, wish: ['wcolosseum'] }));
+  const q = await a.g.innerText('#kB'); assert.doesNotMatch(q, /empty/); assert.match(q, /1 place to see/);
+});
+
+test('the picture cannot be shared until it matches the choices', async t => {
+  const a = await app(t, big), g = a.g; await g.click('#pic'); await g.waitForSelector('#pS:enabled');
+  await g.route('**/overpass-latin-800-normal.woff2', async r => { await new Promise(ok => setTimeout(ok, 400)); await r.continue() });
+  assert.deepEqual(await g.evaluate(() => { window.old = document.querySelector('#pimg').src; document.querySelector('#pB [data-b=stamps]').click(); return ['pS', 'pD'].map(i => document.getElementById(i).disabled) }), [true, true]);
+  await g.waitForSelector('#pS:enabled'); assert.ok(await g.evaluate(() => document.querySelector('#pimg').src !== window.old));
+});
+
+test('the privacy policy in the app matches the published one', async t => {
+  const a = await app(t); await a.page('settings'); await a.g.click('[data-opt=privacy]');
+  const said = await a.g.locator('#oB p').allInnerTexts(), md = await readFile(new URL('../PRIVACY.md', import.meta.url), 'utf8');
+  assert.ok(said.length > 3); for (const p of said) assert.ok(md.includes(p), p); assert.ok(md.includes((await a.g.innerText('#oS')).replace('updated', 'updated:')));
+});
+
+test('old web viewers get plain colours and a clear message', async t => {
+  for (const f of ['app.css', 'app.js']) assert.doesNotMatch(await readFile(new URL(f, ASSETS), 'utf8'), /light-dark\(/);
+  const g = await browser.newPage(); t.after(() => g.close()); await g.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: 'let = ;' }));
+  await g.goto(url); assert.match(await g.innerText('body'), /Update Android System WebView/);
+});
+
+test('every badge level opens what earned it and what is left', async t => {
+  const a = await app(t, file({ IT: { s: 'been', y: [2019] }, IN: { s: 'been' }, AQ: { s: 'been' } }, { v: 5, seen: ['bflorencecathedral', 'bgoldentemple', 'wcolosseum', 'apole', 'rcircle', 'u4'], log: { bflorencecathedral: { y: [2019] } } }));
+  await a.page('badges'); const names = await a.g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b)); assert.ok(names.length > 20);
+  for (const n of names) {
+    await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`); const levels = await a.g.locator('#oB .lvl').count(), had = +(await a.g.innerText('#oS')).match(/^[\d,]+/)[0];
+    for (const i of [0, levels - 1]) {
+      await a.g.locator('#oB .lvl').nth(i).click(); assert.doesNotMatch(await a.g.innerText('#oB'), /undefined|NaN|Infinity/);
+      if (had) assert.equal(await a.g.locator('#oB .card').first().locator('.part').count(), had, n);
+      await a.g.click('#oX'); assert.equal(await a.g.locator('#oB .lvl').count(), levels, n);
+    }
+    await a.g.click('#oX');
+  }
+  await a.g.click('#bb .mdls [data-b="Sacred places"]'); await a.g.locator('#oB .lvl').first().click();
+  assert.match(await a.g.innerText('#oB .card'), /Florence Cathedral.*\s+Italy, 2019/); await a.g.click('#oB [data-sp=bgoldentemple]'); assert.match(await a.g.innerText('#qN'), /Golden Temple/);
+});
+
+test('the share picture fits its content', async t => {
+  const a = await app(t, file(Object.fromEntries('FR DE IT IN US BR EG JP AU'.split(' ').map(k => [k, { s: 'been' }])))), g = a.g, size = {}; await g.click('#pic');
+  for (const w of ['dark', 'light', 'coral']) for (const p of ['merc', 'ee']) for (const b of ['none', 'flags', 'all', 'stamps']) {
+    for (const s of [`#sw [data-w=${w}]`, `#pP [data-p=${p}]`, `#pB [data-b=${b}]`]) await g.click(s); await g.waitForSelector('#pS:enabled');
+    size[p + b] = await g.evaluate(async () => { const i = document.querySelector('#pimg'); await i.decode(); return [i.naturalWidth, i.naturalHeight] }); assert.equal(size[p + b][0], 1080); assert.ok(size[p + b][1] < 2060);
+  }
+  for (const p of ['merc', 'ee']) assert.ok(size[p + 'none'][1] < size[p + 'flags'][1] - 150);
+  assert.deepEqual(await g.evaluate(async () => { const f = await (await fetch('data/flags.json')).json(), c = await (await fetch('data/countries.json')).json(); return c.filter(x => !f[x.id]).map(x => x.id) }), []);
+});
+
+test('no country is drawn over open sea', async t => {
+  const a = await app(t), at = ll => a.g.evaluate(ll => window.areaAt(ll), ll);
+  for (const sea of [[45, 71], [165, 71.3], [40, 75], [100, 80], [-170, 72.5], [179, 72.5]]) assert.deepEqual(await at(sea), [], sea.join());
+  for (const land of [[100, 65], [179.5, 67.5], [-175, 67], [60, 60], [57, 73.5]]) assert.deepEqual(await at(land), ['RU'], land.join());
 });

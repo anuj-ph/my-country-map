@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.4
+
+- Tap any badge level to see what earned it and what is left
+- Share picture: stamps in colours that suit each style, round flags, and a shorter picture when nothing is below the map
+- All flags: a new choice for the picture, with your countries in colour and the rest in grey
+- Mercator shows all of Greenland and Canada, and Russia has its true outline on every map
+- Undo brings back a place with its years and country
+- A planned year no longer turns into a visited year, and clearing a country also clears its places' years
+- Clearing the United Kingdom asks first if a nation has a note
+- Starting empty after a damaged file works without reopening the app
+- The restore question counts places you want to see
+- Share and Save wait until the picture matches your choices
+- Colours work on phones with an older web viewer
+- A backup is still restored if Android closed the app while you picked it
+- Privacy policy in Settings
+
 ## 3.3
 
 - Ten traveller levels instead of six: Holidaymaker, Wanderer, Adventurer and Voyager are new
