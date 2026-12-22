@@ -213,8 +213,8 @@ test('collection places can be been or want to go, lost wonders cannot', async t
 
 test('a badge opens its page, then only the places it counts', async t => {
   const a = await app(t, big), badge = async n => { await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`) }; await badge('Antarctica');
-  assert.equal(await a.g.innerText('#oT'), 'Antarctica'); assert.match(await a.g.innerText('#oB'), /Any 1 of 4 steps/); await a.g.click('#oB .acts [data-b]');
-  assert.equal(await a.g.innerText('#ct'), 'Antarctica'); assert.equal(await a.g.locator('#cr [data-p]').count(), 10); assert.match(await a.g.innerText('#cw'), /Antarctic Treaty/);
+  assert.equal(await a.g.innerText('#oT'), 'Antarctica'); assert.match(await a.g.innerText('#oB'), /Any 1 of 5 steps/); await a.g.click('#oB .acts [data-b]');
+  assert.equal(await a.g.innerText('#ct'), 'Antarctica'); assert.equal(await a.g.locator('#cr .row').count(), 5); assert.match(await a.g.innerText('#cw'), /Antarctic Treaty/);
   await a.g.click('#co'); assert.equal(await a.g.innerText('#oT'), 'Antarctica'); await a.g.click('#oX');
   await badge('Small wonders'); await a.g.click('#oB .acts [data-b]'); assert.equal(await a.g.locator('#rows [data-t]').count(), 25);
 });
@@ -256,15 +256,37 @@ test('the map is redrawn to follow each dispute choice', async t => {
 
 test('traveller levels change at the right number of countries', async t => {
   const a = await app(t, big);
-  assert.deepEqual(await a.g.evaluate(() => [4, 5, 24, 25, 34, 35, 49, 50, 74, 75, 100, 150].map(n => rankAt(n)[1])),
-    ['Day tripper', 'Holidaymaker', 'Wanderer', 'Adventurer', 'Adventurer', 'Pathfinder', 'Pathfinder', 'Globetrotter', 'Globetrotter', 'Voyager', 'Trailblazer', 'World citizen']);
+  await a.page('badges'); await a.g.click('#bb .rank'); assert.equal(await a.g.innerText('#oT'), 'Countries');
+  assert.deepEqual(await a.g.$$eval('#oB .lvl', e => e.map(x => [+x.querySelector('small').textContent.match(/\d+/)[0], x.querySelector('strong').textContent])), [[1, 'Day tripper'], [5, 'Holidaymaker'], [10, 'Explorer'], [20, 'Wanderer'], [25, 'Adventurer'], [35, 'Pathfinder'], [50, 'Globetrotter'], [75, 'Voyager'], [100, 'Trailblazer'], [150, 'World citizen'], [195, 'Astronaut']]);
+  const name = await a.g.innerText('#oB .hero h2'), art = await a.g.innerHTML('#oB .hero .mdl'); await a.g.click('#oX'); assert.equal(await a.g.innerText('#bb .rank strong'), name); assert.equal(await a.g.innerHTML('#bb .rank .mdl'), art); assert.equal(await a.g.innerHTML('#bb .mdls [data-b=Countries] .mdl'), art);
+});
+
+test('each badge matches its collection, and finishing one is diamond', async t => {
+  const a = await app(t, file({ FR: { s: 'been' }, AQ: { s: 'been' } }, { seen: ['u1', 'u2', 'u252', 'wgiza', 'giguazufalls', 'adrake', 'rcircle', 'u1149'] }));
+  const g = a.g, num = s => s.match(/\d[\d,]*/g).slice(0, 2).map(x => +x.replace(/,/g, '')); await g.click('#tabs [data-t=collections]'); const sets = await g.$$eval('#home [data-s]', e => e.map(x => [x.querySelector('strong').textContent, x.innerText.split('\n').filter(Boolean).pop()]));
+  for (const [name, count] of sets) {
+    await a.page('badges'); await g.click(`#bb .mdls [data-b="${name}"]`); const all = await g.innerText('#oB .lvl:last-child small'), of = /Pyramid/.test(all) ? 1 : num(all)[0]; assert.deepEqual([num(await g.innerText('#oS'))[0], of], num(count), name);
+    await g.click('#oB .acts [data-b]'); assert.deepEqual([await g.innerText('#ct'), num(await g.innerText('#cs')).slice(0, 2)], [name, num(count)]); await g.evaluate(() => { appBack(); appBack() });
+  }
+  await a.page('badges'); for (const n of await g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b))) { await a.page('badges'); await g.click(`#bb .mdls [data-b="${n}"]`); const l = await g.$$eval('#oB .lvl strong', e => e.map(x => x.textContent)); if (n !== 'Countries') { assert.equal(l.at(-1), 'Diamond', n); assert.equal(new Set(l).size, l.length, n) } await g.click('#oX') }
+});
+
+test('astronaut is only for every country, 195 or 253', async t => {
+  const ids = JSON.parse(await readFile(new URL('../app/src/main/assets/data/countries.json', import.meta.url))).map(c => c.id);
+  const top = async (list, c) => { const a = await app(t, file(Object.fromEntries(list.map(k => [k, { s: 'been' }])), { goal: { n: 50, y: YEAR + 4, c }, opts: { uk: c === 'all' ? 4 : 1 } })); await a.page('badges'); return (await a.g.innerText('#bb .rank')).replace(/\s+/g, ' ') };
+  assert.match(await top(ids, 'un'), /Astronaut All 195 countries/); assert.match(await top(ids, 'all'), /Astronaut All 253 countries/); assert.match(await top(ids.filter(k => k !== 'FR'), 'un'), /World citizen 1 more country to Astronaut/);
+});
+
+test('a shared site counts for the Heritage trail once its country is picked', async t => {
+  const said = async log => { const a = await app(t, file({ FR: { s: 'been' } }, { v: 5, seen: ['u672', 'u1133'], log })); await a.page('badges'); return a.g.getAttribute('#bb .mdls [data-b="Heritage trail"]', 'aria-label') };
+  assert.match(await said({}), / 1 so far/); assert.match(await said({ u1133: { c: 'DE' } }), / 2 so far/);
 });
 
 test('badges have levels and count what was marked', async t => {
   const a = await app(t, file({ FR: { s: 'been' } }, { seen: ['giguazufalls', 'u672', 'u1', 'u2', 'u3', 'wcolosseum', 'apole', 'rcircle'] })); await a.page('badges');
   assert.ok(await a.g.locator('#bb .rung').count() <= 2); const said = n => a.g.getAttribute(`#bb .mdls [data-b="${n}"]`, 'aria-label');
   assert.match(await said('Natural wonders'), /Bronze, 2 so far, silver at 4/); assert.match(await said('Antarctica'), /Gold, 3 so far, platinum at 4/); assert.match(await said('The Arctic'), /Bronze, 1 so far, silver at 2/); assert.match(await said('Ancient world'), /not earned yet, 0 so far, bronze at 1/);
-  assert.match(await a.g.innerText('#bb .rank'), /Day tripper/);
+  assert.match(await a.g.innerText('#bb .rank'), /Day tripper/); await a.g.click('#bb .rank'); assert.equal(await a.g.innerText('#oT'), 'Countries');
 });
 
 
@@ -356,13 +378,13 @@ test('every place has its own drawn icon', async t => {
   assert.deepEqual(bad, []);
 });
 
-test('badges climb from bronze to astronaut', async t => {
+test('badges climb from bronze to diamond', async t => {
   const a = await app(t, file({ FR: { s: 'been' } }, { seen: ['wcolosseum', 'wchrist', 'u252', 'u326', 'u483', 'u274'] })); await a.page('badges'); const M = '#bb .mdls [data-b="Modern wonders"]';
-  assert.match(await a.g.getAttribute(M, 'aria-label'), /Platinum, 6 so far, astronaut at 7/);
-  await a.g.click('#bb .mdls [data-b=Countries]'); assert.deepEqual(await a.g.$$eval('#oB .lvl strong', e => e.map(x => x.textContent)), ['Bronze', 'Silver', 'Gold', 'Platinum', 'Titanium', 'Diamond', 'Astronaut']);
-  assert.match(await a.g.innerText('#oB .lvl:last-child'), /All 195 countries/); await a.g.click('#oX');
+  assert.match(await a.g.getAttribute(M, 'aria-label'), /Platinum, 6 so far, diamond at 7/);
+  await a.g.click('#bb .mdls [data-b=Cities]'); assert.deepEqual(await a.g.$$eval('#oB .lvl strong', e => e.map(x => x.textContent)), ['Bronze', 'Silver', 'Gold', 'Platinum', 'Titanium', 'Diamond']);
+  await a.g.click('#oX'); await a.g.click('#bb .mdls [data-b=Countries]'); assert.match(await a.g.innerText('#oB .lvl:last-child'), /All 195 countries/); await a.g.click('#oX');
   await a.g.click(M); await a.g.click('#oB .acts [data-b]'); await a.g.click('#cr [data-p=u438]'); await a.g.click('#qX'); await a.g.waitForSelector('#won:not([hidden])');
-  assert.match(await a.g.innerText('#won'), /Modern wonders, astronaut/); assert.match(await a.g.innerText('#won'), /every single one/);
+  assert.match(await a.g.innerText('#won'), /Modern wonders, diamond/); assert.match(await a.g.innerText('#won'), /every single one/);
 });
 
 test('an empty start after a damaged file is saved at once', async t => {
@@ -631,9 +653,9 @@ test('the whole world fits the full-screen map in one tap', async t => {
 
 test('every collection names its source, and only the full list has UNESCO in its name', async t => {
   const a = await app(t, big), g = a.g; await g.click('#tabs [data-t=collections]'); const sets = await g.$$eval('#home [data-s]', e => e.map(x => [x.dataset.s, x.querySelector('strong').textContent]));
-  assert.equal(sets.length, 9); assert.deepEqual(sets.slice(0, 5).map(s => s[0]).concat(sets.at(-1)[0]), ['unesco', 'modern', 'natural', 'ancient', 'cat0', 'landing']); assert.deepEqual(sets.map(s => s[1]).filter(n => n.includes('UNESCO')), ['UNESCO World Heritage']);
-  const cards = await g.locator('#home [data-s]').allInnerTexts(); assert.equal(cards.filter(c => c.includes('Source: UNESCO')).length, 5); for (const c of cards) { assert.match(c, /Source: /); assert.doesNotMatch(c, /Criteri/) }
-  for (const [id] of sets) { await g.click(`#home [data-s="${id}"]`); assert.ok((await g.innerText('#cw')).length > 10, id); assert.ok(await g.locator('#cr .row').count() > 6, id); await g.click('#co') }
+  assert.equal(sets.length, 10); assert.deepEqual(sets.slice(0, 5).map(s => s[0]).concat(sets.slice(-2).map(s => s[0])), ['unesco', 'modern', 'natural', 'ancient', 'cat0', 'north', 'south']); assert.deepEqual(sets.map(s => s[1]).filter(n => n.includes('UNESCO')), ['UNESCO World Heritage']);
+  const cards = await g.locator('#home [data-s]').allInnerTexts(); assert.equal(cards.filter(c => c.includes('Source: UNESCO')).length, 6); for (const c of cards) { assert.match(c, /Source: /); assert.doesNotMatch(c, /Criteri/) }
+  for (const [id] of sets) { await g.click(`#home [data-s="${id}"]`); assert.ok((await g.innerText('#cw')).length > 10, id); assert.ok(await g.locator('#cr .row').count() > 3, id); await g.click('#co') }
   for (const p of ['home', 'badges', 'you', 'settings']) { await a.page(p); assert.doesNotMatch(await g.innerText('#' + p), /(?<!UNESCO )World Heritage/, p) }
 });
 
@@ -648,12 +670,12 @@ test('marks on removed places move to their UNESCO site or stay in the file', as
 });
 
 test('polar steps count what they pass, and tick from the badge', async t => {
-  const a = await app(t, big), g = a.g, on = () => g.$$eval('#oB .spots .row .tick', e => e.map(x => x.getAttribute('aria-pressed') === 'true')), go = async n => { await a.page('badges'); await g.click(`#bb .mdls [data-b="${n}"]`) };
+  const a = await app(t, big), g = a.g, on = () => g.$$eval('#oB .spots .row .tick:not(.w)', e => e.map(x => x.getAttribute('aria-pressed') === 'true')), go = async n => { await a.page('badges'); await g.click(`#bb .mdls [data-b="${n}"]`) };
   await go('The Arctic'); assert.deepEqual(await on(), [false, false, false, false]); await g.click('#oB [data-stp=r80]'); assert.deepEqual(await on(), [true, false, true, false]); await g.waitForSelector('#won:not([hidden])'); assert.match(await g.innerText('#wnT'), /The Arctic, silver/); await g.click('#wnX');
   assert.equal(await g.locator('#oB .spots .tick[disabled]').count(), 1); await g.click('#oB .tick[data-set=arctic]'); assert.equal(await g.locator('#cr .row').count(), 6); await g.click('#cr [data-p=u1149]'); await g.click('#qX'); await g.waitForSelector('#won:not([hidden])'); await g.click('#wnX'); await g.click('#co');
   assert.deepEqual(await on(), [true, true, true, false]); await g.click('#oX');
-  await go('Antarctica'); await g.click('#oB [data-stp=apole]'); if (await g.isVisible('#ask')) await g.click('#kY'); assert.deepEqual(await on(), [true, true, true, true]); assert.equal((await a.saved()).places.AQ.s, 'been');
-  await g.waitForTimeout(900); if (await g.isVisible('#won')) await g.click('#wnX'); await g.click('#oB .go[data-cid=AQ]'); assert.match(await g.innerText('#rB'), /Landing sites: 0 of 10/); await g.click('#rB'); assert.equal(await g.innerText('#ct'), 'Antarctica');
+  await go('Antarctica'); await g.click('#oB [data-stp=apole]'); if (await g.isVisible('#ask')) await g.click('#kY'); assert.deepEqual(await on(), [false, true, true, true, true]); assert.equal((await a.saved()).places.AQ.s, 'been');
+  await g.waitForTimeout(900); if (await g.isVisible('#won')) await g.click('#wnX'); await g.click('#oB .go[data-cid=AQ]'); assert.match(await g.innerText('#rB'), /Antarctica steps: 4 of 5/); await g.click('#rB'); assert.equal(await g.innerText('#ct'), 'Antarctica'); await g.click('#cr [data-stp=adrake]'); await g.click('#qX'); assert.match(await g.innerText('#cs'), /5 of 5 been/); await g.waitForSelector('#won:not([hidden])'); assert.match(await g.innerText('#wnT'), /Antarctica, diamond/);
 });
 
 test('no photo is asked for until photos are on', async t => {

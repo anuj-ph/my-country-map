@@ -15,10 +15,10 @@ An Android app for tracking where you've been. No ads, no account, and your trav
 
 - **Map:** globe or flat, 250 countries and territories
 - **Cities:** 7,341 to pin
-- **Collections:** all 1,273 UNESCO World Heritage sites, also sorted into wildlife, nature, architecture and the ancient world, plus 21 wonders and ten Antarctic landing sites. Each list names its source
+- **Collections:** all 1,273 UNESCO World Heritage sites, also sorted into wildlife, nature, architecture and the ancient world, plus 21 wonders and steps to both poles. Each list names its source
 - **Journey:** totals, goal and timeline
 - **Passport:** a booklet with a stamp for every country
-- **Badges** from bronze to astronaut
+- **Badges** from bronze to diamond, and astronaut for every country
 - **Share** your map as a picture
 
 ## Settings

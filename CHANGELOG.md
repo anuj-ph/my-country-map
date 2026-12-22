@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.3.4
+
+- The Arctic and Antarctica are each one list now, the same in Collections and in Badges. Mark steps as been or want to go
+- Antarctica starts with crossing the Drake Passage. The ten landing sites are gone; marks on them stay in your saved file
+- The Countries badge and your level on the Badges page use the same names, from Day tripper to Astronaut, and the same medal. Tap your level to open it
+- Finishing a badge is diamond. Astronaut is only for visiting every country, 195 or 253 depending on what you count
+- Great Pyramid is now Ancient wonders, like its collection
+- Heritage trail counts a shared site once you pick the country you saw it in
+
 ## 4.3.3
 
 - The UNESCO list filters by Wildlife, Nature, Architecture and Ancient world, and places show the same names

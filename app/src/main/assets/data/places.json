@@ -1284,20 +1284,11 @@
 ["gtablemountain","Table Mountain",["ZA"],18.414,-33.962,"W",300],
 ["giguazufalls","Iguazu Falls",["AR","BR"],-54.437,-25.695,"W",300],
 ["gamazonrainforest","Amazon Rainforest",["BR","PE","CO","EC","BO","VE","GY","SR","GF"],-60.03,-3.16,"W",300],
+["adrake","Crossed the Drake Passage",["AQ","AR","CL"],-62,-58.5,"P",40],
 ["a60","Crossed 60° south",["AQ","AR"],-62,-60,"P",40],
 ["acircle","Crossed the Antarctic Circle",["AQ","AR"],-67.5,-66.56,"P",40],
 ["apole","South Pole",["AQ"],0,-89.99,"P",90],
 ["rcircle","Crossed the Arctic Circle",["NO","SE","FI","IS","RU","US","CA","GL"],15.0,66.56,"P",60],
 ["r80","Crossed 80° north",["SJ","RU","GL","CA"],16,80,"P",40],
-["rpole","North Pole",["NO","GL","CA","RU"],0,89.99,"P",90],
-["aneko","Neko Harbour",["AQ"],-62.55,-64.833,"A",59],
-["awhalers","Whalers Bay, Deception Island",["AQ"],-60.567,-62.983,"A",58],
-["aportal","Portal Point",["AQ"],-61.767,-64.5,"A",57],
-["acuverville","Cuverville Island",["AQ"],-62.623,-64.687,"A",56],
-["adamoy","Damoy Point",["AQ"],-63.533,-64.817,"A",55],
-["ahalfmoon","Half Moon Island",["AQ"],-59.921,-62.592,"A",54],
-["adanco","Danco Island",["AQ"],-62.617,-64.733,"A",53],
-["amikkelsen","Mikkelsen Harbour",["AQ"],-60.783,-63.9,"A",52],
-["apetermann","Petermann Island",["AQ"],-64.167,-65.167,"A",51],
-["alockroy","Port Lockroy",["AQ"],-63.494,-64.825,"A",50]
+["rpole","North Pole",["NO","GL","CA","RU"],0,89.99,"P",90]
 ]
