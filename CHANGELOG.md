@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6
+
+- Home map shows again
+- Add a year from Journey: a list of your countries, ones with no year first
+- Share picture fits every stamp you have, sized to the space
+- Share options laid out so the buttons don't crowd
+
 ## 2.5
 
 - Share picture: Equal Earth or Mercator, and flags, stamps or nothing below the map

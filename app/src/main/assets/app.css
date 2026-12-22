@@ -167,3 +167,5 @@ background:repeating-radial-gradient(circle at 20% 15%,transparent 0 7px,rgb(14 
 #ck{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#ck button{flex:none}#cH{margin:0;padding:2px 0 0}
 .row .go[data-sp]{background:none}
 #shr .send{position:sticky;bottom:0;background:var(--bg);padding:8px 0 calc(8px + var(--b,0px))}
+#yAdd{width:100%;margin-top:14px}
+#shr .opt:has(.seg){display:grid;gap:8px;justify-content:stretch}#shr .opt .seg{width:100%}

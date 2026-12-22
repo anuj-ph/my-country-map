@@ -735,6 +735,7 @@ $('pager').addEventListener('scroll', markDot, {passive: true}); markDot();
 const turn = i => $('pager').scrollTo({left: pages[i].offsetLeft - pages[0].offsetLeft, behavior: calm ? 'auto' : 'smooth'});
 spots.forEach((d, i) => d.onclick = () => turn(i));
 $('pager').onkeydown = e => { const k = spots.findIndex(d => d.getAttribute('aria-current') === 'true'), to = k + ({ArrowRight: 1, ArrowLeft: -1}[e.key] || 0); if (to !== k && pages[to]) { e.preventDefault(); turn(to) } };
+$('yAdd').onclick = () => openOpt('years');
 $('you').onclick = e => { const b = e.target.closest('[data-id]'); if (b) open(b.dataset.id, true) };
 
 // Settings
@@ -757,6 +758,13 @@ const pill = (attr, on, fl, name) => `<button ${attr} aria-pressed="${on}">${fl 
 function drawOpt() {
   if ($('opt').hidden) return;
   const set = countSet(), n = set.filter(c => st(c.id) === 'been').length;
+  if (page === 'years') {
+    const row = c => `<button class="item" data-yr="${c.id}"><span class="fl">${flag(c.id)}</span><span>${esc(c.name)}<small>${(rec(c.id).y || []).join(', ') || 'No year yet'}</small></span><span>Add</span></button>`;
+    const by = s => C.filter(c => st(c.id) === s).sort((a, b) => (firstYear(b) === Infinity) - (firstYear(a) === Infinity) || a.name.localeCompare(b.name));
+    $('oT').textContent = 'Add a year'; $('oS').textContent = 'Tap a country to add the years you went, or plan when you will go.';
+    $('oB').innerHTML = [['Been', by('been')], ['Want to go', by('want')]].filter(([, cs]) => cs.length).map(([t, cs]) => `<div class="card"><h2>${t}</h2>${cs.map(row).join('')}</div>`).join('') || '<p class="none">Mark a country as Been or Want to go first.</p>';
+    return;
+  }
   if (page === 'src') { $('oT').textContent = 'Sources'; $('oS').textContent = 'Borders and areas on the disputed territories page.'; $('oB').innerHTML = SOURCES.map(([t, d, u]) => `<div class="card"><h2>${t}</h2><p class="sub">${d}</p><p class="url">${u}</p></div>`).join(''); return }
   if (page === 'shelf') { $('oT').textContent = group; $('oS').textContent = 'Each badge has levels. The ring fills towards the next one.'; $('oB').innerHTML = shelf(group); return }
   const names = {home: ['Passport home country', 'Its cover goes on your passport.'], count: ['Country count', 'Choose what adds to your total.'], list: [`The ${set.length} that count`, 'Everything in your current total.'], cont: ['Countries on two continents', 'Choose which continent each one counts towards.'], uk: ['United Kingdom', 'Choose how it appears on the map and in your lists.'], dis: ['Disputed territories', 'Choose how each area appears on your map and in your totals. The app doesn’t take sides: you decide what you see.']};
@@ -780,6 +788,7 @@ $('oB').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, y = $('opt').scrollTop;
   if (d.l) { mark(); page = ''; $('opt').hidden = true; return openAdd('c', '', d.l) }
   if (d.at) return showArea(d.at);
+  if (d.yr) { open(d.yr); return $('yI').focus() }
   if (!d.go && blocked()) return;
   if (d.go) { mark(); page = d.go; drawOpt(); $('opt').scrollTop = 0; return }
   if (d.home !== undefined) opts = {...opts, home: d.home};
@@ -834,9 +843,9 @@ const stampPics = list => Promise.all(list.map(c => new Promise(ok => {
 }))).then(a => a.filter(Boolean));
 let drawing = 0;
 async function picture() {
-  const run = ++drawing, latest = countSet().filter(c => st(c.id) === 'been').sort((a, b) => firstYear(b) - firstYear(a)).slice(0, 6);
+  const run = ++drawing, latest = countSet().filter(c => st(c.id) === 'been').sort((a, b) => firstYear(a) - firstYear(b) || a.name.localeCompare(b.name));
   const pics = below === 'stamps' ? (await loadFont(), await stampPics(latest)) : [];
-  if (run === drawing) paint(pics);
+  if (run === drawing) drawCard(pics);
 }
 // Flat Mercator: straight edges, so long borders like Russia's don't bow
 const wrapLon = l => l < -169 ? l + 360 : l, // points only; shapes move whole
@@ -858,7 +867,7 @@ function flatMerc([[x0, y0], [x1, y1]]) {
   };
   return p;
 }
-function paint(pics) {
+function drawCard(pics) {
   const w = 1080, h = 1920, m = 72, L = LOOK[look], k = document.createElement('canvas'), x = k.getContext('2d'); k.width = w; k.height = h;
   const set = countSet(), been = set.filter(c => st(c.id) === 'been'), n = been.length;
   const text = (t, X, Y, z, col = L.ink, b = 800, al = 'left') => { x.font = `${b} ${z}px Overpass, "Segoe UI", sans-serif`; x.fillStyle = col; x.textAlign = al; x.fillText(t, X, Y); return x.measureText(t).width };
@@ -883,9 +892,11 @@ function paint(pics) {
     const X = m + i * (cw + gap); box(X, 1100, cw, 210, 44, L.card); text(a, X + 34, 1206, 82); text(b, X + 34, 1262, 34, L.soft, 600);
   });
   if (below === 'stamps' && pics.length) {
+    // Biggest stamps that still fit them all
+    const W = w - 2 * m - 40, H = 380, k = pics.length; let cols = 1; while (Math.ceil(k / cols) * (W / cols) * .71 > H) cols++;
+    const rows = Math.ceil(k / cols), sw = W / cols, sh = sw * .71, top = 1340 + (420 - rows * sh) / 2;
     box(m, 1340, w - 2 * m, 420, 44, '#f3eddd'); // stamps are inked for paper
-    const cols = 3, sw = (w - 2 * m) / cols, sh = sw * .71, rows = Math.ceil(pics.length / cols), z = Math.min(1, 400 / (rows * sh)), top = 1350 + (400 - rows * sh * z) / 2;
-    pics.forEach(([c, i], j) => { const cx = m + (j % cols + .5) * sw, cy = top + ((j / cols | 0) + .5) * sh * z; let hsh = 0; for (const ch of c.id) hsh = hsh * 31 + ch.charCodeAt(0); x.save(); x.translate(cx, cy); x.rotate(((hsh % 13) - 6) * Math.PI / 180); x.drawImage(i, -sw * z * .42, -sh * z * .42, sw * z * .84, sh * z * .84); x.restore() });
+    pics.forEach(([c, i], j) => { const r = j / cols | 0, inRow = r === rows - 1 ? k - r * cols : cols, cx = w / 2 + (j % cols - (inRow - 1) / 2) * sw, cy = top + (r + .5) * sh; let hsh = 0; for (const ch of c.id) hsh = hsh * 31 + ch.charCodeAt(0); x.save(); x.translate(cx, cy); x.rotate(((hsh % 13) - 6) * Math.PI / 180); x.drawImage(i, -sw * .44, -sh * .44, sw * .88, sh * .88); x.restore() });
   }
   if (n && below === 'flags') {
     const W = w - 2 * m, H = 400; let per = 6; while (Math.ceil(n / per) * (W / per) * .78 > H) per++;
@@ -942,7 +953,7 @@ function show(v) {
 $('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { close(); show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
 wide.addEventListener('change', () => { setBig(false); show(view) });
 function render() {
-  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawYou(); drawGoal(); drawList(); drawSheet(); drawCol(); drawStamps(); draw() }
+  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); draw() }
 
 // Start
 async function start() {
