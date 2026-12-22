@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0
+
+- Badges are medals with their own picture, from bronze, silver and gold through platinum, titanium and diamond to astronaut, for ticking everything
+- A traveller level, from Day tripper to World citizen
+- Tap a badge for its levels, when you earned them and what is left
+- A new badge pops up when you earn it, and can be shared as a picture
+- A badge now opens only the places it counts, and says how many you need out of how many
+
 ## 2.12
 
 - Pictograms for 250 more places
