@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5
+
+- Share picture: Equal Earth or Mercator, and flags, stamps or nothing below the map
+- Tap a place to add the years you went and, for shared sites, the country you saw it in
+- Line icons drawn for each wonder and landmark
+- Backups now include settings
+- Russia and Fiji drawn without gaps
+
 ## 2.4
 
 - Removed Junagadh, which is claimed only on paper

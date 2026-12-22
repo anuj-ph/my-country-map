@@ -15,7 +15,7 @@ The file replaces everything in the app. To reverse it, tap **Go back to before 
 ```json
 {
   "app": "country-map",
-  "v": 4,
+  "v": 5,
   "places": {
     "IN": { "s": "been", "y": [2023, 2025], "n": "Optional note" },
     "PH": { "s": "want", "y": [2026] }
@@ -23,6 +23,7 @@ The file replaces everything in the app. To reverse it, tap **Go back to before 
   "towns": [1159151563],
   "seen": ["u252", "beiffeltower"],
   "wish": ["wgiza"],
+  "log": { "u252": { "y": [2019] }, "u1133": { "y": [2018], "c": "SK" } },
   "goal": { "n": 50, "y": 2030, "c": "un" }
 }
 ```
@@ -31,7 +32,9 @@ The file replaces everything in the app. To reverse it, tap **Go back to before 
 - `places`: two-letter country codes. `s` is `been` or `want`. `y` is a list of years.
 - `towns`: city ids from `app/src/main/assets/data/cities.json`
 - `seen`: places you have been to, `wish`: places you want to go. Ids are in `app/src/main/assets/data/places.json`
+- `log`: years for a place, and `c`, the country you saw it in for sites in several countries
 - `goal`: `c` is `un` or `all`
+- `prefs` holds display settings. Leave it out and yours stay as they are
 
 Unknown ids are skipped. Mark a city's country as `been` too, as the file doesn't do it for you.
 

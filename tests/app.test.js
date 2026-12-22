@@ -205,7 +205,7 @@ test('collection places can be been or want to go, lost wonders cannot', async t
   const a = await app(t, big); await a.g.click('#tabs [data-t=collections]'); await a.g.click('#home [data-s=modern]');
   const on = () => a.g.$$eval('#cr .row:has([data-p=wcolosseum]) .tick', e => e.map(x => x.getAttribute('aria-pressed') === 'true'));
   await a.g.click('#cr [data-pw=wcolosseum]'); assert.deepEqual(await on(), [false, true]); assert.deepEqual((await a.saved()).wish, ['wcolosseum']); assert.match(await a.g.innerText('#cs'), /1 want to go/);
-  await a.g.click('#cr [data-p=wcolosseum]'); assert.deepEqual(await on(), [true, false]); const s = await a.saved(); assert.deepEqual([s.seen, s.wish], [['wcolosseum'], []]);
+  await a.g.click('#cr [data-p=wcolosseum]'); assert.deepEqual(await on(), [true, false]); const s = await a.saved(); assert.deepEqual([s.seen, s.wish], [['wcolosseum'], []]); assert.equal(await a.g.isVisible('#psh'), true); await a.g.click('#qX');
   assert.doesNotMatch(await a.g.innerText('#col'), /Visited|Missed/); await a.g.click('#co'); await a.g.click('#home [data-s=ancient]');
   assert.equal(await a.g.locator('#cr .tick').count(), 2); assert.equal(await a.g.locator('#cr .gone').count(), 6); assert.match(await a.g.innerText('#cs'), /0 of 1 been/);
   await a.g.click('#co'); await a.g.click('#home [data-s=unesco]'); await a.g.click('#cf [data-f=want]'); assert.match(await a.g.innerText('#cr'), /Nothing here yet/);
@@ -292,3 +292,20 @@ for (const [width, height] of [[320, 568], [360, 640], [540, 360], [559, 320], [
     });
     assert.ok(m.wide, 'no sideways scroll'); assert.ok(m.room > 60, `space for the list: ${m.room}`); assert.ok(m.last >= 0, `last row clear of the bar: ${m.last}`);
   });
+
+test('a place keeps its years and the country you saw it in', async t => {
+  const a = await app(t, big); await a.g.click('#tabs [data-t=collections]'); await a.g.click('#home [data-s=unesco]'); await a.g.fill('#cq', 'Beech Forests');
+  await a.g.click('#cr [data-p=u1133]'); assert.equal(await a.g.isVisible('#psh'), true); assert.equal(await a.g.isVisible('#qcW'), true);
+  await a.g.fill('#qyI', '2018'); await a.g.click('#qyF button'); await a.g.click('#qcC [data-c=SK]');
+  const s = await a.saved(); assert.deepEqual(s.log.u1133, {y: [2018], c: 'SK'}); assert.equal(s.places.SK.s, 'been');
+  assert.match(await a.g.innerText('#cr'), /Slovakia · 2018/); await a.g.evaluate(() => appBack()); assert.equal(await a.g.isVisible('#psh'), false); assert.equal(await a.g.isVisible('#col'), true);
+  await a.g.click('#cr [data-sp=u1133]'); await a.g.click('#qst [data-s=""]'); assert.equal((await a.saved()).log.u1133, undefined);
+});
+
+test('backups carry settings and place years', async t => {
+  const a = await app(t, big); await a.g.click('#pic'); await a.g.click('#pP [data-p=merc]'); await a.g.click('#pB [data-b=stamps]'); await a.g.click('#pX');
+  const s = await a.saved(); assert.deepEqual([s.v, s.prefs.proj, s.prefs.below], [5, 'merc', 'stamps']);
+  await a.g.evaluate(() => { localStorage.setItem('proj', 'ee'); localStorage.setItem('below', 'none') });
+  await a.restore(JSON.stringify({...s, log: {u1: {y: [2015]}, nope: {y: [2000]}}})); assert.deepEqual(await a.g.evaluate(() => [localStorage.getItem('proj'), localStorage.getItem('below')]), ['merc', 'stamps']);
+  assert.deepEqual((await a.saved()).log, {u1: {y: [2015]}});
+});
