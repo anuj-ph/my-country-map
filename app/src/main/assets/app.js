@@ -1265,7 +1265,7 @@ $('hiX').onclick = hiDone; $('hiP').onclick = hiBack; $('hiF').onclick = hiNext;
 $('hiB').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.home) { hiHome = hiHome === d.home ? '' : d.home; return hiList() }
-  if (d.do === 'add') { hiDone(); show('home'); openAdd('c') } if (d.do === 'restore') { hiDone(); show('settings'); $('bIn').click() }
+  if (d.do === 'add') { hiDone(); show('home'); openAdd('c') } if (d.do === 'restore') { hiDone(); show('home'); $('bIn').click() }
   const k = b.parentElement.dataset.set; if (!k || blocked()) return;
   if (k === 'mode') setMode(d.v); else { goal = {...goal, c: d.v}; fitGoal(); save(); render(); $('hiW').textContent = COUNT.find(c => c[0] === goal.c)[2] + '.'; $('hiG').max = countSet().length }
   b.parentElement.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));

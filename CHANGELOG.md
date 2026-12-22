@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.3.1
+
+- Restoring a backup from the welcome guide opens the map, not Settings
+
 ## 4.3
 
 - UNESCO World Heritage now has eight categories based on UNESCO's own criteria, plus The first 12 and Ocean

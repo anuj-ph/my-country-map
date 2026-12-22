@@ -668,3 +668,8 @@ test('no photo is asked for until photos are on', async t => {
   await g.unroute('**/photo/**'); await g.route('**/photo/**', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640"/>' })); await g.click('#qP [data-again]'); await g.waitForSelector('#qP img.in');
   const box = async s => await g.locator(s).boundingBox(), pic = await box('#qP'), head = await box('#psh header'); assert.ok(pic.y + pic.height <= head.y + 1, 'photo is above the name');
 });
+
+test('restoring from the welcome guide ends on the map', async t => {
+  const a = await app(t, '', { hello: true }), g = a.g; await g.waitForSelector('#hi:not([hidden])'); await g.click('#hiF'); await g.click('#hiF'); await g.click('#hiB [data-do=restore]');
+  assert.equal(await g.isVisible('#hi'), false); await a.restore(big); assert.equal(await g.isVisible('#home'), true); assert.equal(await g.isVisible('#settings'), false); assert.equal(await g.getAttribute('#nav [data-v=home]', 'aria-current'), 'true'); await g.waitForSelector('#hb [data-id=FR]');
+});
