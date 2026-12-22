@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.2
+
+- Moving a UK visit to a nation keeps both notes
+- The app asks before a place, or a country with areas inside it, loses years, a note or where you saw it
+- Clearing a country keeps your visits to sites it shares with others
+- Undo no longer removes a year you added since
+- Six places that were listed twice, such as Lake Baikal and Mount Fuji, are now one entry each
+- The welcome guide keeps your goal when you change the map style
+- Back returns to the same passport page and search, and Enter turns the page
+- Long country pages show the newest years and cities first, with the rest one tap away
+- A button on the full-screen map shows the whole world
+- Clearer search hints in dark mode, joined Arabic letters on stamps, and filters in use stay visible
+- Restore says how many entries it had to leave out; the text file includes years for places
+
 ## 4.1
 
 - All flags fills the whole picture with rectangular flags, without the map

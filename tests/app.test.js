@@ -319,7 +319,7 @@ test('a place keeps its years and the country you saw it in', async t => {
   await a.g.fill('#qyI', '2018'); await a.g.click('#qyF button'); await a.g.click('#qcC [data-c=SK]');
   const s = await a.saved(); assert.deepEqual(s.log.u1133, {y: [2018], c: 'SK'}); assert.equal(s.places.SK.s, 'been');
   assert.match(await a.g.innerText('#cr'), /Slovakia · 2018/); await a.g.evaluate(() => appBack()); assert.equal(await a.g.isVisible('#psh'), false); assert.equal(await a.g.isVisible('#col'), true);
-  await a.g.click('#cr [data-sp=u1133]'); await a.g.click('#qst [data-s=""]'); assert.equal((await a.saved()).log.u1133, undefined);
+  await a.g.click('#cr [data-sp=u1133]'); await a.g.click('#qst [data-s=""]'); await a.g.click('#kY'); assert.equal((await a.saved()).log.u1133, undefined);
 });
 
 test('backups carry settings and place years', async t => {
@@ -379,16 +379,17 @@ const spot = async (t, list, log) => {
 
 test('undo brings back a place with its years and country', async t => {
   const a = await spot(t, 'seen', { y: [2019], c: 'IT' });
-  await a.g.click('#qst [data-s=""]'); assert.equal(await a.log(), undefined); await a.g.click('#tU');
+  await a.g.click('#qst [data-s=""]'); assert.match(await a.g.innerText('#kB'), /your visit in 2019 and Italy/); await a.g.click('#kN'); assert.deepEqual(await a.log(), { y: [2019], c: 'IT' });
+  await a.g.click('#qst [data-s=""]'); await a.g.click('#kY'); assert.equal(await a.log(), undefined); await a.g.click('#tU');
   assert.deepEqual((await a.saved()).seen, ['wcolosseum']); assert.deepEqual(await a.log(), { y: [2019], c: 'IT' });
   await a.g.reload(); await a.g.waitForSelector('#hb [data-id=IT]'); assert.deepEqual(await a.log(), { y: [2019], c: 'IT' });
 });
 
 test('plans and visits do not share years', async t => {
   const a = await spot(t, 'wish', { y: [YEAR, YEAR + 1] });
-  await a.g.click('#qst [data-s=been]'); assert.deepEqual(await a.log(), { y: [YEAR] });
+  await a.g.click('#qst [data-s=been]'); await a.g.click('#kY'); assert.deepEqual(await a.log(), { y: [YEAR] });
   await a.g.click('#tU'); assert.deepEqual(await a.log(), { y: [YEAR, YEAR + 1] }); assert.deepEqual((await a.saved()).wish, ['wcolosseum']);
-  const b = await spot(t, 'seen', { y: [2019] }); await b.g.click('#qst [data-s=want]'); assert.equal(await b.log(), undefined);
+  const b = await spot(t, 'seen', { y: [2019] }); await b.g.click('#qst [data-s=want]'); await b.g.click('#kY'); assert.equal(await b.log(), undefined);
   await b.g.click('#tU'); assert.deepEqual(await b.log(), { y: [2019] });
 });
 
@@ -537,4 +538,93 @@ test('the welcome guide sets home, choices and goal, once', async t => {
   await g.reload(); await g.waitForSelector('#hb [data-id=AU]'); assert.equal(await g.isVisible('#hi'), false);
   const b = await app(t, '', { hello: true }); await b.g.click('#hiX'); await b.g.reload(); await b.g.waitForSelector('#hb .btn'); assert.equal(await b.g.isVisible('#hi'), false);
   const c = await app(t, big, { hello: true }); assert.equal(await c.g.isVisible('#hi'), false); await c.page('settings'); await c.g.click('#hiS2'); await c.g.click('#hiF'); await c.g.click('#hiF'); await c.g.click('#hiF'); assert.deepEqual((await c.saved()).places.FR.y, [2020]);
+});
+
+test('two UK notes are both kept', async t => {
+  const a = await app(t), g = a.g; await a.open('GB'); await a.status('been'); await g.fill('#nI', 'UK original'); await g.click('#cX'); await g.click('#aX');
+  await a.page('settings'); await g.click('[data-opt=uk]'); await g.click('#oB [data-uk="4"]'); await g.click('#oX');
+  await a.open('XSC'); await a.status('want'); await g.fill('#nI', 'Scotland plan'); await g.click('#cX'); await a.open('XSC'); await a.status('been'); await g.reload(); await g.waitForSelector('#hb');
+  assert.equal((await a.saved()).places.XSC.n, 'UK original\n\nScotland plan');
+});
+
+test('clearing an entry warns about years saved in the areas inside it', async t => {
+  const start = { GB: { s: 'been' }, XSC: { s: 'been', y: [2019] } }, a = await app(t, file(start)); await a.open('GB'); await a.status('');
+  assert.match(await a.g.innerText('#kB'), /your years for Scotland/); await a.g.click('#kN'); await a.status('want'); await a.g.click('#kN'); await a.g.reload(); await a.g.waitForSelector('#hb'); assert.deepEqual((await a.saved()).places, start);
+});
+
+test('adding a year to a plan keeps the areas inside it', async t => {
+  const a = await app(t, file({ GB: { s: 'want' }, XSC: { s: 'want', n: 'Skye' } })); await a.open('GB'); await a.g.fill('#yI', String(YEAR + 1)); await a.g.click('#yF button');
+  assert.deepEqual((await a.saved()).places, { GB: { s: 'want', y: [YEAR + 1] }, XSC: { s: 'want', n: 'Skye' } });
+});
+
+test('a shared site stays when its country is cleared', async t => {
+  const a = await app(t, file({ SK: { s: 'been' } }, { v: 5, seen: ['u1133'], log: { u1133: { c: 'SK', y: [2018] } } })); await a.open('SK'); await a.status('');
+  assert.match(await a.g.innerText('#kB'), /Beech Forests.* here. That visit stays/); await a.g.click('#kY'); let s = await a.saved(); assert.deepEqual([s.places, s.seen, s.log], [{}, ['u1133'], { u1133: { y: [2018] } }]);
+  await a.g.click('#tU'); s = await a.saved(); assert.deepEqual([s.places.SK.s, s.log.u1133], ['been', { c: 'SK', y: [2018] }]);
+});
+
+test('undo keeps a year added since', async t => {
+  const a = await app(t, big), g = a.g; await g.click('#tabs [data-t=collections]'); await g.click('#home [data-s=modern]'); await g.click('#cr [data-p=wcolosseum]'); await g.fill('#qyI', '2018'); await g.click('#qyF button'); await g.click('#tU');
+  const s = await a.saved(); assert.deepEqual([s.seen, s.log.wcolosseum, s.places.IT.s], [['wcolosseum'], { y: [2018] }, 'been']); assert.match(await a.toast(), /newer changes were kept/);
+});
+
+test('places listed twice in old backups become one', async t => {
+  const a = await app(t); await a.g.evaluate(x => { window.onBackup(x) }, file({}, { v: 5, seen: ['glakebaikal', 'u754', 'wcanyon', 'nope'], wish: ['gmountfuji'], towns: ['1159151577', 1159151577], log: { glakebaikal: { y: [2010, 2011.5] }, u754: { y: [2012] } } }));
+  assert.match(await a.g.innerText('#kB'), /1 entry is not in this app/); await a.g.click('#kY'); const s = await a.saved();
+  assert.deepEqual([s.seen, s.wish, s.log, s.towns], [['u754', 'u75'], ['u1418'], { u754: { y: [2010, 2012] } }, [1159151577]]);
+  await a.add(); await a.g.click('#kind [data-k=p]'); await a.g.fill('#q', 'mount fuji'); assert.equal(await a.g.locator('#rows [data-p=u1418]').count(), 1); await a.g.fill('#q', 'baikal'); assert.equal(await a.g.locator('#rows .row').count(), 1);
+});
+
+test('display settings come back from the saved file alone', async t => {
+  const a = await app(t); await a.restore(file({ FR: { s: 'been' } }, { v: 5, prefs: { mode: 'globe' } })); await a.g.evaluate(() => localStorage.removeItem('mode')); await a.g.reload(); await a.g.waitForSelector('#hb [data-id=FR]');
+  assert.equal(await a.g.innerText('#mode'), 'Flat');
+});
+
+test('the welcome guide keeps a goal while other choices change', async t => {
+  const { g } = await app(t, '', { hello: true }); await g.click('#hiF'); await g.fill('#hiG', '78'); await g.fill('#hiY', '2042'); for (const v of ['globe', 'all', 'flat']) await g.click(`#hi [data-v=${v}]`);
+  const at = () => Promise.all(['#hiG', '#hiY'].map(s => g.inputValue(s))); assert.deepEqual(await at(), ['78', '2042']); await g.click('#hiP'); await g.click('#hiF'); assert.deepEqual(await at(), ['78', '2042']);
+});
+
+test('the passport keeps its page and search, and turns with Enter', async t => {
+  const a = await app(t, big), g = a.g, back = () => g.evaluate(() => appBack()); await a.page('badges'); await g.click('#stb'); await g.focus('#bR'); await g.keyboard.press('Enter'); await g.waitForTimeout(700); assert.match(await g.innerText('#bp'), /Page 1/);
+  await g.click('#bk [data-id=FR]'); await g.click('#tA'); await back(); await back(); assert.match(await g.innerText('#bp'), /Page 1/);
+  await g.fill('#sq', 'France'); await g.click('#sg [data-id=FR]'); await g.click('#tA'); await back(); await back(); assert.equal(await g.inputValue('#sq'), 'France');
+});
+
+test('a filter in use stays visible while typing on a short screen', async t => {
+  const a = await app(t, big), g = a.g; await a.add(); await g.click('#filt [data-f=been]'); await g.setViewportSize({ width: 540, height: 360 }); await g.fill('#q', 'Brazil'); assert.ok(await g.isVisible('#filt'));
+  await g.click('#filt [data-f=all]'); await g.focus('#q'); assert.equal(await g.isVisible('#filt'), false); assert.ok(await g.isVisible('#rows [data-id=BR]')); await g.click('#add .fb'); assert.ok(await g.isVisible('#filt')); assert.ok(await g.isVisible('#sort'));
+});
+
+test('the flag picture and its label agree', async t => {
+  const a = await app(t, file({ IL: { s: 'been' } }, { opts: { d: { PS: 'IL' } } })), g = a.g; await g.evaluate(() => { window.said = []; const c = CanvasRenderingContext2D.prototype, f = c.fillText; c.fillText = function (...x) { said.push(String(x[0])); return f.apply(this, x) } });
+  await g.click('#pic'); await g.click('#pB [data-b=all]'); await g.waitForSelector('#pS:enabled'); const n = parseInt(await g.innerText('#pU [data-u=un]')); assert.equal(await g.evaluate(() => said.filter(x => x.startsWith('out of')).pop()), `out of ${n}`);
+});
+
+test('long country pages fold, and nothing is out of reach', async t => {
+  const y = [...Array(15)].map((_, i) => 2005 + i), a = await app(t, file({ IN: { s: 'been', y, n: 'Home' } })); await a.open('IN'); assert.equal(await a.g.locator('#yC [data-y]').count(), 5); assert.ok(await a.g.isVisible('#yC [data-y="2019"]'));
+  await a.g.click('#yC [data-all]'); assert.equal(await a.g.locator('#yC [data-y]').count(), 15); await a.g.click('#yC [data-y="2005"]'); assert.equal((await a.saved()).places.IN.y.length, 14); assert.equal(await a.g.locator('#yC [data-y]').count(), 14);
+});
+
+test('no edit loses a note or year without a question', async t => {
+  // Random taps, checking that anything lost was asked about first
+  const start = file({ GB: { s: 'been', y: [2011], n: 'n-GB' }, XSC: { s: 'want', y: [YEAR + 2], n: 'n-SC' }, XWA: { s: 'been', y: [2015] }, IT: { s: 'been', y: [2019], n: 'n-IT' }, SK: { s: 'been', y: [2018] }, AU: { s: 'want', y: [YEAR + 1], n: 'n-AU' } }, { v: 5, seen: ['wcolosseum', 'u1133'], wish: ['u166'], log: { wcolosseum: { y: [2019] }, u1133: { y: [2018], c: 'SK' }, u166: { y: [YEAR + 1] } }, towns: [1159151577] });
+  let seed = 7; const rnd = n => (seed = seed * 48271 % 2147483647) % n;
+  for (const uk of [1, 4]) for (let run = 0; run < 12; run++) {
+    const a = await app(t, start.replace('"v":5', `"v":5,"opts":{"uk":${uk}}`)), g = a.g;
+    const facts = s => [...Object.values(s.places ?? {}).flatMap(p => [...(p.y || []).map(y => 'y' + y), ...(p.n || '').split('\n\n').filter(Boolean)]), ...Object.entries(s.log ?? {}).flatMap(([k, l]) => (l.y || []).map(y => k + y))];
+    await a.add(); let was = JSON.parse(start);
+    for (let i = 0; i < 6; i++) {
+      const id = (uk === 4 ? ['XSC', 'XWA', 'XEN', 'IT', 'SK', 'AU'] : ['GB', 'GB', 'IT', 'SK', 'AU'])[rnd(uk === 4 ? 6 : 5)], spots = ['wcolosseum', 'u1133', 'u166'], what = rnd(3);
+      if (what < 2) { await g.click('#kind [data-k=c]'); await g.click(`#rows [data-${what ? 'want' : 't'}=${id}]`) } else { const p = spots[rnd(3)]; await g.click('#kind [data-k=p]'); await g.fill('#q', { wcolosseum: 'colosseum', u1133: 'beech forests of', u166: 'sydney opera' }[p]); await g.click(`#rows [data-${rnd(2) ? 'p' : 'pw'}=${p}]`) }
+      const asked = await g.isVisible('#ask'); if (asked) await g.click('#kY'); if (await g.isVisible('#psh')) await g.click('#qX'); await g.fill('#q', '');
+      const now = { ...was, ...await a.saved() }, lost = facts(was).filter(f => !facts(now).includes(f)); assert.ok(asked || !lost.length, `uk ${uk} run ${run}: ${id} lost ${lost}`); was = now;
+    }
+    await g.close();
+  }
+});
+
+test('the whole world fits the full-screen map in one tap', async t => {
+  const a = await app(t, big), at = ll => a.g.evaluate(ll => window.xyOf(ll)[0], ll), fits = async () => await at([-150, 65]) > 0 && await at([170, -45]) < 400;
+  await a.g.click('#big'); await a.g.waitForTimeout(200); assert.equal(await fits(), false); await a.g.click('#zfit'); assert.ok(await fits()); await a.g.click('#zfit'); assert.equal(await fits(), false);
 });
