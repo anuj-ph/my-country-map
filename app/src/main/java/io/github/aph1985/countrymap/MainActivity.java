@@ -1,5 +1,6 @@
 package io.github.aph1985.countrymap;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -34,6 +35,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
@@ -41,7 +45,8 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private int top, bottom;
-    private boolean loaded;
+    private boolean loaded, ready;
+    private final List<String> waiting = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -100,13 +105,19 @@ public class MainActivity extends Activity {
 
     private void js(String code) { if (!isDestroyed()) web.evaluateJavascript(code, null); }
 
+    // Holds messages until the page can take them, such as a backup picked before a restart
+    private void send(String code) {
+        runOnUiThread(() -> { if (ready) js(code); else waiting.add(code); });
+    }
+
     private void goBack() {
         web.evaluateJavascript("!!(window.appBack && appBack())", r -> { if (!"true".equals(r)) finish(); });
     }
 
     @Override
+    @SuppressLint("GestureBackNavigation") // Android 12L and older; newer ones use the callback in onCreate
     @SuppressWarnings("deprecation")
-    public void onBackPressed() { goBack(); } // Android 12L and older
+    public void onBackPressed() { goBack(); }
 
     @Override
     protected void onDestroy() {
@@ -169,7 +180,12 @@ public class MainActivity extends Activity {
                 f.failWrite(out);
                 throw e;
             }
-            if (f.getBaseFile().length() != b.length) throw new IOException("incomplete"); // finishWrite hides failures
+            if (!Arrays.equals(f.readFully(), b)) throw new IOException("incomplete"); // finishWrite hides failures
+        }
+
+        @JavascriptInterface
+        public void ready() {
+            runOnUiThread(() -> { ready = true; for (String code : waiting) js(code); waiting.clear(); });
         }
 
         @JavascriptInterface
@@ -190,8 +206,8 @@ public class MainActivity extends Activity {
             if (f.exists() && !f.renameTo(new File(getFilesDir(), "damaged-" + System.currentTimeMillis() + ".json"))) throw new IOException();
         }
 
-        private boolean keep(String base64) {
-            try (OutputStream out = new FileOutputStream(PictureProvider.file(MainActivity.this))) {
+        private boolean keep(String base64, String name) {
+            try (OutputStream out = new FileOutputStream(PictureProvider.file(MainActivity.this, name))) {
                 out.write(Base64.decode(base64, Base64.DEFAULT));
                 return true;
             } catch (IOException e) {
@@ -202,14 +218,17 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void savePicture(String base64) {
-            if (keep(base64)) pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/png")
+            if (keep(base64, PictureProvider.SAVED)) pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/png")
                     .putExtra(Intent.EXTRA_TITLE, "my-country-map.png"), PICTURE);
         }
 
+        // A new file each time, so an app reading late still gets the picture it was sent
         @JavascriptInterface
         public void sharePicture(String base64) {
-            if (!keep(base64)) return;
-            Uri u = PictureProvider.uri(MainActivity.this);
+            PictureProvider.clean(MainActivity.this);
+            String name = "map-" + System.currentTimeMillis() + ".png";
+            if (!keep(base64, name)) return;
+            Uri u = PictureProvider.uri(MainActivity.this, name);
             Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             i.setClipData(ClipData.newRawUri(null, u));
@@ -239,7 +258,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void note(String t) { runOnUiThread(() -> js("window.onNote(" + JSONObject.quote(t) + ")")); }
+    private void note(String t) { send("window.onNote(" + JSONObject.quote(t) + ")"); }
 
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
@@ -257,21 +276,25 @@ public class MainActivity extends Activity {
             if (code == OPEN) {
                 try (InputStream in = getContentResolver().openInputStream(u)) {
                     String text = new String(read(in, MAX_BACKUP), StandardCharsets.UTF_8);
-                    runOnUiThread(() -> js("window.onBackup(" + JSONObject.quote(text) + ")"));
+                    send("window.onBackup(" + JSONObject.quote(text) + ")");
                 }
                 return;
             }
-            File from = code == PICTURE ? PictureProvider.file(this) : export();
+            File from = code == PICTURE ? PictureProvider.file(this, PictureProvider.SAVED) : export();
             try (InputStream in = new FileInputStream(from); OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
                 if (out == null) throw new IOException();
                 out.write(read(in, Integer.MAX_VALUE));
             }
             if (code == SAVE) from.delete();
             note(code == PICTURE ? "Picture saved" : "File saved");
+        } catch (TooLarge e) {
+            note("That file is too large to be a backup from this app.");
         } catch (IOException | SecurityException e) {
             note(code == SAVE ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : "That file could not be opened.");
         }
     }
+
+    private static class TooLarge extends IOException { }
 
     private static byte[] read(InputStream in, int limit) throws IOException {
         if (in == null) throw new IOException();
@@ -279,7 +302,7 @@ public class MainActivity extends Activity {
         byte[] b = new byte[8192];
         for (int n; (n = in.read(b)) > 0; ) {
             all.write(b, 0, n);
-            if (all.size() > limit) throw new IOException("too large");
+            if (all.size() > limit) throw new TooLarge();
         }
         return all.toByteArray();
     }

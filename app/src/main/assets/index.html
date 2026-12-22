@@ -54,14 +54,15 @@
     <button class="set" data-opt="cont"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Countries on two continents</span></button>
     <button class="set" data-opt="uk"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg><span>United Kingdom</span><em id="vU"></em></button>
     <button class="set" data-opt="dis"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9.500 10a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01"/></svg><span>Disputed territories</span></button></div>
-  <div class="card sets"><h2>Your data</h2><p class="sub">Your travels stay on this phone. Save a backup before you change phones.</p>
+  <div class="card sets"><h2>Your data</h2><p class="sub">Your travels stay on this phone, and in your Google backup if you use one. Save a backup before you change phones.</p>
     <button class="set" id="bOut"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span>Save backup</span></button>
     <button class="set" id="bIn"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg><span>Restore backup</span></button>
     <button class="set" id="unr" hidden><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 0 12h-3"/></svg><span>Go back to before the restore</span></button>
     <button class="set" id="txt"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span>Save as a text file</span></button>
     <button class="set" id="copy"><svg viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg><span>Copy my list</span></button>
+    <button class="set" data-opt="privacy"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4"/></svg><span>Privacy policy</span></button>
     <input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div>
-  <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. Passport covers are from Wikimedia Commons, credited in the licences. You can change how disputed areas appear under Disputed territories. Country list from mledoze/countries (ODbL). Heritage sites, nature spots and landmarks from Wikidata, matched to the UNESCO list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p></div>
+  <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. Passport covers and place icons are drawn for this app. You can change how disputed areas appear under Disputed territories. Country list from mledoze/countries (ODbL). Heritage sites, nature spots and landmarks from Wikidata, matched to the UNESCO list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p></div>
 </main>
 
 <nav id="nav" aria-label="Main">
@@ -117,7 +118,7 @@
   <img id="pimg" alt="Your map card">
   <div class="opt"><span>Colour</span><div id="sw" role="group" aria-label="Card colour"><button data-w="light" aria-label="Light"></button><button data-w="dark" aria-label="Dark"></button><button data-w="coral" aria-label="Coral"></button></div></div>
   <div class="opt"><span>Map</span><div class="seg" id="pP" role="group" aria-label="Map shape"><button data-p="ee">Equal Earth</button><button data-p="merc">Mercator</button></div></div>
-  <div class="opt"><span>Below the map</span><div class="seg" id="pB" role="group" aria-label="Below the map"><button data-b="flags">Flags</button><button data-b="stamps">Stamps</button><button data-b="none">None</button></div></div>
+  <div class="opt"><span>Below the map</span><div class="seg" id="pB" role="group" aria-label="Below the map"><button data-b="flags">My flags</button><button data-b="all">All flags</button><button data-b="stamps">Stamps</button><button data-b="none">None</button></div></div>
   <label class="opt"><span>Show my cities</span><input type="checkbox" id="pC" role="switch"></label>
   <label class="opt"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
   <div class="send"><button class="rnd" id="pD" aria-label="Save picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="pS"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share</button></div></div></div>
@@ -132,5 +133,6 @@
 <script src="stamps.js"></script>
 <script src="sights.js"></script>
 <script src="app.js"></script>
+<script src="old.js"></script>
 </body>
 </html>

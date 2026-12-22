@@ -13,11 +13,23 @@ import java.io.File;
 import java.io.FileNotFoundException;
 
 public class PictureProvider extends ContentProvider {
-    private static final String NAME = "my-country-map.png";
+    static final String SAVED = "saved.png";
+    private static final long DAY = 24 * 60 * 60 * 1000L;
 
-    static File file(Context c) { return new File(c.getCacheDir(), NAME); }
+    static File file(Context c, String name) { return new File(c.getCacheDir(), name); }
 
-    static Uri uri(Context c) { return Uri.parse("content://" + c.getPackageName() + ".picture/" + NAME); }
+    static Uri uri(Context c, String name) { return Uri.parse("content://" + c.getPackageName() + ".picture/" + name); }
+
+    static void clean(Context c) {
+        File[] old = c.getCacheDir().listFiles(f -> f.getName().matches("map-\\d+\\.png") && f.lastModified() < System.currentTimeMillis() - DAY);
+        if (old != null) for (File f : old) f.delete();
+    }
+
+    private File shared(Uri u) throws FileNotFoundException {
+        String name = u.getLastPathSegment();
+        if (name == null || !name.matches("map-\\d+\\.png")) throw new FileNotFoundException();
+        return file(getContext(), name);
+    }
 
     @Override public boolean onCreate() { return true; }
 
@@ -26,13 +38,13 @@ public class PictureProvider extends ContentProvider {
     @Override
     public ParcelFileDescriptor openFile(Uri u, String mode) throws FileNotFoundException {
         if (!"r".equals(mode)) throw new FileNotFoundException("read only");
-        return ParcelFileDescriptor.open(file(getContext()), ParcelFileDescriptor.MODE_READ_ONLY);
+        return ParcelFileDescriptor.open(shared(u), ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override
     public Cursor query(Uri u, String[] cols, String where, String[] args, String sort) {
         MatrixCursor c = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE}, 1);
-        c.addRow(new Object[]{NAME, file(getContext()).length()});
+        try { c.addRow(new Object[]{"my-country-map.png", shared(u).length()}); } catch (FileNotFoundException e) { /* no row */ }
         return c;
     }
 
