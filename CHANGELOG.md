@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.4-rc2
+
+- Release candidates show as the latest release, and the download is named after its version. The app is the same as 4.4-rc1
+
 ## 4.4-rc1
 
 First release candidate. Same features as 4.4
