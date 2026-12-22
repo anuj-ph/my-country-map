@@ -18,7 +18,7 @@ An offline Android app for tracking where you've been. No ads, no account, no in
 - **Collections:** 1,273 UNESCO sites, 21 wonders, nature, landmark buildings, Antarctica and the Arctic
 - **Journey:** totals, goal and timeline
 - **Passport:** a booklet with a stamp for every country
-- **Badges** with levels
+- **Badges** from bronze to astronaut
 - **Share** your map as a picture
 
 ## Settings

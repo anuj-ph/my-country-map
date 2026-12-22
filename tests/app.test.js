@@ -211,17 +211,32 @@ test('collection places can be been or want to go, lost wonders cannot', async t
   await a.g.click('#co'); await a.g.click('#home [data-s=unesco]'); await a.g.click('#cf [data-f=want]'); assert.match(await a.g.innerText('#cr'), /Nothing here yet/);
 });
 
-test('a badge opens its list', async t => {
-  const a = await app(t, big); await a.page('badges'); await a.g.click('#bb [data-g=Wonders]'); await a.g.click('#oB [data-b="Modern wonders"]');
-  assert.equal(await a.g.innerText('#ct'), 'Modern wonders'); await a.g.click('#co'); await a.g.click('#oX'); await a.g.click('#bb [data-g=Travel]'); await a.g.click('#oB [data-b=Cities]'); assert.equal(await a.g.isVisible('#add'), true);
+test('a badge opens its page, then only the places it counts', async t => {
+  const a = await app(t, big), badge = async n => { await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`) }; await badge('Poles');
+  assert.equal(await a.g.innerText('#oT'), 'Poles'); assert.match(await a.g.innerText('#oB'), /Any 1 of 2 poles reached/); await a.g.click('#oB .acts [data-b]');
+  assert.equal(await a.g.innerText('#ct'), 'Poles'); assert.deepEqual(await a.g.$$eval('#cr [data-p]', e => e.map(x => x.dataset.p)), ['rpole', 'apole']);
+  await a.g.click('#co'); assert.equal(await a.g.innerText('#oT'), 'Poles'); await a.g.click('#oX');
+  await badge('Small wonders'); await a.g.click('#oB .acts [data-b]'); assert.equal(await a.g.locator('#rows [data-t]').count(), 25);
+});
+
+test('every badge page opens and leads somewhere', async t => {
+  const a = await app(t, big); await a.page('badges'); const names = await a.g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b)); assert.equal(names.length, 24);
+  for (const n of names) { await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`); assert.doesNotMatch(await a.g.innerText('#oB'), /undefined|NaN|Infinity/); const steps = await a.g.$$eval('#oB .lvl small', e => e.map(x => +(x.textContent.replace(/,/g, '').match(/\d+/)?.[0] ?? 1))); assert.ok(steps.every((x, i) => !i || x > steps[i - 1]), n + ' ' + steps); await a.g.click('#oB .acts [data-b]'); assert.ok(await a.g.locator('#col:not([hidden]) .row, #add:not([hidden]) #rows > *').count(), n); await a.g.evaluate(() => { appBack(); appBack() }) }
+});
+
+test('a new badge is announced once, after a restore it is not', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } })); await a.g.waitForTimeout(900); assert.equal(await a.g.isVisible('#won'), false);
+  await a.tick('MC'); await a.g.waitForSelector('#won:not([hidden])'); assert.match(await a.g.innerText('#wnT'), /Small wonders, bronze/); await a.g.evaluate(() => appBack()); assert.equal(await a.g.isVisible('#won'), false); assert.equal(await a.g.isVisible('#add'), true);
+  await a.tick('MC'); await a.tick('MC'); await a.g.waitForTimeout(900); assert.equal(await a.g.isVisible('#won'), false);
+  await a.restore(file({ FR: { s: 'been' }, AU: { s: 'been' }, SG: { s: 'been' } })); await a.g.waitForTimeout(900); assert.equal(await a.g.isVisible('#won'), false);
 });
 
 test('back returns to the screen you came from', async t => {
   const a = await app(t, big), at = () => a.g.evaluate(() => [document.querySelector('#nav [aria-current=true]').dataset.v, ...['opt', 'col', 'add', 'stm'].filter(k => !document.getElementById(k).hidden), ...(document.getElementById('opt').hidden ? [] : [document.getElementById('oT').textContent])]);
   await a.page('settings'); await a.g.click('[data-opt=dis]'); await a.g.click('#oB [data-go=src]'); await a.g.evaluate(() => appBack()); assert.deepEqual(await at(), ['settings', 'opt', 'Disputed territories']);
   await a.g.evaluate(() => appBack()); assert.deepEqual((await at()).slice(0, 2), ['settings']);
-  await a.page('badges'); await a.g.click('#bb [data-g=Wonders]'); await a.g.click('#oB [data-b="Modern wonders"]'); assert.deepEqual((await at()).slice(0, 2), ['home', 'col']);
-  await a.g.click('#co'); assert.deepEqual(await at(), ['badges', 'opt', 'Wonders']); await a.g.click('#oX'); assert.deepEqual((await at()).slice(0, 2), ['badges']);
+  await a.page('badges'); await a.g.click('#bb .mdls [data-b="Modern wonders"]'); await a.g.click('#oB .acts [data-b]'); assert.deepEqual((await at()).slice(0, 2), ['home', 'col']);
+  await a.g.click('#co'); assert.deepEqual(await at(), ['badges', 'opt', 'Modern wonders']); await a.g.click('#oX'); assert.deepEqual((await at()).slice(0, 2), ['badges']);
   await a.g.evaluate(() => appBack()); assert.deepEqual((await at()).slice(0, 2), ['settings']);
 });
 
@@ -241,10 +256,9 @@ test('the map is redrawn to follow each dispute choice', async t => {
 
 test('badges have levels and count what was marked', async t => {
   const a = await app(t, file({ FR: { s: 'been' } }, { seen: ['gniagarafalls', 'giguazufalls', 'u509', 'wcolosseum', 'apole', 'rcircle'] })); await a.page('badges');
-  assert.ok(await a.g.locator('#bb .rung').count() <= 3); await a.g.click('#bb [data-g="Nature and landmarks"]');
-  const rows = async () => a.g.$$eval('#oB .rung', e => Object.fromEntries(e.map(x => [x.querySelector('strong').textContent, x.querySelector('small').textContent])));
-  assert.match((await rows()).Waterfalls, /All levels done, 3/); await a.g.click('#oX'); await a.g.click('#bb [data-g=Polar]');
-  const p = await rows(); assert.match(p['Both ends'], /All levels done/); assert.match(p.Poles, /1 of 2/);
+  assert.ok(await a.g.locator('#bb .rung').count() <= 2); const said = n => a.g.getAttribute(`#bb .mdls [data-b="${n}"]`, 'aria-label');
+  assert.match(await said('Waterfalls'), /Gold, 3 so far, platinum at 4/); assert.match(await said('Both ends'), /Gold/); assert.match(await said('Poles'), /Silver, 1 so far, gold at 2/); assert.match(await said('Palaces'), /not earned yet, 0 so far, silver at 1/);
+  assert.match(await a.g.innerText('#bb .rank'), /Day tripper/);
 });
 
 
@@ -326,4 +340,13 @@ test('every pictogram has a file and a place', async t => {
   const a = await app(t, big);
   const bad = await a.g.evaluate(async () => { const ids = new Set((await (await fetch('data/places.json')).json()).map(p => p[0])), out = []; for (const id of PICTURED) if (!ids.has(id) || !(await fetch(`sights/${id}.webp`)).ok) out.push(id); return out });
   assert.deepEqual(bad, []);
+});
+
+test('badges climb from bronze to astronaut', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } }, { seen: ['wcolosseum', 'wchrist', 'u252', 'u326', 'u483', 'u274'] })); await a.page('badges'); const M = '#bb .mdls [data-b="Modern wonders"]';
+  assert.match(await a.g.getAttribute(M, 'aria-label'), /Platinum, 6 so far, astronaut at 7/);
+  await a.g.click('#bb .mdls [data-b=Countries]'); assert.deepEqual(await a.g.$$eval('#oB .lvl strong', e => e.map(x => x.textContent)), ['Bronze', 'Silver', 'Gold', 'Platinum', 'Titanium', 'Diamond', 'Astronaut']);
+  assert.match(await a.g.innerText('#oB .lvl:last-child'), /All 195 countries/); await a.g.click('#oX');
+  await a.g.click(M); await a.g.click('#oB .acts [data-b]'); await a.g.click('#cr [data-p=u438]'); await a.g.click('#qX'); await a.g.waitForSelector('#won:not([hidden])');
+  assert.match(await a.g.innerText('#won'), /Modern wonders, astronaut/); assert.match(await a.g.innerText('#won'), /every single one/);
 });

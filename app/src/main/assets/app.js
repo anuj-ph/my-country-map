@@ -131,7 +131,7 @@ function unpack(text) {
 }
 function fitGoal() { if (JSON.stringify(opts) !== built) rebuild(); const m = countSet().length; if (goal.n > m) { goal = {...goal, n: m}; return true } }
 function load() {
-  let text = null; locked = null;
+  let text = null; locked = tiers = null; fresh = [];
   try { text = native ? native.load() : localStorage.getItem(LS); if (text) ({places, towns, seen, wish, goal, opts, log} = unpack(text)) } catch { locked = {text} }
   fitGoal(); ready = true; warn(); render();
 }
@@ -173,7 +173,7 @@ window.onBackup = async text => {
 };
 function swap(d) {
   try { if (locked) { if (native) native.setAside(); else localStorage.setItem(LS + '-damaged', localStorage.getItem(LS) || '') } else copy.set(pack()) } catch { return toast('A safety copy could not be made, so nothing was changed. Check your phone’s free space.') }
-  const kept = !locked; locked = null; ({places, towns, seen, wish, goal, opts, log} = d); setPrefs(d.prefs); const cut = fitGoal(); save(); render();
+  const kept = !locked; locked = tiers = null; fresh = []; ({places, towns, seen, wish, goal, opts, log} = d); setPrefs(d.prefs); const cut = fitGoal(); save(); render();
   told(`Restored ${pl(Object.keys(places).length, 'country', 'countries')}` + (towns.length ? ` and ${pl(towns.length, 'city', 'cities')}` : '') + (cut ? `. Goal lowered to ${goal.n}` : ''), kept && (() => swapBack(true)));
 }
 async function swapBack(sure) {
@@ -411,7 +411,7 @@ addEventListener('visibilitychange', () => document.hidden && flushNote());
 // Back returns to the screen you came from
 const trail = [], LAYERS = ['opt', 'col', 'add', 'stm'];
 let restoring = false, marked = false;
-const here = () => ({v: view, tab, big, group, opt: !$('opt').hidden && page, col: !$('col').hidden && [colId, colC, colF, colK], add: !$('add').hidden && [kind, cityIn, $('q').value], stm: !$('stm').hidden});
+const here = () => ({v: view, tab, big, group, opt: !$('opt').hidden && page, col: !$('col').hidden && [colId, colC, colF, colK], add: !$('add').hidden && [kind, cityIn, $('q').value, addOnly], stm: !$('stm').hidden});
 function mark() { if (restoring || marked || !ready) return; marked = true; trail.push(here()); if (trail.length > 50) trail.shift(); queueMicrotask(() => marked = false) }
 function goBack() {
   const s = trail.pop(); if (!s) { const top = LAYERS.find(k => !$(k).hidden); if (top) { $(top).hidden = true; page = '' } return !!top }
@@ -422,7 +422,7 @@ function goBack() {
 }
 // False lets Android close the app
 window.appBack = () => {
-  if (!$('ask').hidden) answer(false); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden) close();
+  if (!$('won').hidden) closeWon(); else if (!$('ask').hidden) answer(false); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden) close();
   else if (goBack()); else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
 };
@@ -471,7 +471,7 @@ const spotRow = (p, sub, fl) => { if (GONE.includes(p[0])) return `<div class="r
 function drawCol() {
   if (!colId || $('col').hidden) return;
   $('ck').hidden = colId !== 'unesco';
-  const S = SETS.find(v => v.id === colId), all = inSet[S.id].filter(p => !colC || p.c.includes(colC)), q = plain($('cq').value.trim());
+  const own = colId.startsWith('b:') && colId.slice(2), S = SETS.find(v => v.id === colId) || {name: own}, all = (own ? countsFor(own) : inSet[S.id]).filter(p => !colC || p.c.includes(colC)), q = plain($('cq').value.trim());
   $('ct').textContent = colC ? `${S.name} in ${byId[colC].name}` : S.name; $('cs').textContent = `${done(all)} of ${live(all).toLocaleString('en')} been, ${all.filter(p => wish.includes(p[0])).length} want to go`;
   press('cf', 'f', colF); press('ck', 'k', colK);
   $('cq').hidden = $('cf').hidden = all.length < 10;
@@ -529,7 +529,8 @@ function colHome() {
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const row = (cls, on, go, tick, fl, name, sub, label = name, want = '') => `<div class="row ${cls}${want && ' duo2'}"><button class="go" ${go}><span class="fl">${fl}</span><span>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button><button class="tick" ${tick} aria-pressed="${on}" aria-label="Been to ${esc(label)}"><i></i></button>${want && `<button class="tick w" ${want} aria-pressed="${cls === 'want'}" aria-label="Want to go to ${esc(label)}"><i></i></button>`}</div>`;
 let sort = pref('sort') === 'az' ? 'az' : 'cont';
-function openAdd(k, country = '', q = '') { mark(); cityMax = 60; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
+let addOnly = null; // limits the list to one badge's countries
+function openAdd(k, country = '', q = '', only = null) { mark(); addOnly = only; cityMax = 60; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
 function drawList() {
   if ($('add').hidden) return;
   press('kind', 'k', kind); press('filt', 'f', filt); press('sort', 'o', sort); $('filt').hidden = $('sort').hidden = kind === 't';
@@ -545,12 +546,12 @@ function drawList() {
       || `<p class="none">${q ? 'No city matches. Smaller towns are not on the list, so try the nearest larger one.' : 'Search for a city you have been to.'}</p>`;
     return;
   }
-  const un = goal.c !== 'all', set = countSet(), pool = un ? C.filter(c => set.includes(c) || PARTS.includes(c.id)) : C;
-  $('q').placeholder = `Search ${set.length} ${un ? 'UN countries' : 'countries'}`;
+  const un = goal.c !== 'all', set = countSet(), pool = addOnly ? C.filter(c => addOnly.includes(c.id)) : un ? C.filter(c => set.includes(c) || PARTS.includes(c.id)) : C;
+  $('q').placeholder = addOnly ? `Search the ${pool.length} tiny countries` : `Search ${set.length} ${un ? 'UN countries' : 'countries'}`;
   const one = /^[a-z]$/.test(q);
   const hit = c => (!q || (one ? c.p.startsWith(q) : (c.p + ' ' + plain(c.cap) + (PARTS.includes(c.id) ? ' united kingdom' : '')).includes(q) || c.id.toLowerCase() === q)) && (filt === 'all' || (filt === 'not' ? !st(c.id) : st(c.id) === filt));
-  const groups = sort === 'az' ? [[un ? 'UN countries' : 'All countries', [...pool].sort((a, b) => a.name.localeCompare(b.name))]] : CONTS.map(k => [k, pool.filter(c => c.cont === k)]);
-  if (un && (q || filt === 'been' || filt === 'want')) groups.push(['Not in the UN count', C.filter(c => !pool.includes(c))]);
+  const groups = sort === 'az' ? [[addOnly ? 'Tiny countries' : un ? 'UN countries' : 'All countries', [...pool].sort((a, b) => a.name.localeCompare(b.name))]] : CONTS.map(k => [k, pool.filter(c => c.cont === k)]);
+  if (un && !addOnly && (q || filt === 'been' || filt === 'want')) groups.push(['Not in the UN count', C.filter(c => !pool.includes(c))]);
   $('rows').innerHTML = groups.map(([k, all]) => {
     const cs = all.filter(hit); if (!cs.length) return '';
     return `<h3 class="duo2"><span>${k}, ${all.filter(c => st(c.id) === 'been').length} been</span><span>Been</span><span>Want</span></h3>` + cs.map(c => { const s = st(c.id); return row(s, s === 'been', `data-id="${c.id}"`, `data-t="${c.id}"`, flag(c.id), c.name, s && (rec(c.id).y || []).join(', '), c.name, `data-want="${c.id}"`) }).join('');
@@ -656,41 +657,118 @@ const PEAKS = ['gmountfuji u1418', 'gmountkilimanjaro u403', 'gmatterhorn', 'gmo
 const TOWERS = ['beiffeltower', 'bburjkhalifa', 'bempirestatebuilding', 'bbigben', 'bpetronastowers', 'bspaceneedle', 'bcntower', 'btaipei101', 'btokyotower', 'btokyoskytree', 'bshanghaitower', 'bleaningtowerofpisa'];
 const SACRED = ['bsagradafamlia', 'bhagiasophia', 'bnotredamedeparis', 'bstpetersbasilica', 'bsaintbasilscathedral', 'bgoldentemple', 'blotustemple', 'bsheikhzayedgrandmosque', 'bhassaniimosque', 'bhallgrmskirkja', 'bmilancathedral', 'bflorencecathedral', 'bwatarun', 'bshwedagonpagoda'];
 const ROYAL = ['bneuschwansteincastle', 'bforbiddencity', 'bhawamahal', 'bedinburghcastle', 'bbuckinghampalace', 'blouvre', 'u83', 'u314', 'u707'];
-const some = rows => rows.filter(v => v.split(' ').some(id => seen.includes(id))).length;
+// First year a place was seen, Infinity when it has none
+const spotYear = id => Math.min(...(log[id]?.y?.length ? log[id].y : [Infinity]));
+const some = rows => rows.map(v => v.split(' ').filter(id => seen.includes(id))).filter(v => v.length).map(v => Math.min(...v.map(spotYear)));
+const spots2 = set => inSet[set].filter(p => seen.includes(p[0]) && !GONE.includes(p[0])).map(p => spotYear(p[0]));
+const only = (...ids) => ids.filter(id => seen.includes(id)).map(spotYear);
+const DISC = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0', ART = {
+  Countries: 'M7 21V4M7 5c4-2 7 2 11 0v8c-4 2-7-2-11 0', Continents: DISC + 'M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18', Cities: 'M3 21h18M5 21V10h5v11M10 21V4h6v17M16 21v-9h4v9M12.500 8h1M12.500 12h1M12.500 16h1',
+  'Small wonders': 'M4 10.500a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0-13 0M15.500 15.500L21 21M8.500 14V7.500l5 1.800-5 1.900', 'Both halves': DISC + 'M3 12h18M12 9V5.500M10.300 7.200L12 5.500l1.700 1.700M12 15v3.500M10.300 16.800l1.700 1.700 1.700-1.700', 'A to Z': 'M2.500 17l4-10 4 10M4 13.500h5M14 7.500h7l-7 9.500h7',
+  'World Heritage': SIGHTS.u252, 'Natural world': ICON.forest, 'Heritage trail': 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14', 'Modern wonders': SIGHTS.wcolosseum, 'Natural wonders': SIGHTS.wcanyon, 'Great Pyramid': SIGHTS.wgiza,
+  'Wild side': SIGHTS.wrio, Waterfalls: ICON.falls, Mountains: SIGHTS.weverest, Skyline: SIGHTS.bburjkhalifa, Towers: SIGHTS.beiffeltower, 'Sacred places': SIGHTS.bshwedagonpagoda, Palaces: SIGHTS.bneuschwansteincastle,
+  Antarctica: 'M13 3a3.500 3.500 0 0 0-3.500 3L6.500 7.500l3.200.8C10 10 8 12 8 15.500c0 3.500 2 5.500 5 5.500 3.500 0 5-2.500 5-6 0-4-1.500-5.500-1.500-8.500A3.500 3.500 0 0 0 13 3zM14.500 11c1.800 2 2 4.500.5 7M11 21l-2 1.200M15 21l2 1.200M12.700 6h.1',
+  'The Arctic': ICON.ice, 'Both ends': 'M5 12a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 2v3M12 19v3M6.500 8h11M6.500 16h11', 'Polar circles': DISC + 'M5.200 6.500c4 2 9.600 2 13.600 0M5.200 17.500c4-2 9.600-2 13.600 0', Poles: 'M8 20V4M8 5h9l-2.500 3L17 11H8M3 21c3-2.500 15-2.500 18 0',
+};
+// Levels past gold. Others are spread evenly up to the whole set
+const HARD = {Countries: [75, 100, 150], Cities: [200, 350, 500], 'World Heritage': [200, 350, 500], 'Natural world': [25, 50, 100], 'Heritage trail': [50, 75, 100]};
+const ASTRO = 7;
+function climb(b) {
+  const pool = b.pool = poolOf(b), end = pool || 1000; let steps = b[3].map((n, i) => [n, b[0] === 'A to Z' ? i + 1 : i + 4 - b[3].length]);
+  if (end >= 5) { // tiny sets stop at gold
+    steps = steps.filter(s => s[0] < end); const [n, t] = steps[steps.length - 1], gap = end - n, k = Math.min(6 - t, gap - 1);
+    (HARD[b[0]] || [...Array(k)].map((_, i) => n + Math.ceil(gap * (i + 1) / (k + 1)))).forEach((x, i) => x < end && steps.push([x, t + 1 + i])); steps.push([end, ASTRO]);
+  }
+  b[3] = steps.map(s => s[0]); b.t = steps.map(s => s[1]);
+}
 let ladders = {}, group = '';
 function countBadges() {
-  const set = countSet(), been = set.filter(c => st(c.id) === 'been'), L = letters(set), has = id => +seen.includes(id), sites = inSet.unesco.filter(p => seen.includes(p[0]));
-  const conts = CONTS.filter(k => C.some(c => c.cont === k && (k !== 'Antarctica' || c.id === 'AQ') && st(c.id) === 'been')).length, south = done(inSet.antarctica), north = done(inSet.arctic);
-  // name, what is counted, count, levels
+  const set = countSet(), been = set.filter(c => st(c.id) === 'been'), L = letters(set), sites = inSet.unesco.filter(p => seen.includes(p[0]));
+  const least = (keys, of) => keys.map(k => been0.filter(c => of(c, k))).filter(v => v.length).map(v => v.some(c => firstYear(c) === Infinity) ? Infinity : Math.min(...v.map(firstYear)));
+  const been0 = C.filter(c => st(c.id) === 'been'), south = spots2('antarctica'), north = spots2('arctic');
+  // name, what is counted, the year of each one, levels up to gold
   ladders = {
-    Travel: [['Countries', 'countries', been.length, [1, 10, 25, 50, 75, 100, 150]], ['Continents', 'continents', conts, [2, 4, 7]], ['Cities', 'cities', towns.length, [1, 10, 50, 100]], ['Small wonders', 'tiny countries', been.filter(c => SMALL.includes(c.id)).length, [1, 5, 10]], ['Both halves', 'hemispheres', +been.some(c => c.ll[1] > 0) + +been.some(c => c.ll[1] < 0), [2]], ['A to Z', 'letters', L.filter(a => a[2] === 'been').length, [10, 20, L.filter(a => a[1]).length]]],
-    Heritage: [['World Heritage', 'UNESCO sites', sites.length, [1, 10, 25, 50, 100]], ['Natural world', 'natural sites', sites.filter(p => p[5] === 'N').length, [1, 5, 10]], ['Heritage trail', 'countries with a site', new Set(sites.filter(p => p.c.length === 1).map(p => p.c[0])).size, [5, 10, 25]]],
-    Wonders: [['Modern wonders', 'wonders', done(inSet.modern), [1, 4, 7]], ['Natural wonders', 'wonders', done(inSet.natural), [1, 4, 7]], ['Great Pyramid', 'last ancient wonder', has('wgiza'), [1]]],
-    'Nature and landmarks': [['Wild side', 'nature spots', done(inSet.nature), [1, 10, 25]], ['Waterfalls', 'great waterfalls', some(FALLS), [1, 3]], ['Mountains', 'famous peaks', some(PEAKS), [1, 3, 5]], ['Skyline', 'landmark buildings', done(inSet.landmarks), [1, 10, 25]], ['Towers', 'famous towers', some(TOWERS), [1, 5]], ['Sacred places', 'places of worship', some(SACRED), [1, 5]], ['Palaces', 'palaces and castles', some(ROYAL), [1, 3]]],
-    Polar: [['Antarctica', 'Antarctic places', south, [1, 5, 10]], ['The Arctic', 'Arctic places', north, [1, 5, 10]], ['Both ends', 'polar regions', +!!south + +!!north, [2]], ['Polar circles', 'circles crossed', has('rcircle') + has('acircle'), [1, 2]], ['Poles', 'poles reached', has('rpole') + has('apole'), [1, 2]]],
+    Travel: [['Countries', 'countries', been.map(firstYear), [10, 25, 50]], ['Continents', 'continents', least(CONTS, (c, k) => c.cont === k && (k !== 'Antarctica' || c.id === 'AQ')), [2, 4, 7]], ['Cities', 'cities', towns.map(() => Infinity), [10, 50, 100]], ['Small wonders', 'tiny countries', been.filter(c => SMALL.includes(c.id)).map(firstYear), [1, 5, 10]], ['Both halves', 'hemispheres', least([1, -1], (c, k) => c.ll[1] * k > 0), [2]], ['A to Z', 'letters', least(L.filter(a => a[2] === 'been').map(a => a[0]), (c, k) => set.includes(c) && c.p[0] === k.toLowerCase()), [10, 20]]],
+    Heritage: [['World Heritage', 'UNESCO sites', sites.map(p => spotYear(p[0])), [10, 50, 100]], ['Natural world', 'natural sites', sites.filter(p => p[5] === 'N').map(p => spotYear(p[0])), [1, 5, 10]], ['Heritage trail', 'countries with a site', [...new Set(sites.filter(p => p.c.length === 1).map(p => p.c[0]))].map(() => Infinity), [5, 10, 25]]],
+    Wonders: [['Modern wonders', 'wonders', spots2('modern'), [1, 4, 7]], ['Natural wonders', 'wonders', spots2('natural'), [1, 4, 7]], ['Great Pyramid', 'last ancient wonder', only('wgiza'), [1]]],
+    'Nature and landmarks': [['Wild side', 'nature spots', spots2('nature'), [1, 10, 25]], ['Waterfalls', 'great waterfalls', some(FALLS), [1, 3]], ['Mountains', 'famous peaks', some(PEAKS), [1, 3, 5]], ['Skyline', 'landmark buildings', spots2('landmarks'), [1, 10, 25]], ['Towers', 'famous towers', some(TOWERS), [1, 5]], ['Sacred places', 'places of worship', some(SACRED), [1, 5]], ['Palaces', 'palaces and castles', some(ROYAL), [1, 3]]],
+    Polar: [['Antarctica', 'Antarctic places', south, [1, 5, 10]], ['The Arctic', 'Arctic places', north, [1, 5, 10]], ['Both ends', 'polar regions', [south, north].filter(v => v.length).map(v => Math.min(...v)), [2]], ['Polar circles', 'circles crossed', only('rcircle', 'acircle'), [1, 2]], ['Poles', 'poles reached', only('rpole', 'apole'), [1, 2]]],
   };
+  Object.values(ladders).flat().forEach(b => { b.years = b[2].sort((x, y) => x - y); b[2] = b.years.length; climb(b) });
 }
-const level = b => b[3].filter(n => b[2] >= n).length, ahead = b => b[3].find(n => b[2] < n);
-const disc = (b, cls = '') => { const l = level(b), n = ahead(b); return `<span class="md ${l ? 'on' : ''} ${cls}" style="--p:${n ? b[2] / n * 100 : 100}"><i>${l ? b[3][l - 1] : b[3][0]}</i></span>` };
+const TIER = ['', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Titanium', 'Diamond', 'Astronaut'];
+// rim, dark, light, face
+const METAL = [, ['#c98554', '#6b3a1b', '#ffe3cf', '#0a5f68'], ['#b9c9cc', '#46595d', '#fff', '#0a5f68'], ['#ffc93c', '#7a5600', '#fff3c9', '#0a5f68'], ['#e9e4f5', '#54487a', '#fff', '#54487a'], ['#7e8b9c', '#2b323d', '#e6edf5', '#2b323d'], ['#8fe6ff', '#0b5a86', '#e6faff', '#0b5a86'], ['#ff6a4b', '#1a1446', '#fff', '#1a1446']];
+const STARS = [[27, 34, 1.6], [70, 28, 1.3], [76, 44, 1.7], [23, 54, 1.2], [38, 22, 1.2], [73, 63, 1.2], [58, 19, 1.6], [30, 68, 1.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:#ffd05a"/>`).join('');
+const level = b => b[3].filter(n => b[2] >= n).length, ahead = b => b[3].find(n => b[2] < n), metalOf = (b, l) => l && b.t[l - 1], tier = b => metalOf(b, level(b));
+const earned = (b, n) => { const y = b.years[n - 1]; return b.years.includes(Infinity) || !y ? '' : y };
+const EDGE = 'M' + [...Array(121)].map((_, i) => { const a = i * Math.PI / 60, r = 44 + 2.2 * Math.cos(a * 20); return (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1) }).join('L') + 'Z';
+// t: 0 locked, 1 to 3 bronze to gold
+const medalArt = (art, t, n = '') => { const [rim, dark, light, face] = METAL[t] || ['var(--rule)', 'var(--fill)', 'var(--soft)', 'var(--card)'], y = n === '' ? 28.4 : 23;
+  return `<svg class="mdl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 106" font-family="Overpass, sans-serif" aria-hidden="true"><path d="${EDGE}" style="fill:${rim}"/><circle cx="50" cy="50" r="36" style="fill:${face};stroke:${dark}" stroke-width="2"/>${t === ASTRO ? STARS : ''}<g transform="translate(28.400 ${y}) scale(1.800)" style="fill:none;stroke:${t ? '#eef7f5' : light}" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="${art}"/></g>${n === '' ? '' : `<rect x="27" y="81" width="46" height="23" rx="11.500" style="fill:${dark}"/><text x="50" y="98" text-anchor="middle" font-size="${n > 999 ? 14 : 16}" font-weight="800" style="fill:${t ? light : 'var(--ink)'}">${n}</text>`}</svg>` };
+const badge = (b, l = level(b)) => medalArt(ART[b[0]], metalOf(b, l), b[3][Math.max(0, l - 1)]);
+const RANKS = [[1, 'Day tripper', 1], [10, 'Explorer', 1], [25, 'Globetrotter', 2], [50, 'Pathfinder', 3], [100, 'Trailblazer', 5], [150, 'World citizen', 6]];
+const rankAt = n => RANKS.filter(r => n >= r[0]).pop();
 // Where each badge leads
-const GOTO = {Countries: 'c', Continents: 'c', 'Small wonders': 'c', 'Both halves': 'c', 'A to Z': 'c', Cities: 't', 'World Heritage': 'unesco', 'Natural world': 'unesco', 'Heritage trail': 'unesco', 'Modern wonders': 'modern', 'Natural wonders': 'natural', 'Great Pyramid': 'ancient',
-  'Wild side': 'nature', Waterfalls: 'nature', Mountains: 'nature', Skyline: 'landmarks', Towers: 'landmarks', 'Sacred places': 'landmarks', Palaces: 'landmarks', Antarctica: 'antarctica', 'The Arctic': 'arctic', 'Both ends': 'antarctica', 'Polar circles': 'arctic', Poles: 'arctic'};
+const FEW = {Waterfalls: FALLS, Mountains: PEAKS, Towers: TOWERS, 'Sacred places': SACRED, Palaces: ROYAL, 'Great Pyramid': ['wgiza'], 'Polar circles': ['rcircle', 'acircle'], Poles: ['rpole', 'apole']};
+// One entry per place, the ticked one where it has several
+const countsFor = name => name === 'Both ends' ? [...inSet.arctic, ...inSet.antarctica] : FEW[name].map(v => { const ids = v.split(' '); return spotBy[ids.find(id => seen.includes(id)) || ids[0]] });
+const GOTO = {Countries: 'c', Continents: 'c', 'Small wonders': 'c', 'Both halves': 'c', 'A to Z': 'c', Cities: 't', 'World Heritage': 'unesco', 'Natural world': 'unesco', 'Heritage trail': 'unesco', 'Modern wonders': 'modern', 'Natural wonders': 'natural', 'Great Pyramid': 'few',
+  'Wild side': 'nature', Waterfalls: 'few', Mountains: 'few', Skyline: 'landmarks', Towers: 'few', 'Sacred places': 'few', Palaces: 'few', Antarctica: 'antarctica', 'The Arctic': 'arctic', 'Both ends': 'few', 'Polar circles': 'few', Poles: 'few'};
 function goBadge(name) {
   const to = GOTO[name]; if (!to) return; mark(); page = ''; $('opt').hidden = true;
-  if (to === 'c' || to === 't') openAdd(to); else { show('home'); setTab('collections'); openCol(to); if (name === 'Natural world') { colK = 'N'; drawCol() } }
+  if (to === 'c' || to === 't') openAdd(to, '', '', name === 'Small wonders' ? SMALL : null); else { show('home'); setTab('collections'); openCol(to === 'few' ? 'b:' + name : to); if (name === 'Natural world') { colK = 'N'; drawCol() } }
 }
-const rung = b => { const n = ahead(b); return `<button class="rung" data-b="${b[0]}">${disc(b)}<span><strong>${b[0]}</strong><small>${n ? `${b[2]} of ${n} ${b[1]}` : `All levels done, ${b[2]} ${b[1]}`}</small>${bar(b[2], n || b[2] || 1)}</span><span class="chev" aria-hidden="true">›</span></button>` };
+const findBadge = name => Object.values(ladders).flat().find(b => b[0] === name);
+const one = u => u === 'palaces and castles' ? 'palace or castle' : u.replace(/ies\b/, 'y').replace(/(?<!u)s\b/, ''), some1 = (n, u) => `${n} ${n === 1 ? one(u) : u}`;
+const poolOf = ([k]) => ({Countries: countSet().length, Continents: 7, 'Small wonders': SMALL.length, 'Both halves': 2, 'A to Z': letters(countSet()).filter(a => a[1]).length, Cities: 0, 'Heritage trail': new Set(inSet.unesco.filter(p => p.c.length === 1).map(p => p.c[0])).size, 'Natural world': inSet.unesco.filter(p => p[5] === 'N').length, 'Both ends': 2})[k] ?? (FEW[k] ? FEW[k].length : live(inSet[GOTO[k]]));
+const need = (b, x) => { const p = b.pool; return !p ? some1(x.toLocaleString('en'), b[1]) : p === 1 ? `The ${one(b[1])}` : x === p ? `All ${p.toLocaleString('en')} ${b[1]}` : `Any ${x} of ${p.toLocaleString('en')} ${b[1]}` };
+const toGo = b => { const n = ahead(b); return `${b[2]} so far` + (n ? `, ${TIER[metalOf(b, level(b) + 1)].toLowerCase()} at ${n}` : '') };
+const said = b => `${b[0]}, ${TIER[tier(b)] || 'not earned yet'}, ${toGo(b)}`;
+const rung = b => `<button class="rung" data-b="${b[0]}">${badge(b, level(b) + 1)}<span><strong>${b[0]}, ${TIER[metalOf(b, level(b) + 1)].toLowerCase()}</strong><small>${toGo(b)}</small>${bar(b[2], ahead(b))}</span><span class="chev" aria-hidden="true">›</span></button>`;
 function drawBadges() {
   countBadges();
-  const all = Object.values(ladders).flat(), got = all.reduce((a, b) => a + level(b), 0), of = all.reduce((a, b) => a + b[3].length, 0);
-  const next = all.filter(b => ahead(b) && b[2]).sort((a, b) => b[2] / ahead(b) - a[2] / ahead(a)).slice(0, 3);
-  $('bb').innerHTML = `<div class="card next"><span class="md" style="--p:${got / of * 100}"><i>${got}</i></span><span><strong>${got} of ${of} badges</strong><span class="sub">${next.length ? 'These are the closest.' : 'Mark a country to earn your first.'}</span></span></div>`
+  const all = Object.values(ladders).flat(), n = findBadge('Countries')[2], r = rankAt(n), up = RANKS.find(x => n < x[0]);
+  const next = all.filter(b => ahead(b) && b[2]).sort((a, b) => b[2] / ahead(b) - a[2] / ahead(a)).slice(0, 2);
+  $('bb').innerHTML = `<div class="card rank">${medalArt(ART.Continents, r ? r[2] : 0)}<div><small>Your level</small><h2>${r ? r[1] : 'Not started'}</h2>${bar(n, up ? up[0] : n)}<small>${up ? `${pl(up[0] - n, 'more country', 'more countries')} to ${up[1]}` : `${n} countries`}</small></div></div>`
     + (next.length ? `<div class="card"><h2>Up next</h2>${next.map(rung).join('')}</div>` : '')
-    + `<div class="card sets">${Object.entries(ladders).map(([k, list]) => `<button class="shelf" data-g="${k}"><span><strong>${k}</strong><small>${list.reduce((a, b) => a + level(b), 0)} of ${list.reduce((a, b) => a + b[3].length, 0)}</small></span><span class="row3">${[...list].sort((a, b) => level(b) - level(a)).slice(0, 3).map(b => disc(b, 'sm')).join('')}</span></button>`).join('')}</div>`;
+    + Object.entries(ladders).map(([k, list]) => `<div class="card"><div class="ch"><h2>${k}</h2><span>${list.filter(tier).length} of ${list.length}</span></div><div class="mdls">${list.map(b => `<button class="${tier(b) ? '' : 'off'}" data-b="${b[0]}" aria-label="${said(b)}">${badge(b)}<span>${b[0]}</span></button>`).join('')}</div></div>`).join('');
 }
-const shelf = k => `<div class="card">${ladders[k].map(rung).join('')}</div>` + (k === 'Travel' ? `<div class="card"><h2>Alphabet</h2><p class="sub">Tap a letter to see its countries.</p><div id="abc">${letters(countSet()).map(([l, n, s]) => `<button class="${s}" data-l="${l}" ${n ? '' : 'disabled'} aria-label="${l}, ${s === 'been' ? 'been' : s === 'want' ? 'want to go' : 'not yet'}">${l}</button>`).join('')}</div></div>` : '');
+function badgePage(b) {
+  const l = level(b), n = ahead(b), t = tier(b);
+  return `<div class="hero">${badge(b)}<h2>${TIER[t] || 'Not earned yet'}</h2><p class="sub">${n ? `${n - b[2]} more for ${TIER[metalOf(b, l + 1)].toLowerCase()}` : 'Every level earned'}</p></div>
+    <div class="card">${b[3].map((x, i) => { const got = b[2] >= x, y = got && earned(b, x); return `<div class="lvl ${got ? '' : 'off'}">${medalArt(ART[b[0]], got ? metalOf(b, i + 1) : 0)}<span><strong>${TIER[metalOf(b, i + 1)]}</strong><small>${need(b, x)}</small>${x === n ? bar(b[2], x) : ''}</span><span>${got ? y ? `Earned ${y}` : 'Earned' : `${(x - b[2]).toLocaleString('en')} to go`}</span></div>` }).join('')}</div>
+    ${b[0] === 'A to Z' ? `<div class="card"><h2>Alphabet</h2><p class="sub">Tap a letter to see its countries.</p><div id="abc">${letters(countSet()).map(([l, n, s]) => `<button class="${s}" data-l="${l}" ${n ? '' : 'disabled'} aria-label="${l}, ${s === 'been' ? 'been' : s === 'want' ? 'want to go' : 'not yet'}">${l}</button>`).join('')}</div></div>` : ''}
+    <div class="acts"><button class="btn alt" data-b="${b[0]}">${FEW[b[0]]?.length === 1 ? 'See the place' : FEW[b[0]] || inSet[GOTO[b[0]]] && GOTO[b[0]] && b[0] !== 'Heritage trail' ? `See the ${b.pool.toLocaleString('en')} places` : 'See the list'}</button>${t ? '<button class="btn" data-share>Share</button>' : ''}</div>`;
+}
+// Newly earned badges, shown once the person has stopped tapping
+let tiers = null, rules = '', fresh = [], wonTimer = 0, wonNow = null;
+function checkWon() {
+  const all = Object.values(ladders).flat(), key = JSON.stringify([goal.c, opts]);
+  if (tiers && key === rules) all.forEach(b => { if (tier(b) > (tiers[b[0]] || 0)) fresh = [...fresh.filter(n => n !== b[0]), b[0]] });
+  tiers = Object.fromEntries(all.map(b => [b[0], Math.max(tier(b), key === rules && tiers?.[b[0]] || 0)])); rules = key;
+  if (fresh.length) { clearTimeout(wonTimer); wonTimer = setTimeout(showWon, 700) }
+}
+function showWon() {
+  if (['sheet', 'psh', 'shr', 'ask'].some(k => !$(k).hidden) || document.activeElement?.matches('input,textarea')) return wonTimer = setTimeout(showWon, 700);
+  const got = fresh.map(findBadge).filter(tier).sort((a, b) => tier(b) - tier(a)); fresh = []; if (!got.length) return;
+  const b = wonNow = got[0]; $('wnM').innerHTML = badge(b); $('wnT').textContent = `${b[0]}, ${TIER[tier(b)].toLowerCase()}`;
+  $('wnB').textContent = (tier(b) === ASTRO && b.pool ? 'That is every single one. ' : '') + `You have earned it with ${some1(b[2], b[1])}.` + (got.length > 1 ? ` Also earned: ${got.slice(1).map(x => x[0]).join(', ')}.` : ''); $('won').hidden = false;
+}
+const closeWon = () => $('won').hidden = true;
+$('wnX').onclick = closeWon; $('wnS').onclick = () => { closeWon(); shareBadge(wonNow) };
+async function shareBadge(b) {
+  await loadFont(); await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass')));
+  const i = new Image(), svg = badge(b).replace('<svg class="mdl"', '<svg width="1000" height="1060"').replace('><path', '>' + inkCss() + '<path');
+  await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) });
+  const k = document.createElement('canvas'), x = k.getContext('2d'); k.width = k.height = 1080;
+  const text = (t, y, z, w, c) => { x.font = `${w} ${z}px Overpass, sans-serif`; x.fillStyle = c; x.textAlign = 'center'; x.fillText(t, 540, y) };
+  x.fillStyle = '#08191d'; x.fillRect(0, 0, 1080, 1080); x.drawImage(i, 240, 90, 600, 636);
+  text(b[0], 840, 88, 800, '#eef7f5'); text(`${TIER[tier(b)]}, ${some1(b[2], b[1])}`, 915, 46, 600, '#a5bfc1'); text('My Country Map', 1020, 34, 800, '#7fd3d8');
+  const url = k.toDataURL('image/png'); if (native) native.sharePicture(url.split(',')[1]); else { const a = document.createElement('a'); a.href = url; a.download = 'my-badge.png'; a.click() }
+}
 const letters = set => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => { const cs = set.filter(c => c.p[0] === l.toLowerCase()); return [l, cs.length, cs.some(c => st(c.id) === 'been') ? 'been' : cs.some(c => st(c.id) === 'want') ? 'want' : ''] });
-$('bb').onclick = e => { const b = e.target.closest('[data-b]')?.dataset.b, g = e.target.closest('[data-g]')?.dataset.g; if (b) goBadge(b); else if (g) { group = g; openOpt('shelf') } };
+$('bb').onclick = e => { const b = e.target.closest('[data-b]')?.dataset.b; if (b) { group = b; openOpt('badge') } };
 
 // You
 // The next year still ahead, or the first when all have passed
@@ -771,7 +849,7 @@ function drawOpt() {
     return;
   }
   if (page === 'src') { $('oT').textContent = 'Sources'; $('oS').textContent = 'Borders and areas on the disputed territories page.'; $('oB').innerHTML = SOURCES.map(([t, d, u]) => `<div class="card"><h2>${t}</h2><p class="sub">${d}</p><p class="url">${u}</p></div>`).join(''); return }
-  if (page === 'shelf') { $('oT').textContent = group; $('oS').textContent = 'Each badge has levels. The ring fills towards the next one.'; $('oB').innerHTML = shelf(group); return }
+  if (page === 'badge') { const b = findBadge(group); $('oT').textContent = group; $('oS').textContent = `${some1(b[2], b[1])} so far`; $('oB').innerHTML = badgePage(b); return }
   const names = {home: ['Passport home country', 'Its cover goes on your passport.'], count: ['Country count', 'Choose what adds to your total.'], list: [`The ${set.length} that count`, 'Everything in your current total.'], cont: ['Countries on two continents', 'Choose which continent each one counts towards.'], uk: ['United Kingdom', 'Choose how it appears on the map and in your lists.'], dis: ['Disputed territories', 'Choose how each area appears on your map and in your totals. The app doesn’t take sides: you decide what you see.']};
   $('oT').textContent = names[page][0]; $('oS').textContent = names[page][1];
   const areas = list => list.map(([id, t, cs]) => `<div class="pick"><h3><span>${t}</span>${id === 'HK' || id === 'MO' ? '' : `<button data-at="${id}" aria-label="See ${t} on the map">Map</button>`}</h3><div class="chips" role="group" aria-label="${t}">${cs.map(v => pill(`data-d="${id}" data-v="${v}"`, chosen(id) === v, v && flag(v), v ? byId[v].name : id === '_KM' ? 'As controlled today' : 'No one country')).join('')}</div></div>`).join('');
@@ -790,6 +868,7 @@ function ukMap(v) {
 }
 $('oB').onclick = e => {
   const bd = e.target.closest('[data-b]')?.dataset.b; if (bd) return goBadge(bd);
+  if (e.target.closest('[data-share]')) return shareBadge(findBadge(group));
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, y = $('opt').scrollTop;
   if (d.l) { mark(); page = ''; $('opt').hidden = true; return openAdd('c', '', d.l) }
   if (d.at) return showArea(d.at);
@@ -933,7 +1012,7 @@ $('bIn').onclick = () => native ? native.importBackup() : $('bF').click();
 $('bF').onchange = async () => { const f = $('bF').files[0]; if (f) window.onBackup(await f.text()); $('bF').value = '' };
 
 // Focus
-const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'ask'].map($), stack = [];
+const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'ask', 'won'].map($), stack = [];
 const refind = f => f.at?.isConnected ? f.at : f.key && document.querySelector(f.key);
 new MutationObserver(() => {
   let back = null;
@@ -958,7 +1037,7 @@ function show(v) {
 $('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { close(); show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
 wide.addEventListener('change', () => { setBig(false); show(view) });
 function render() {
-  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); draw() }
+  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); checkWon(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); draw() }
 
 // Start
 async function start() {
