@@ -99,6 +99,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .seg{display:flex;background:var(--fill);border-radius:24px;padding:4px;gap:2px}.seg button{flex:1;border-radius:20px;padding:6px 8px;font-weight:600;min-height:42px;line-height:1.15}.seg [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.2)}
 #sort{margin:-6px 0 -10px}#sort span{color:var(--soft);font-size:15px;font-weight:600;margin-right:2px}
 #rows h3{font-size:15px;font-weight:600;color:var(--soft);padding:12px 0 6px;display:flex;justify-content:space-between}
+#rows h3.duo2{position:sticky;top:var(--h,0);background:var(--bg)}#rows .row button{scroll-margin-top:calc(var(--h,0px) + 48px)}@media(max-height:520px){#rows h3.duo2{top:0}#rows .row button{scroll-margin-top:48px}}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 48px;border-top:1px solid var(--rule);align-items:center}
 .row .go{display:grid;grid-template-columns:40px minmax(0,1fr);text-align:left;padding:8px 0;align-items:center;min-height:56px;font-weight:600}
 .tick{width:46px;height:46px;display:grid;place-items:center}.tick i{width:28px;height:28px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center}

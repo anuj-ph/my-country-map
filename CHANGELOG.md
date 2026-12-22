@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.4
+
+- The Travel badges are now called Atlas
+- A to Z is easier: 5 letters for bronze, 10 silver, 15 gold, 20 platinum, 22 titanium and every letter for diamond. It also counts the four UK nations when they are shown apart, so Wales gives you W
+- Astronaut is also for every UNESCO site. UNESCO platinum is 200, titanium 350 and diamond 500
+- UNESCO sites use the names people know, such as Eiffel Tower, Louvre and Notre-Dame instead of Banks of the Seine. The UNESCO name is on the place page, and search finds both. Icons that no longer fitted their name are redrawn
+- Continent headings stay at the top of the country list as you scroll
+
 ## 4.3.4
 
 - The Arctic and Antarctica are each one list now, the same in Collections and in Badges. Mark steps as been or want to go
