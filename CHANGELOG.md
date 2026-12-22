@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.4-rc1
+
+First release candidate. Same features as 4.4
+
+- The download is the release build, with debugging off, the same code Google Play gets
+- It updates the test app and keeps your data
+
 ## 4.4
 
 - The Travel badges are now called Atlas

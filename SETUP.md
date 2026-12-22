@@ -8,6 +8,8 @@
 
 Merging without a new version makes no release.
 
+For a release candidate, end the version with `-rc1`, `-rc2` and so on. Only fixes go in after the first one.
+
 ## Tests
 
 Needs Node and Chrome.
