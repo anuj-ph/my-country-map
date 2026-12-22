@@ -62,4 +62,3 @@ function stamp(c) {
   let h = 0; for (const ch of c.id) h = h * 31 + ch.charCodeAt(0);
   return `<svg class="stamp" viewBox="-4 -4 208 148" style="color:${A};--r:${(h % 13) - 6}deg" aria-hidden="true"><g fill="none" stroke="currentColor">${L}</g><g fill="currentColor">${X}</g></svg>`;
 }
-const COVERS = 'AO AU BF BI BJ CA CV DE DZ FR GB IN SG US';

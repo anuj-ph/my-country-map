@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7
+
+- Passport cover is a plain drawn design in the home country's cover colour, with no real cover images
+
 ## 2.6
 
 - Home map shows again
