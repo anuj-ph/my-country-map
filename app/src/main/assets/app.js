@@ -707,8 +707,8 @@ const EDGE = 'M' + [...Array(121)].map((_, i) => { const a = i * Math.PI / 60, r
 const medalArt = (art, t, n = '') => { const [rim, dark, light, face] = METAL[t] || ['var(--rule)', 'var(--fill)', 'var(--soft)', 'var(--card)'], y = n === '' ? 28.4 : 23;
   return `<svg class="mdl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 106" font-family="Overpass, sans-serif" aria-hidden="true"><path d="${EDGE}" style="fill:${rim}"/><circle cx="50" cy="50" r="36" style="fill:${face};stroke:${dark}" stroke-width="2"/>${t === ASTRO ? STARS : ''}<g transform="translate(28.400 ${y}) scale(1.800)" style="fill:none;stroke:${t ? '#eef7f5' : light}" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="${art}"/></g>${n === '' ? '' : `<rect x="27" y="81" width="46" height="23" rx="11.500" style="fill:${dark}"/><text x="50" y="98" text-anchor="middle" font-size="${n > 999 ? 14 : 16}" font-weight="800" style="fill:${t ? light : 'var(--ink)'}">${n}</text>`}</svg>` };
 const badge = (b, l = level(b)) => medalArt(ART[b[0]], metalOf(b, l), b[3][Math.max(0, l - 1)]);
-const RANKS = [[1, 'Day tripper', 1], [10, 'Explorer', 1], [25, 'Globetrotter', 2], [50, 'Pathfinder', 3], [100, 'Trailblazer', 5], [150, 'World citizen', 6]];
-const rankAt = n => RANKS.filter(r => n >= r[0]).pop();
+const RANKS = [[1, 'Day tripper', 1], [5, 'Holidaymaker', 1], [10, 'Explorer', 2], [20, 'Wanderer', 2], [25, 'Adventurer', 3], [35, 'Pathfinder', 3], [50, 'Globetrotter', 4], [75, 'Voyager', 5], [100, 'Trailblazer', 6], [150, 'World citizen', 7]];
+function rankAt(n) { return RANKS.filter(r => n >= r[0]).pop() }
 // Where each badge leads
 const FEW = {Waterfalls: FALLS, Mountains: PEAKS, Towers: TOWERS, 'Sacred places': SACRED, Palaces: ROYAL, 'Great Pyramid': ['wgiza'], 'Polar circles': ['rcircle', 'acircle'], Poles: ['rpole', 'apole']};
 // One entry per place, the ticked one where it has several

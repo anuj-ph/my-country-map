@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3
+
+- Ten traveller levels instead of six: Holidaymaker, Wanderer, Adventurer and Voyager are new
+- Globetrotter now starts at 50 countries and Pathfinder at 35
+
 ## 3.2
 
 - Every place now has its own simple line icon, drawn to show what it is known for

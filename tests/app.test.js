@@ -254,6 +254,12 @@ test('the map is redrawn to follow each dispute choice', async t => {
 });
 
 
+test('traveller levels change at the right number of countries', async t => {
+  const a = await app(t, big);
+  assert.deepEqual(await a.g.evaluate(() => [4, 5, 24, 25, 34, 35, 49, 50, 74, 75, 100, 150].map(n => rankAt(n)[1])),
+    ['Day tripper', 'Holidaymaker', 'Wanderer', 'Adventurer', 'Adventurer', 'Pathfinder', 'Pathfinder', 'Globetrotter', 'Globetrotter', 'Voyager', 'Trailblazer', 'World citizen']);
+});
+
 test('badges have levels and count what was marked', async t => {
   const a = await app(t, file({ FR: { s: 'been' } }, { seen: ['gniagarafalls', 'giguazufalls', 'u509', 'wcolosseum', 'apole', 'rcircle'] })); await a.page('badges');
   assert.ok(await a.g.locator('#bb .rung').count() <= 2); const said = n => a.g.getAttribute(`#bb .mdls [data-b="${n}"]`, 'aria-label');
