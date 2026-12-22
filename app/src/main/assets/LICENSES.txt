@@ -183,6 +183,3 @@ Public domain
 
 == Wikidata (heritage sites, nature spots and landmarks) ==
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
-
-== Place pictograms (app/src/main/assets/sights) ==
-Made for this app with Google Gemini
