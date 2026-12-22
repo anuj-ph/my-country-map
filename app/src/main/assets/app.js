@@ -395,10 +395,22 @@ $('nI').oninput = () => { if (!rec(sel) || blocked()) return; places[sel] = {...
 $('nI').onblur = flushNote;
 addEventListener('pagehide', flushNote);
 addEventListener('visibilitychange', () => document.hidden && flushNote());
+// Back returns to the screen you came from
+const trail = [], LAYERS = ['opt', 'col', 'add', 'stm'];
+let restoring = false, marked = false;
+const here = () => ({v: view, tab, big, group, opt: !$('opt').hidden && page, col: !$('col').hidden && [colId, colC, colF, colK], add: !$('add').hidden && [kind, cityIn, $('q').value], stm: !$('stm').hidden});
+function mark() { if (restoring || marked || !ready) return; marked = true; trail.push(here()); if (trail.length > 50) trail.shift(); queueMicrotask(() => marked = false) }
+function goBack() {
+  const s = trail.pop(); if (!s) { const top = LAYERS.find(k => !$(k).hidden); if (top) { $(top).hidden = true; page = '' } return !!top }
+  restoring = true; LAYERS.forEach(k => $(k).hidden = true); page = '';
+  if (s.v !== view) show(s.v); if (s.tab !== tab) setTab(s.tab); if (s.big !== big) setBig(s.big);
+  if (s.add) openAdd(...s.add); if (s.col) { openCol(s.col[0], s.col[1]); colF = s.col[2]; colK = s.col[3]; drawCol() } if (s.stm) openStamps(); if (s.opt) { group = s.group; openOpt(s.opt) }
+  restoring = false; return true;
+}
 // False lets Android close the app
 window.appBack = () => {
   if (!$('ask').hidden) answer(false); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('sheet').hidden) close();
-  else if (!$('opt').hidden) optBack(); else if (!$('stm').hidden) $('stm').hidden = true; else if (!$('col').hidden) $('col').hidden = true; else if (!$('add').hidden) $('add').hidden = true; else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
+  else if (goBack()); else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
 };
 addEventListener('keydown', e => { if (e.key === 'Escape') window.appBack() });
@@ -439,7 +451,7 @@ const kindOf = p => { const n = plain(p[1]), wild = 'NGAR'.includes(p[5]), k = K
 const pin = p => `<svg class="ic ${NAT.includes(p.k ??= kindOf(p)) ? 'nat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[p.k ??= kindOf(p)]}"/></svg>`;
 const where = p => AT[p[0]]?.[1] || (p.c.length > 3 ? `${byId[p.c[0]].name} and ${p.c.length - 1} more` : p.c.map(c => byId[c].name).join(', '));
 let colId = '', colF = 'all', colK = 'all', colC = '', colMax = 60;
-function openCol(id, country = '') { colId = id; colC = country; colF = 'all'; colK = 'all'; colMax = 60; $('cq').value = ''; $('col').hidden = false; $('col').scrollTop = 0; drawCol() }
+function openCol(id, country = '') { mark(); colId = id; colC = country; colF = 'all'; colK = 'all'; colMax = 60; $('cq').value = ''; $('col').hidden = false; $('col').scrollTop = 0; drawCol() }
 const HEAD = '<h3 class="duo2"><span></span><span>Been</span><span>Want</span></h3>';
 const GONE = ['whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos'];
 const spotRow = (p, sub, fl) => { if (GONE.includes(p[0])) return `<div class="row gone duo2"><span class="go"><span class="fl">${fl}</span><span>${esc(p[1])}<small>No longer standing</small></span></span><span></span><span></span></div>`; const s = seen.includes(p[0]) ? 'been' : wish.includes(p[0]) ? 'want' : ''; return `<div class="row ${s} duo2"><span class="go"><span class="fl">${fl}</span><span>${esc(p[1])}${sub ? `<small>${esc(sub)}</small>` : ''}</span></span><button class="tick" data-p="${p[0]}" aria-pressed="${s === 'been'}" aria-label="Been to ${esc(p[1])}"><i></i></button><button class="tick w" data-pw="${p[0]}" aria-pressed="${s === 'want'}" aria-label="Want to go to ${esc(p[1])}"><i></i></button></div>` };
@@ -463,7 +475,7 @@ $('cr').onclick = e => {
 $('cq').oninput = () => { colMax = 60; drawCol() };
 $('cf').onclick = e => { if (e.target.dataset.f) { colF = e.target.dataset.f; colMax = 60; drawCol() } };
 $('ck').onclick = e => { if (e.target.dataset.k) { colK = e.target.dataset.k; colMax = 60; drawCol() } };
-$('co').onclick = () => $('col').hidden = true;
+$('co').onclick = goBack;
 $('rB').onclick = () => { const id = sel; close(); openCol('unesco', id) };
 function colHome() {
   const card = (attr, name, sub, v, of) => `<button class="card next" ${attr}>${medal(v, of || 1, of && v >= of ? '✓' : v)}<span><strong>${esc(name)}</strong><span class="sub">${esc(sub)}</span>${bar(v, of || 1)}<small>${v} of ${of.toLocaleString('en')}</small></span></button>`;
@@ -481,7 +493,7 @@ function colHome() {
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const row = (cls, on, go, tick, fl, name, sub, label = name, want = '') => `<div class="row ${cls}${want && ' duo2'}"><button class="go" ${go}><span class="fl">${fl}</span><span>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button><button class="tick" ${tick} aria-pressed="${on}" aria-label="Been to ${esc(label)}"><i></i></button>${want && `<button class="tick w" ${want} aria-pressed="${cls === 'want'}" aria-label="Want to go to ${esc(label)}"><i></i></button>`}</div>`;
 let sort = pref('sort') === 'az' ? 'az' : 'cont';
-function openAdd(k, country = '', q = '') { cityMax = 60; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
+function openAdd(k, country = '', q = '') { mark(); cityMax = 60; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
 function drawList() {
   if ($('add').hidden) return;
   press('kind', 'k', kind); press('filt', 'f', filt); press('sort', 'o', sort); $('filt').hidden = $('sort').hidden = kind === 't';
@@ -519,7 +531,7 @@ $('filt').onclick = e => { if (e.target.dataset.f) { filt = e.target.dataset.f; 
 $('sort').onclick = e => { const o = e.target.dataset.o; if (o) { sort = o; pref('sort', o); drawList(); $('add').scrollTop = 0 } };
 $('kind').onclick = e => { if (e.target.dataset.k) { kind = e.target.dataset.k; cityIn = ''; $('q').value = ''; drawList() } };
 $('plus').onclick = () => { close(); openAdd(tab === 'cities' && view === 'home' ? 't' : 'c') };
-$('aX').onclick = () => $('add').hidden = true;
+$('aX').onclick = goBack;
 
 // Home
 const pl = (n, w, ws) => `${n} ${n === 1 ? w : ws}`;
@@ -562,7 +574,7 @@ $('hb').onclick = e => {
 // Passport booklet
 const PER = 6;
 let leaf = 0, leaves = [], turning = 0;
-function openStamps() { $('sq').value = ''; leaf = 0; $('stm').hidden = false; $('stm').scrollTop = 0; drawStamps() }
+function openStamps() { mark(); $('sq').value = ''; leaf = 0; $('stm').hidden = false; $('stm').scrollTop = 0; drawStamps() }
 const cover = () => { const h = byId[opts.home]; return h && COVERS.includes(h.id) ? `<img src="covers/${h.id}.webp" alt="Cover of the ${esc(h.name)} passport">` : `<div class="plain"><span>${h ? esc(h.name) : 'My travels'}</span><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22"/><path d="M10 32h44M32 10c-15 14-15 30 0 44M32 10c15 14 15 30 0 44"/></svg><b>PASSPORT</b></div>` };
 function drawStamps() {
   if ($('stm').hidden) return;
@@ -593,7 +605,7 @@ $('bk').onclick = e => { const id = e.target.closest('[data-id]')?.dataset.id; i
 $('stm').onkeydown = e => { if (e.target !== $('sq') && $('sheet').hidden) turnLeaf({ArrowRight: 1, ArrowLeft: -1}[e.key] || 0) };
 $('sg').onclick = e => { const id = e.target.closest('[data-id]')?.dataset.id; if (!id) return; if (st(id) === 'been') open(id); else { const y = $('stm').scrollTop; setStatus(id, 'been'); $('stm').scrollTop = y } };
 $('sq').oninput = () => { drawStamps(); $('stm').scrollTop = 0 };
-$('sx').onclick = () => $('stm').hidden = true; $('stb').onclick = openStamps;
+$('sx').onclick = goBack; $('stb').onclick = openStamps;
 
 // Badges
 const SMALL = ['VA', 'MC', 'SM', 'LI', 'AD', 'MT', 'SG', 'MV', 'BH', 'NR', 'TV', 'PW', 'MH', 'KN', 'GD', 'VC', 'BB', 'AG', 'SC', 'LC', 'DM', 'TO', 'KI', 'ST', 'FM'];
@@ -623,7 +635,7 @@ const disc = (b, cls = '') => { const l = level(b), n = ahead(b); return `<span 
 const GOTO = {Countries: 'c', Continents: 'c', 'Small wonders': 'c', 'Both halves': 'c', 'A to Z': 'c', Cities: 't', 'World Heritage': 'unesco', 'Natural world': 'unesco', 'Heritage trail': 'unesco', 'Modern wonders': 'modern', 'Natural wonders': 'natural', 'Great Pyramid': 'ancient',
   'Wild side': 'nature', Waterfalls: 'nature', Mountains: 'nature', Skyline: 'landmarks', Towers: 'landmarks', 'Sacred places': 'landmarks', Palaces: 'landmarks', Antarctica: 'antarctica', 'The Arctic': 'arctic', 'Both ends': 'antarctica', 'Polar circles': 'arctic', Poles: 'arctic'};
 function goBadge(name) {
-  const to = GOTO[name]; if (!to) return; page = ''; $('opt').hidden = true;
+  const to = GOTO[name]; if (!to) return; mark(); page = ''; $('opt').hidden = true;
   if (to === 'c' || to === 't') openAdd(to); else { show('home'); setTab('collections'); openCol(to); if (name === 'Natural world') { colK = 'N'; drawCol() } }
 }
 const rung = b => { const n = ahead(b); return `<button class="rung" data-b="${b[0]}">${disc(b)}<span><strong>${b[0]}</strong><small>${n ? `${b[2]} of ${n} ${b[1]}` : `All levels done, ${b[2]} ${b[1]}`}</small>${bar(b[2], n || b[2] || 1)}</span><span class="chev" aria-hidden="true">›</span></button>` };
@@ -704,8 +716,7 @@ FIELDS.forEach(([k, id]) => $(id).onchange = () => {
   goal = {...goal, [k]: v}; save(); render();
 });
 let page = '';
-const openOpt = p => { page = p; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
-const optBack = () => { if (page === 'list' || page === 'src') { page = page === 'src' ? 'dis' : 'count'; $('opt').scrollTop = 0; drawOpt() } else { page = ''; $('opt').hidden = true } };
+const openOpt = p => { mark(); page = p; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
 const pill = (attr, on, fl, name) => `<button ${attr} aria-pressed="${on}">${fl ? `<span aria-hidden="true">${fl}</span> ` : ''}${esc(name)}</button>`;
 function drawOpt() {
   if ($('opt').hidden) return;
@@ -731,10 +742,10 @@ function ukMap(v) {
 $('oB').onclick = e => {
   const bd = e.target.closest('[data-b]')?.dataset.b; if (bd) return goBadge(bd);
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, y = $('opt').scrollTop;
-  if (d.l) { page = ''; $('opt').hidden = true; return openAdd('c', '', d.l) }
+  if (d.l) { mark(); page = ''; $('opt').hidden = true; return openAdd('c', '', d.l) }
   if (d.at) return showArea(d.at);
   if (!d.go && blocked()) return;
-  if (d.go) { page = d.go; drawOpt(); $('opt').scrollTop = 0; return }
+  if (d.go) { mark(); page = d.go; drawOpt(); $('opt').scrollTop = 0; return }
   if (d.home !== undefined) opts = {...opts, home: d.home};
   else if (d.reset) opts = {...opts, d: {}};
   else if (d.c) goal = {...goal, c: d.c};
@@ -750,11 +761,12 @@ $('oB').onchange = e => {
   opts = {...opts, d: {...opts.d, ...Object.fromEntries(DISPUTES.filter(d => d[2].includes(k)).map(d => [d[0], k]))}}; rebuild(); fitGoal(); save(); render(); toast(`The map now follows ${byId[k].name}’s claims.`);
 };
 function showArea(id) {
+  mark();
   const g = topo.objects.g.geometries.filter(g => id === '_KM' ? g.id in KASHMIR[''] : id === 'EH' ? g.id === 'EH' || g.id === '_WS' : g.id === id), c = byId[id], ll = g.length ? d3.geoCentroid(topojson.feature(topo, {type: 'GeometryCollection', geometries: g})) : c.ll;
   $('opt').hidden = true; page = ''; show('home'); setMode('flat'); setBig(!wide.matches);
   requestAnimationFrame(() => requestAnimationFrame(() => { fk = Math.min(30, Math.max(5, 26 - (g.length ? d3.geoBounds(topojson.feature(topo, {type: 'GeometryCollection', geometries: g})).flat() : [0, 0, 1, 1]).reduce((a, v, i) => a + (i < 2 ? -v : v), 0) * 1.4)); center(ll); draw() }));
 }
-$('oX').onclick = optBack;
+$('oX').onclick = goBack;
 document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => openOpt(b.dataset.opt));
 $('txt').onclick = () => {
   flushNote(); const b = C.filter(c => st(c.id) === 'been'), w = C.filter(c => st(c.id) === 'want'), line = c => '  ' + c.name + ((rec(c.id).y || []).length ? ` (${rec(c.id).y.join(', ')})` : '') + (rec(c.id).n ? `: ${rec(c.id).n.replace(/\s+/g, ' ')}` : '');
@@ -838,7 +850,7 @@ window.areaAt = ll => feats.filter(f => d3.geoContains(f, ll)).map(f => f.id); /
 // Views
 const TITLES = {home: 'My Country Map', badges: 'Badges', you: 'Journey', settings: 'Settings'};
 function show(v) {
-  view = v; for (const k in TITLES) $(k).hidden = k !== v;
+  if (v !== view) mark(); view = v; for (const k in TITLES) $(k).hidden = k !== v;
   if (wide.matches) $('home').before($('map')); else if ($('map').parentNode !== $('home')) $('home').prepend($('map')); // on phones it scrolls with the list
   $('map').hidden = !wide.matches && v !== 'home'; $('ttl').textContent = TITLES[v];
   $('nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));

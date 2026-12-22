@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3
+
+- Back and × return to the screen you came from
+
 ## 2.2
 
 - Tap a badge to open its list
