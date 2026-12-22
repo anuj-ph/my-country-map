@@ -170,4 +170,4 @@ background:repeating-radial-gradient(circle at 20% 15%,transparent 0 7px,rgb(14 
 #yAdd{width:100%;margin-top:14px}
 #shr .opt:has(.seg){display:grid;gap:8px;justify-content:stretch}#shr .opt .seg{width:100%}
 .plain span{letter-spacing:.3em;font-size:20px}.plain b{letter-spacing:.25em;font-size:17px;font-weight:600}.plain .chip{width:22%;stroke-width:2}
-.ic.pic{display:block;width:36px;height:36px;background:var(--act);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.ic.pic.nat{background:light-dark(#2f7a4d,#7fcf9a)}#psh .ic.pic{width:44px;height:44px}
+.ic.pic{display:block;width:34px;height:34px;background:var(--act);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}.ic.pic.nat{background:light-dark(#2f7a4d,#7fcf9a)}#psh .ic.pic{width:44px;height:44px}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.9
+
+- Pictograms for 257 more places
+- Fixed pictograms with missing ground lines, and one on the wrong place
+
 ## 2.8
 
 - 282 more places get their own pictogram, in the theme colour
