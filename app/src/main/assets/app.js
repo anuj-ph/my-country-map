@@ -11,14 +11,16 @@ const wide = matchMedia('(min-width:860px), (min-width:560px) and (max-height:52
 
 // State
 // places: {IN: {s: 'been'|'want', y: [years], n: note}}
+let log = {}; // places you went: {u1: {y: [years], c: 'EC'}}
 let C = [], byId = {}, places = {}, towns = [], seen = [], wish = [], goal = {n: 50, y: new Date().getFullYear() + 4, c: 'un'};
 let T = [], cityBy = {}; // cities: [id, name, country, longitude, latitude], largest first
 let cityMax = 60, ready = false, sel = null, view = 'home', tab = 'countries', big = false, filt = 'all', kind = 'c', cityIn = '';
 let X = [], spotBy = {}; // places: [id, name, [countries], longitude, latitude, C|N|M|W|B|G, fame], see SETS
 let mode = 'flat';
 function pref(key, value) {
-  try { return value === undefined ? localStorage.getItem(key) : localStorage.setItem(key, value) }
+  try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value) }
   catch { return null } // storage can be blocked
+  if (ready && key in PREFS) save(); // backups carry settings
 }
 mode = pref('mode') || mode;
 
@@ -89,7 +91,10 @@ const press = (box, key, val) => $(box).querySelectorAll('button').forEach(b => 
 
 // Saving
 const LS = 'country-map', native = window.Android;
-const pack = () => JSON.stringify({app: 'country-map', v: 4, places, towns, seen, wish, goal, opts});
+// Display settings kept in backups
+const PREFS = {mode: ['flat', 'globe'], sort: ['cont', 'az'], look: ['dark', 'light', 'coral', 'sand'], proj: ['ee', 'merc'], below: ['flags', 'stamps', 'none']};
+const prefs = () => Object.fromEntries(Object.keys(PREFS).map(k => [k, pref(k)]).filter(([k, v]) => PREFS[k].includes(v)));
+const pack = () => JSON.stringify({app: 'country-map', v: 5, places, towns, seen, wish, log, goal, opts, prefs: prefs()});
 // locked: saved file unreadable, so never write. unsaved: last write failed
 let locked = null, unsaved = false;
 function save() {
@@ -106,25 +111,31 @@ function warn() {
 }
 function unpack(text) {
   const d = JSON.parse(text); if (d?.app !== 'country-map' || typeof d.places !== 'object' || !d.places || Array.isArray(d.places)) throw new Error('not a backup');
-  if (d.v > 4) throw new Error('newer');
+  if (d.v > 5) throw new Error('newer');
   const p = {};
   for (const [id, v] of Object.entries(d.places)) if (byId[id] && ['been', 'want'].includes(v?.s)) {
     p[id] = {s: v.s};
     if (Array.isArray(v.y)) p[id].y = [...new Set(v.y.map(Number).filter(y => y >= 1900 && y <= 2100))].sort();
     if (typeof v.n === 'string') p[id].n = v.n.slice(0, 2000);
   }
+  const lg = {};
+  for (const [id, v] of Object.entries(d.log && typeof d.log === 'object' ? d.log : {})) if (spotBy[id]) {
+    const e = {}; if (Array.isArray(v?.y)) e.y = [...new Set(v.y.map(Number).filter(y => y >= 1900 && y <= 2100))].sort(); if (byId[v?.c]) e.c = v.c;
+    if (e.y?.length || e.c) lg[id] = e;
+  }
+  const pr = {}; for (const k in PREFS) if (PREFS[k].includes(d.prefs?.[k])) pr[k] = d.prefs[k];
   const g = d.goal || {}, n = Math.round(+g.n), y = Math.round(+g.y);
-  return {places: p, towns: Array.isArray(d.towns) ? [...new Set(d.towns)].filter(t => cityBy[t]) : [], seen: Array.isArray(d.seen) ? [...new Set(d.seen)].filter(p => spotBy[p]) : [],
+  return {log: lg, prefs: pr, places: p, towns: Array.isArray(d.towns) ? [...new Set(d.towns)].filter(t => cityBy[t]) : [], seen: Array.isArray(d.seen) ? [...new Set(d.seen)].filter(p => spotBy[p]) : [],
     wish: Array.isArray(d.wish) ? [...new Set(d.wish)].filter(p => spotBy[p] && !d.seen?.includes(p)) : [],
     goal: {n: n >= 1 && n <= 260 ? n : goal.n, y: y >= 2000 && y <= 2100 ? y : goal.y, c: g.c === 'all' ? 'all' : 'un'}, opts: readOpts(d.opts)};
 }
 function fitGoal() { if (JSON.stringify(opts) !== built) rebuild(); const m = countSet().length; if (goal.n > m) { goal = {...goal, n: m}; return true } }
 function load() {
   let text = null; locked = null;
-  try { text = native ? native.load() : localStorage.getItem(LS); if (text) ({places, towns, seen, wish, goal, opts} = unpack(text)) } catch { locked = {text} }
+  try { text = native ? native.load() : localStorage.getItem(LS); if (text) ({places, towns, seen, wish, goal, opts, log} = unpack(text)) } catch { locked = {text} }
   fitGoal(); ready = true; warn(); render();
 }
-const snap = () => JSON.stringify({places, towns, seen, wish, goal, opts});
+const snap = () => JSON.stringify({places, towns, seen, wish, log, goal, opts});
 // Reverts one change, keeps later edits
 function undoOf(before) {
   const a = JSON.parse(before), b = JSON.parse(snap()), J = JSON.stringify;
@@ -155,13 +166,14 @@ window.onBackup = async text => {
   let d; try { d = unpack(text) } catch (e) { return toast(e.message === 'newer' ? 'That backup is from a newer version. Update the app first.' : 'That file is not a backup from this app.') }
   const now = {places, towns, seen}, lines = [locked ? 'Your current travels could not be opened. They will be set aside, not deleted.' : `You have now: ${sizeOf(now)}.`, `The backup has: ${sizeOf(d)}.`];
   if (!total(d)) lines.push('This backup is empty.'); else if (!locked && total(d) < total(now)) lines.push('The backup has less in it than you have now.');
+  if (Object.keys(d.prefs).length) lines.push('Your settings come back too: map view, list order and share picture style.');
   if (/"r":\["/.test(text)) lines.push('States and provinces in it are no longer used, so they are left out.');
   if (!await ask('Replace your travels?', lines, 'Replace')) return;
   swap(d);
 };
 function swap(d) {
   try { if (locked) { if (native) native.setAside(); else localStorage.setItem(LS + '-damaged', localStorage.getItem(LS) || '') } else copy.set(pack()) } catch { return toast('A safety copy could not be made, so nothing was changed. Check your phone’s free space.') }
-  const kept = !locked; locked = null; ({places, towns, seen, wish, goal, opts} = d); const cut = fitGoal(); save(); render();
+  const kept = !locked; locked = null; ({places, towns, seen, wish, goal, opts, log} = d); setPrefs(d.prefs); const cut = fitGoal(); save(); render();
   told(`Restored ${pl(Object.keys(places).length, 'country', 'countries')}` + (towns.length ? ` and ${pl(towns.length, 'city', 'cities')}` : '') + (cut ? `. Goal lowered to ${goal.n}` : ''), kept && (() => swapBack(true)));
 }
 async function swapBack(sure) {
@@ -218,13 +230,14 @@ function flipCity(id) {
   save(); render(); told(`${cityName(id)} ${on ? 'added' : 'removed'}`, undoOf(old));
 }
 // Shared sites don't mark a country
-function flipSpot(id, to = 'been') {
+function flipSpot(id, to = 'been', quiet) {
   if (blocked()) return;
   const p = spotBy[id], old = snap(), list = to === 'been' ? seen : wish, on = !list.includes(id);
   seen = seen.filter(v => v !== id); wish = wish.filter(v => v !== id);
   if (on && to === 'been') { seen = [...seen, id]; if (p.c.length === 1 && id !== 'waurora') places[p.c[0]] = visited(p.c[0]) }
   if (on && to === 'want') wish = [...wish, id];
-  save(); render(); told(on ? `${p[1]}: ${to === 'been' ? 'Been' : 'Want to go'}` : `${p[1]} removed`, undoOf(old));
+  if (!on) delete log[id];
+  save(); render(); drawPlace(); if (on && to === 'been' && !quiet) openPlace(id); told(on ? `${p[1]}: ${to === 'been' ? 'Been' : 'Want to go'}` : `${p[1]} removed`, undoOf(old));
 }
 let tTimer;
 function toast(t, undo) {
@@ -409,7 +422,7 @@ function goBack() {
 }
 // False lets Android close the app
 window.appBack = () => {
-  if (!$('ask').hidden) answer(false); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('sheet').hidden) close();
+  if (!$('ask').hidden) answer(false); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden) close();
   else if (goBack()); else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
 };
@@ -448,13 +461,13 @@ const KINDS = [['sky', /aurora|northern lights/], ['pyramid', /pyramid|giza|teot
   ['town', /historic (centre|center|town|city)|old (town|city)|town of|city of|quarter|village|centre of|historic city/], ['forest', /forest|rainforest|park|reserve|jungle|wood|canyon|valley|landscape|gorge|garden/]];
 const NAT = ['falls', 'mountain', 'water', 'desert', 'forest', 'ice', 'sky'];
 const kindOf = p => { const n = plain(p[1]), wild = 'NGAR'.includes(p[5]), k = KINDS.filter(k => k[1].test(n)).map(k => k[0]); return (wild && k.find(x => NAT.includes(x))) || k[0] || {N: 'forest', G: 'forest', A: 'ice', R: 'ice'}[p[5]] || 'monument' };
-const pin = p => `<svg class="ic ${NAT.includes(p.k ??= kindOf(p)) ? 'nat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[p.k ??= kindOf(p)]}"/></svg>`;
-const where = p => AT[p[0]]?.[1] || (p.c.length > 3 ? `${byId[p.c[0]].name} and ${p.c.length - 1} more` : p.c.map(c => byId[c].name).join(', '));
+const pin = p => SIGHTS[p[0]] ? `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGHTS[p[0]]}"/></svg>` : `<svg class="ic ${NAT.includes(p.k ??= kindOf(p)) ? 'nat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[p.k ??= kindOf(p)]}"/></svg>`;
+const where = p => (p.c.length > 1 && byId[log[p[0]]?.c]?.name) || AT[p[0]]?.[1] || (p.c.length > 3 ? `${byId[p.c[0]].name} and ${p.c.length - 1} more` : p.c.map(c => byId[c].name).join(', '));
 let colId = '', colF = 'all', colK = 'all', colC = '', colMax = 60;
 function openCol(id, country = '') { mark(); colId = id; colC = country; colF = 'all'; colK = 'all'; colMax = 60; $('cq').value = ''; $('col').hidden = false; $('col').scrollTop = 0; drawCol() }
 const HEAD = '<h3 class="duo2"><span></span><span>Been</span><span>Want</span></h3>';
 const GONE = ['whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos'];
-const spotRow = (p, sub, fl) => { if (GONE.includes(p[0])) return `<div class="row gone duo2"><span class="go"><span class="fl">${fl}</span><span>${esc(p[1])}<small>No longer standing</small></span></span><span></span><span></span></div>`; const s = seen.includes(p[0]) ? 'been' : wish.includes(p[0]) ? 'want' : ''; return `<div class="row ${s} duo2"><span class="go"><span class="fl">${fl}</span><span>${esc(p[1])}${sub ? `<small>${esc(sub)}</small>` : ''}</span></span><button class="tick" data-p="${p[0]}" aria-pressed="${s === 'been'}" aria-label="Been to ${esc(p[1])}"><i></i></button><button class="tick w" data-pw="${p[0]}" aria-pressed="${s === 'want'}" aria-label="Want to go to ${esc(p[1])}"><i></i></button></div>` };
+const spotRow = (p, sub, fl) => { if (GONE.includes(p[0])) return `<div class="row gone duo2"><span class="go"><span class="fl">${fl}</span><span>${esc(p[1])}<small>No longer standing</small></span></span><span></span><span></span></div>`; const s = seen.includes(p[0]) ? 'been' : wish.includes(p[0]) ? 'want' : ''; const yr = (log[p[0]]?.y || []).join(', '); sub = [sub, yr].filter(Boolean).join(' · '); return `<div class="row ${s} duo2"><button class="go" data-sp="${p[0]}" aria-label="${esc(p[1])}, years and details"><span class="fl">${fl}</span><span>${esc(p[1])}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button><button class="tick" data-p="${p[0]}" aria-pressed="${s === 'been'}" aria-label="Been to ${esc(p[1])}"><i></i></button><button class="tick w" data-pw="${p[0]}" aria-pressed="${s === 'want'}" aria-label="Want to go to ${esc(p[1])}"><i></i></button></div>` };
 function drawCol() {
   if (!colId || $('col').hidden) return;
   $('ck').hidden = colId !== 'unesco';
@@ -464,18 +477,41 @@ function drawCol() {
   $('cq').hidden = $('cf').hidden = all.length < 10;
   const list = all.filter(p => (colK === 'all' || p[5] === colK) && (!q || p.p.includes(q)) && (colF === 'all' || (colF === 'yes' ? seen : wish).includes(p[0])));
   if (q) list.sort((a, b) => b[6] - a[6]);
-  $('cr').innerHTML = (list.length ? HEAD + list.slice(0, colMax).map(p => spotRow(p, [colId === 'unesco' && KIND[p[5]], where(p)].filter(Boolean).join(', '), pin(p))).join('') : `<p class="none">${colF === 'all' ? 'No places match.' : 'Nothing here yet.'}</p>`)
+  $('cH').hidden = !list.length; $('cr').innerHTML = (list.length ? list.slice(0, colMax).map(p => spotRow(p, [colId === 'unesco' && KIND[p[5]], where(p)].filter(Boolean).join(', '), pin(p))).join('') : `<p class="none">${colF === 'all' ? 'No places match.' : 'Nothing here yet.'}</p>`)
     + (list.length > colMax ? `<button class="btn alt" id="more">Show more (${list.length - colMax} left)</button>` : '');
 }
 $('cr').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, y = $('col').scrollTop;
-  if (b.id === 'more') { colMax += 100; drawCol() } else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want');
+  if (b.id === 'more') { colMax += 100; drawCol() } else if (d.sp) openPlace(d.sp); else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want');
   $('col').scrollTop = y;
 };
 $('cq').oninput = () => { colMax = 60; drawCol() };
 $('cf').onclick = e => { if (e.target.dataset.f) { colF = e.target.dataset.f; colMax = 60; drawCol() } };
 $('ck').onclick = e => { if (e.target.dataset.k) { colK = e.target.dataset.k; colMax = 60; drawCol() } };
 $('co').onclick = goBack;
+// Place sheet: years and, for shared sites, the country you saw it in
+let pSel = null;
+function openPlace(id) { pSel = id; $('qyI').value = ''; $('psh').hidden = false; $('psh').scrollTop = 0; drawPlace() }
+function closePlace() { pSel = null; $('psh').hidden = true }
+const spotSt = id => seen.includes(id) ? 'been' : wish.includes(id) ? 'want' : '';
+function drawPlace() {
+  if (!pSel || $('psh').hidden) return;
+  const p = spotBy[pSel], s = spotSt(pSel), L = log[pSel] || {};
+  $('qF').innerHTML = pin(p); $('qN').textContent = p[1]; $('qS').textContent = [KIND[p[5]], where(p)].filter(Boolean).join(', ');
+  press('qst', 's', s); $('qyW').hidden = !s || GONE.includes(pSel); $('qyL').textContent = s === 'want' ? 'Planned for' : 'Years';
+  $('qyC').innerHTML = (L.y || []).map(y => `<button data-y="${+y}" aria-label="Remove ${+y}">${+y} ×</button>`).join('');
+  $('qcW').hidden = s !== 'been' || p.c.length < 2;
+  $('qcC').innerHTML = p.c.map(c => `<button data-c="${c}" aria-pressed="${L.c === c}">${flag(c)} ${esc(byId[c].name)}</button>`).join('');
+}
+const setLog = (id, e) => { if (blocked()) return; if (e.y?.length || e.c) log[id] = e; else delete log[id]; save(); render(); drawPlace() };
+$('qX').onclick = closePlace;
+$('qst').onclick = e => { const s = e.target.dataset.s, cur = spotSt(pSel); if (s !== undefined && s !== cur) flipSpot(pSel, s || cur, true) };
+$('qyF').onsubmit = e => { e.preventDefault(); const y = +$('qyI').value, L = log[pSel] || {}; if (!(y >= 1900 && y <= 2100)) return toast('Enter a year between 1900 and 2100.');
+  const plan = spotSt(pSel) === 'want'; if (plan ? y < thisYear() : y > thisYear()) return toast(plan ? 'That year has passed. Pick this year or later.' : 'That year has not come yet. Mark it as Want to go to plan it.');
+  setLog(pSel, {...L, y: [...new Set([...(L.y || []), y])].sort()}); $('qyI').value = '' };
+$('qyC').onclick = e => { const y = +e.target.dataset.y, L = log[pSel]; if (y) setLog(pSel, {...L, y: L.y.filter(v => v !== y)}) };
+$('qcC').onclick = e => { const c = e.target.closest('button')?.dataset.c; if (!c) return; const L = log[pSel] || {}, off = L.c === c, add = !off && st(c) !== 'been';
+  if (add && !blocked()) places[c] = visited(c); setLog(pSel, {...L, c: off ? undefined : c}); if (add) toast(`${byId[c].name} marked as been`) };
 $('rB').onclick = () => { const id = sel; close(); openCol('unesco', id) };
 function colHome() {
   const card = (attr, name, sub, v, of) => `<button class="card next" ${attr}>${medal(v, of || 1, of && v >= of ? '✓' : v)}<span><strong>${esc(name)}</strong><span class="sub">${esc(sub)}</span>${bar(v, of || 1)}<small>${v} of ${of.toLocaleString('en')}</small></span></button>`;
@@ -568,7 +604,7 @@ $('hb').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go === 'add') openAdd('c'); else if (d.go === 'uk') openAdd('c', '', 'united kingdom'); else if (d.go === 'city') openAdd('t'); else if (d.go) show(d.go);
   else if (d.j) $('hb').querySelector(`[data-g="${d.j}"]`).scrollIntoView({behavior: calm ? 'auto' : 'smooth'});
-  else if (d.s) openCol(d.s); else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want'); else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
+  else if (d.s) openCol(d.s); else if (d.sp) openPlace(d.sp); else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want'); else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
 };
 
 // Passport booklet
@@ -788,7 +824,41 @@ const LOOK = {
 };
 let look = 'light';
 if (LOOK[pref('look')]) look = pref('look');
-function picture() {
+let proj = pref('proj') === 'merc' ? 'merc' : 'ee', below = ['stamps', 'none'].includes(pref('below')) ? pref('below') : 'flags', font64 = '';
+const inkCss = () => font64 ? `<style>@font-face{font-family:Overpass;font-weight:800;src:url(data:font/woff2;base64,${font64})}</style>` : '';
+async function loadFont() { if (font64) return; try { const b = new Uint8Array(await (await fetch('lib/overpass-latin-800-normal.woff2')).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); font64 = btoa(t) } catch {} }
+// The latest stamps as pictures, ready to draw
+const stampPics = list => Promise.all(list.map(c => new Promise(ok => {
+  const svg = stamp(c).replace('<svg class="stamp"', `<svg xmlns="http://www.w3.org/2000/svg" width="416" height="296" font-family="Overpass, sans-serif"`).replace('<g fill="none"', inkCss() + '<g fill="none"'), i = new Image();
+  i.onload = () => ok([c, i]); i.onerror = () => ok(null); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}))).then(a => a.filter(Boolean));
+let drawing = 0;
+async function picture() {
+  const run = ++drawing, latest = countSet().filter(c => st(c.id) === 'been').sort((a, b) => firstYear(b) - firstYear(a)).slice(0, 6);
+  const pics = below === 'stamps' ? (await loadFont(), await stampPics(latest)) : [];
+  if (run === drawing) paint(pics);
+}
+// Flat Mercator: straight edges, so long borders like Russia's don't bow
+const wrapLon = l => l < -169 ? l + 360 : l, // points only; shapes move whole
+      mercY = la => -Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, la)) * Math.PI / 360));
+const shifted = new Map();
+function flatMerc([[x0, y0], [x1, y1]]) {
+  const k = Math.min((x1 - x0) / ((190.9 + 168.9) * Math.PI / 180), (y1 - y0) / (mercY(-56) - mercY(80))), ox = (x0 + x1) / 2 - k * (190.9 - 168.9) / 2 * Math.PI / 180, oy = (y0 + y1) / 2 - k * (mercY(80) + mercY(-56)) / 2;
+  const p = ([l, la]) => [ox + k * wrapLon(l) * Math.PI / 180, oy + k * mercY(la)];
+  p.scale = () => k;
+  p.stream = d3.geoTransform({point(l, la) { const [X, Y] = p([l, la]); this.stream.point(X, Y) }});
+  p.shift = f => {
+    if (!shifted.has(f.id)) {
+      const g = f.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+      const moved = polys.map(r => { const ls = r[0].map(q => q[0]), wide = Math.max(...ls) - Math.min(...ls) > 180, east = d3.mean(ls) < -169;
+        return r.map(ring => ring.map(([l, la]) => [(wide || east) && l < 0 ? l + 360 : l, la])) });
+      shifted.set(f.id, {type: 'Feature', id: f.id, geometry: {type: 'MultiPolygon', coordinates: moved}});
+    }
+    return shifted.get(f.id);
+  };
+  return p;
+}
+function paint(pics) {
   const w = 1080, h = 1920, m = 72, L = LOOK[look], k = document.createElement('canvas'), x = k.getContext('2d'); k.width = w; k.height = h;
   const set = countSet(), been = set.filter(c => st(c.id) === 'been'), n = been.length;
   const text = (t, X, Y, z, col = L.ink, b = 800, al = 'left') => { x.font = `${b} ${z}px Overpass, "Segoe UI", sans-serif`; x.fillStyle = col; x.textAlign = al; x.fillText(t, X, Y); return x.measureText(t).width };
@@ -799,9 +869,11 @@ function picture() {
   text(word, m + nw + 18, 326, 88); text(n === goal.n ? `my goal of ${goal.n}, reached` : n > goal.n ? `past my goal of ${goal.n}` : `${goal.n - n} more to reach ${goal.n}`, m + nw + 20, 408, 46, L.soft, 600);
   const my = 510, mh = 560; box(m, my, w - 2 * m, mh, 56, L.sea);
   x.save(); x.beginPath(); x.roundRect(m, my, w - 2 * m, mh, 56); x.clip();
-  const land = feats.filter(f => f.id !== 'AQ'), p = d3.geoEqualEarth().rotate([-11, 0]).fitExtent([[m + 18, my + 24], [w - m - 18, my + mh - 24]], {type: 'FeatureCollection', features: land}), gp = d3.geoPath(p, x);
+  const land = feats.filter(f => f.id !== 'AQ'), p = proj === 'merc' ? flatMerc([[m + 18, my + 24], [w - m - 18, my + mh - 24]]) : d3.geoEqualEarth().rotate([-11, 0]).fitExtent([[m + 18, my + 24], [w - m - 18, my + mh - 24]], {type: 'FeatureCollection', features: land}), gp = d3.geoPath(proj === 'merc' ? p.stream : p, x), shape = proj === 'merc' ? f => p.shift(f) : f => f;
   const colr = id => st(id) === 'been' ? L.been : $('pW').checked && st(id) === 'want' ? '#ffc93c' : L.land;
-  land.forEach(f => { x.beginPath(); gp(f); x.fillStyle = colr(f.id); x.fill(); x.strokeStyle = L.sea; x.lineWidth = .9; x.stroke() });
+  land.forEach(f => { x.beginPath(); gp(shape(f)); x.fillStyle = colr(f.id); x.fill() });
+  // Borders only, so seams inside a country never show
+  x.beginPath(); gp(topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && vis(a.id) !== vis(b.id))); x.strokeStyle = L.sea; x.lineWidth = 1.2; x.stroke();
   const dot = (q, r, col, ring, lw) => { x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fillStyle = col; x.fill(); x.strokeStyle = ring; x.lineWidth = lw; x.stroke() };
   C.forEach(c => { if (c.id !== 'AQ' && colr(c.id) !== L.land && c.area * p.scale() ** 2 < 40) dot(p(c.ll), 6, colr(c.id), L.sea, 1.5) });
   if ($('pC').checked) towns.forEach(t => dot(p(cityBy[t].slice(3, 5)), 6, '#fff', '#0c2b30', 3));
@@ -810,7 +882,12 @@ function picture() {
   [[Math.round(n / set.length * 100) + '%', 'of the world'], [conts, conts === 1 ? 'continent' : 'continents'], [towns.length, towns.length === 1 ? 'city' : 'cities']].forEach(([a, b], i) => {
     const X = m + i * (cw + gap); box(X, 1100, cw, 210, 44, L.card); text(a, X + 34, 1206, 82); text(b, X + 34, 1262, 34, L.soft, 600);
   });
-  if (n) {
+  if (below === 'stamps' && pics.length) {
+    box(m, 1340, w - 2 * m, 420, 44, '#f3eddd'); // stamps are inked for paper
+    const cols = 3, sw = (w - 2 * m) / cols, sh = sw * .71, rows = Math.ceil(pics.length / cols), z = Math.min(1, 400 / (rows * sh)), top = 1350 + (400 - rows * sh * z) / 2;
+    pics.forEach(([c, i], j) => { const cx = m + (j % cols + .5) * sw, cy = top + ((j / cols | 0) + .5) * sh * z; let hsh = 0; for (const ch of c.id) hsh = hsh * 31 + ch.charCodeAt(0); x.save(); x.translate(cx, cy); x.rotate(((hsh % 13) - 6) * Math.PI / 180); x.drawImage(i, -sw * z * .42, -sh * z * .42, sw * z * .84, sh * z * .84); x.restore() });
+  }
+  if (n && below === 'flags') {
     const W = w - 2 * m, H = 400; let per = 6; while (Math.ceil(n / per) * (W / per) * .78 > H) per++;
     const step = W / per, z = Math.min(96, step * .72), rows = Math.ceil(n / per), rh = step * .78, top = 1350 + (H - rows * rh) / 2;
     x.font = `${z}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = L.ink;
@@ -818,13 +895,19 @@ function picture() {
     x.textBaseline = 'alphabetic';
   }
   text('Where have you been?', w / 2, 1846, 38, L.soft, 600, 'center');
-  $('pimg').src = k.toDataURL('image/png'); press('sw', 'w', look);
+  $('pimg').src = k.toDataURL('image/png'); press('sw', 'w', look); press('pP', 'p', proj); press('pB', 'b', below);
+}
+function setPrefs(p) {
+  for (const k in p) pref(k, p[k]);
+  if (p.look) look = p.look; if (p.proj) proj = p.proj; if (p.below) below = p.below; if (p.sort) sort = p.sort; if (p.mode && p.mode !== mode) setMode(p.mode);
 }
 const png = () => $('pimg').src.split(',')[1];
 async function openShare() { close(); $('shr').hidden = false; $('shr').scrollTop = 0; await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); picture() }
 $('pic').onclick = $('pic2').onclick = openShare;
 $('pC').onchange = $('pW').onchange = picture; $('pX').onclick = () => $('shr').hidden = true;
 $('sw').onclick = e => { const v = e.target.dataset.w; if (v) { look = v; pref('look', v); picture() } };
+$('pP').onclick = e => { const v = e.target.dataset.p; if (v) { proj = v; pref('proj', v); picture() } };
+$('pB').onclick = e => { const v = e.target.dataset.b; if (v) { below = v; pref('below', v); picture() } };
 const download = () => { const a = document.createElement('a'); a.href = $('pimg').src; a.download = 'my-country-map.png'; a.click() };
 $('pS').onclick = () => native ? native.sharePicture(png()) : download();
 $('pD').onclick = () => native ? native.savePicture(png()) : download();
@@ -834,7 +917,7 @@ $('bIn').onclick = () => native ? native.importBackup() : $('bF').click();
 $('bF').onchange = async () => { const f = $('bF').files[0]; if (f) window.onBackup(await f.text()); $('bF').value = '' };
 
 // Focus
-const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'shr', 'ask'].map($), stack = [];
+const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'ask'].map($), stack = [];
 const refind = f => f.at?.isConnected ? f.at : f.key && document.querySelector(f.key);
 new MutationObserver(() => {
   let back = null;

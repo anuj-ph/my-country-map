@@ -87,11 +87,19 @@
   <label class="fld" id="nW">Note<textarea id="nI" rows="2" maxlength="2000"></textarea></label>
 </div>
 
+<div id="psh" role="dialog" tabindex="-1" aria-labelledby="qN" hidden>
+  <header><span class="fl" id="qF"></span><div><h2 id="qN"></h2><p id="qS"></p></div><button class="x" id="qX" aria-label="Close">×</button></header>
+  <div class="seg" id="qst"><button data-s="been">Been</button><button data-s="want">Want to go</button><button data-s="">Not yet</button></div>
+  <div class="fld" id="qyW"><span id="qyL">Years</span><div class="chips"><span class="chips" id="qyC"></span><form id="qyF"><input id="qyI" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Add a year"><button class="btn alt">Add</button></form></div></div>
+  <div class="fld" id="qcW"><span>Where you saw it</span><div class="chips" id="qcC"></div></div>
+</div>
+
 <div class="full" id="col" role="dialog" tabindex="-1" aria-labelledby="ct" hidden><div>
   <div class="tools"><div class="line"><div><h2 id="ct"></h2><p class="sub" id="cs"></p></div><button class="x" id="co" aria-label="Close">×</button></div>
   <input id="cq" type="search" placeholder="Search by name or country" aria-label="Search places" autocomplete="off">
   <div class="seg" id="cf"><button data-f="all">All</button><button data-f="yes">Been</button><button data-f="want">Want to go</button></div>
-  <div class="chips" id="ck"><button data-k="all">All types</button><button data-k="C">Cultural</button><button data-k="N">Natural</button><button data-k="M">Mixed</button></div></div>
+  <div class="chips" id="ck"><button data-k="all">All types</button><button data-k="C">Cultural</button><button data-k="N">Natural</button><button data-k="M">Mixed</button></div>
+  <h3 class="duo2" id="cH"><span></span><span>Been</span><span>Want</span></h3></div>
   <div id="cr"></div></div></div>
 
 <div class="full" id="stm" role="dialog" tabindex="-1" aria-labelledby="stT" hidden><div>
@@ -108,6 +116,8 @@
   <div class="line"><h2 id="pT">Share my map</h2><button class="x" id="pX" aria-label="Close">×</button></div>
   <img id="pimg" alt="Your map card">
   <div class="opt"><span>Colour</span><div id="sw" role="group" aria-label="Card colour"><button data-w="light" aria-label="Light"></button><button data-w="dark" aria-label="Dark"></button><button data-w="coral" aria-label="Coral"></button></div></div>
+  <div class="opt"><span>Map</span><div class="seg" id="pP" role="group" aria-label="Map shape"><button data-p="ee">Equal Earth</button><button data-p="merc">Mercator</button></div></div>
+  <div class="opt"><span>Below the map</span><div class="seg" id="pB" role="group" aria-label="Below the map"><button data-b="flags">Flags</button><button data-b="stamps">Stamps</button><button data-b="none">None</button></div></div>
   <label class="opt"><span>Show my cities</span><input type="checkbox" id="pC" role="switch"></label>
   <label class="opt"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
   <div class="send"><button class="rnd" id="pD" aria-label="Save picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="pS"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share</button></div></div></div>
@@ -119,6 +129,7 @@
 <script src="lib/d3-geo.min.js"></script>
 <script src="lib/topojson-client.min.js"></script>
 <script src="stamps.js"></script>
+<script src="sights.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
