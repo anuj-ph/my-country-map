@@ -21,7 +21,7 @@ The file replaces everything in the app. To reverse it, tap **Go back to before 
     "PH": { "s": "want", "y": [2026] }
   },
   "towns": [1159151563],
-  "seen": ["u252", "beiffeltower"],
+  "seen": ["u252", "u1133", "beiffeltower"],
   "wish": ["wgiza"],
   "log": { "u252": { "y": [2019] }, "u1133": { "y": [2018], "c": "SK" } },
   "goal": { "n": 50, "y": 2030, "c": "un" }
@@ -36,7 +36,7 @@ The file replaces everything in the app. To reverse it, tap **Go back to before 
 - `goal`: `c` is `un` or `all`
 - `prefs` holds display settings. Leave it out and yours stay as they are
 
-Unknown ids are skipped. Mark a city's country as `been` too, as the file doesn't do it for you.
+Unknown ids are skipped, and the restore question says how many. Mark a city's country as `been` too, as the file doesn't do it for you.
 
 ## Making the file from photos and flights
 
