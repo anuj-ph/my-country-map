@@ -309,3 +309,15 @@ test('backups carry settings and place years', async t => {
   await a.restore(JSON.stringify({...s, log: {u1: {y: [2015]}, nope: {y: [2000]}}})); assert.deepEqual(await a.g.evaluate(() => [localStorage.getItem('proj'), localStorage.getItem('below')]), ['merc', 'stamps']);
   assert.deepEqual((await a.saved()).log, {u1: {y: [2015]}});
 });
+
+test('the home map is drawn', async t => {
+  const a = await app(t, big); await a.g.waitForTimeout(300);
+  const lit = await a.g.$eval('#cv', c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 400) if (d[i + 3]) n++; return n });
+  assert.ok(lit > 50, `painted samples: ${lit}`);
+});
+
+test('Journey adds a year to a country', async t => {
+  const a = await app(t, big); await a.page('you'); await a.g.click('#yAdd'); assert.equal(await a.g.innerText('#oT'), 'Add a year');
+  assert.match(await a.g.innerText('#oB [data-yr=DE]'), /No year yet/); await a.g.click('#oB [data-yr=DE]'); await a.g.fill('#yI', '2019'); await a.g.press('#yI', 'Enter');
+  assert.deepEqual((await a.saved()).places.DE.y, [2019]); assert.match(await a.g.innerText('#oB [data-yr=DE]'), /2019/);
+});
