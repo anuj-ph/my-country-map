@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8
+
+- 282 more places get their own pictogram, in the theme colour
+
 ## 2.7
 
 - Passport cover is a plain drawn design in the home country's cover colour, with no real cover images
