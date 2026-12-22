@@ -213,7 +213,16 @@ test('collection places can be been or want to go, lost wonders cannot', async t
 
 test('a badge opens its list', async t => {
   const a = await app(t, big); await a.page('badges'); await a.g.click('#bb [data-g=Wonders]'); await a.g.click('#oB [data-b="Modern wonders"]');
-  assert.equal(await a.g.innerText('#ct'), 'Modern wonders'); await a.g.click('#co'); await a.page('badges'); await a.g.click('#bb [data-g=Travel]'); await a.g.click('#oB [data-b=Cities]'); assert.equal(await a.g.isVisible('#add'), true);
+  assert.equal(await a.g.innerText('#ct'), 'Modern wonders'); await a.g.click('#co'); await a.g.click('#oX'); await a.g.click('#bb [data-g=Travel]'); await a.g.click('#oB [data-b=Cities]'); assert.equal(await a.g.isVisible('#add'), true);
+});
+
+test('back returns to the screen you came from', async t => {
+  const a = await app(t, big), at = () => a.g.evaluate(() => [document.querySelector('#nav [aria-current=true]').dataset.v, ...['opt', 'col', 'add', 'stm'].filter(k => !document.getElementById(k).hidden), ...(document.getElementById('opt').hidden ? [] : [document.getElementById('oT').textContent])]);
+  await a.page('settings'); await a.g.click('[data-opt=dis]'); await a.g.click('#oB [data-go=src]'); await a.g.evaluate(() => appBack()); assert.deepEqual(await at(), ['settings', 'opt', 'Disputed territories']);
+  await a.g.evaluate(() => appBack()); assert.deepEqual((await at()).slice(0, 2), ['settings']);
+  await a.page('badges'); await a.g.click('#bb [data-g=Wonders]'); await a.g.click('#oB [data-b="Modern wonders"]'); assert.deepEqual((await at()).slice(0, 2), ['home', 'col']);
+  await a.g.click('#co'); assert.deepEqual(await at(), ['badges', 'opt', 'Wonders']); await a.g.click('#oX'); assert.deepEqual((await at()).slice(0, 2), ['badges']);
+  await a.g.evaluate(() => appBack()); assert.deepEqual((await at()).slice(0, 2), ['settings']);
 });
 
 test('the home country is kept', async t => {
