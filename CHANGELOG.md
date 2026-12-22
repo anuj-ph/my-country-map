@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.10
+
+- Pictograms for 209 more places
+
 ## 2.9
 
 - Pictograms for 257 more places
