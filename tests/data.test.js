@@ -37,3 +37,8 @@ test('summaries and photos are for listed places and carry their credits', () =>
     if (shot) assert.ok(shot.length === 4 && shot[0].startsWith('commons/') && !shot[0].includes('/..') && /^commons\/[A-Za-z0-9%/._()!*',~:;@&=+$-]+$/.test(shot[0]) && shot[1] && shot[2] && shot[3], id + shot);
   }
 });
+test('the four categories hold the places people expect', () => {
+  const is = id => { const p = places.find(p => p[0] === id); return [p[7].includes('0') && 'W', /[78]/.test(p[7]) && 'N', p[9]].filter(Boolean).join('') };
+  assert.deepEqual(['u1', 'u156', 'u337', 'u672', 'u403', 'u252', 'u83', 'u166', 'u404', 'u326', 'u483', 'u274', 'u174'].map(is), ['WN', 'WN', 'W', 'N', 'N', 'A', 'A', 'A', 'H', 'H', 'H', 'NH', '']);
+  for (const p of places) if (p[9]) assert.ok(p[0][0] === 'u' && 'AH'.includes(p[9]) && p[5] !== 'N', p[1]);
+});

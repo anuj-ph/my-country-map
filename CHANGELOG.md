@@ -5,7 +5,7 @@
 - Shorter names and descriptions for collections, with the source on each card
 - Wonders come straight after UNESCO World Heritage
 - Antarctica is back as a collection, with its ten most visited landing sites
-- The first 12 and its badge are gone
+- Four categories, Wildlife, Nature, Architecture and Ancient world, replace the eight UNESCO ones, The first 12 and Ocean. Their badges change too
 
 ## 4.3.1
 
