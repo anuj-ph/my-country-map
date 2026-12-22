@@ -49,7 +49,7 @@ const AREAS = {
 const DISPUTES = Object.values(AREAS).flat();
 const SOURCES = [['Natural Earth, disputed areas', 'Shapes for each disputed area, version 5.1. Public domain.', 'naturalearthdata.com'], ['Natural Earth, states and provinces', 'Donetsk, Luhansk, Zaporizhzhia and Kherson boundaries. Public domain.', 'naturalearthdata.com'],
   ['Natural Earth, countries', 'All other borders. Public domain.', 'naturalearthdata.com'], ['Wikipedia, List of territorial disputes', 'Which countries claim each area and who holds it today.', 'en.wikipedia.org/wiki/List_of_territorial_disputes'], ['Wikipedia, Aksai Chin and Kashmir', 'Claims and control in Kashmir and Aksai Chin.', 'en.wikipedia.org/wiki/Kashmir_conflict']];
-const LISTS = [['UNESCO World Heritage List', 'All 1,273 sites as of July 2026, with the criteria and year for each. The categories group those criteria; their short names are ours.', 'whc.unesco.org/en/list'], ['UNESCO World Heritage Marine Programme', 'The 51 ocean sites.', 'whc.unesco.org/en/marine-programme'],
+const LISTS = [['UNESCO World Heritage List', 'All 1,273 sites as of July 2026, with the criteria and year for each. The categories group those criteria under our own short names: Masterpieces is criterion i, Architecture and cities ii and iv, Civilisations iii, Ways of life v, Beliefs and events vi, Natural beauty vii, Earth’s story viii, Wildlife ix and x.', 'whc.unesco.org/en/list'], ['UNESCO World Heritage Marine Programme', 'The 51 ocean sites.', 'whc.unesco.org/en/marine-programme'],
   ['New7Wonders', 'Modern wonders are the New7Wonders of the World, 2007. Natural wonders are the New7Wonders of Nature, 2011.', 'new7wonders.com'], ['Antarctic Treaty Secretariat', 'Official visitor sites in Antarctica. The app lists the ten with the most landings in 2025–26, from IAATO, the tour operators’ association.', 'ats.aq'],
   ['Wikidata', 'Positions and details of places. Public domain.', 'wikidata.org'], ['Wikipedia', 'Summaries of places, shortened. CC BY-SA 4.0.', 'en.wikipedia.org'], ['Wikimedia Commons', 'Photos of places. Each one names its photographer and licence.', 'commons.wikimedia.org']];
 // Same words as PRIVACY.md
@@ -505,21 +505,20 @@ addEventListener('keydown', e => { if (e.key === 'Escape') window.appBack() });
 
 // Collections
 const pick7 = (id, name, sub, ids) => ({id, name, sub, has: p => ids.includes(p[0])});
-// Category, criteria digits, and UNESCO's criterion in short
-const CATS = [['Masterpieces', '1', 'Criterion i: human creative genius'], ['Architecture and cities', '24', 'Criteria ii and iv: ideas shared, and outstanding buildings'], ['Civilisations', '3', 'Criterion iii: proof of a culture or civilisation'], ['Ways of life', '5', 'Criterion v: traditional homes and land use'],
-  ['Beliefs and events', '6', 'Criterion vi: beliefs, traditions and great events'], ['Natural beauty', '7', 'Criterion vii: exceptional natural beauty'], ['Earth’s story', '8', 'Criterion viii: stages of Earth’s history'], ['Wildlife', '90', 'Criteria ix and x: living nature and rare species']];
+// Category, UNESCO criteria (i to x as 1 to 0), description
+const CATS = [['Masterpieces', '1', 'Works of human creative genius'], ['Architecture and cities', '24', 'Outstanding buildings and shared ideas'], ['Civilisations', '3', 'Traces of a culture or civilisation'], ['Ways of life', '5', 'Traditional homes and land use'],
+  ['Beliefs and events', '6', 'Beliefs, traditions and great events'], ['Natural beauty', '7', 'Places of exceptional beauty'], ['Earth’s story', '8', 'Stages of Earth’s history'], ['Wildlife', '90', 'Living nature and rare species']];
 const OCEAN = '185 1510 928 506 764 1000 820 1138 854 76 1603 1 740 154 258 672 577 898 417 914 1182 72 609 1115 186 629 1216 1023 877 1369 1362 1326 937 1325 652 1386 262 578 1193 410 1263 387 452 1267 1707 798 653 608 1314 1195 554'.split(' ').map(n => 'u' + n);
 const LIST = 'Source: UNESCO World Heritage List, July 2026';
 const SETS = [
-  {id: 'unesco', name: 'UNESCO World Heritage', sub: 'Every cultural, natural and mixed site', src: LIST, has: p => p[0][0] === 'u'},
-  ...CATS.map(([name, k, sub]) => ({id: 'c' + k, name: 'UNESCO: ' + name, sub, src: LIST, has: p => [...k].some(n => p[7]?.includes(n))})),
-  {id: 'first', name: 'UNESCO: The first 12', sub: 'Where the list began, in 1978', src: LIST, has: p => p[8] === 1978},
-  {id: 'ocean', name: 'UNESCO: Ocean', sub: 'Reefs, islands and coasts', src: 'Source: UNESCO World Heritage Marine Programme', has: p => OCEAN.includes(p[0])},
-  {...pick7('modern', 'Modern wonders', 'Seven man-made icons', ['u438', 'u326', 'wcolosseum', 'u483', 'u274', 'u252', 'wchrist']), src: 'Source: New7Wonders of the World, 2007'},
-  {...pick7('natural', 'Natural wonders', 'Seven works of nature', ['gamazonrainforest', 'u672', 'giguazufalls', 'u1264', 'u609', 'u652', 'gtablemountain']), src: 'Source: New7Wonders of Nature, 2011'},
-  {...pick7('ancient', 'Ancient wonders', 'Only the Great Pyramid still stands', ['wgiza', 'whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos']), src: 'The classic list from ancient Greece'},
-  // Opened from Antarctica's page and the polar badges
-  {id: 'landing', hide: 1, name: 'Antarctic landing sites', src: 'Source: Antarctic Treaty visitor sites, the ten with the most landings in 2025–26 (IAATO)', has: p => p[5] === 'A'},
+  {id: 'unesco', name: 'UNESCO World Heritage', sub: 'Every cultural, natural and mixed site', by: 'UNESCO', src: LIST, has: p => p[0][0] === 'u'},
+  {...pick7('modern', 'Modern wonders', 'Seven man-made icons', ['u438', 'u326', 'wcolosseum', 'u483', 'u274', 'u252', 'wchrist']), by: 'New7Wonders', src: 'Source: New7Wonders of the World, 2007'},
+  {...pick7('natural', 'Natural wonders', 'Seven works of nature', ['gamazonrainforest', 'u672', 'giguazufalls', 'u1264', 'u609', 'u652', 'gtablemountain']), by: 'New7Wonders', src: 'Source: New7Wonders of Nature, 2011'},
+  {...pick7('ancient', 'Ancient wonders', 'Only the Great Pyramid still stands', ['wgiza', 'whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos']), by: 'ancient Greek writers', src: 'Source: ancient Greek writers'},
+  ...CATS.map(([name, k, sub]) => ({id: 'c' + k, name, sub, by: 'UNESCO', src: LIST, has: p => [...k].some(n => p[7]?.includes(n))})),
+  {id: 'ocean', name: 'Ocean', sub: 'Reefs, islands and coasts', by: 'UNESCO', src: 'Source: UNESCO World Heritage Marine Programme', has: p => OCEAN.includes(p[0])},
+  {id: 'landing', name: 'Antarctica', sub: 'The ten most visited landing sites', by: 'Antarctic Treaty and IAATO', src: 'Source: Antarctic Treaty visitor sites, the ten with the most landings in 2025–26 (IAATO)', has: p => p[5] === 'A'},
+  // Opened from the Arctic badge
   {id: 'arctic', hide: 1, name: 'UNESCO sites in the Arctic', src: LIST + '. North of the Arctic Circle', has: p => p[0][0] === 'u' && p[4] > 66.56},
 ];
 const SHOWN = SETS.filter(v => !v.hide);
@@ -633,7 +632,7 @@ $('qcC').onclick = e => { const c = e.target.closest('button')?.dataset.c; if (!
   const go = () => { if (add && !blocked()) places[c] = visited(c); setLog(pSel, {...L, c: off ? undefined : c}); if (add) toast(`${byId[c].name} marked as been`) }; add ? endPlan(c, 'this visit', go) : go() };
 $('rB').onclick = () => { const id = sel; mark(); close(); id === 'AQ' ? openCol('landing') : openCol('unesco', id) };
 function colHome() {
-  const card = (attr, name, sub, v, of) => `<button class="card next" ${attr}>${medal(v, of || 1, of && v >= of ? '✓' : v)}<span><strong>${esc(name)}</strong><span class="sub">${esc(sub)}</span>${bar(v, of || 1)}<small>${v} of ${of.toLocaleString('en')}</small></span></button>`;
+  const card = (attr, name, sub, by, v, of) => `<button class="card next" ${attr}>${medal(v, of || 1, of && v >= of ? '✓' : v)}<span><strong>${esc(name)}</strong><span class="sub">${esc(sub)}<br>Source: ${esc(by)}</span>${bar(v, of || 1)}<small>${v} of ${of.toLocaleString('en')}</small></span></button>`;
   const fame = [...X].sort((a, b) => b[6] - a[6]).filter(p => !AT[p[0]] && p[0] !== 'u286' && !seen.includes(p[0]));
   const few = (ps, n, per) => { const k = {}; return ps.filter(p => (k[p.c[0]] = (k[p.c[0]] || 0) + 1) <= per).slice(0, n) };
   const Y = new Date().getFullYear(), soon = C.filter(c => st(c.id) === 'want' && planYear(c) >= Y && planYear(c) < Infinity), first = Math.min(...soon.map(planYear)), trip = soon.filter(c => planYear(c) <= Math.max(first, Y + 1)).map(c => c.id);
@@ -641,7 +640,7 @@ function colHome() {
   const group = (t, sub, ps) => ps.length ? `<div class="card"><h2>${t}</h2><p class="sub">${sub}</p><div class="spots">${HEAD}${ps.map(p => spotRow(p, where(p), pin(p))).join('')}</div></div>` : '';
   const full = SHOWN.filter(v => done(inSet[v.id]) === live(inSet[v.id])).length;
   return `<div class="two"><div class="card"><b class="fig">${seen.length}</b><span>${seen.length === 1 ? 'place' : 'places'} been</span></div><div class="card"><b class="fig">${full}</b><span>of ${SHOWN.length} sets complete</span></div></div>`
-    + SHOWN.map(v => card(`data-s="${v.id}"`, v.name, v.sub, done(inSet[v.id]), live(inSet[v.id]))).join('')
+    + SHOWN.map(v => card(`data-s="${v.id}"`, v.name, v.sub, v.by, done(inSet[v.id]), live(inSet[v.id]))).join('')
     + group('For your next trips', 'Worth a look where you plan to go.', next);
 }
 // Add places
@@ -785,7 +784,7 @@ const only = (...ids) => ids.filter(id => seen.includes(id)).map(spotYear);
 const DISC = 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0', ART = {
   Countries: 'M7 21V4M7 5c4-2 7 2 11 0v8c-4 2-7-2-11 0', Continents: DISC + 'M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18', Cities: 'M3 21h18M5 21V10h5v11M10 21V4h6v17M16 21v-9h4v9M12.500 8h1M12.500 12h1M12.500 16h1',
   'Small wonders': 'M4 10.500a6.500 6.500 0 1 0 13 0a6.500 6.500 0 1 0-13 0M15.500 15.500L21 21M8.500 14V7.500l5 1.800-5 1.900', 'Both halves': DISC + 'M3 12h18M12 9V5.500M10.300 7.200L12 5.500l1.700 1.700M12 15v3.500M10.300 16.800l1.700 1.700 1.700-1.700', 'A to Z': 'M2.500 17l4-10 4 10M4 13.500h5M14 7.500h7l-7 9.500h7',
-  'UNESCO World Heritage': SIGHTS.u252, 'Natural world': ICON.forest, 'The first 12': DISC + 'M8 9.500l2-1.500v8M13 10a2 2 0 1 1 3.500 1.300L13 16h4', Ocean: 'M3 12c4-6 10-6 14 0-4 6-10 6-14 0zM17 12l4-3.500v7zM7.500 11h.1M2 20c2.500-2 4.500 2 7 0s4.500 2 7 0 4 1.500 6 0',
+  'UNESCO World Heritage': SIGHTS.u252, 'Natural world': ICON.forest, Ocean: 'M3 12c4-6 10-6 14 0-4 6-10 6-14 0zM17 12l4-3.500v7zM7.500 11h.1M2 20c2.500-2 4.500 2 7 0s4.500 2 7 0 4 1.500 6 0',
   Masterpieces: SIGHTS.u326, 'Architecture and cities': ICON.dome, Civilisations: ICON.pyramid, 'Ways of life': ICON.town, 'Beliefs and events': ICON.temple, 'Natural beauty': ICON.falls, 'Earth’s story': ICON.mountain, Wildlife: 'M12 12c-3 0-6 3-6 5.500 0 2 1.500 2.500 3 2.500s2-.7 3-.7 1.500.7 3 .7 3-.5 3-2.500c0-2.500-3-5.500-6-5.500zM5 9.500a1.500 2 0 1 0 .1 0M9.500 4.500a1.500 2.200 0 1 0 .1 0M14.500 4.500a1.500 2.200 0 1 0 .1 0M19 9.500a1.500 2 0 1 0 .1 0',
   'Heritage trail': 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14', 'Modern wonders': SIGHTS.wcolosseum, 'Natural wonders': SIGHTS.u672, 'Great Pyramid': SIGHTS.wgiza,
   Antarctica: 'M13 3a3.500 3.500 0 0 0-3.500 3L6.500 7.500l3.200.8C10 10 8 12 8 15.500c0 3.500 2 5.500 5 5.500 3.500 0 5-2.500 5-6 0-4-1.500-5.500-1.500-8.500A3.500 3.500 0 0 0 13 3zM14.500 11c1.800 2 2 4.500.5 7M11 21l-2 1.200M15 21l2 1.200M12.700 6h.1',
@@ -822,7 +821,7 @@ function countBadges() {
   // name, what is counted, the year of each one, levels up to gold
   ladders = {
     Travel: [['Countries', 'countries', been.map(firstYear), [10, 25, 50]], ['Continents', 'continents', least(CONTS, (c, k) => c.cont === k && (k !== 'Antarctica' || c.id === 'AQ')), [2, 4, 7]], ['Cities', 'cities', towns.map(() => Infinity), [10, 50, 100]], ['Small wonders', 'tiny countries', been.filter(c => SMALL.includes(c.id)).map(firstYear), [1, 5, 10]], ['Both halves', 'hemispheres', least([1, -1], (c, k) => c.ll[1] * k > 0), [2]], ['A to Z', 'letters', least(L.filter(a => a[2] === 'been').map(a => a[0]), (c, k) => set.includes(c) && c.p[0] === k.toLowerCase()), [10, 20]]],
-    UNESCO: [['UNESCO World Heritage', 'UNESCO sites', sites.map(p => spotYear(p[0])), [10, 50, 100]], ['Natural world', 'natural sites', sites.filter(p => p[5] === 'N').map(p => spotYear(p[0])), [1, 5, 10]], ['Heritage trail', 'countries with a site', [...new Set(sites.filter(p => p.c.length === 1).map(p => p.c[0]))].map(() => Infinity), [5, 10, 25]], ['The first 12', 'sites from 1978', spots2('first'), [1, 3, 6]], ['Ocean', 'ocean sites', spots2('ocean'), [1, 5, 10]]],
+    UNESCO: [['UNESCO World Heritage', 'UNESCO sites', sites.map(p => spotYear(p[0])), [10, 50, 100]], ['Natural world', 'natural sites', sites.filter(p => p[5] === 'N').map(p => spotYear(p[0])), [1, 5, 10]], ['Heritage trail', 'countries with a site', [...new Set(sites.filter(p => p.c.length === 1).map(p => p.c[0]))].map(() => Infinity), [5, 10, 25]], ['Ocean', 'ocean sites', spots2('ocean'), [1, 5, 10]]],
     'UNESCO categories': CATS.map(([name, k]) => [name, 'UNESCO sites', spots2('c' + k), [1, 10, 25]]),
     Wonders: [['Modern wonders', 'wonders', spots2('modern'), [1, 4, 7]], ['Natural wonders', 'wonders', spots2('natural'), [1, 4, 7]], ['Great Pyramid', 'last ancient wonder', only('wgiza'), [1]]],
     Polar: Object.entries(POLAR).map(([name, ids]) => [name, 'steps', ids.filter(id => STEP[id].on()).map(id => STEP[id].year()), [1, 2, 3, 4]]),
@@ -845,7 +844,7 @@ function rankAt(n) { return RANKS.filter(r => n >= r[0]).pop() }
 // Where each badge leads
 const FEW = {'Great Pyramid': ['wgiza']};
 const countsFor = name => FEW[name].map(id => spotBy[id]);
-const GOTO = {Countries: 'c', Continents: 'c', 'Small wonders': 'c', 'Both halves': 'c', 'A to Z': 'c', Cities: 't', 'UNESCO World Heritage': 'unesco', 'Natural world': 'unesco', 'Heritage trail': 'unesco', 'The first 12': 'first', Ocean: 'ocean', 'Modern wonders': 'modern', 'Natural wonders': 'natural', 'Great Pyramid': 'few', Antarctica: 'landing', 'The Arctic': 'arctic',
+const GOTO = {Countries: 'c', Continents: 'c', 'Small wonders': 'c', 'Both halves': 'c', 'A to Z': 'c', Cities: 't', 'UNESCO World Heritage': 'unesco', 'Natural world': 'unesco', 'Heritage trail': 'unesco', Ocean: 'ocean', 'Modern wonders': 'modern', 'Natural wonders': 'natural', 'Great Pyramid': 'few', Antarctica: 'landing', 'The Arctic': 'arctic',
   ...Object.fromEntries(CATS.map(([name, k]) => [name, 'c' + k]))};
 function goBadge(name) {
   const to = GOTO[name]; if (!to) return; mark(); page = ''; $('opt').hidden = true;

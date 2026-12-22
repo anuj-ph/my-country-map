@@ -214,13 +214,13 @@ test('collection places can be been or want to go, lost wonders cannot', async t
 test('a badge opens its page, then only the places it counts', async t => {
   const a = await app(t, big), badge = async n => { await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`) }; await badge('Antarctica');
   assert.equal(await a.g.innerText('#oT'), 'Antarctica'); assert.match(await a.g.innerText('#oB'), /Any 1 of 4 steps/); await a.g.click('#oB .acts [data-b]');
-  assert.equal(await a.g.innerText('#ct'), 'Antarctic landing sites'); assert.equal(await a.g.locator('#cr [data-p]').count(), 10); assert.match(await a.g.innerText('#cw'), /Antarctic Treaty/);
+  assert.equal(await a.g.innerText('#ct'), 'Antarctica'); assert.equal(await a.g.locator('#cr [data-p]').count(), 10); assert.match(await a.g.innerText('#cw'), /Antarctic Treaty/);
   await a.g.click('#co'); assert.equal(await a.g.innerText('#oT'), 'Antarctica'); await a.g.click('#oX');
   await badge('Small wonders'); await a.g.click('#oB .acts [data-b]'); assert.equal(await a.g.locator('#rows [data-t]').count(), 25);
 });
 
 test('every badge page opens and leads somewhere', async t => {
-  const a = await app(t, big); await a.page('badges'); const names = await a.g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b)); assert.equal(names.length, 24);
+  const a = await app(t, big); await a.page('badges'); const names = await a.g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b)); assert.equal(names.length, 23);
   for (const n of names) { await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`); assert.doesNotMatch(await a.g.innerText('#oB'), /undefined|NaN|Infinity/); const steps = await a.g.$$eval('#oB .lvl small', e => e.map(x => +(x.textContent.replace(/,/g, '').match(/\d+/)?.[0] ?? 1))); assert.ok(steps.every((x, i) => !i || x > steps[i - 1]), n + ' ' + steps); await a.g.click('#oB .acts [data-b]'); assert.ok(await a.g.locator('#col:not([hidden]) .row, #add:not([hidden]) #rows > *').count(), n); await a.g.evaluate(() => { appBack(); appBack() }) }
 });
 
@@ -263,7 +263,7 @@ test('traveller levels change at the right number of countries', async t => {
 test('badges have levels and count what was marked', async t => {
   const a = await app(t, file({ FR: { s: 'been' } }, { seen: ['giguazufalls', 'u672', 'u1', 'u2', 'u3', 'wcolosseum', 'apole', 'rcircle'] })); await a.page('badges');
   assert.ok(await a.g.locator('#bb .rung').count() <= 2); const said = n => a.g.getAttribute(`#bb .mdls [data-b="${n}"]`, 'aria-label');
-  assert.match(await said('Natural wonders'), /Bronze, 2 so far, silver at 4/); assert.match(await said('The first 12'), /Silver, 3 so far, gold at 6/); assert.match(await said('Antarctica'), /Gold, 3 so far, platinum at 4/); assert.match(await said('The Arctic'), /Bronze, 1 so far, silver at 2/); assert.match(await said('Ways of life'), /not earned yet, 0 so far, bronze at 1/);
+  assert.match(await said('Natural wonders'), /Bronze, 2 so far, silver at 4/); assert.match(await said('Antarctica'), /Gold, 3 so far, platinum at 4/); assert.match(await said('The Arctic'), /Bronze, 1 so far, silver at 2/); assert.match(await said('Ways of life'), /not earned yet, 0 so far, bronze at 1/);
   assert.match(await a.g.innerText('#bb .rank'), /Day tripper/);
 });
 
@@ -629,9 +629,10 @@ test('the whole world fits the full-screen map in one tap', async t => {
   await a.g.click('#big'); await a.g.waitForTimeout(200); assert.equal(await fits(), false); await a.g.click('#zfit'); assert.ok(await fits()); await a.g.click('#zfit'); assert.equal(await fits(), false);
 });
 
-test('every collection names its source, and the UNESCO ones say UNESCO', async t => {
+test('every collection names its source, and only the full list has UNESCO in its name', async t => {
   const a = await app(t, big), g = a.g; await g.click('#tabs [data-t=collections]'); const sets = await g.$$eval('#home [data-s]', e => e.map(x => [x.dataset.s, x.querySelector('strong').textContent]));
-  assert.equal(sets.length, 14); assert.equal(sets.filter(s => s[1].startsWith('UNESCO')).length, 11); assert.equal(sets[0][1], 'UNESCO World Heritage');
+  assert.equal(sets.length, 14); assert.deepEqual(sets.slice(0, 5).map(s => s[0]).concat(sets.at(-1)[0]), ['unesco', 'modern', 'natural', 'ancient', 'c1', 'landing']); assert.deepEqual(sets.map(s => s[1]).filter(n => n.includes('UNESCO')), ['UNESCO World Heritage']);
+  const cards = await g.locator('#home [data-s]').allInnerTexts(); assert.equal(cards.filter(c => c.includes('Source: UNESCO')).length, 10); for (const c of cards) { assert.match(c, /Source: /); assert.doesNotMatch(c, /Criteri/) }
   for (const [id] of sets) { await g.click(`#home [data-s="${id}"]`); assert.ok((await g.innerText('#cw')).length > 10, id); assert.ok(await g.locator('#cr .row').count() > 6, id); await g.click('#co') }
   for (const p of ['home', 'badges', 'you', 'settings']) { await a.page(p); assert.doesNotMatch(await g.innerText('#' + p), /(?<!UNESCO )World Heritage/, p) }
 });
@@ -652,7 +653,7 @@ test('polar steps count what they pass, and tick from the badge', async t => {
   assert.equal(await g.locator('#oB .spots .tick[disabled]').count(), 1); await g.click('#oB .tick[data-set=arctic]'); assert.equal(await g.locator('#cr .row').count(), 6); await g.click('#cr [data-p=u1149]'); await g.click('#qX'); await g.waitForSelector('#won:not([hidden])'); await g.click('#wnX'); await g.click('#co');
   assert.deepEqual(await on(), [true, true, true, false]); await g.click('#oX');
   await go('Antarctica'); await g.click('#oB [data-stp=apole]'); if (await g.isVisible('#ask')) await g.click('#kY'); assert.deepEqual(await on(), [true, true, true, true]); assert.equal((await a.saved()).places.AQ.s, 'been');
-  await g.waitForTimeout(900); if (await g.isVisible('#won')) await g.click('#wnX'); await g.click('#oB .go[data-cid=AQ]'); assert.match(await g.innerText('#rB'), /Landing sites: 0 of 10/); await g.click('#rB'); assert.equal(await g.innerText('#ct'), 'Antarctic landing sites');
+  await g.waitForTimeout(900); if (await g.isVisible('#won')) await g.click('#wnX'); await g.click('#oB .go[data-cid=AQ]'); assert.match(await g.innerText('#rB'), /Landing sites: 0 of 10/); await g.click('#rB'); assert.equal(await g.innerText('#ct'), 'Antarctica');
 });
 
 test('no photo is asked for until photos are on', async t => {
