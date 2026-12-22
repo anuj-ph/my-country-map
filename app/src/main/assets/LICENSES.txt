@@ -237,3 +237,11 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+== Place summaries (data/info.json) ==
+Shortened from English Wikipedia articles, December 2026. Each summary names its article.
+Licensed CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+
+== Photos of places ==
+Not part of the app. They load from Wikimedia Commons when photos are turned on.
+Each photo names its author and licence, and links to its page.

@@ -34,14 +34,19 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
-    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, MAX_BACKUP = 4 * 1024 * 1024;
+    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024;
+    private static final long PHOTO_SPACE = 100_000_000L;
 
     private WebView web;
     private int top, bottom;
@@ -86,6 +91,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
+        s.setBlockNetworkLoads(true); // photos come through photo() below
         s.setTextZoom(Math.min(130, Math.round(100 * getResources().getConfiguration().fontScale)));
         web.setWebViewClient(new Pages());
         web.addJavascriptInterface(new Bridge(), "Android");
@@ -131,11 +137,19 @@ public class MainActivity extends Activity {
             Uri u = q.getUrl();
             String p = u.getPath();
             if (HOST.equals(u.getHost()) && p != null && p.length() > 1) {
+                if (p.startsWith("/photo/")) {
+                    try { return photo(String.valueOf(u.getEncodedPath()).substring(7)); }
+                    catch (IOException e) { return missing(); }
+                }
                 try { return new WebResourceResponse(type(p), "utf-8", getAssets().open(p.substring(1))); }
                 catch (IOException e) { /* 404 below */ }
             } else if ("data".equals(u.getScheme()) || "blob".equals(u.getScheme())) {
                 return null;
             }
+            return missing();
+        }
+
+        private WebResourceResponse missing() {
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
         }
 
@@ -152,6 +166,70 @@ public class MainActivity extends Activity {
             if (p.endsWith(".json")) return "application/json";
             if (p.endsWith(".woff2")) return "font/woff2";
             return "application/octet-stream";
+        }
+    }
+
+    private File photos() { return new File(getCacheDir(), "photos"); }
+
+    // The page asks for a photo only when photos are turned on. Kept after the first load
+    private WebResourceResponse photo(String path) throws IOException {
+        if (!path.matches("commons/[A-Za-z0-9%/._()!*',~:;@&=+$-]+") || path.contains("/..")) throw new IOException("path");
+        File dir = photos(), f = new File(dir, name(path));
+        if (f.isFile()) {
+            f.setLastModified(System.currentTimeMillis());
+        } else {
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("folder");
+            byte[] b = fetch("https://upload.wikimedia.org/wikipedia/" + path);
+            File part = File.createTempFile("part", null, dir);
+            try (OutputStream out = new FileOutputStream(part)) { out.write(b); }
+            if (!part.renameTo(f)) { part.delete(); throw new IOException("save"); }
+            trim(dir);
+        }
+        String end = path.toLowerCase(java.util.Locale.ROOT);
+        return new WebResourceResponse(end.endsWith(".png") ? "image/png" : end.endsWith(".webp") ? "image/webp" : "image/jpeg", null, new FileInputStream(f));
+    }
+
+    private byte[] fetch(String url) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(20000);
+        c.setRequestProperty("User-Agent", "MyCountryMap/" + version() + " (Android; https://github.com/aph1985)"); // Wikimedia asks for one
+        try {
+            if (c.getResponseCode() != 200 || !String.valueOf(c.getContentType()).startsWith("image/")) throw new IOException("not a photo");
+            try (InputStream in = c.getInputStream()) { return read(in, MAX_PHOTO); }
+        } finally { c.disconnect(); }
+    }
+
+    private String version() {
+        try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
+        catch (android.content.pm.PackageManager.NameNotFoundException e) { return "0"; }
+    }
+
+    private static String name(String path) throws IOException {
+        try {
+            StringBuilder s = new StringBuilder();
+            for (byte b : MessageDigest.getInstance("SHA-256").digest(path.getBytes(StandardCharsets.UTF_8))) s.append(String.format("%02x", b));
+            return s.toString();
+        } catch (NoSuchAlgorithmException e) { throw new IOException(e); }
+    }
+
+    private static long size(File dir) {
+        long n = 0;
+        File[] all = dir.listFiles();
+        if (all != null) for (File f : all) n += f.length();
+        return n;
+    }
+
+    // Oldest first, until there is room again
+    private static synchronized void trim(File dir) {
+        long n = size(dir);
+        File[] all = dir.listFiles();
+        if (n <= PHOTO_SPACE || all == null) return;
+        Arrays.sort(all, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+        for (File f : all) {
+            if (n <= PHOTO_SPACE * 8 / 10) return;
+            long len = f.length();
+            if (f.delete()) n -= len;
         }
     }
 
@@ -186,6 +264,26 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ready() {
             runOnUiThread(() -> { ready = true; for (String code : waiting) js(code); waiting.clear(); });
+        }
+
+        @JavascriptInterface
+        public double photoSize() { return size(photos()); }
+
+        @JavascriptInterface
+        public void clearPhotos() {
+            File[] all = photos().listFiles();
+            if (all != null) for (File f : all) f.delete();
+        }
+
+        // Credits open in the browser
+        @JavascriptInterface
+        public void openPage(String url) {
+            Uri u = Uri.parse(url);
+            if (!"https".equals(u.getScheme()) || !Arrays.asList("en.wikipedia.org", "commons.wikimedia.org").contains(u.getHost())) return;
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
+                catch (ActivityNotFoundException e) { note("No browser was found on this phone."); }
+            });
         }
 
         @JavascriptInterface

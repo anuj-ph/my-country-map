@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.3
+
+- UNESCO World Heritage now has eight categories based on UNESCO's own criteria, plus The first 12 and Ocean
+- Natural wonders follow the New7Wonders of Nature
+- Tap a place for a short summary, why UNESCO listed it and since when
+- Photos of places, off until you turn them on. They load from Wikimedia and stay on the phone after that
+- Polar badges have four steps each, from the first line crossed to the pole
+- Antarctica's page lists the ten most visited landing sites
+- Every list names its source. Lists without one are gone: nature, landmarks and the old polar places, with their badges
+- Marks on those places move to the UNESCO site that covers them, or stay in your saved file. Nothing is deleted
+
 ## 4.2
 
 - Moving a UK visit to a nation keeps both notes

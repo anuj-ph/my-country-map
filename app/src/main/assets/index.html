@@ -63,7 +63,9 @@
     <button class="set" data-opt="privacy"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4"/></svg><span>Privacy policy</span></button>
     <button class="set" id="hiS2"><svg viewBox="0 0 24 24"><path d="M12 3l2.500 6.500L21 12l-6.500 2.500L12 21l-2.500-6.500L3 12l6.500-2.500z"/></svg><span>Welcome guide</span></button>
     <input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div>
-  <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. Passport covers and place icons are drawn for this app. You can change how disputed areas appear under Disputed territories. Country list from mledoze/countries (ODbL). Heritage sites, nature spots and landmarks from Wikidata, matched to the UNESCO list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p></div>
+  <div class="card" id="phC" hidden><h2>Photos of places</h2><p class="sub">They load from Wikimedia and need internet. Photos you have opened stay on this phone.</p>
+    <div class="seg" id="phS"><button data-v="on">On</button><button data-v="off">Off</button></div><button class="btn alt" id="phX" hidden></button></div>
+  <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. Passport covers and place icons are drawn for this app. Country list from mledoze/countries (ODbL). UNESCO World Heritage sites match the list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p><button class="btn alt" data-opt="src">See all sources</button></div>
 </main>
 
 <nav id="nav" aria-label="Main">
@@ -90,14 +92,18 @@
 </div>
 
 <div id="psh" role="dialog" tabindex="-1" aria-labelledby="qN" hidden>
+  <div id="qP" hidden></div>
   <header><span class="fl" id="qF"></span><div><h2 id="qN"></h2><p id="qS"></p></div><button class="x" id="qX" aria-label="Close">×</button></header>
+  <p id="qD" hidden></p>
   <div class="seg" id="qst"><button data-s="been">Been</button><button data-s="want">Want to go</button><button data-s="">Not yet</button></div>
   <div class="fld" id="qyW"><span id="qyL">Years</span><div class="chips"><span class="chips" id="qyC"></span><form id="qyF"><input id="qyI" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Add a year"><button class="btn alt">Add</button></form></div></div>
   <div class="fld" id="qcW"><span>Where you saw it</span><div class="chips" id="qcC"></div></div>
+  <div id="qU" hidden></div>
+  <div id="qA"></div>
 </div>
 
 <div class="full" id="col" role="dialog" tabindex="-1" aria-labelledby="ct" hidden><div>
-  <div class="tools"><div class="line"><div><h2 id="ct"></h2><p class="sub" id="cs"></p></div><button class="x fb" aria-label="Filters" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button><button class="x" id="co" aria-label="Close">×</button></div>
+  <div class="tools"><div class="line"><div><h2 id="ct"></h2><p class="sub" id="cs"></p><p class="sub" id="cw"></p></div><button class="x fb" aria-label="Filters" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button><button class="x" id="co" aria-label="Close">×</button></div>
   <input id="cq" type="search" placeholder="Search by name or country" aria-label="Search places" autocomplete="off">
   <div class="seg" id="cf"><button data-f="all">All</button><button data-f="yes">Been</button><button data-f="want">Want to go</button></div>
   <div class="chips" id="ck"><button data-k="all">All types</button><button data-k="C">Cultural</button><button data-k="N">Natural</button><button data-k="M">Mixed</button></div>
