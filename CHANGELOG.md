@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2
+
+- Every place now has its own simple line icon, drawn to show what it is known for
+- The older, busier icons are gone
+
 ## 3.1
 
 - Simple line icons for more than 200 places: every wonder, landmark, nature and polar spot, and the best-known heritage sites

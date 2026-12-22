@@ -336,9 +336,17 @@ test('Journey adds a year to a country', async t => {
   assert.deepEqual((await a.saved()).places.DE.y, [2019]); assert.match(await a.g.innerText('#oB [data-yr=DE]'), /2019/);
 });
 
-test('every pictogram has a file and a place', async t => {
+test('every place has its own drawn icon', async t => {
   const a = await app(t, big);
-  const bad = await a.g.evaluate(async () => { const ids = new Set((await (await fetch('data/places.json')).json()).map(p => p[0])), out = []; for (const id of PICTURED) if (!ids.has(id) || !(await fetch(`sights/${id}.webp`)).ok) out.push(id); return out });
+  const bad = await a.g.evaluate(async () => {
+    const svg = document.body.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'svg')), path = svg.appendChild(document.createElementNS(svg.namespaceURI, 'path')), out = [];
+    for (const [id, name] of await (await fetch('data/places.json')).json()) {
+      if (!SIGHTS[id]) { out.push(name + ': none'); continue }
+      path.setAttribute('d', SIGHTS[id]); const b = path.getBBox();
+      if (b.x < -.5 || b.y < -.5 || b.x + b.width > 24.5 || b.y + b.height > 24.5 || b.width < 6) out.push(`${name}: ${b.x} ${b.y} ${b.width} ${b.height}`);
+    }
+    return out;
+  });
   assert.deepEqual(bad, []);
 });
 
