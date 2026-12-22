@@ -321,3 +321,9 @@ test('Journey adds a year to a country', async t => {
   assert.match(await a.g.innerText('#oB [data-yr=DE]'), /No year yet/); await a.g.click('#oB [data-yr=DE]'); await a.g.fill('#yI', '2019'); await a.g.press('#yI', 'Enter');
   assert.deepEqual((await a.saved()).places.DE.y, [2019]); assert.match(await a.g.innerText('#oB [data-yr=DE]'), /2019/);
 });
+
+test('every pictogram has a file and a place', async t => {
+  const a = await app(t, big);
+  const bad = await a.g.evaluate(async () => { const ids = new Set((await (await fetch('data/places.json')).json()).map(p => p[0])), out = []; for (const id of PICTURED) if (!ids.has(id) || !(await fetch(`sights/${id}.webp`)).ok) out.push(id); return out });
+  assert.deepEqual(bad, []);
+});
