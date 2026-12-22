@@ -10,7 +10,9 @@ See everywhere you have been on one map.
 
 - Globe or flat map with 250 countries and territories
 - Mark places as Been or Want to go, with years and notes
-- 1,273 UNESCO sites, plus wonders, nature, landmarks, Antarctica and the Arctic
+- All 1,273 UNESCO World Heritage sites, with a summary and why UNESCO listed each one
+- Modern, natural and ancient wonders, and polar milestones
+- Optional photos of places, loaded from Wikimedia
 - 7,341 cities to pin
 - A passport booklet with a stamp for every country
 - Badges, stamps and a travel goal
@@ -18,7 +20,9 @@ See everywhere you have been on one map.
 - Share your map as a picture
 - Save and restore your data
 
-Works offline. No ads, no account.
+Works offline, apart from photos. No ads, no account. Your travels never leave your phone.
+
+Not connected with UNESCO.
 
 **Category:** Travel & Local
 **Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-6`
@@ -28,6 +32,6 @@ Works offline. No ads, no account.
 - **Privacy policy:** a public link to `PRIVACY.md`, for example its GitHub page if the repository is public
 - **App access:** all functions available without special access
 - **Ads:** no
-- **Data safety:** no data collected, no data shared
+- **Data safety:** the app sends none of the user's travels anywhere. With photos on, a photo request reaches Wikimedia and carries the IP address, like opening a web page. Check Google's current wording before answering "no data collected"; the privacy policy describes it
 - **Content rating:** no violence, sexual content, gambling, user interaction or location sharing
 - **Target audience:** 18 and over is simplest; including children brings extra rules

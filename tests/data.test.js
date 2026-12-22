@@ -21,3 +21,19 @@ test('World Heritage sites match the UNESCO totals of July 2026', () => {
 test('no two cities look the same in a list', () => {
   const names = cities.map(c => [c[1], c[2], c[5]].join('|')); assert.deepEqual(names.filter((n, i) => names.indexOf(n) !== i), []);
 });
+test('every UNESCO site has criteria and a year that agree with its type', () => {
+  const sites = places.filter(p => p[0][0] === 'u');
+  for (const p of sites) {
+    assert.match(p[7], /^1?2?3?4?5?6?7?8?9?0?$/); assert.ok(p[7] && p[8] >= 1978 && p[8] <= 2026, p[1]);
+    const c = /[1-6]/.test(p[7]), n = /[7890]/.test(p[7]); assert.equal(p[5], c && n ? 'M' : c ? 'C' : 'N', p[1]);
+  }
+  // Sites listed each year, from UNESCO's statistics
+  const by = y => sites.filter(p => p[8] === y).length; assert.deepEqual([1978, 1979, 1980, 1981, 1982, 1983, 1984, 2017, 2018, 2019, 2021, 2023, 2024, 2025].map(by), [12, 45, 27, 26, 24, 29, 22, 21, 19, 29, 34, 45, 24, 26]);
+});
+test('summaries and photos are for listed places and carry their credits', () => {
+  const info = read('info'), known = new Set(places.map(p => p[0])), all = Object.entries(info); assert.ok(all.length > 1270);
+  for (const [id, [text, title, shot]] of all) {
+    assert.ok(known.has(id), id); if (text) assert.ok(title && text.length > 30 && text.length < 700 && !/[{}[\]<>]|==|\(\s*[,;)]/.test(text), id + text);
+    if (shot) assert.ok(shot.length === 4 && shot[0].startsWith('commons/') && !shot[0].includes('/..') && /^commons\/[A-Za-z0-9%/._()!*',~:;@&=+$-]+$/.test(shot[0]) && shot[1] && shot[2] && shot[3], id + shot);
+  }
+});

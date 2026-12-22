@@ -2,7 +2,7 @@
 
 # My Country Map
 
-An offline Android app for tracking where you've been. No ads, no account, no internet access.
+An Android app for tracking where you've been. No ads, no account, and your travels never leave your phone. Works offline; only optional photos use the internet.
 
 <p align="center">
   <img src="play-store/screenshot-1-map.png" width="24%" alt="Map">
@@ -15,7 +15,7 @@ An offline Android app for tracking where you've been. No ads, no account, no in
 
 - **Map:** globe or flat, 250 countries and territories
 - **Cities:** 7,341 to pin
-- **Collections:** 1,273 UNESCO sites, 21 wonders, nature, landmark buildings, Antarctica and the Arctic
+- **Collections:** all 1,273 UNESCO World Heritage sites in eight categories, the first 12 and the ocean sites, plus 21 wonders. Each list names its source
 - **Journey:** totals, goal and timeline
 - **Passport:** a booklet with a stamp for every country
 - **Badges** from bronze to astronaut
