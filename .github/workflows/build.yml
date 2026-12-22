@@ -48,9 +48,10 @@ jobs:
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             VERSION="v$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
             if gh release view "$VERSION" > /dev/null 2>&1; then echo "::notice::$VERSION is already released. Raise versionName to make a new release."; exit 0; fi
-            KIND="--latest"; NAME="$VERSION (test app)"
-            case "$VERSION" in *-rc*) KIND="--prerelease"; NAME="${VERSION%-rc*} release candidate ${VERSION##*-rc}" ;; esac
-            gh release create "$VERSION" my-country-map-test.apk --target "$COMMIT" $KIND --title "$NAME" --generate-notes
+            NAME="$VERSION (test app)"
+            case "$VERSION" in *-rc*) NAME="${VERSION%-rc*} release candidate ${VERSION##*-rc}" ;; esac
+            APK="my-country-map-${VERSION#v}.apk"; mv my-country-map-test.apk "$APK"
+            gh release create "$VERSION" "$APK" --target "$COMMIT" --latest --title "$NAME" --generate-notes
           else
             gh release create "test-$GITHUB_RUN_NUMBER" my-country-map-test.apk --target "$COMMIT" --prerelease --title "Test build $GITHUB_RUN_NUMBER${PR:+ for pull request #$PR}" --notes "Test build${PR:+ for #$PR}. Tap my-country-map-test.apk to download it."
           fi
