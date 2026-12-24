@@ -4,6 +4,8 @@
 
 An Android app for tracking where you've been. No ads, no account, and your travels never leave your phone. Works offline; only optional photos use the internet.
 
+**[Download the latest version](https://github.com/anuj-hq/my-country-map/releases/latest)** (APK, Android 9 or later). Coming to Google Play.
+
 <p align="center">
   <img src="play-store/screenshot-1-map.png" width="24%" alt="Map">
   <img src="play-store/screenshot-2-country.png" width="24%" alt="Country page">
@@ -30,7 +32,7 @@ An Android app for tracking where you've been. No ads, no account, and your trav
 
 ## Development
 
-Needs Android 9 or later. Plain HTML, CSS and JavaScript in a small Java app.
+Plain HTML, CSS and JavaScript in a small Java app.
 
 - [upload_instructions.md](upload_instructions.md): load your travels from a file
 - [SETUP.md](SETUP.md): build, test and publish
