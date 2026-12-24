@@ -23,18 +23,25 @@ jobs:
         run: bash ./gradlew --no-daemon assembleCandidate lintRelease
       - uses: actions/upload-artifact@v6
         with: { name: test-app-apk, path: app/build/outputs/apk/candidate/*.apk, if-no-files-found: error }
+      # Without the real key, a throwaway one checks that signing still works. That file is not kept
       - name: Build the Google Play file
         id: play
-        if: github.ref == 'refs/heads/main'
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_BASE64: ${{ github.ref == 'refs/heads/main' && secrets.KEYSTORE_BASE64 || '' }}
+          KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.KEYSTORE_PASSWORD || '' }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then echo "::notice::No signing key yet, so only the test app was built."; exit 0; fi
           export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
-          echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
+          REAL="$KEYSTORE_BASE64"
+          if [ -n "$REAL" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE" || { echo "::error::KEYSTORE_BASE64 is not valid base64. See SETUP.md."; exit 1; }
+            keytool -list -keystore "$KEYSTORE_FILE" -storepass:env KEYSTORE_PASSWORD -alias upload > /dev/null || { echo "::error::The signing key did not open. Check KEYSTORE_PASSWORD, and that the key's alias is upload."; exit 1; }
+          else
+            export KEYSTORE_PASSWORD=throwaway
+            keytool -genkeypair -keystore "$KEYSTORE_FILE" -alias upload -keyalg RSA -keysize 2048 -validity 1 -storepass:env KEYSTORE_PASSWORD -dname CN=throwaway
+          fi
           bash ./gradlew --no-daemon bundleRelease
-          echo "made=1" >> "$GITHUB_OUTPUT"
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep "jar verified" || { echo "::error::The Google Play file is not signed."; exit 1; }
+          if [ -n "$REAL" ]; then echo "made=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Signing works, but the real key was not used, so there is no file for Google Play."; fi
       - uses: actions/upload-artifact@v6
         if: steps.play.outputs.made == '1'
         with: { name: google-play-aab, path: app/build/outputs/bundle/release/*.aab, if-no-files-found: error }
