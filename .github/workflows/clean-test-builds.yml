@@ -1,7 +1,7 @@
 name: Remove old test builds
 on:
-  # Unlike pull_request, this also runs when a pull request closes with merge conflicts. Never check out its code here.
-  pull_request_target:
+  # GitHub blocks pull_request_target by default. This one is skipped if the pull request closes with merge conflicts.
+  pull_request:
     types: [closed]
 permissions:
   contents: write
