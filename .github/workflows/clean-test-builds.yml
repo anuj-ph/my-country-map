@@ -1,0 +1,20 @@
+name: Remove old test builds
+on:
+  # Unlike pull_request, this also runs when a pull request closes with merge conflicts. Never check out its code here.
+  pull_request_target:
+    types: [closed]
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete this pull request's test builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          # Only prereleases tagged test-<number> and titled for this pull request, so version releases are never matched.
+          TAGS="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.prerelease and (.tag_name | test("^test-[0-9]+$")) and (.name | endswith(" for pull request #" + env.PR))) | .tag_name')"
+          for TAG in $TAGS; do gh release delete "$TAG" --cleanup-tag --yes; done

@@ -4,7 +4,7 @@
 
 1. Branch, raise `versionName` in `app/build.gradle`, add to `CHANGELOG.md`.
 2. Open a pull request. It runs the tests and posts a test app under **Releases**.
-3. Try the test app, then merge. That posts the release.
+3. Try the test app, then merge. That posts the release and removes the pull request's test apps.
 
 Merging without a new version makes no release.
 
