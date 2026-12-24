@@ -53,5 +53,7 @@ jobs:
             APK="my-country-map-${VERSION#v}.apk"; mv my-country-map-test.apk "$APK"
             gh release create "$VERSION" "$APK" --target "$COMMIT" --latest --title "$NAME" --generate-notes
           else
+            # The build can outlast the pull request, whose test builds are removed when it closes.
+            if [ -n "$PR" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" = "closed" ]; then echo "::notice::#$PR is closed, so no test build was posted."; exit 0; fi
             gh release create "test-$GITHUB_RUN_NUMBER" my-country-map-test.apk --target "$COMMIT" --prerelease --title "Test build $GITHUB_RUN_NUMBER${PR:+ for pull request #$PR}" --notes "Test build${PR:+ for #$PR}. Tap my-country-map-test.apk to download it."
           fi
