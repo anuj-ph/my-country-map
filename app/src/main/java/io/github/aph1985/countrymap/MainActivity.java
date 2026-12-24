@@ -193,7 +193,7 @@ public class MainActivity extends Activity {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000);
         c.setReadTimeout(20000);
-        c.setRequestProperty("User-Agent", "MyCountryMap/" + version() + " (Android; https://github.com/aph1985)"); // Wikimedia asks for one
+        c.setRequestProperty("User-Agent", "MyCountryMap/" + version() + " (Android; https://github.com/anuj-ph/my-country-map)"); // Wikimedia asks for one
         try {
             if (c.getResponseCode() != 200 || !String.valueOf(c.getContentType()).startsWith("image/")) throw new IOException("not a photo");
             try (InputStream in = c.getInputStream()) { return read(in, MAX_PHOTO); }
