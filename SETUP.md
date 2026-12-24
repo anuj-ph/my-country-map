@@ -35,7 +35,7 @@ Every other build signs with a throwaway key, only to check that signing works.
 
 ## Google Play
 
-1. Create the app with the package name `io.github.aph1985.countrymap` and accept the Play App Signing terms. Keep the signing key Google makes; `upload.jks` is only for uploads.
+1. Create the app with the package name `io.github.anujph.countrymap` and accept the Play App Signing terms. Keep the signing key Google makes; `upload.jks` is only for uploads.
 2. Download `google-play-aab` from the build on `main` and unzip it.
 3. In **Test and release > Testing > Internal testing**, add an email list of up to 100 testers, create a release with the `.aab` and roll it out. Then send testers the link from the **Testers** tab.
 4. Before closed testing or production, fill in the listing and forms from `play-store/listing.md`. Internal testing can start without them.
@@ -43,6 +43,6 @@ Every other build signs with a throwaway key, only to check that signing works.
 
 Each upload needs a new build. Running an old build again keeps its version code, which Google Play refuses.
 
-The app ID `io.github.aph1985.countrymap` is permanent after the first upload.
+The app ID `io.github.anujph.countrymap` is permanent after the first upload.
 
 The test app has a separate ID. To move your data to the Play app, save a backup and restore it there.

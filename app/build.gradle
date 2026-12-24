@@ -3,15 +3,15 @@ plugins { id 'com.android.application' }
 def key = System.getenv('KEYSTORE_FILE')
 
 android {
-    namespace 'io.github.aph1985.countrymap'
+    namespace 'io.github.anujph.countrymap'
     compileSdk 36
     defaultConfig {
         // Permanent after the first Play upload
-        applicationId 'io.github.aph1985.countrymap'
+        applicationId 'io.github.anujph.countrymap'
         minSdk 28
         targetSdk 36
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName '4.4-rc2'
+        versionName '4.4-rc3'
     }
     signingConfigs {
         // Not secret: lets test builds update each other
