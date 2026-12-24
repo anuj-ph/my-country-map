@@ -29,14 +29,19 @@ In GitHub, go to **Settings > Secrets and variables > Actions** and add:
 - `KEYSTORE_BASE64`: output of `base64 -w0 upload.jks` (Mac: `base64 -i upload.jks`)
 - `KEYSTORE_PASSWORD`
 
-The next build on `main` also makes `google-play-aab`.
+The next build on `main` also makes `google-play-aab`. To get one without merging, run **Actions > Build Android app > Run workflow** on `main`.
+
+Every other build signs with a throwaway key, only to check that signing works.
 
 ## Google Play
 
-1. Create the app and accept Play App Signing.
-2. Upload the `.aab` to **Internal testing**.
-3. Fill in the listing from `play-store/listing.md`.
-4. Personal accounts created after 13 November 2023 need 12 testers opted in for 14 days before production.
+1. Create the app with the package name `io.github.aph1985.countrymap` and accept the Play App Signing terms. Keep the signing key Google makes; `upload.jks` is only for uploads.
+2. Download `google-play-aab` from the build on `main` and unzip it.
+3. In **Test and release > Testing > Internal testing**, add an email list of up to 100 testers, create a release with the `.aab` and roll it out. Then send testers the link from the **Testers** tab.
+4. Before closed testing or production, fill in the listing and forms from `play-store/listing.md`. Internal testing can start without them.
+5. Personal accounts created after 13 November 2023 need a **closed** test with 12 testers opted in for 14 days in a row before production. Internal testers don't count.
+
+Each upload needs a new build. Running an old build again keeps its version code, which Google Play refuses.
 
 The app ID `io.github.aph1985.countrymap` is permanent after the first upload.
 
