@@ -1,4 +1,4 @@
-package io.github.anujph.countrymap;
+package anujph.countrymap;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
