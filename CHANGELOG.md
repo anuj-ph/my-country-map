@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.4-rc4
+
+- The app ID is now `anujph.countrymap`. This version installs as a new app: save a backup in the old one, restore it here, then uninstall the old one
+
 ## 4.4-rc3
 
 - The app ID is now `io.github.anujph.countrymap`. This version installs as a new app: save a backup in the old one, restore it here, then uninstall the old one

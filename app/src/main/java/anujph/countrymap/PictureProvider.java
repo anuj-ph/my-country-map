@@ -1,4 +1,4 @@
-package io.github.anujph.countrymap;
+package anujph.countrymap;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
