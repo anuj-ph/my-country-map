@@ -6,6 +6,8 @@ Mark the countries, cities and UNESCO sites you've been to, and watch your map, 
 
 You need a phone with Android 9 or later. It takes about 2 minutes.
 
+Prefer pictures? See the [visual guide](guide/JOIN-THE-TEST.md).
+
 > **Do the steps in order, all with the Google account you use in the Play Store.**
 
 ## 1. Join the testers group
