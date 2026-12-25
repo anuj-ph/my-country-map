@@ -412,7 +412,7 @@ cv.addEventListener('pointermove', e => {
   const q = at(e), o = pts.get(e.pointerId);
   if (!o) { if (e.pointerType === 'mouse') { const id = pick(...q); $('tip').hidden = !id; if (id) { $('tip').textContent = byId[id].name; $('tip').style.left = q[0] + 'px'; $('tip').style.top = q[1] + 'px' } } return }
   pts.set(e.pointerId, q);
-  const dx = q[0] - o[0], dy = !big && !wide.matches && e.pointerType === 'touch' && pts.size === 1 ? 0 : q[1] - o[1]; moved += Math.abs(dx) + Math.abs(dy);
+  const dx = q[0] - o[0], dy = q[1] - o[1]; moved += Math.abs(dx) + Math.abs(dy);
   if (pts.size === 2) {
     moved = 99; const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
     if (pinch) zoomBy(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d;
@@ -489,6 +489,8 @@ addEventListener('visibilitychange', () => document.hidden && flushNote());
 // Back returns to the screen you came from
 const trail = [], LAYERS = ['opt', 'col', 'add', 'stm'];
 let restoring = false, marked = false;
+// One page at a time, so none opens behind another. Back brings the last one back
+const front = k => LAYERS.forEach(l => { if (l !== k && !$(l).hidden) { $(l).hidden = true; if (l === 'opt') page = '' } });
 const here = () => ({v: view, tab, big, group, step, opt: !$('opt').hidden && page, col: !$('col').hidden && [colId, colC, colF, colK], add: !$('add').hidden && [kind, cityIn, $('q').value, addOnly], filt, cityMax, stm: !$('stm').hidden, cq: $('cq').value, sq: $('sq').value, leaf, colMax, sel, at: [...LAYERS, view].map(k => [k, $(k).scrollTop])});
 function mark() { if (restoring || marked || !ready) return; marked = true; trail.push(here()); if (trail.length > 50) trail.shift(); queueMicrotask(() => marked = false) }
 function goBack() {
@@ -552,7 +554,7 @@ const kindOf = p => { const n = plain(p[10] || p[1]), wild = 'NAP'.includes(p[5]
 const pin = p => SIGHTS[p[0]] ? `<svg class="ic ${NAT.includes(p.k ??= kindOf(p)) ? 'nat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGHTS[p[0]]}"/></svg>` : `<svg class="ic ${NAT.includes(p.k ??= kindOf(p)) ? 'nat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[p.k ??= kindOf(p)]}"/></svg>`;
 const where = p => (p.c.length > 1 && byId[log[p[0]]?.c]?.name) || AT[p[0]]?.[1] || (p.c.length > 3 ? `${byId[p.c[0]].name} and ${p.c.length - 1} more` : p.c.map(c => byId[c].name).join(', '));
 let colId = '', colF = 'all', colK = 'all', colC = '', colMax = 60;
-function openCol(id, country = '') { mark(); colId = id; colC = country; colF = 'all'; colK = 'all'; colMax = 60; $('cq').value = ''; $('col').hidden = false; $('col').scrollTop = $('ck').scrollLeft = 0; drawCol() }
+function openCol(id, country = '') { mark(); front('col'); colId = id; colC = country; colF = 'all'; colK = 'all'; colMax = 60; $('cq').value = ''; $('col').hidden = false; $('col').scrollTop = $('ck').scrollLeft = 0; drawCol() }
 const HEAD = '<h3 class="duo2"><span></span><span>Been</span><span>Want</span></h3>';
 const GONE = ['whanging', 'wzeus', 'wartemis', 'wmausoleum', 'wcolossus', 'wpharos'];
 const spotRow = (p, sub, fl) => { if (GONE.includes(p[0])) return `<div class="row gone duo2"><span class="go"><span class="fl">${fl}</span><span>${esc(p[1])}<small>No longer standing</small></span></span><span></span><span></span></div>`; const s = seen.includes(p[0]) ? 'been' : wish.includes(p[0]) ? 'want' : ''; const yr = (log[p[0]]?.y || []).join(', '); sub = [sub, yr].filter(Boolean).join(' · '); return `<div class="row ${s} duo2"><button class="go" data-sp="${p[0]}" aria-label="${esc(p[1])}, years and details"><span class="fl">${fl}</span><span>${esc(p[1])}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button><button class="tick" data-p="${p[0]}" aria-pressed="${s === 'been'}" aria-label="Been to ${esc(p[1])}"><i></i></button><button class="tick w" data-pw="${p[0]}" aria-pressed="${s === 'want'}" aria-label="Want to go to ${esc(p[1])}"><i></i></button></div>` };
@@ -659,7 +661,7 @@ const row = (cls, on, go, tick, fl, name, sub, label = name, want = '') => `<div
 let sort = pref('sort') === 'az' ? 'az' : 'cont';
 let step = 0; // open badge level
 let addOnly = null; // limits the list to one badge's countries
-function openAdd(k, country = '', q = '', only = null) { mark(); addOnly = only; cityMax = 60; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
+function openAdd(k, country = '', q = '', only = null) { mark(); front('add'); addOnly = only; cityMax = 60; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
 // Headings pin just below the search box and filters
 new ResizeObserver(([e]) => $('rows').style.setProperty('--h', e.target.offsetHeight - 1 + 'px')).observe($('add').querySelector('.tools'));
 function drawList() {
@@ -749,7 +751,7 @@ $('hb').onclick = e => {
 // Passport booklet
 const PER = 6;
 let leaf = 0, leaves = [], turning = 0;
-function openStamps() { mark(); $('sq').value = ''; leaf = 0; $('stm').hidden = false; $('stm').scrollTop = 0; drawStamps() }
+function openStamps() { mark(); front('stm'); $('sq').value = ''; leaf = 0; $('stm').hidden = false; $('stm').scrollTop = 0; drawStamps() }
 // Plain cover in the colour family the country uses, no national emblem
 const RED = 'AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK CH NO IS TR CN JP RU BY RS ME MK AL BA MD GE AM KR CO PE BO BT KH MM LA VN',
   GREEN = 'SA PK BD MA DZ EG NG SN ML NE BF MR SD LY IR IQ JO SY LB YE OM AE QA KW BH ID MY BN BI KE ET CI GH TN',
@@ -1002,7 +1004,7 @@ FIELDS.forEach(([k, id]) => $(id).onchange = () => {
   goal = {...goal, [k]: v}; save(); render();
 });
 let page = '';
-const openOpt = p => { mark(); page = p; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
+const openOpt = p => { mark(); front('opt'); page = p; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
 const pill = (attr, on, fl, name) => `<button ${attr} aria-pressed="${on}">${fl ? `<span aria-hidden="true">${fl}</span> ` : ''}${esc(name)}</button>`;
 function drawOpt() {
   if ($('opt').hidden) return;
