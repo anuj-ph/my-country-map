@@ -2,7 +2,7 @@
 
 The numbers in each list match the purple numbers in the picture below it. The trips shown are made up.
 
-**Set up:** [Install](#install-the-app) · [First steps](#1-choose-your-home-country) · [Add countries](#4-add-the-countries-youve-been-to)
+**Set up:** [Install](#install-the-app) · [Join the test](#join-the-google-play-test) · [First steps](#1-choose-your-home-country) · [Add countries](#4-add-the-countries-youve-been-to)
 
 **Use it:** [Map](#5-see-your-map) · [Years and cities](#6-add-years-cities-and-notes) · [UNESCO sites](#8-tick-off-unesco-sites-and-wonders) · [Passport](#11-open-your-passport) · [Share](#13-share-your-map) · [Backup](#14-save-a-backup)
 
@@ -15,7 +15,20 @@ You need Android 9 or later.
 3. Open the file when it has downloaded. If Android asks, allow your browser to install apps.
 4. Tap **Install**, then **Open**.
 
-Invited to test it on Google Play? Use the link you were sent instead.
+Invited to test it on Google Play? Follow the steps below instead.
+
+## Join the Google Play test
+
+Use the same Google account as your Play Store for every step.
+
+1. Open the [testers group](https://groups.google.com/g/my-country-map-testers), sign in if it asks, then tap **Join group**.
+2. Under **Subscription**, change **Each email** to **No email**, then tap **Join group** again.
+3. [Accept the test](https://play.google.com/apps/testing/anujph.countrymap), then tap **Become a tester**.
+4. [Open Google Play](https://play.google.com/store/apps/details?id=anujph.countrymap), then tap **Install**.
+
+**No email** stops the group emailing you. You can still test the app. Already joined? Change it in the group, under **My membership settings**.
+
+If something doesn't work, see the [tester page](../TESTERS.md#if-something-doesnt-work).
 
 ## 1. Choose your home country
 

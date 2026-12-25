@@ -12,6 +12,8 @@ You need a phone with Android 9 or later. It takes about 2 minutes.
 
 **[Open the group](https://groups.google.com/g/my-country-map-testers)**, sign in if it asks, then tap **Join group**.
 
+Don't want emails from the group? Under **Subscription**, change **Each email** to **No email**, then tap **Join group** again.
+
 ## 2. Become a tester
 
 **[Accept the test](https://play.google.com/apps/testing/anujph.countrymap)**, then tap **Become a tester**.
