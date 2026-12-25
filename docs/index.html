@@ -7,7 +7,7 @@
 <meta name="description" content="Help test My Country Map, a free Android app for marking the places you've been.">
 <meta property="og:title" content="Help test My Country Map">
 <meta property="og:description" content="A free Android app for marking the places you've been. Three steps, about two minutes.">
-<meta property="og:image" content="https://anuj-ph.github.io/my-country-map/images/share.jpg">
+<meta property="og:image" content="https://anuj-ph.github.io/my-country-map/docs/images/share.jpg">
 <link rel="icon" href="images/icon.png">
 <style>
 @font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2)}
@@ -28,7 +28,7 @@ header img{width:72px;border-radius:18px;display:block}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .shots img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--rule)}
 .note{background:var(--want);color:#2c2000;border-radius:18px;padding:14px 18px}
-ol{list-style:none;padding:0;background:var(--card);border-radius:26px}
+ol.steps{list-style:none;padding:0;background:var(--card);border-radius:26px}
 li.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:20px 18px;border-top:1px solid var(--rule)}
 li.step:first-child{border:0}
 .tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--soft);background:none;color:var(--ink);font:800 18px/1 Overpass,system-ui,sans-serif;padding:3px 0 0;cursor:pointer}
@@ -38,7 +38,14 @@ li.step:first-child{border:0}
 .go{display:inline-block;background:var(--act);color:var(--onact);text-decoration:none;border-radius:24px;padding:12px 22px 10px}
 :focus-visible{outline:3px solid var(--been);outline-offset:3px}
 .card{background:var(--card);border-radius:26px;padding:20px 18px;display:grid;gap:12px}
-.card ul{padding-left:20px;display:grid;gap:6px}
+.nums{list-style:none;padding:0;display:grid;gap:8px;counter-reset:n}
+.nums li{counter-increment:n;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px}
+.nums li::before{content:counter(n);width:26px;height:26px;border-radius:50%;background:#6a2cff;color:#fff;font:800 14px/28px Overpass,system-ui,sans-serif;text-align:center}
+.pic{width:100%;max-width:320px;height:auto;display:block;border-radius:16px;border:1px solid var(--rule)}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+nav a{padding:8px 0}
+main>h2{font-size:26px;padding-top:12px;scroll-margin-top:8px}
+.small{font-size:15px}
 details{border-top:1px solid var(--rule);padding-top:12px}
 summary{font-weight:600;cursor:pointer;min-height:28px}
 details p{padding-top:6px}
@@ -54,42 +61,62 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
     <h1>Help test My Country Map</h1>
   </header>
   <p>Mark the countries, cities and UNESCO sites you've been to, and watch your map, passport and badges fill up. It's free, with no ads and no account.</p>
+  <p><strong>Why am I being asked?</strong> Google won't let a new app onto the Play Store until at least 12 people have tested it for 14 days. The Google Group is how testers get access.</p>
+  <nav aria-label="On this page"><a href="#join">Join the test</a><a href="#test">How to test the app</a><a href="#help">Get help</a></nav>
   <div class="shots">
     <img src="images/map.webp" width="540" height="960" alt="A flat map with visited countries in orange">
     <img src="images/passport.webp" width="540" height="960" alt="A passport page with six stamps">
     <img src="images/badges.webp" width="540" height="960" alt="Badges with progress to the next level">
   </div>
   <p class="note"><strong>Do the steps in order, all with the Google account you use in the Play Store.</strong> You need a phone with Android 9 or later.</p>
-  <ol>
+  <h2 id="join">Join the test</h2>
+  <ol class="steps">
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 1 as done">1</button>
-      <div class="body"><h3>Join the testers group</h3><p>Sign in to Google first if you aren't already, then tap <strong>Join group</strong>.</p><p>Don't want emails from the group? Under <strong>Subscription</strong>, change <strong>Each email</strong> to <strong>No email</strong>, then tap <strong>Join group</strong> again.</p><a class="go" href="https://groups.google.com/g/my-country-map-testers">Open the group</a></div>
+      <div class="body"><h3>Join the testers group</h3><p>Open the group and sign in to Google if it asks. Then tap <strong>Join group</strong>.</p><a class="go" href="https://groups.google.com/g/my-country-map-testers" target="_blank" rel="noopener">Open the group</a><img class="pic" src="images/join-group.webp" width="640" height="404" loading="lazy" alt="Drawing of the group page with the Join group button marked"><p>On the next screen, turn off the group's emails before you join:</p><ol class="nums"><li><span>Under <strong>Subscription</strong>, tap <strong>Each email</strong>.</span></li><li><span>Choose <strong>No email</strong>.</span></li><li><span>Tap <strong>Join group</strong>.</span></li></ol><img class="pic" src="images/join-subscription.webp" width="640" height="714" loading="lazy" alt="The join screen with the Subscription box and the Join group button marked"><img class="pic" src="images/join-no-email.webp" width="640" height="714" loading="lazy" alt="The Subscription menu with No email marked"><p class="soft">Already joined? Change it in the group, under <strong>My membership settings</strong>. You can still test the app.</p></div>
     </li>
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 2 as done">2</button>
-      <div class="body"><h3>Become a tester</h3><p>Tap <strong>Become a tester</strong> on the page that opens.</p><a class="go" href="https://play.google.com/apps/testing/anujph.countrymap">Accept the test</a></div>
+      <div class="body"><h3>Become a tester</h3><p>Tap <strong>Become a tester</strong> on the page that opens.</p><a class="go" href="https://play.google.com/apps/testing/anujph.countrymap" target="_blank" rel="noopener">Accept the test</a><img class="pic" src="images/join-tester.webp" width="640" height="504" loading="lazy" alt="Drawing of the test page with the Become a tester button marked"></div>
     </li>
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 3 as done">3</button>
-      <div class="body"><h3>Install the app</h3><p>It installs from Google Play, like any other app.</p><a class="go" href="https://play.google.com/store/apps/details?id=anujph.countrymap">Open Google Play</a></div>
+      <div class="body"><h3>Install the app</h3><p>Tap <strong>Install</strong>. It installs from Google Play, like any other app.</p><a class="go" href="https://play.google.com/store/apps/details?id=anujph.countrymap" target="_blank" rel="noopener">Open Google Play</a><img class="pic" src="images/join-install.webp" width="640" height="710" loading="lazy" alt="Drawing of the app in the Play Store with the Install button marked"></div>
     </li>
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 4 as done">4</button>
       <div class="body"><h3>Keep it for 14 days</h3><p id="until" aria-live="polite">Open it now and then. Google needs 12 people to stay in the test for 14 days before the app can be published.</p></div>
     </li>
   </ol>
+  <p class="soft small">Pictures marked "Drawing" are simplified, so your screen may look a little different.</p>
+  <h2 id="test">How to test the app</h2>
+  <p>Use it the way you normally would. These are the main things to try, in any order.</p>
   <section class="card">
-    <h2>What to try</h2>
-    <ul>
-      <li>Mark five countries you've been to</li>
-      <li>Open your passport and add a city from a stamp</li>
-      <li>Find a UNESCO site you know</li>
-      <li>Share your map as a picture</li>
-    </ul>
-    <p>Something wrong or confusing? Post it in <a href="https://groups.google.com/g/my-country-map-testers">the group</a>, with a screenshot if you can.</p>
+    <h3>Add the countries you've been to</h3>
+    <p>On the map screen, tap <strong>+</strong>.</p><ol class="nums"><li><span>Type a country's name.</span></li><li><span>Tap the circle under <strong>Been</strong>, or <strong>Want</strong> if you're planning a trip.</span></li><li><span>Tap <strong>×</strong> when you've finished.</span></li></ol><img class="pic" src="images/try-country.webp" width="640" height="574" loading="lazy" alt="Japan ticked as been">
   </section>
   <section class="card">
-    <h2>If something doesn't work</h2>
+    <h3>Add a year and a city</h3>
+    <p>Tap a country on the map or in a list.</p><ol class="nums"><li><span>Choose <strong>Been</strong>, <strong>Want to go</strong> or <strong>Not yet</strong>.</span></li><li><span>Type the year you went, then tap <strong>Add</strong>.</span></li><li><span>Tap <strong>Add a city</strong> and pick the cities you saw.</span></li><li><span>Write a note if you like. It saves by itself.</span></li></ol><img class="pic" src="images/try-city.webp" width="640" height="812" loading="lazy" alt="The page for Japan">
+  </section>
+  <section class="card">
+    <h3>Tick off a UNESCO site</h3>
+    <p>On the map screen, tap <strong>Collections</strong>, then <strong>UNESCO World Heritage</strong>.</p><ol class="nums"><li><span>Search by name or country.</span></li><li><span>Tap the circle under <strong>Been</strong> or <strong>Want</strong>.</span></li><li><span>Tap the name to read about it.</span></li></ol><img class="pic" src="images/try-unesco.webp" width="640" height="927" loading="lazy" alt="UNESCO World Heritage sites in Japan">
+  </section>
+  <section class="card">
+    <h3>Open your passport</h3>
+    <p>Tap <strong>Badges</strong>, then <strong>My passport</strong>. Turn the pages, then tap a stamp to add a city to that country.</p><img class="pic" src="images/passport.webp" width="540" height="960" loading="lazy" alt="A passport page with six stamps">
+  </section>
+  <section class="card">
+    <h3>Share your map</h3>
+    <p>Tap <strong>Journey</strong>, then <strong>Share my map</strong>.</p><ol class="nums"><li><span>Pick a colour.</span></li><li><span>Choose what to show under the map.</span></li><li><span>Tap the arrow to save the picture to your phone.</span></li><li><span>Tap <strong>Share</strong> to send it to someone.</span></li></ol><img class="pic" src="images/try-share.webp" width="640" height="1280" loading="lazy" alt="The Share my map screen">
+  </section>
+  <section class="card">
+    <h3>Tell me what you find</h3>
+    <p>Tell the person who invited you about anything that looks wrong, feels slow or is hard to find. A screenshot or screen recording helps a lot, along with what you tapped just before.</p>
+  </section>
+  <section class="card">
+    <h2 id="help">If something doesn't work</h2>
     <details><summary>The group says I don't have permission</summary><p>You're probably signed out. Tap <strong>Sign in</strong> on that page, choose your Play Store account, and the Join group button should appear.</p></details>
     <details><summary>It says the app isn't available</summary><p>Check that you joined the group with the same account the Play Store uses. To see it, open the Play Store and tap your picture at the top right. If you've only just joined, wait a few minutes and try again.</p></details>
     <details><summary>There's no Install button</summary><p>It can take a while to appear after you become a tester. Try the link in step 3 again later.</p></details>
