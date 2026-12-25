@@ -33,6 +33,10 @@ The next build on `main` also makes `google-play-aab`. To get one without mergin
 
 Every other build signs with a throwaway key, only to check that signing works.
 
+## Tester page
+
+`docs/index.html`, published by GitHub Pages from the `docs` folder on `main`.
+
 ## Google Play
 
 1. Create the app with the package name `anujph.countrymap` and accept the Play App Signing terms. Keep the signing key Google makes; `upload.jks` is only for uploads.

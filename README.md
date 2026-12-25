@@ -6,6 +6,8 @@ An Android app for tracking where you've been. No ads, no account, and your trav
 
 **[Download the latest version](https://github.com/anuj-ph/my-country-map/releases/latest)** (APK, Android 9 or later). Coming to Google Play.
 
+**[Help test it on Google Play](https://anuj-ph.github.io/my-country-map/)**: join in a few steps.
+
 **[How to use the app](guide/README.md)**: a step by step guide with pictures.
 
 <p align="center">
