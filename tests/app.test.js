@@ -319,11 +319,27 @@ test('been and want to go have their own circles', async t => {
   await a.tick('FR'); assert.deepEqual(await on(), [true, false]); await a.tick('FR'); assert.deepEqual(await on(), [false, false]); assert.deepEqual((await a.saved()).places, {});
 });
 
+test('one finger moves the globe and the flat map up and down', async t => {
+  const a = await app(t, big), g = a.g, c = await g.context().newCDPSession(g), touch = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y }] : [] }), at = () => g.evaluate(() => xyOf([78, 22]));
+  for (const m of ['globe', 'flat']) {
+    if (m === 'flat') await g.click('#mode'); const was = await at(); await touch('touchStart', 180, 220); for (let i = 1; i < 6; i++) { await touch('touchMove', 180, 220 - i * 8); await g.waitForTimeout(16) } await touch('touchEnd'); await g.waitForTimeout(60);
+    const now = await at(); assert.ok(was[1] - now[1] > 10, m + ' ' + was + ' ' + now); assert.ok(await g.isHidden('#sheet'));
+  }
+});
+
+test('pages opened from the passport are in front of it', async t => {
+  const a = await app(t, file({ TH: { s: 'been' } })), g = a.g, seen = s => g.evaluate(s => !!document.elementFromPoint(200, 300)?.closest(s), s);
+  await a.page('badges'); await g.click('#stb'); await g.waitForTimeout(100); if (await g.innerText('#bp') === 'Cover') await g.click('#bR'); await g.waitForTimeout(900); await g.click('#bk [data-id=TH]');
+  await g.click('#tA'); assert.ok(await seen('#add')); assert.ok(await g.isHidden('#stm')); await g.click('#rows .row .tick'); assert.equal((await a.saved()).towns.length, 1);
+  await g.click('#aX'); assert.ok(await g.isVisible('#stm')); assert.ok(await g.isVisible('#sheet')); assert.equal(await g.innerText('#cN'), 'Thailand'); assert.match(await g.innerText('#bp'), /Page 1/);
+  await g.click('#rB'); assert.ok(await seen('#col')); await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#stm'));
+});
+
 test('the map scrolls away with the list, tabs stay, and full screen still works', async t => {
   const P = Object.fromEntries(['FR', 'DE', 'ES', 'IT', 'PT', 'GR', 'US', 'JP', 'IN', 'EG'].map(k => [k, { s: 'been' }])), a = await app(t, file(P)), y = s => a.g.$eval(s, e => e.getBoundingClientRect().top), top = await y('#map');
   const c = await a.g.context().newCDPSession(a.g); const touch = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 150, y }] : [] });
   await touch('touchStart', 260); for (let y = 245; y > 60; y -= 15) { await touch('touchMove', y); await a.g.waitForTimeout(16) } await touch('touchEnd'); await a.g.waitForTimeout(300);
-  assert.ok(await y('#map') < top - 120, 'swiping on the map scrolls the page'); await a.g.evaluate(() => { document.querySelector('#home').scrollTop = 400 }); assert.ok(Math.abs(await y('#tabs') - await y('#home')) < 6, 'tabs stay at the top');
+  assert.equal(await y('#map'), top, 'swiping on the map moves the map, not the page'); await touch('touchStart', 700); for (let y = 685; y > 480; y -= 15) { await touch('touchMove', y); await a.g.waitForTimeout(16) } await touch('touchEnd'); await a.g.waitForTimeout(300); assert.ok(await y('#map') < top - 120, 'swiping below it scrolls the page'); await a.g.evaluate(() => { document.querySelector('#home').scrollTop = 400 }); assert.ok(Math.abs(await y('#tabs') - await y('#home')) < 6, 'tabs stay at the top');
   await a.g.evaluate(() => { document.querySelector('#home').scrollTop = 0 }); await a.g.click('#big');
   assert.deepEqual(await a.g.$eval('#map', e => { const r = e.getBoundingClientRect(); return [r.left, r.width, r.height] }), [0, 400, 860]);
 });

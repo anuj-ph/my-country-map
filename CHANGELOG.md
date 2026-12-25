@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.4-rc5
+
+- Fixed: adding a city from the passport opened the list behind it, so taps added cities you couldn't see. The UNESCO sites button had the same problem
+- One finger moves the map in every direction. To scroll the page, swipe below the map
+
 ## 4.4-rc4
 
 - The app ID is now `anujph.countrymap`. This version installs as a new app: save a backup in the old one, restore it here, then uninstall the old one
