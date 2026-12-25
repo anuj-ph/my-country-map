@@ -15,20 +15,11 @@ You need Android 9 or later.
 3. Open the file when it has downloaded. If Android asks, allow your browser to install apps.
 4. Tap **Install**, then **Open**.
 
-Invited to test it on Google Play? Follow the steps below instead.
-
 ## Join the Google Play test
 
-Use the same Google account as your Play Store for every step.
+Invited to test the app? Follow [How to test My Country Map](JOIN-THE-TEST.md), with a picture for each step.
 
-1. Open the [testers group](https://groups.google.com/g/my-country-map-testers), sign in if it asks, then tap **Join group**.
-2. Under **Subscription**, change **Each email** to **No email**, then tap **Join group** again.
-3. [Accept the test](https://play.google.com/apps/testing/anujph.countrymap), then tap **Become a tester**.
-4. [Open Google Play](https://play.google.com/store/apps/details?id=anujph.countrymap), then tap **Install**.
-
-**No email** stops the group emailing you. You can still test the app. Already joined? Change it in the group, under **My membership settings**.
-
-If something doesn't work, see the [tester page](../TESTERS.md#if-something-doesnt-work).
+When you join the testers group, change **Subscription** from **Each email** to **No email** so it doesn't email you. You can still test the app. Already joined? Change it in the group, under **My membership settings**.
 
 ## 1. Choose your home country
 
