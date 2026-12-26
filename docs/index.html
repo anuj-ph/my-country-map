@@ -50,11 +50,7 @@ label{font-weight:600}
 textarea,#phone{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:14px;padding:11px 14px}
 textarea{resize:vertical}
 ::placeholder{color:var(--soft);opacity:1}
-.hint{font-weight:600}
 form .go{justify-self:start;margin-top:6px}
-.more{display:flex;flex-wrap:wrap;gap:4px 24px}
-.more>*{padding:8px 0}
-.link{background:none;border:0;font:600 17px/1.5 Overpass,system-ui,sans-serif;color:var(--act);text-decoration:underline;cursor:pointer}
 details{border-top:1px solid var(--rule);padding-top:12px}
 summary{font-weight:600;cursor:pointer;min-height:28px}
 details p{padding-top:6px}
@@ -122,19 +118,13 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
   </section>
   <h2 id="report">Report a problem</h2>
   <form class="card">
-    <p>Seen something wrong, slow or confusing? Tell me here. Family and friends can use WhatsApp, with no GitHub account.</p>
-    <label for="what">What happened, and what did you tap just before?</label>
-    <textarea id="what" rows="4" aria-describedby="hint"></textarea>
-    <p id="hint" class="hint" role="alert" hidden>Write a few words first.</p>
+    <label for="what">What went wrong?</label>
+    <textarea id="what" rows="4" placeholder="What happened, and what you tapped just before"></textarea>
     <label for="phone">Phone model <span class="soft">(optional)</span></label>
     <input id="phone" placeholder="Samsung Galaxy A54" autocomplete="off">
-    <a class="go send" href="https://wa.me/" target="_blank" rel="noopener">Send on WhatsApp</a>
-    <p class="soft small">WhatsApp opens with your message ready. Choose the person who invited you, and add a screenshot if you can.</p>
-    <div class="more">
-      <button type="button" class="link" id="copy">Copy the message</button>
-      <a class="send" href="https://github.com/anuj-ph/my-country-map/issues/new" target="_blank" rel="noopener">Report it on GitHub</a>
-    </div>
-    <p class="soft small">Copy it to send by text or email. GitHub needs an account, and anyone can read what you post there.</p>
+    <a class="go" id="mail" href="mailto:ortspoon211@gmail.com?subject=My%20Country%20Map%20problem">Send by email</a>
+    <p class="soft small">Your email app opens with this filled in. Add a screenshot if you can, then tap send.</p>
+    <p class="small">Nothing opened? Write to <a href="mailto:ortspoon211@gmail.com">ortspoon211@gmail.com</a>. If you use GitHub, you can <a id="issue" href="https://github.com/anuj-ph/my-country-map/issues/new" target="_blank" rel="noopener">open an issue</a> instead.</p>
   </form>
   <section class="card">
     <h2 id="help">If something doesn't work</h2>
@@ -164,23 +154,12 @@ function draw() {
 ticks.forEach((b, i) => b.onclick = () => { done[i] = done[i] ? 0 : Date.now(); try { localStorage.setItem('steps', JSON.stringify(done)) } catch {} draw() });
 draw();
 
-const what = document.getElementById('what'), phone = document.getElementById('phone'), hint = document.getElementById('hint'), copy = document.getElementById('copy');
-const [chat, issue] = document.querySelectorAll('.send');
-const message = () => what.value.trim() + (phone.value.trim() ? '\n\nPhone model: ' + phone.value.trim() : '');
-function ready(e) {
-  hint.hidden = !!what.value.trim();
-  if (!hint.hidden) { e.preventDefault(); what.focus() }
-  return hint.hidden;
-}
-chat.onclick = e => { if (ready(e)) chat.href = 'https://wa.me/?text=' + encodeURIComponent('My Country Map problem:\n' + message()) };
-issue.onclick = e => { if (ready(e)) issue.href = 'https://github.com/anuj-ph/my-country-map/issues/new?title=' + encodeURIComponent(what.value.trim().split('\n')[0].slice(0, 70)) + '&body=' + encodeURIComponent(message()) };
-copy.onclick = async e => {
-  if (!ready(e)) return;
-  try { await navigator.clipboard.writeText('My Country Map problem:\n' + message()); copy.textContent = 'Copied' }
-  catch { what.select(); copy.textContent = 'Press and hold the text to copy it' }
-  setTimeout(() => copy.textContent = 'Copy the message', 3000);
-};
-what.oninput = () => { if (what.value.trim()) hint.hidden = true };
+const [what, phone, mail, issue] = ['what', 'phone', 'mail', 'issue'].map(id => document.getElementById(id));
+const title = () => what.value.trim().split('\n')[0].slice(0, 70);
+const message = () => (what.value.trim() || 'What happened:\n\nWhat I tapped just before:') + '\n\nPhone model: ' + phone.value.trim();
+const query = o => Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v.replace(/\r?\n/g, '\r\n'))).join('&');
+mail.onclick = () => { mail.href = 'mailto:ortspoon211@gmail.com?' + query({subject: 'My Country Map problem' + (title() && ': ' + title()), body: message()}) };
+issue.onclick = () => { issue.href = 'https://github.com/anuj-ph/my-country-map/issues/new?' + query({title: title(), body: message()}) };
 document.querySelector('form').onsubmit = e => e.preventDefault();
 </script>
 </body>
