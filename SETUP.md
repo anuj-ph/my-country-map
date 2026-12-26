@@ -50,3 +50,21 @@ Each upload needs a new build. Running an old build again keeps its version code
 The app ID `anujph.countrymap` is permanent after the first upload.
 
 The test app has a separate ID. To move your data to the Play app, save a backup and restore it there.
+
+## iPhone app
+
+The iPhone app is in `ios`, written in Swift for iOS 17 and later. Every change to it is built and tested on one of GitHub's Macs, which also takes a picture of each screen.
+
+- `ios/shared-data.mjs` copies the lists and badge rules from the Android app, so change them there, not in `ios`
+- `ios/Tests/android-results.json` holds what the Android app shows for two sets of made-up trips. The tests fail if the iPhone app disagrees
+- The newest pictures from a pull request are on the `iphone-screens` branch
+
+To open it on a Mac with Xcode and Node:
+
+```
+brew install xcodegen
+node ios/shared-data.mjs
+cd ios && xcodegen && open MyCountryMap.xcodeproj
+```
+
+Before it can go on the App Store, it needs an Apple Developer account, a signing certificate, a check on a real iPhone, and the photo search added to `PRIVACY.md`.

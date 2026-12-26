@@ -2,8 +2,10 @@ name: Build Android app
 on:
   pull_request:
     branches: [main]
+    paths-ignore: ['ios/**', '.github/workflows/ios.yml']
   push:
     branches: [main]
+    paths-ignore: ['ios/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: write
