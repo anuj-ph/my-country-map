@@ -1,0 +1,66 @@
+{
+ "demo": {
+  "badges": [
+   "Countries, Adventurer, 25 so far, Pathfinder at 35",
+   "Continents, Platinum, 6 so far, diamond at 7",
+   "Cities, Bronze, 18 so far, silver at 50",
+   "Small wonders, Bronze, 1 so far, silver at 5",
+   "Both halves, Diamond, 2 so far",
+   "A to Z, Silver, 14 so far, gold at 15",
+   "UNESCO World Heritage, Bronze, 16 so far, silver at 50",
+   "Heritage trail, Silver, 14 so far, gold at 25",
+   "Wildlife, Bronze, 5 so far, silver at 10",
+   "Nature, Bronze, 7 so far, silver at 10",
+   "Architecture, Bronze, 5 so far, silver at 10",
+   "Ancient world, Bronze, 4 so far, silver at 10",
+   "Modern wonders, Gold, 5 so far, platinum at 6",
+   "Natural wonders, not earned yet, 0 so far, bronze at 1",
+   "Ancient wonders, Diamond, 1 so far",
+   "The Arctic, not earned yet, 0 so far, bronze at 1",
+   "Antarctica, not earned yet, 0 so far, bronze at 1"
+  ],
+  "count": 25,
+  "of": 195,
+  "continents": [
+   "Africa 3/54 6%",
+   "Asia 5/47 11%",
+   "Europe 11/45 24%",
+   "N. America 3/23 13%",
+   "S. America 1/12 8%",
+   "Oceania 2/14 14%",
+   "Antarctica 0/1 0%"
+  ]
+ },
+ "other": {
+  "badges": [
+   "Countries, Adventurer, 34 so far, Pathfinder at 35",
+   "Continents, Diamond, 7 so far",
+   "Cities, Bronze, 18 so far, silver at 50",
+   "Small wonders, Bronze, 3 so far, silver at 5",
+   "Both halves, Diamond, 2 so far",
+   "A to Z, Gold, 17 so far, platinum at 20",
+   "UNESCO World Heritage, Bronze, 17 so far, silver at 50",
+   "Heritage trail, Silver, 14 so far, gold at 25",
+   "Wildlife, Bronze, 5 so far, silver at 10",
+   "Nature, Bronze, 8 so far, silver at 10",
+   "Architecture, Bronze, 5 so far, silver at 10",
+   "Ancient world, Bronze, 4 so far, silver at 10",
+   "Modern wonders, Gold, 5 so far, platinum at 6",
+   "Natural wonders, not earned yet, 0 so far, bronze at 1",
+   "Ancient wonders, Diamond, 1 so far",
+   "The Arctic, Silver, 2 so far, gold at 3",
+   "Antarctica, Platinum, 4 so far, diamond at 5"
+  ],
+  "count": 34,
+  "of": 250,
+  "continents": [
+   "Africa 3/57 5%",
+   "Asia 7/49 14%",
+   "Europe 16/56 29%",
+   "N. America 4/42 10%",
+   "S. America 1/14 7%",
+   "Oceania 2/27 7%",
+   "Antarctica 1/1 100%"
+  ]
+ }
+}
