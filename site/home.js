@@ -8,7 +8,7 @@ const RANKS = [[1, 'Day tripper', 1], [5, 'Holidaymaker', 1], [10, 'Explorer', 2
 const METAL = [['var(--rule)', 'var(--rule)', 'var(--soft)', 'var(--card)'], ['#c98554', '#6b3a1b', '#ffe3cf', '#0a5f68'], ['#b9c9cc', '#46595d', '#fff', '#0a5f68'], ['#ffc93c', '#7a5600', '#fff3c9', '#0a5f68'], ['#e9e4f5', '#54487a', '#fff', '#54487a'], ['#7e8b9c', '#2b323d', '#e6edf5', '#2b323d'], ['#8fe6ff', '#0b5a86', '#e6faff', '#0b5a86'], ['#ff6a4b', '#1a1446', '#fff', '#1a1446']];
 const SAMPLE = ['JP', 'IN', 'FR', 'TH', 'US', 'KE', 'BR', 'IT', 'AU', 'EG', 'PE', 'VN'];
 const colour = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const C = {}, paint = () => ['ball', 'land', 'been', 'want', 'dim'].forEach(k => C[k] = colour('--' + k)); paint();
+const C = {}, paint = () => ['sea', 'land', 'been', 'want', 'dim', 'cu', 'na', 'ink'].forEach(k => C[k] = colour('--' + k)); paint();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { paint(); draw(); drawDots() });
 
 let list = [], by = {}, geo = [], land, lines, been = [], want = [], mine = false;
@@ -69,10 +69,10 @@ function size() {
 function draw() {
   if (!land) return;
   g.clearRect(0, 0, W, H);
-  g.beginPath(); path({type: 'Sphere'}); g.fillStyle = C.ball; g.fill();
+  g.beginPath(); path({type: 'Sphere'}); g.fillStyle = C.sea; g.fill();
   const fill = (s, c) => { g.beginPath(); path(s); g.fillStyle = c; g.fill() };
   fill(land, C.land); fill(wantShape, C.want); fill(beenShape, C.been);
-  g.beginPath(); path(lines); g.strokeStyle = C.ball; g.lineWidth = .8; g.stroke();
+  g.beginPath(); path(lines); g.strokeStyle = C.sea; g.lineWidth = .8; g.stroke();
 }
 function tick(t) {
   if (spin && onScreen && !drag && !document.hidden && t - last > 32) { const r = ball.rotate(); ball.rotate([r[0] + Math.min(t - last, 60) * .004, r[1]]); last = t; draw() }
@@ -115,8 +115,8 @@ function drawDots() {
   u.setTransform(k, 0, 0, k, 0, 0); u.clearRect(0, 0, r.width, r.height);
   u.beginPath(); d3.geoPath(flat, u)(land); u.fillStyle = C.dim; u.fill();
   const z = Math.max(1.7, r.width / 560);
-  for (const s of sites) { u.beginPath(); u.arc(...s.p, z, 0, 7); u.fillStyle = s[5] === 'N' ? '#6fe0a0' : C.want; u.fill() }
-  if (over) { u.beginPath(); u.arc(...over.p, z * 2.6, 0, 7); u.fillStyle = C.been; u.fill(); u.lineWidth = 2; u.strokeStyle = '#fff'; u.stroke() }
+  for (const s of sites) { u.beginPath(); u.arc(...s.p, z, 0, 7); u.fillStyle = s[5] === 'N' ? C.na : C.cu; u.fill() }
+  if (over) { u.beginPath(); u.arc(...over.p, z * 2.6, 0, 7); u.fillStyle = C.been; u.fill(); u.lineWidth = 2.5; u.strokeStyle = C.ink; u.stroke() }
 }
 dots.onpointermove = dots.onpointerdown = e => {
   const r = dots.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let near = 30, s = null;
