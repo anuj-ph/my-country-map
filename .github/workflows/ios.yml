@@ -1,0 +1,48 @@
+name: Build iPhone app
+on:
+  pull_request:
+    branches: [main]
+    paths: ['ios/**', 'app/src/main/assets/**', '.github/workflows/ios.yml']
+  push:
+    branches: [main]
+    paths: ['ios/**', 'app/src/main/assets/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - name: Make the Xcode project
+        run: |
+          node ios/shared-data.mjs
+          brew install --quiet xcodegen
+          cd ios && xcodegen --quiet
+      - name: Build and test
+        id: test
+        working-directory: ios
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=[x for k,v in json.load(sys.stdin)['devices'].items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; print(([x for x in d if x['name']=='iPhone 17 Pro'] or d)[-1]['udid'])")
+          echo "sim=$SIM" >> "$GITHUB_OUTPUT"
+          xcodebuild test -project MyCountryMap.xcodeproj -scheme MyCountryMap -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -E "error:|Fatal|failed" "$RUNNER_TEMP/build.log" | sort -u | head -60; exit 1; }
+          grep -E "Executed .* tests" "$RUNNER_TEMP/build.log" | tail -1
+      - name: Take pictures of each screen
+        run: ios/screenshots.sh "${{ steps.test.outputs.sim }}" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/MyCountryMap.app"
+      - uses: actions/upload-artifact@v6
+        with: { name: iphone-screens, path: ios/shots }
+      # A branch that only holds the latest pictures and build notes, so they can be opened without downloading a zip
+      - name: Post the pictures
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"; cp ios/shots/* "$RUNNER_TEMP/out/" 2> /dev/null || true
+          { grep -E "error:|warning: .*(deprecated|never)|Fatal|XCTAssert|failed|Executed .* tests" "$RUNNER_TEMP/build.log" | sort -u | head -200; } > "$RUNNER_TEMP/out/build.txt" || true
+          tail -60 "$RUNNER_TEMP/build.log" > "$RUNNER_TEMP/out/build-end.txt" || true
+          cd "$RUNNER_TEMP/out"; git init -q -b iphone-screens; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .; git commit -qm "Screens from ${{ github.event.pull_request.head.sha }}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" iphone-screens
