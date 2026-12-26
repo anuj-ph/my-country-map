@@ -5,10 +5,11 @@ const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k)
 // Who each disputed or outlying area belongs to on the app's first map
 const OWNER = {_KI: 'IN', _KP: 'PK', _KS: 'IN', _KA: 'CN', _AP: 'IN', _HV: 'IN', _KL: 'IN', _BH: 'BT', _SE: 'JP', _DK: 'KR', _KU: 'RU', _PA: 'CN', _NB: 'MY', _GO: 'SY', _SF: 'SY', _TS: 'SA', _AM: 'IR', _CR: 'UA', _DO: 'UA', XTR: 'MD', XAB: 'GE', XSO: 'GE', XNC: 'CY', _OL: 'ES', _DA: 'RS', _RO: 'GB', XSL: 'SO', _HA: 'EG', _AB: 'SD', _IT: 'KE', _CE: 'ES', _TR: 'TF', _SI: 'TF', _DM: 'ER', _ES: 'GY', _CO: 'GY', _LA: 'GF', _BZ: 'BZ', _PI: 'AR', _AR: 'BR', _NA: 'UM', _BN: 'CO', _MH: 'NC', _SW: 'AS', _WK: 'UM', _WS: 'EH', XEN: 'GB', XSC: 'GB', XWA: 'GB', XNI: 'GB'};
 const RANKS = [[1, 'Day tripper', 1], [5, 'Holidaymaker', 1], [10, 'Explorer', 2], [20, 'Wanderer', 2], [25, 'Adventurer', 3], [35, 'Pathfinder', 3], [50, 'Globetrotter', 4], [75, 'Voyager', 4], [100, 'Trailblazer', 5], [150, 'World citizen', 6], [195, 'Astronaut', 7]];
-const METAL = [['#d6dfde', '#dfe7e6', '#476165', '#fff'], ['#c98554', '#6b3a1b', '#ffe3cf', '#0a5f68'], ['#b9c9cc', '#46595d', '#fff', '#0a5f68'], ['#ffc93c', '#7a5600', '#fff3c9', '#0a5f68'], ['#e9e4f5', '#54487a', '#fff', '#54487a'], ['#7e8b9c', '#2b323d', '#e6edf5', '#2b323d'], ['#8fe6ff', '#0b5a86', '#e6faff', '#0b5a86'], ['#ff6a4b', '#1a1446', '#fff', '#1a1446']];
+const METAL = [['var(--rule)', 'var(--rule)', 'var(--soft)', 'var(--card)'], ['#c98554', '#6b3a1b', '#ffe3cf', '#0a5f68'], ['#b9c9cc', '#46595d', '#fff', '#0a5f68'], ['#ffc93c', '#7a5600', '#fff3c9', '#0a5f68'], ['#e9e4f5', '#54487a', '#fff', '#54487a'], ['#7e8b9c', '#2b323d', '#e6edf5', '#2b323d'], ['#8fe6ff', '#0b5a86', '#e6faff', '#0b5a86'], ['#ff6a4b', '#1a1446', '#fff', '#1a1446']];
 const SAMPLE = ['JP', 'IN', 'FR', 'TH', 'US', 'KE', 'BR', 'IT', 'AU', 'EG', 'PE', 'VN'];
 const colour = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const C = {sea: colour('--sea'), land: colour('--land'), been: colour('--been'), want: colour('--want')};
+const C = {}, paint = () => ['ball', 'land', 'been', 'want', 'dim'].forEach(k => C[k] = colour('--' + k)); paint();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { paint(); draw(); drawDots() });
 
 let list = [], by = {}, geo = [], land, lines, been = [], want = [], mine = false;
 const counts = c => c.un || c.id === 'VA' || c.id === 'PS';
@@ -68,10 +69,10 @@ function size() {
 function draw() {
   if (!land) return;
   g.clearRect(0, 0, W, H);
-  g.beginPath(); path({type: 'Sphere'}); g.fillStyle = '#0a6670'; g.fill();
+  g.beginPath(); path({type: 'Sphere'}); g.fillStyle = C.ball; g.fill();
   const fill = (s, c) => { g.beginPath(); path(s); g.fillStyle = c; g.fill() };
   fill(land, C.land); fill(wantShape, C.want); fill(beenShape, C.been);
-  g.beginPath(); path(lines); g.strokeStyle = '#0a6670'; g.lineWidth = .8; g.stroke();
+  g.beginPath(); path(lines); g.strokeStyle = C.ball; g.lineWidth = .8; g.stroke();
 }
 function tick(t) {
   if (spin && onScreen && !drag && !document.hidden && t - last > 32) { const r = ball.rotate(); ball.rotate([r[0] + Math.min(t - last, 60) * .004, r[1]]); last = t; draw() }
@@ -112,7 +113,7 @@ function drawDots() {
   const r = dots.getBoundingClientRect(), k = Math.min(devicePixelRatio, 2); if (!land || !r.width) return;
   if (dots.width !== Math.round(r.width * k)) { dots.width = Math.round(r.width * k); dots.height = Math.round(r.height * k); flat.fitExtent([[4, 4], [r.width - 4, r.height - 4]], {type: 'Sphere'}); sites.forEach(s => s.p = flat([s[3], s[4]])) }
   u.setTransform(k, 0, 0, k, 0, 0); u.clearRect(0, 0, r.width, r.height);
-  u.beginPath(); d3.geoPath(flat, u)(land); u.fillStyle = '#0f424b'; u.fill();
+  u.beginPath(); d3.geoPath(flat, u)(land); u.fillStyle = C.dim; u.fill();
   const z = Math.max(1.7, r.width / 560);
   for (const s of sites) { u.beginPath(); u.arc(...s.p, z, 0, 7); u.fillStyle = s[5] === 'N' ? '#6fe0a0' : C.want; u.fill() }
   if (over) { u.beginPath(); u.arc(...over.p, z * 2.6, 0, 7); u.fillStyle = C.been; u.fill(); u.lineWidth = 2; u.strokeStyle = '#fff'; u.stroke() }
