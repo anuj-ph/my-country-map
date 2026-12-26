@@ -10,7 +10,8 @@
 <meta property="og:image" content="https://mycountrymap.com/docs/images/share.jpg">
 <meta property="og:url" content="https://mycountrymap.com/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e7c86">
+<meta name="theme-color" content="#eef3f2" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#08191d" media="(prefers-color-scheme:dark)">
 <link rel="icon" href="map/icon-192.png">
 <link rel="apple-touch-icon" href="map/icon-180.png">
 <link rel="stylesheet" href="site/home.css">
@@ -75,8 +76,8 @@
     </div>
     <div>
       <h3>iPhone</h3>
-      <p>Open it in Safari, tap Share, then <strong>Add to Home Screen</strong>. Open it from there and it works like an app, even offline.</p>
-      <a class="main" href="map/">Open it in Safari</a>
+      <p>The iPhone app is coming soon. Until then, open the map in Safari, tap Share, then <strong>Add to Home Screen</strong>. It works offline too.</p>
+      <a class="main" href="map/">Use it in Safari</a>
     </div>
     <div>
       <h3>Computer</h3>
@@ -84,7 +85,7 @@
       <a class="main" href="map/">Open it here</a>
     </div>
   </div>
-  <figure><img src="site/desktop.webp" width="1440" height="900" loading="lazy" alt="The app on a computer, with a list of countries beside a world map"><img src="site/phone.webp" width="412" height="892" loading="lazy" alt="The app on a phone"></figure>
+  <figure><picture><source srcset="site/desktop-dark.webp" media="(prefers-color-scheme:dark)"><img class="wide" src="site/desktop.webp" width="1440" height="900" loading="lazy" alt="The app on a computer, with a list of countries beside a world map"></picture><picture><source srcset="site/phone-dark.webp" media="(prefers-color-scheme:dark)"><img class="tall" src="site/phone.webp" width="412" height="892" loading="lazy" alt="The app on a phone"></picture></figure>
 </section>
 
 <section id="yours" aria-labelledby="yh">
