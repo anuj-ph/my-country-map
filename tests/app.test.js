@@ -369,7 +369,8 @@ for (const [width, height] of [[320, 568], [360, 640], [540, 360], [559, 320], [
     const m = await a.g.evaluate(async () => {
       const box = id => document.getElementById(id).getBoundingClientRect(), home = document.getElementById('home'), nav = box('nav'), tabs = box('tabs');
       home.scrollTop = 1e6; await new Promise(requestAnimationFrame); const last = [...home.querySelectorAll('.item')].pop().getBoundingClientRect();
-      return { wide: document.documentElement.scrollWidth <= innerWidth, room: nav.top - tabs.bottom, last: nav.top - last.bottom };
+      const end = nav.height > nav.width ? innerHeight : nav.top; // the menu is on the left on a computer
+      return { wide: document.documentElement.scrollWidth <= innerWidth, room: end - tabs.bottom, last: end - last.bottom };
     });
     assert.ok(m.wide, 'no sideways scroll'); assert.ok(m.room > 60, `space for the list: ${m.room}`); assert.ok(m.last >= 0, `last row clear of the bar: ${m.last}`);
   });

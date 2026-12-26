@@ -62,6 +62,7 @@ const PRIVACY = [
   'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings.',
   'Backups, text files and pictures leave the app only when you save or share them.',
   'To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.',
+  'In a browser, your travels stay in that browser on that device, and clearing its data removes them. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.',
   'Questions: use the developer contact on the app’s Google Play page.',
 ];
 const SPECIAL = [['HK', 'Hong Kong', ['HK', 'CN']], ['MO', 'Macau', ['MO', 'CN']]];
@@ -233,7 +234,15 @@ $('wA').onclick = () => { if (locked) load(); else save(); if (!locked && !unsav
 $('wD').onclick = () => { if (native) native.exportText(locked.text); else saveAs(locked.text, 'damaged-travels.txt') };
 $('wR').onclick = () => $('bIn').click();
 $('wN').onclick = async () => { if (await ask('Start with an empty map?', ['The file that could not be opened is set aside, not deleted.', 'If you have a backup, restore it instead.'], 'Start empty')) swap({places: {}, towns: [], seen: [], wish: [], goal, opts}) };
-const saveAs = (text, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text])); a.download = name; a.click() };
+// In a browser: the share sheet on phones, a download elsewhere
+const canShare = file => matchMedia('(pointer:coarse)').matches && !!navigator.canShare?.({files: [file]});
+const giveFile = (blob, name) => {
+  const file = new File([blob], name, {type: blob.type});
+  if (canShare(file)) return navigator.share({files: [file]}).catch(e => { if (e.name !== 'AbortError') toast('That did not work. Try again.') });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+};
+const saveAs = (text, name) => giveFile(new Blob([text], {type: name.endsWith('.json') ? 'application/json' : 'text/plain'}), name);
+const givePicture = (url, name) => fetch(url).then(r => r.blob()).then(b => giveFile(b, name));
 
 // Changes
 const thisYear = () => new Date().getFullYear();
@@ -590,7 +599,7 @@ let pSel = null;
 let info = null;
 const WHY = {1: 'A masterpiece of human creativity', 2: 'Shows how ideas passed between peoples and times', 3: 'Rare proof of a culture or civilisation', 4: 'An outstanding building, city or landscape of its time', 5: 'A traditional way of living on the land or sea', 6: 'Tied to great events, beliefs or works of art', 7: 'Exceptional natural beauty', 8: 'Shows a key stage of Earth’s history', 9: 'Shows nature at work, in water or on land', 0: 'A vital home for wildlife and rare species'};
 const ROMAN = {1: 'i', 2: 'ii', 3: 'iii', 4: 'iv', 5: 'v', 6: 'vi', 7: 'vii', 8: 'viii', 9: 'ix', 0: 'x'};
-const pics = () => native?.photoSize ? pref('pics') || 'ask' : '';
+const pics = () => !native || native.photoSize ? pref('pics') || 'ask' : '';
 const readInfo = () => info ??= fetch('data/info.json').then(r => r.json()).catch(() => { info = null; return {} });
 const web = url => native?.openPage ? native.openPage(url) : window.open(url, '_blank', 'noopener');
 async function drawInfo() {
@@ -609,14 +618,14 @@ async function drawInfo() {
 function showShot(path, name) {
   const i = new Image(), box = $('qP'); i.alt = name; i.onload = () => i.classList.add('in');
   i.onerror = () => { if (i.parentNode) box.innerHTML = '<p>The photo did not load. Check your internet.</p><button class="btn alt" data-again="1">Try again</button>' };
-  i.src = 'photo/' + path; box.replaceChildren(i);
+  i.src = (native ? 'photo/' : 'https://upload.wikimedia.org/wikipedia/') + path; box.replaceChildren(i);
 }
 $('qP').onclick = e => { const d = e.target.dataset; if (d.pics) setPics(d.pics); if (d.again) { $('qP').dataset.k = ''; drawInfo() } };
 $('qA').onclick = e => { const u = e.target.closest('[data-url]')?.dataset.url; if (u) web(u) };
 function setPics(v) { pref('pics', v); drawPics(); if (pSel) drawInfo() }
 function drawPics() {
   const on = pics(); $('phC').hidden = !on; if (!on) return; press('phS', 'v', on === 'on' ? 'on' : 'off');
-  const mb = native.photoSize() / 1e6; $('phX').hidden = !mb; $('phX').textContent = `Clear saved photos (${mb < 1 ? 'under 1' : Math.round(mb)} MB)`;
+  const mb = native ? native.photoSize() / 1e6 : 0; $('phX').hidden = !mb; $('phX').textContent = `Clear saved photos (${mb < 1 ? 'under 1' : Math.round(mb)} MB)`;
 }
 $('phS').onclick = e => { if (e.target.dataset.v) setPics(e.target.dataset.v) };
 $('phX').onclick = () => { native.clearPhotos(); drawPics(); toast('Saved photos cleared') };
@@ -933,7 +942,7 @@ async function shareBadge(b) {
   const text = (t, y, z, w, c) => { x.font = `${w} ${z}px Overpass, sans-serif`; x.fillStyle = c; x.textAlign = 'center'; x.fillText(t, 540, y) };
   x.fillStyle = '#08191d'; x.fillRect(0, 0, 1080, 1080); x.drawImage(i, 240, 90, 600, 636);
   text(b[0], 840, 88, 800, '#eef7f5'); text(`${nameAt(b, level(b))}, ${some1(b[2], b[1])}`, 915, 46, 600, '#a5bfc1'); text('My Country Map', 1020, 34, 800, '#7fd3d8');
-  const url = k.toDataURL('image/png'); if (native) native.sharePicture(url.split(',')[1]); else { const a = document.createElement('a'); a.href = url; a.download = 'my-badge.png'; a.click() }
+  const url = k.toDataURL('image/png'); if (native) native.sharePicture(url.split(',')[1]); else givePicture(url, 'my-badge.png')
 }
 const letters = set => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => { const cs = set.filter(c => c.p[0] === l.toLowerCase()); return [l, cs.length, cs.some(c => st(c.id) === 'been') ? 'been' : cs.some(c => st(c.id) === 'want') ? 'want' : ''] });
 $('bb').onclick = e => { const b = e.target.closest('[data-b]')?.dataset.b; if (b) { group = b; openOpt('badge') } };
@@ -1016,7 +1025,7 @@ function drawOpt() {
     $('oB').innerHTML = [['Been', by('been')], ['Want to go', by('want')]].filter(([, cs]) => cs.length).map(([t, cs]) => `<div class="card"><h2>${t}</h2>${cs.map(row).join('')}</div>`).join('') || '<p class="none">Mark a country as Been or Want to go first.</p>';
     return;
   }
-  if (page === 'privacy') { $('oT').textContent = 'Privacy'; $('oS').textContent = 'Last updated 22 December 2026'; $('oB').innerHTML = `<div class="card priv">${PRIVACY.map(t => `<p>${t}</p>`).join('')}</div>`; return }
+  if (page === 'privacy') { $('oT').textContent = 'Privacy'; $('oS').textContent = 'Last updated 26 December 2026'; $('oB').innerHTML = `<div class="card priv">${PRIVACY.map(t => `<p>${t}</p>`).join('')}</div>`; return }
   if (page === 'src') { $('oT').textContent = 'Sources'; $('oS').textContent = 'Where the lists, borders, photos and words come from.'; $('oB').innerHTML = [...LISTS, ...SOURCES].map(([t, d, u]) => `<div class="card"><h2>${t}</h2><p class="sub">${d}</p><p class="url">${u}</p></div>`).join('') + '<p class="sub">This app is not connected with or endorsed by any of these organisations.</p>'; return }
   if (page === 'level') { const b = findBadge(group); $('oT').textContent = group; $('oS').textContent = `${some1(b[2], b[1])} so far`; $('oB').innerHTML = levelPage(b); return }
   if (page === 'badge') { const b = findBadge(group); $('oT').textContent = group; $('oS').textContent = `${some1(b[2], b[1])} so far`; $('oB').innerHTML = badgePage(b); return }
@@ -1077,7 +1086,7 @@ $('txt').onclick = () => {
   const spotLine = p => `  ${spotBy[p][1]}, ${where(spotBy[p])}` + (log[p]?.y?.length ? ` (${log[p].y.join(', ')})` : '');
   const t = ['My Country Map', '', `Been: ${b.length}`, ...CONTS.flatMap(k => { const cs = b.filter(c => c.cont === k); return cs.length ? ['', `${k} (${cs.length})`, ...cs.map(line)] : [] }),
     '', `Want to go: ${w.length}`, ...w.map(line), '', `Cities: ${towns.length}`, ...towns.map(t => `  ${cityName(t)}, ${byId[cityBy[t].c].name}`), '', `Places been: ${seen.length}`, ...seen.map(spotLine), '', `Places I want to go: ${wish.length}`, ...wish.map(spotLine), ''].join('\n');
-  if (native) native.exportText(t); else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = 'my-travels.txt'; a.click() }
+  if (native) native.exportText(t); else saveAs(t, 'my-travels.txt')
 };
 $('copy').onclick = async () => {
   const b = C.filter(c => st(c.id) === 'been'); if (!b.length) return toast('There are no visited countries to copy yet.');
@@ -1197,10 +1206,11 @@ $('pU').onclick = e => { const v = e.target.dataset.u; if (v) { gridBy = v; pict
 $('pB').onclick = e => { const v = e.target.dataset.b; if (v) { below = v; pref('below', v); picture() } };
 const zoomPic = on => { $('shr').classList.toggle('zoomed', on); $('pZ').setAttribute('aria-label', on ? 'Close the large picture' : 'See the picture larger') };
 $('pZ').onclick = () => zoomPic(!$('shr').classList.contains('zoomed'));
-const download = () => { const a = document.createElement('a'); a.href = $('pimg').src; a.download = 'my-country-map.png'; a.click() };
+const download = () => givePicture($('pimg').src, 'my-country-map.png');
+if (!native && !canShare(new File([''], 'map.png', {type: 'image/png'}))) { $('pD').hidden = true; $('pS').lastChild.textContent = 'Save picture' }
 $('pS').onclick = () => native ? native.sharePicture(png()) : download();
 $('pD').onclick = () => native ? native.savePicture(png()) : download();
-$('bOut').onclick = () => { flushNote(); if (native) native.exportBackup(pack()); else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pack()])); a.download = 'country-map-backup.json'; a.click() } };
+$('bOut').onclick = () => { flushNote(); if (native) native.exportBackup(pack()); else saveAs(pack(), 'country-map-backup.json') };
 $('unr').onclick = () => swapBack(false);
 $('bIn').onclick = () => native ? native.importBackup() : $('bF').click();
 $('bF').onchange = async () => { const f = $('bF').files[0]; if (f) window.onBackup(await f.text()); $('bF').value = '' };

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Country Map: keep track of everywhere you've been</title>
+<meta name="description" content="Tap the countries, cities and UNESCO sites you've been to, and watch your map, passport and badges fill in. Free, with no account.">
+<meta property="og:title" content="My Country Map">
+<meta property="og:description" content="Tap everywhere you've been, and watch your map, passport and badges fill in.">
+<meta property="og:image" content="https://anuj-ph.github.io/my-country-map/docs/images/share.jpg">
+<meta property="og:url" content="https://anuj-ph.github.io/my-country-map/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0e7c86">
+<link rel="icon" href="map/icon-192.png">
+<link rel="apple-touch-icon" href="map/icon-180.png">
+<link rel="stylesheet" href="site/home.css">
+</head>
+<body>
+<header id="bar">
+  <a class="name" href="./"><img src="map/icon-192.png" width="40" height="40" alt="">My Country Map</a>
+  <nav aria-label="Main"><a href="#passport">Passport</a><a href="#unesco">UNESCO sites</a><a href="#levels">Levels</a><a href="#get">Get the app</a></nav>
+  <a class="open" href="map/">Open my map</a>
+</header>
+
+<main>
+<section id="hero" aria-labelledby="h">
+  <canvas id="globe" aria-hidden="true"></canvas>
+  <div id="tip" hidden></div>
+  <div class="say">
+    <h1 id="h">Tap everywhere you’ve been</h1>
+    <p>Every country you add fills in your map, stamps your passport and moves you up a level. Free, with no account.</p>
+    <form id="find">
+      <label for="q">Or type a country</label>
+      <input id="q" list="names" autocomplete="off" placeholder="Japan"><datalist id="names"></datalist>
+      <button>Add</button>
+    </form>
+    <p id="score" role="status"><b id="n">0</b> <span id="of">of 195 countries</span><span id="rank"></span></p>
+    <div class="go"><a class="main" id="start" href="map/">Start my map</a><a class="alt" href="#get">Get it on your phone</a></div>
+  </div>
+  <div id="stamps" aria-hidden="true"></div>
+</section>
+
+<section id="passport" aria-labelledby="ph">
+  <div class="text">
+    <h2 id="ph">A stamp for every country</h2>
+    <p id="pt">Each country and territory has its own stamp, drawn in the style of the real one. They go into a passport in the order you travelled, and you can turn its pages.</p>
+  </div>
+  <div id="book"><div class="leaf"></div><div class="leaf"></div></div>
+</section>
+
+<section id="unesco" aria-labelledby="uh">
+  <div class="text">
+    <h2 id="uh">All 1,273 UNESCO sites, by the names people use</h2>
+    <p>Tick off the ones you’ve seen, read what each one is and why it’s on the list. <span id="near">Choose a dot to see what it is.</span></p>
+  </div>
+  <canvas id="dots" role="img" aria-label="World map with a dot for each UNESCO World Heritage site"></canvas>
+  <p class="key"><span><i class="cu"></i>Culture</span><span><i class="na"></i>Nature</span></p>
+</section>
+
+<section id="levels" aria-labelledby="lh">
+  <div class="text">
+    <h2 id="lh">From Day tripper to Astronaut</h2>
+    <p id="lt">Your level goes up with every few countries. There are badges for continents, cities, wonders and both poles too.</p>
+  </div>
+  <ol id="track" tabindex="0" aria-label="Levels"></ol>
+</section>
+
+<section id="get" aria-labelledby="gh">
+  <div class="text"><h2 id="gh">Take it with you</h2></div>
+  <div class="ways">
+    <div>
+      <h3>Android</h3>
+      <p>The app is being tested before it goes on Google Play. Join the test and you’ll get it now. It takes about 2 minutes.</p>
+      <a class="main" href="docs/">Join the Android test</a>
+    </div>
+    <div>
+      <h3>iPhone</h3>
+      <p>Open it in Safari, tap Share, then <strong>Add to Home Screen</strong>. Open it from there and it works like an app, even offline.</p>
+      <a class="main" href="map/">Open it in Safari</a>
+    </div>
+    <div>
+      <h3>Computer</h3>
+      <p>Use it in your browser. Save a backup in Settings to move your travels to your phone, or the other way round.</p>
+      <a class="main" href="map/">Open it here</a>
+    </div>
+  </div>
+  <figure><img src="site/desktop.webp" width="1440" height="900" loading="lazy" alt="The app on a computer, with a list of countries beside a world map"><img src="site/phone.webp" width="412" height="892" loading="lazy" alt="The app on a phone"></figure>
+</section>
+
+<section id="yours" aria-labelledby="yh">
+  <h2 id="yh">Your travels stay yours</h2>
+  <dl>
+    <div><dt>On your device</dt><dd>What you add is kept on your phone or in your browser. It isn’t sent to us.</dd></div>
+    <div><dt>No ads or tracking</dt><dd>There’s nothing in the app or on this page that follows you.</dd></div>
+    <div><dt>Open to check</dt><dd>All the code is <a href="https://github.com/anuj-ph/my-country-map">public on GitHub</a>.</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <a href="https://github.com/anuj-ph/my-country-map/blob/main/guide/README.md">How to use the app</a>
+  <a href="docs/#report">Report a problem</a>
+  <a href="https://github.com/anuj-ph/my-country-map/blob/main/PRIVACY.md">Privacy policy</a>
+  <a href="app/src/main/assets/LICENSES.txt">Licences</a>
+  <p>Map from Natural Earth, countries from mledoze/countries, place details from Wikidata. Not connected with UNESCO.</p>
+</footer>
+
+<script src="app/src/main/assets/lib/d3-array.min.js"></script>
+<script src="app/src/main/assets/lib/d3-geo.min.js"></script>
+<script src="app/src/main/assets/lib/topojson-client.min.js"></script>
+<script src="app/src/main/assets/stamps.js"></script>
+<script src="site/home.js"></script>
+</body>
+</html>

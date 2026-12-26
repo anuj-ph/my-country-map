@@ -1,6 +1,6 @@
 # Privacy policy for My Country Map
 
-Last updated: 22 December 2026
+Last updated: 26 December 2026
 
 My Country Map has no accounts, ads or analytics, and it never sends your travels to us or to anyone else.
 
@@ -13,5 +13,7 @@ Photos you have opened stay on your device, up to 100 MB, until you clear them i
 Backups, text files and pictures leave the app only when you save or share them.
 
 To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.
+
+In a browser, your travels stay in that browser on that device, and clearing its data removes them. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.
 
 Questions: use the developer contact on the app’s Google Play page.

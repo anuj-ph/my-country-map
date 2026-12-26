@@ -213,6 +213,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+== Twemoji country flags (flags in browsers that have none) ==
+Source: https://github.com/talkjs/country-flag-emoji-polyfill (MIT). Flag drawings: Copyright Twitter, Inc and other contributors, CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
 == country-flag-icons (flag grid in the share picture) ==
 Source: https://gitlab.com/catamphetamine/country-flag-icons
 (The MIT License)

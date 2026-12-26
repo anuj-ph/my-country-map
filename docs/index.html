@@ -46,6 +46,19 @@ nav{display:flex;flex-wrap:wrap;gap:4px 22px}
 nav a{padding:8px 0}
 main>h2{font-size:26px;padding-top:12px;scroll-margin-top:8px}
 .small{font-size:15px}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px 0;max-width:620px;margin:auto}#bar a{color:var(--ink);text-decoration:none}#bar a:first-child{display:flex;align-items:center;gap:10px;font-weight:800}#bar img{border-radius:10px}#bar a:last-child{color:var(--act);text-decoration:underline}
+.intro,.say,.tasks,.ends,.ends>div,.part,.part>div{display:grid;gap:20px}.part,.part>div{gap:10px;justify-items:start;align-content:start}.body>.part+.part{margin-top:14px}
+.ends>div>h2{font-size:26px;scroll-margin-top:8px}
+@media(max-width:480px){#bar a:last-child{display:none}}
+@media(min-width:980px){
+body{font-size:18px}main,#bar{max-width:1180px;padding-inline:32px}#bar{padding-top:22px}main{gap:28px;padding-bottom:72px}
+.intro{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:center;padding:36px 0 20px}h1{font-size:54px;line-height:1;letter-spacing:-.02em}header{grid-template-columns:1fr}header img{display:none}
+main>h2,.ends>div>h2{font-size:40px;line-height:1.1;letter-spacing:-.02em;padding-top:36px}
+li.step{padding:34px;grid-template-columns:56px minmax(0,1fr)}.body h3{font-size:24px}.tick{width:48px;height:48px}
+.part{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:48px;width:100%}.pics{grid-auto-flow:column;grid-auto-columns:minmax(0,300px)}.pics .pic{max-width:300px}
+.tasks{display:block;columns:3;column-gap:20px}.tasks .card{break-inside:avoid;margin-bottom:20px;padding:26px}
+.ends{grid-template-columns:1fr 1fr;gap:28px;align-items:start}.ends>.card{margin-top:104px;padding:26px}form.card{padding:26px}
+}
 label{font-weight:600}
 textarea,#phone{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:14px;padding:11px 14px}
 textarea{resize:vertical}
@@ -60,7 +73,10 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
 </style>
 </head>
 <body>
+<div id="bar"><a href="../"><img src="images/icon.png" width="36" height="36" alt="">My Country Map</a><a href="../map/">Open it in your browser</a></div>
 <main>
+  <div class="intro">
+  <div class="say">
   <header>
     <img src="images/icon.png" width="72" height="72" alt="">
     <h1>Help test My Country Map</h1>
@@ -68,25 +84,27 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
   <p>Mark the countries, cities and UNESCO sites you've been to, and watch your map, passport and badges fill up. It's free, with no ads and no account.</p>
   <p><strong>Why am I being asked?</strong> Google won't let a new app onto the Play Store until at least 12 people have tested it for 14 days. The Google Group is how testers get access.</p>
   <nav aria-label="On this page"><a href="#join">Join the test</a><a href="#test">How to test the app</a><a href="#help">Get help</a><a href="#report">Report a problem</a></nav>
+  </div>
   <div class="shots">
     <img src="images/map.webp" width="540" height="960" alt="A flat map with visited countries in orange">
     <img src="images/passport.webp" width="540" height="960" alt="A passport page with six stamps">
     <img src="images/badges.webp" width="540" height="960" alt="Badges with progress to the next level">
+  </div>
   </div>
   <p class="note"><strong>Do the steps in order, all with the Google account you use in the Play Store.</strong> You need a phone with Android 9 or later.</p>
   <h2 id="join">Join the test</h2>
   <ol class="steps">
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 1 as done">1</button>
-      <div class="body"><h3>Join the testers group</h3><p>Open the group and sign in to Google if it asks. Then tap <strong>Join group</strong>.</p><a class="go" href="https://groups.google.com/g/my-country-map-testers" target="_blank" rel="noopener">Open the group</a><img class="pic" src="images/join-group.webp" width="640" height="404" loading="lazy" alt="Drawing of the group page with the Join group button marked"><p>On the next screen, turn off the group's emails before you join:</p><ol class="nums"><li><span>Under <strong>Subscription</strong>, tap <strong>Each email</strong>.</span></li><li><span>Choose <strong>No email</strong>.</span></li><li><span>Tap <strong>Join group</strong>.</span></li></ol><img class="pic" src="images/join-subscription.webp" width="640" height="714" loading="lazy" alt="The join screen with the Subscription box and the Join group button marked"><img class="pic" src="images/join-no-email.webp" width="640" height="714" loading="lazy" alt="The Subscription menu with No email marked"><p class="soft">Already joined? Change it in the group, under <strong>My membership settings</strong>. You can still test the app.</p></div>
+      <div class="body"><div class="part"><div><h3>Join the testers group</h3><p>Open the group and sign in to Google if it asks. Then tap <strong>Join group</strong>.</p><a class="go" href="https://groups.google.com/g/my-country-map-testers" target="_blank" rel="noopener">Open the group</a></div><div class="pics"><img class="pic" src="images/join-group.webp" width="640" height="404" loading="lazy" alt="Drawing of the group page with the Join group button marked"></div></div><div class="part"><div><p>On the next screen, turn off the group's emails before you join:</p><ol class="nums"><li><span>Under <strong>Subscription</strong>, tap <strong>Each email</strong>.</span></li><li><span>Choose <strong>No email</strong>.</span></li><li><span>Tap <strong>Join group</strong>.</span></li></ol><p class="soft">Already joined? Change it in the group, under <strong>My membership settings</strong>. You can still test the app.</p></div><div class="pics"><img class="pic" src="images/join-subscription.webp" width="640" height="714" loading="lazy" alt="The join screen with the Subscription box and the Join group button marked"><img class="pic" src="images/join-no-email.webp" width="640" height="714" loading="lazy" alt="The Subscription menu with No email marked"></div></div></div>
     </li>
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 2 as done">2</button>
-      <div class="body"><h3>Become a tester</h3><p>Tap <strong>Become a tester</strong> on the page that opens.</p><a class="go" href="https://play.google.com/apps/testing/anujph.countrymap" target="_blank" rel="noopener">Accept the test</a><img class="pic" src="images/join-tester.webp" width="640" height="504" loading="lazy" alt="Drawing of the test page with the Become a tester button marked"></div>
+      <div class="body"><div class="part"><div><h3>Become a tester</h3><p>Tap <strong>Become a tester</strong> on the page that opens.</p><a class="go" href="https://play.google.com/apps/testing/anujph.countrymap" target="_blank" rel="noopener">Accept the test</a></div><div class="pics"><img class="pic" src="images/join-tester.webp" width="640" height="504" loading="lazy" alt="Drawing of the test page with the Become a tester button marked"></div></div></div>
     </li>
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 3 as done">3</button>
-      <div class="body"><h3>Install the app</h3><p>Tap <strong>Install</strong>. It installs from Google Play, like any other app.</p><a class="go" href="https://play.google.com/store/apps/details?id=anujph.countrymap" target="_blank" rel="noopener">Open Google Play</a><img class="pic" src="images/join-install.webp" width="640" height="710" loading="lazy" alt="Drawing of the app in the Play Store with the Install button marked"></div>
+      <div class="body"><div class="part"><div><h3>Install the app</h3><p>Tap <strong>Install</strong>. It installs from Google Play, like any other app.</p><a class="go" href="https://play.google.com/store/apps/details?id=anujph.countrymap" target="_blank" rel="noopener">Open Google Play</a></div><div class="pics"><img class="pic" src="images/join-install.webp" width="640" height="710" loading="lazy" alt="Drawing of the app in the Play Store with the Install button marked"></div></div></div>
     </li>
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 4 as done">4</button>
@@ -96,6 +114,7 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
   <p class="soft small">Pictures marked "Drawing" are simplified, so your screen may look a little different.</p>
   <h2 id="test">How to test the app</h2>
   <p>Use it the way you normally would. These are the main things to try, in any order.</p>
+  <div class="tasks">
   <section class="card">
     <h3>Add the countries you've been to</h3>
     <p>On the map screen, tap <strong>+</strong>.</p><ol class="nums"><li><span>Type a country's name.</span></li><li><span>Tap the circle under <strong>Been</strong>, or <strong>Want</strong> if you're planning a trip.</span></li><li><span>Tap <strong>×</strong> when you've finished.</span></li></ol><img class="pic" src="images/try-country.webp" width="640" height="574" loading="lazy" alt="Japan ticked as been">
@@ -116,6 +135,9 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
     <h3>Share your map</h3>
     <p>Tap <strong>Journey</strong>, then <strong>Share my map</strong>.</p><ol class="nums"><li><span>Pick a colour.</span></li><li><span>Choose what to show under the map.</span></li><li><span>Tap the arrow to save the picture to your phone.</span></li><li><span>Tap <strong>Share</strong> to send it to someone.</span></li></ol><img class="pic" src="images/try-share.webp" width="640" height="1280" loading="lazy" alt="The Share my map screen">
   </section>
+  </div>
+  <div class="ends">
+  <div>
   <h2 id="report">Report a problem</h2>
   <form class="card">
     <label for="what">What went wrong?</label>
@@ -126,15 +148,17 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
     <p class="soft small">Your email app opens with this filled in. Add a screenshot if you can, then tap send.</p>
     <p class="small">Nothing opened? Write to <a href="mailto:ortspoon211@gmail.com">ortspoon211@gmail.com</a>. If you use GitHub, you can <a id="issue" href="https://github.com/anuj-ph/my-country-map/issues/new" target="_blank" rel="noopener">open an issue</a> instead.</p>
   </form>
+  </div>
   <section class="card">
     <h2 id="help">If something doesn't work</h2>
     <details><summary>The group says I don't have permission</summary><p>You're probably signed out. Tap <strong>Sign in</strong> on that page, choose your Play Store account, and the Join group button should appear.</p></details>
     <details><summary>It says the app isn't available</summary><p>Check that you joined the group with the same account the Play Store uses. To see it, open the Play Store and tap your picture at the top right. If you've only just joined, wait a few minutes and try again.</p></details>
     <details><summary>There's no Install button</summary><p>It can take a while to appear after you become a tester. Try the link in step 3 again later.</p></details>
-    <details><summary>I have an iPhone</summary><p>The app is only on Android for now, but you can still send this page to a friend who has one.</p></details>
+    <details><summary>I have an iPhone</summary><p>Google's test is only for Android, but you can use the app in your browser. Open <a href="../map/">My Country Map</a> in Safari, tap Share, then Add to Home Screen.</p></details>
     <details><summary>I already have the app from a file</summary><p>The Google Play version installs next to it. In the old app, save a backup in Settings, then restore it in the new one.</p></details>
     <p>Still stuck? <a href="#report">Report a problem</a>.</p>
   </section>
+  </div>
   <footer>
     <a href="https://github.com/anuj-ph/my-country-map/blob/main/guide/README.md">How to use the app</a>
     <a href="https://github.com/anuj-ph/my-country-map/blob/main/PRIVACY.md">Privacy policy</a>

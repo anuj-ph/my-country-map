@@ -33,9 +33,17 @@ The next build on `main` also makes `google-play-aab`. To get one without mergin
 
 Every other build signs with a throwaway key, only to check that signing works.
 
-## Tester page
+## Website
 
-`docs/index.html`, published by GitHub Pages from the `docs` folder on `main`.
+GitHub Pages publishes the whole repo from `main`, so a merge updates all of it:
+
+- `/` is the home page: `index.html` and `site/`.
+- `/map/` opens the app itself from `app/src/main/assets`. `web.js` holds what only the browser version needs, and `sw.js` keeps it working offline.
+- `/docs/` is the page for testers.
+
+Keep the Pages folder set to `/ (root)`, or these links stop working.
+
+To try it on a computer: `python3 -m http.server` in the folder above the repo, then open `http://localhost:8000/my-country-map/`.
 
 ## Google Play
 
