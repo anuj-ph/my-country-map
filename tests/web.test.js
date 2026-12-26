@@ -2,6 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { chromium } from 'playwright-core';
 
 // The website and the app in a browser, served the way GitHub Pages does it
@@ -58,6 +59,11 @@ test('on a computer the list sits beside the map', async t => {
   const g = await visit(t, 'map/', { stored: JSON.stringify({ app: 'country-map', v: 5, places: { FR: { s: 'been' } }, towns: [], seen: [] }) }); await ready(g);
   await g.click('#plus'); const [l, m] = await g.evaluate(() => ['#add', '#map'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width } }));
   assert.ok(l.right <= m.left + 1, 'they do not overlap'); assert.ok(m.width > 700, 'the map keeps most of the screen');
+});
+
+test('the home page asks for the newest styles and script', async () => {
+  const page = await readFile(new URL('index.html', ROOT), 'utf8');
+  for (const f of ['site/home.css', 'site/home.js']) assert.ok(page.includes(`${f}?${createHash('sha256').update(await readFile(new URL(f, ROOT))).digest('hex').slice(0, 8)}"`), `update the ${f} link in index.html`);
 });
 
 for (const [name, width, height] of [['phone', 360, 740], ['tablet', 820, 1180], ['computer', 1920, 1080]]) test(`no page scrolls sideways on a ${name}`, async t => {

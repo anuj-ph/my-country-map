@@ -8,7 +8,7 @@ addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !(u.href.startsWith(base + APP) || u.href.startsWith(base + 'map/'))) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    try { const r = await fetch(e.request); if (r.ok) c.put(e.request, r.clone()); return r }
+    try { const r = await fetch(e.request.url, {cache: 'no-cache'}); if (r.ok) c.put(e.request, r.clone()); return r }
     catch { return await c.match(e.request, {ignoreSearch: true}) || Response.error() }
   })());
 });
