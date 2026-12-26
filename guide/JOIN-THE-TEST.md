@@ -79,7 +79,7 @@ There's more in the [full guide](README.md).
 - **The app isn't available:** check that you joined the group with your Play Store account, then wait a few minutes and try again.
 - **There's no Install button:** it can take a while to appear. Try step 4 again later.
 - **You have an iPhone:** the app is only on Android for now.
-- **Anything else:** [report a problem](https://anuj-ph.github.io/my-country-map/docs/#report). You can send it on WhatsApp, with no GitHub account.
+- **Anything else:** [report a problem](https://anuj-ph.github.io/my-country-map/docs/#report). It goes by email, so you don't need a GitHub account.
 
 Pictures marked "Drawing" are simplified, so your screen may look a little different.
 
