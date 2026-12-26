@@ -1,0 +1,4 @@
+// Other names people type for a country
+const ALSO = {GB: 'UK, Great Britain, Britain, England, Scotland, Wales, Northern Ireland', US: 'USA, US, America, United States of America', AE: 'UAE, Emirates', TR: 'Turkey', CZ: 'Czech Republic', NL: 'Holland', MM: 'Burma', SZ: 'Swaziland', TL: 'East Timor',
+  CI: 'Côte d’Ivoire', CV: 'Cabo Verde', MK: 'Macedonia', KR: 'Korea, Republic of Korea', KP: 'Korea, DPRK', CD: 'Congo, DRC, Democratic Republic of the Congo, Zaire', CG: 'Congo, Congo Brazzaville', RU: 'Russian Federation', VA: 'Holy See', VN: 'Viet Nam', MO: 'Macao',
+  PS: 'Palestinian Territories', PG: 'PNG', CF: 'CAR', BA: 'Bosnia', IE: 'Republic of Ireland', LK: 'Ceylon', FK: 'Falklands, Malvinas', BL: 'St Barts', NZ: 'Aotearoa', SA: 'KSA', LA: 'Lao PDR', SJ: 'Svalbard', TT: 'Trinidad', AG: 'Antigua'};

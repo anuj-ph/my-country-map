@@ -1,3 +1,4 @@
+if (location.protocol === 'http:' && location.hostname.endsWith('mycountrymap.com')) location.protocol = 'https:'; // the two would keep separate maps
 {
 const $ = id => document.getElementById(id), DATA = 'app/src/main/assets/data/', KEY = 'country-map', PICKS = 'country-map-start';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -24,8 +25,17 @@ function load() {
   } catch {}
   if (!mine) try { been = JSON.parse(store(PICKS) || '[]').filter(id => by[id]) } catch {}
 }
+// Every link to the app takes the countries picked here with it, unless there is a map with countries already
+function handOver() {
+  if (mine || !been.length) return;
+  try {
+    const now = store(KEY), d = JSON.parse(now || pack()); if (now && (d.app !== 'country-map' || Object.keys(d.places).length)) return;
+    d.places = JSON.parse(pack()).places; const s = JSON.stringify(d); store(KEY, s); if (store(KEY) === s) store(PICKS, '[]');
+  } catch {}
+}
+for (const kind of ['click', 'auxclick']) document.addEventListener(kind, e => e.target.closest?.('a[href="map/"]') && handOver());
+addEventListener('pageshow', e => e.persisted && location.reload());
 const pack = () => JSON.stringify({app: 'country-map', v: 5, places: Object.fromEntries(been.map(id => [id, {s: 'been'}])), towns: [], seen: [], wish: [], log: {}, goal: {n: 50, y: new Date().getFullYear() + 4, c: 'un'}, opts: {uk: 1, d: {}, cont: {}, home: ''}, prefs: {}});
-$('start').onclick = () => { if (!mine && been.length && !store(KEY)) { store(KEY, pack()); store(PICKS, '[]') } };
 
 function toggle(id) {
   if (mine) return;
@@ -42,10 +52,13 @@ function press(id, fresh = true) {
   $('stamps').append(d); while ($('stamps').children.length > 3) $('stamps').firstChild.remove();
 }
 function tell() {
-  const n = been.filter(id => counts(by[id])).length, now = RANKS.filter(r => n >= r[0]).pop(), next = RANKS.find(r => n < r[0]);
-  $('n').textContent = n; $('of').textContent = 'of 195 countries';
-  $('rank').textContent = !n ? '' : next ? `${now[1]}. ${next[0] - n} more to ${next[1]}.` : 'Astronaut. That’s every one of them.';
-  $('start').textContent = mine ? 'Open my map' : n ? `Keep ${n === 1 ? 'this country' : `these ${n} countries`}` : 'Start my map';
+  let n = been.filter(id => counts(by[id])).length, total = 195; const newest = been[been.length - 1];
+  if (mine) try { [n, total] = JSON.parse(store(KEY + '-count')) } catch {} // the app's own count, with its settings
+  $('undo').hidden = mine || !newest; if (newest) $('undo').textContent = `Remove ${by[newest].name}`;
+  const now = RANKS.filter(r => n >= r[0]).pop(), next = RANKS.find(r => n < r[0]);
+  $('n').textContent = n; $('of').textContent = `of ${total} countries`;
+  $('rank').textContent = !mine && newest && !counts(by[newest]) ? `${by[newest].name} is added. It isn’t one of the 195.` : !n ? '' : next && n < total ? `${now[1]}. ${next[0] - n} more to ${next[1]}.` : 'Astronaut. That’s every one of them.';
+  $('start').textContent = !mine && been.length ? `Keep ${been.length > 1 ? 'all ' + been.length : 'it'} in the web app` : 'Open web app';
   if (been.length) $('pt').textContent = `${mine ? 'Here are your stamps' : 'These are the stamps you’ve just earned'}${been.length > 12 ? ', starting with the first 12' : ''}. In the app they go into a passport in the order you travelled, and you can turn its pages.`;
   const show = [...been.slice(0, 12)]; if (!show.length) show.push(...SAMPLE);
   document.querySelectorAll('.leaf').forEach((l, i) => l.innerHTML = show.slice(i * 6, i * 6 + 6).map(id => stamp(by[id])).join(''));
@@ -58,7 +71,7 @@ const medal = (t, n) => { const [rim, dark, light, face] = METAL[t]; return `<sv
 
 // The globe
 const globe = $('globe'), g = globe.getContext('2d'), ball = d3.geoOrthographic().rotate([-60, -18]).precision(.4), path = d3.geoPath(ball, g);
-let W, H, spin = !calm, onScreen = true, beenShape, wantShape, drag, last = 0;
+let W, H, spin = !calm, onScreen = true, beenShape, wantShape, drag, last = 0, begun = 0, rough;
 const small = matchMedia('(max-width:900px)');
 const shade = () => { const pick = ids => ({type: 'FeatureCollection', features: geo.filter(f => ids.includes(f.properties.v))}); beenShape = pick(been); wantShape = pick(want) };
 function size() {
@@ -66,16 +79,25 @@ function size() {
   if (small.matches) ball.scale(Math.min(W, H) / 2 - 6).translate([W / 2, H / 2]); else ball.scale(Math.min(W * .33, H * .5)).translate([W * .72, H * .6]);
   draw();
 }
-function draw() {
+// Far fewer points, for while the globe moves
+function lighten(topo) {
+  const [kx, ky] = topo.transform.scale, [ox, oy] = topo.transform.translate;
+  const arcs = topo.arcs.map(a => { let x = 0, y = 0; const p = a.map(d => [(x += d[0]) * kx + ox, (y += d[1]) * ky + oy]), out = [p[0]]; for (const q of p.slice(1, -1)) { const l = out[out.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 1.2) out.push(q) } out.push(p[p.length - 1]); return out });
+  return topojson.merge({type: 'Topology', objects: topo.objects, arcs}, topo.objects.g.geometries);
+}
+function draw(moving) {
   if (!land) return;
   g.clearRect(0, 0, W, H);
   g.beginPath(); path({type: 'Sphere'}); g.fillStyle = C.sea; g.fill();
   const fill = (s, c) => { g.beginPath(); path(s); g.fillStyle = c; g.fill() };
-  fill(land, C.land); fill(wantShape, C.want); fill(beenShape, C.been);
+  fill(moving ? rough : land, C.land); fill(wantShape, C.want); fill(beenShape, C.been); if (moving) return;
   g.beginPath(); path(lines); g.strokeStyle = C.sea; g.lineWidth = .8; g.stroke();
 }
 function tick(t) {
-  if (spin && onScreen && !drag && !document.hidden && t - last > 32) { const r = ball.rotate(); ball.rotate([r[0] + Math.min(t - last, 60) * .004, r[1]]); last = t; draw() }
+  // One slow turn to show it is a globe, then it rests
+  begun ||= t; if (spin && t - begun > 7000) spin = false;
+  if (!spin) return drag || draw();
+  if (onScreen && !drag && !document.hidden && t - last > 40) { const r = ball.rotate(); ball.rotate([r[0] + Math.min(t - last, 60) * .006, r[1]]); last = t; draw(true) }
   requestAnimationFrame(tick);
 }
 const spot = e => { const r = globe.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] };
@@ -92,19 +114,28 @@ globe.onpointermove = e => {
   const p = spot(e);
   if (drag) {
     const dx = p[0] - drag.p[0], dy = p[1] - drag.p[1], k = 180 / Math.PI / ball.scale(); drag.far = Math.max(drag.far, Math.hypot(dx, dy));
-    if (drag.far > 5) { spin = false; $('tip').hidden = true; ball.rotate([drag.r[0] + dx * k, Math.max(-85, Math.min(85, drag.r[1] - dy * k))]); draw() }
+    if (drag.far > 5) { spin = false; $('tip').hidden = true; ball.rotate([drag.r[0] + dx * k, Math.max(-85, Math.min(85, drag.r[1] - dy * k))]); draw(true) }
   } else if (e.pointerType === 'mouse' && land) { const id = under(p); if (id) spin = false; globe.classList.toggle('on', !!id && !mine); label(id, p) }
 };
-globe.onpointerup = e => { const d = drag; drag = null; if (!d || d.far > 5 || !land) return; const p = spot(e), id = under(p); if (id) { spin = false; toggle(id); label(id, p) } };
-globe.onpointercancel = () => drag = null;
+globe.onpointerup = e => { const d = drag; drag = null; if (d?.far > 5) draw(); if (!d || d.far > 5 || !land) return; const p = spot(e), id = under(p); if (id) { spin = false; toggle(id); label(id, p) } };
+globe.onpointercancel = () => { drag = null; draw() };
 globe.onpointerleave = () => { $('tip').hidden = true };
 
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f’']/g, '').toLowerCase().replace(/&/g, ' and ').replace(/^the /, '').replace(/^st\.? /, 'saint ').replace(/\s+/g, ' ').trim();
+// The country typed, or what to say when it isn't clear which one
+function which(text) {
+  const q = plain(text), all = list.filter(c => !OWNER[c.id]).map(c => [c, plain(c.name), (ALSO[c.id] || '').split(',').map(plain)]);
+  let hit = all.filter(c => c[1] === q); if (!hit.length) hit = all.filter(c => c[2].includes(q));
+  if (!hit.length) hit = all.filter(([, n, also]) => [n, ...also].some(x => x.startsWith(q) || x.includes(' ' + q)));
+  if (hit.length === 1) return hit[0][0];
+  return !hit.length ? 'No country has that name. Check the spelling.' : hit.length > 5 ? 'Type a little more of the name.' : `Which one: ${hit.map(c => c[0].name).join(', ')}?`;
+}
 $('find').onsubmit = e => {
-  e.preventDefault(); const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), q = plain($('q').value); if (!q) return $('q').focus();
-  const ok = list.filter(c => !OWNER[c.id]), c = ok.find(c => plain(c.name) === q) || ok.find(c => plain(c.name).startsWith(q)) || ok.find(c => plain(c.name).includes(q));
-  $('q').setCustomValidity(c ? '' : 'No country has that name. Check the spelling.'); if (!c) return $('q').reportValidity();
+  e.preventDefault(); if (!$('q').value.trim()) return $('q').focus();
+  const c = which($('q').value); $('q').setCustomValidity(typeof c === 'string' ? c : ''); if (typeof c === 'string') return $('q').reportValidity();
   spin = false; ball.rotate([-c.ll[0], -Math.max(-60, Math.min(60, c.ll[1]))]); if (!been.includes(c.id)) toggle(c.id); else draw(); $('q').value = '';
 };
+$('undo').onclick = () => { toggle(been[been.length - 1]); if ($('undo').hidden) $('q').focus() };
 $('q').oninput = () => $('q').setCustomValidity('');
 
 // UNESCO sites
@@ -128,11 +159,11 @@ dots.onpointermove = dots.onpointerdown = e => {
   const [cs, topo, ps] = await Promise.all(['countries', 'world', 'places'].map(f => fetch(DATA + f + '.json').then(r => r.json())));
   list = cs; cs.forEach(c => by[c.id] = c);
   const obj = topo.objects.g; geo = topojson.feature(topo, obj).features; geo.forEach((f, i) => f.properties = {v: visible(f.id ?? obj.geometries[i].id)});
-  land = topojson.merge(topo, obj.geometries); lines = topojson.mesh(topo, obj, (a, b) => a !== b && visible(a.id) !== visible(b.id));
+  land = topojson.merge(topo, obj.geometries); rough = lighten(topo); lines = topojson.mesh(topo, obj, (a, b) => a !== b && visible(a.id) !== visible(b.id));
   sites = ps.filter(p => p[0][0] === 'u');
   $('names').innerHTML = cs.filter(c => !OWNER[c.id]).map(c => `<option>${c.name}`).join('');
-  load(); shade(); tell(); been.slice(-3).forEach(id => press(id, false));
-  if (mine) { $('find').hidden = true; document.querySelector('.say>p').textContent = 'Welcome back. This is your map so far.'; $('h').textContent = 'Where to next?' }
-  new ResizeObserver(size).observe(globe); new ResizeObserver(drawDots).observe(dots); new IntersectionObserver(e => onScreen = e[0].isIntersecting).observe(globe); requestAnimationFrame(tick);
+  load(); shade(); tell(); $('find').querySelector('button').disabled = false; been.slice(-3).forEach(id => press(id, false));
+  if (mine) { $('find').hidden = true; document.querySelector('.say>p').textContent = 'Welcome back. This is your map from the web app.'; $('h').textContent = 'Where to next?' }
+  new ResizeObserver(size).observe(globe); new ResizeObserver(drawDots).observe(dots); new IntersectionObserver(e => onScreen = e[0].isIntersecting).observe(globe); requestAnimationFrame(tick); $('pan').scrollLeft = ($('pan').scrollWidth - $('pan').clientWidth) * .52;
 })().catch(() => { document.querySelector('.say>p').textContent = 'The map did not load. Check your internet, then reload the page.' });
 }

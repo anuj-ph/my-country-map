@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.4-rc6
+
+- Fixed: opening the app from the installer and then from its icon could start a second copy, and the older one could save over newer travels
+- Fixed: the keyboard no longer covers the note box on Android 9 and 10
+- If Android closes the page to free memory, the app starts it again instead of closing
+- A UK visit counts on every screen until you pick its nations
+- 100% only shows when nothing is left
+- Search finds names like UK, USA, Holland and Turkey
+- A note on a country no longer marks it as visited when only an area inside it was
+- The Globe button fits its label at large text sizes, and switches and focus rings are easier to see
+- Licences can be read in Settings, under Sources
+- Redrawn icon: Bhutan and Eswatini were missing
+
 ## 4.4-rc5
 
 - Fixed: adding a city from the passport opened the list behind it, so taps added cities you couldn't see. The UNESCO sites button had the same problem

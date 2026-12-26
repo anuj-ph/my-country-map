@@ -8,7 +8,7 @@ on:
     paths-ignore: ['ios/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,13 +47,23 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: steps.play.outputs.made == '1'
         with: { name: google-play-aab, path: app/build/outputs/bundle/release/*.aab, if-no-files-found: error }
+  # The only job that may change the repository
+  post:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with: { name: test-app-apk }
       - name: Post the app as a direct download
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          cp app/build/outputs/apk/candidate/app-candidate.apk my-country-map-test.apk
+          mv app-candidate.apk my-country-map-test.apk
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             VERSION="v$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
             if gh release view "$VERSION" > /dev/null 2>&1; then echo "::notice::$VERSION is already released. Raise versionName to make a new release."; exit 0; fi

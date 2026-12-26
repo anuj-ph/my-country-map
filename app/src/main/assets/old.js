@@ -1,2 +1,2 @@
 // Plain old JavaScript, so it runs where app.js cannot
-if (!window.appBack) document.body.innerHTML = '<p id="old">Your phone\u2019s web viewer is too old for My Country Map. Update Android System WebView in Google Play, then open the app again. Your travels are safe.</p>';
+if (!window.appBack) document.body.innerHTML = '<p id="old">' + (window.Android ? 'Your phone\u2019s web viewer is too old for My Country Map. Update Android System WebView in Google Play, then open the app again.' : 'The map did not load. Check your internet, then reload the page. If it still does not open, update your browser.') + ' Your travels are safe.</p>';

@@ -147,6 +147,32 @@ test('a UK visit moves to the nation picked, with its year and note', async t =>
   assert.deepEqual((await a.saved()).places, { XSC: { s: 'been', y: [2019], n: 'Rain' } }); await a.g.click('#rows [data-t=XSC]'); await a.g.click('#kY'); assert.deepEqual((await a.saved()).places, {});
 });
 
+test('a UK visit counts everywhere until its nations are picked', async t => {
+  for (const c of ['un', 'all']) {
+    const a = await app(t, file({ GB: { s: 'been', y: [2019] } }, { goal: { n: 50, y: YEAR + 4, c }, opts: { uk: 4 } })); assert.match(await a.g.innerText('#hb .fig'), /^1$/); assert.doesNotMatch(await a.g.innerText('#hb'), /Where have you been/);
+    assert.equal(await a.g.textContent('#sN'), '1'); await a.page('badges'); await a.g.click('#stb'); assert.match(await a.g.innerText('#sc'), /^1 stamp/);
+  }
+});
+
+test('a note on a country goes to the area visited, not a new visit', async t => {
+  const a = await app(t, file({ TW: { s: 'been', y: [2018] } }, { opts: { uk: 1, d: { TW: 'CN' } } })); await a.open('CN'); await a.g.fill('#nI', 'Taipei'); await a.g.press('#nI', 'Tab');
+  assert.deepEqual((await a.saved()).places, { TW: { s: 'been', y: [2018], n: 'Taipei' } });
+});
+
+test('100% is only for everything', async t => {
+  const a = await app(t); const all = await a.g.evaluate(async () => (await (await fetch('data/countries.json')).json()).filter(c => c.un || c.id === 'VA' || c.id === 'PS').map(c => c.id)); assert.equal(all.length, 195);
+  await a.restore(file(Object.fromEntries(all.slice(1).map(k => [k, { s: 'been' }])))); await a.page('home'); assert.match(await a.g.innerText('#hb'), /99%/); await a.restore(file(Object.fromEntries(all.map(k => [k, { s: 'been' }])))); await a.page('home'); assert.match(await a.g.innerText('#hb'), /100%/);
+});
+
+test('a strange backup leaves nothing behind that breaks a page', async t => {
+  const a = await app(t); await a.restore(JSON.stringify({ app: 'country-map', v: 5, places: { FR: { s: 'been' }, constructor: { s: 'been' } }, towns: ['constructor'], seen: ['constructor', 'toString', '__proto__'], wish: ['valueOf'], log: { constructor: { y: [2000], c: 'toString' } } }));
+  const s = await a.saved(); assert.deepEqual([Object.keys(s.places), s.towns, s.seen, s.wish, s.log], [['FR'], [], [], [], {}]); await a.page('home'); await a.g.click('#tabs [data-t=collections]'); await a.page('settings');
+});
+
+test('countries are found by the names people use', async t => {
+  const a = await app(t); await a.add(); for (const [q, id] of [['uk', 'GB'], ['usa', 'US'], ['holland', 'NL'], ['turkey', 'TR'], ['burma', 'MM']]) { await a.g.fill('#q', q); assert.equal(await a.g.locator(`#rows [data-id=${id}]`).count(), 1, q) }
+});
+
 test('every country is counted once under each setting', async t => {
   const a = await app(t), n = () => a.g.textContent('#sO'); assert.equal(await n(), '/ 195'); await a.page('settings');
   await a.g.click('[data-opt=count]'); await a.g.click('#oB [data-c=all]'); assert.equal(await n(), '/ 250'); await a.g.click('#oX');

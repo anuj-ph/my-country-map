@@ -15,6 +15,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -56,6 +57,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Opened from the installer, then from the icon: go back to the first copy, so two never save over each other
+        if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())) { finish(); return; }
         final FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bg));
         web = new WebView(this);
@@ -78,12 +81,16 @@ public class MainActivity extends Activity {
                 keyboard = in.getInsets(WindowInsets.Type.ime()).bottom;
             } else {
                 l = in.getSystemWindowInsetLeft(); r = in.getSystemWindowInsetRight();
-                top = in.getSystemWindowInsetTop(); bottom = in.getSystemWindowInsetBottom();
+                top = in.getSystemWindowInsetTop(); bottom = in.getStableInsetBottom();
+                keyboard = in.getSystemWindowInsetBottom();
             }
             if (keyboard > bottom) { bottom = 0; } else { keyboard = 0; }
             v.setPadding(l, 0, r, keyboard);
             sendInsets();
-            return in;
+            if (Build.VERSION.SDK_INT < 30) return in;
+            // Handled above, so newer web viewers must not add them again
+            int done = WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout();
+            return new WindowInsets.Builder(in).setInsets(done, android.graphics.Insets.NONE).setInsets(WindowInsets.Type.ime(), android.graphics.Insets.NONE).build();
         });
 
         WebSettings s = web.getSettings();
@@ -109,7 +116,7 @@ public class MainActivity extends Activity {
                 + "document.documentElement.style.setProperty('--b','" + Math.round(bottom / d) + "px')");
     }
 
-    private void js(String code) { if (!isDestroyed()) web.evaluateJavascript(code, null); }
+    private void js(String code) { if (web != null && !isDestroyed()) web.evaluateJavascript(code, null); }
 
     // Holds messages until the page can take them, such as a backup picked before a restart
     private void send(String code) {
@@ -117,6 +124,7 @@ public class MainActivity extends Activity {
     }
 
     private void goBack() {
+        if (web == null) return;
         web.evaluateJavascript("!!(window.appBack && appBack())", r -> { if (!"true".equals(r)) finish(); });
     }
 
@@ -127,7 +135,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        web.destroy();
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 
@@ -155,6 +163,17 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !HOST.equals(q.getUrl().getHost()); }
+
+        // Android can stop the page to free memory. Start it again instead of closing
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            if (v != web) return true;
+            ((ViewGroup) v.getParent()).removeView(v);
+            v.destroy();
+            web = null;
+            recreate();
+            return true;
+        }
 
         @Override
         public void onPageFinished(WebView v, String url) { loaded = true; sendInsets(); }

@@ -20,7 +20,7 @@ See everywhere you have been on one map.
 - Share your map as a picture
 - Save and restore your data
 
-Works offline, apart from photos. No ads, no account. Your travels never leave your phone.
+Works offline, apart from photos. No ads, no account, and we never receive your travels.
 
 Not connected with UNESCO.
 

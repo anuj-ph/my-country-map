@@ -12,7 +12,7 @@ h1,h2{font-weight:800;letter-spacing:-.025em;line-height:1;text-wrap:balance}
 h2{font-size:clamp(36px,4.6vw,68px)}
 h3{font-size:26px;line-height:1.2;font-weight:800}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--want);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px;border-radius:6px}
 [hidden]{display:none!important}
 section{padding:clamp(72px,10vw,150px) var(--side)}
 .text{display:grid;gap:22px;max-width:760px}
@@ -22,7 +22,7 @@ section{padding:clamp(72px,10vw,150px) var(--side)}
 .alt{box-shadow:inset 0 0 0 2px currentColor}.alt:hover{background:var(--fill)}
 
 #bar{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;gap:32px;padding:20px var(--side)}
-.name{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;text-decoration:none;margin-right:auto}.name img{border-radius:11px}
+.name{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;text-decoration:none;margin-right:auto}.name img{border-radius:11px;flex:none}
 #bar nav{display:flex;gap:28px}#bar nav a{text-decoration:none;padding:8px 0}#bar nav a:hover{text-decoration:underline;text-underline-offset:6px}
 .open{background:var(--act);color:var(--onact);padding:10px 20px 8px;white-space:nowrap}.name{white-space:nowrap}
 
@@ -38,10 +38,10 @@ h1{font-size:clamp(46px,5.5vw,104px);line-height:.94}
 #find label{grid-column:1/3;font-weight:600}
 #find input,#find button{font:inherit;color:var(--ink);border:0;border-radius:999px;padding:11px 20px 9px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--rule)}
 #find input::placeholder{color:var(--soft);opacity:1}
-#find button{font-weight:600;color:#2c2000;box-shadow:none;background:var(--want);cursor:pointer}
+#find button:disabled{opacity:.6;cursor:default}#find button{font-weight:600;color:#2c2000;box-shadow:none;background:var(--want);cursor:pointer}
 .say #score{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;font-weight:600}
 #score b{font-size:64px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-#rank{flex-basis:100%;min-height:1.55em}
+#rank{flex-basis:100%;min-height:1.55em}#undo{font:inherit;color:inherit;background:none;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer;margin-left:auto;pointer-events:auto}
 .go{display:flex;flex-wrap:wrap;gap:12px}
 #tip{position:absolute;z-index:2;pointer-events:none;background:var(--card);color:var(--ink);font-weight:600;border-radius:9px;padding:5px 12px 3px;transform:translate(-50%,calc(-100% - 16px));white-space:nowrap}
 #stamps{position:absolute;right:var(--side);bottom:clamp(40px,6vh,70px);width:250px;height:180px;pointer-events:none}
@@ -61,7 +61,7 @@ h1{font-size:clamp(46px,5.5vw,104px);line-height:.94}
 /* UNESCO */
 #unesco{padding-bottom:clamp(40px,5vw,80px)}
 #unesco .text{max-width:900px}#near{color:var(--ink)}
-#dots{display:block;width:100%;aspect-ratio:2.054;margin-top:clamp(28px,3vw,50px);cursor:crosshair}
+#pan{overflow-x:auto;scrollbar-width:thin}#dots{display:block;width:100%;aspect-ratio:2.054;margin-top:clamp(28px,3vw,50px);cursor:crosshair}
 .key{display:flex;gap:26px;margin-top:20px;color:var(--soft)}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:9px}.cu{background:var(--cu)}.na{background:var(--na)}
 
 /* Levels */
@@ -99,8 +99,9 @@ h1{font-size:clamp(44px,13vw,84px)}
 #score b{font-size:54px}.go>*{flex:1 1 auto;text-align:center}
 #passport{grid-template-columns:minmax(0,1fr)}#book{margin:0}
 .ways,#yours dl{grid-template-columns:minmax(0,1fr);gap:40px}
-#dots{width:190%;margin-left:-62%}#unesco{overflow:hidden}
+#pan{margin-inline:calc(var(--side)*-1)}#dots{width:760px;max-width:none}
 #get figure{padding-right:0}#get .tall{right:4%}
 }
-@media(max-width:560px){#book{grid-template-columns:1fr;width:min(100%,360px);margin:auto}.leaf:last-child{display:none}.leaf{border-radius:16px!important}}
+@media(max-width:360px){.open{padding-inline:12px}.name{font-size:15px}}
+@media(max-width:560px){#get figure{margin-top:110px}#book{grid-template-columns:1fr;width:min(100%,360px);margin:auto}.leaf:last-child{display:none}.leaf{border-radius:16px!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
