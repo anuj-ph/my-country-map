@@ -38,6 +38,7 @@ An Android app for tracking where you've been. No ads, no account, and your trav
 
 Plain HTML, CSS and JavaScript in a small Java app.
 
+- [iPhone app](SETUP.md#iphone-app): native Swift, in `ios`. In development, not on the App Store yet
 - [upload_instructions.md](upload_instructions.md): load your travels from a file
 - [SETUP.md](SETUP.md): build, test and publish
 - [CHANGELOG.md](CHANGELOG.md): releases
