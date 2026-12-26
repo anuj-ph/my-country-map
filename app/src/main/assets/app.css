@@ -210,3 +210,20 @@ background:repeating-radial-gradient(circle at 20% 15%,transparent 0 7px,rgb(14 
 #qA{display:grid;gap:2px}#qA:empty{display:none}#qA button{text-align:left;color:var(--soft);font-size:14px;line-height:1.35;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 #cw{font-size:14px}#phC .seg{margin-top:14px}#phC .btn{margin-top:12px;width:100%}
 @media(prefers-reduced-motion:reduce){#qP img{transition:none}}
+
+/* Wide screens: menu, list and map side by side, with nothing over the map */
+@media(min-width:1100px) and (min-height:521px){
+body{grid-template:auto minmax(0,1fr)/104px 440px minmax(0,1fr)}
+#top{grid-area:1/2;padding:22px 16px 10px 0}.page{grid-area:2/2;padding:4px 16px 32px 0}#map{grid-area:1/3/3/4;margin:16px 16px 16px 0}
+#nav{grid-area:1/1/3/2;position:static;width:auto;margin:16px;grid-template:none;align-content:start;gap:8px;background:none;box-shadow:none;border-radius:0;padding:0}
+#nav button{padding:12px 0 10px;border-radius:22px}#nav button:hover{color:var(--ink)}
+.full:not(.over,#stm){left:104px;right:auto;width:440px;padding:0 16px 24px 0}#stm{left:104px;padding:12px 32px 32px}.full.over{left:104px;padding:32px}
+#shr>div{max-width:940px;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:56px;align-content:start}#shr .line{grid-column:1/3}#pZ{grid-area:2/1/span 9;align-self:start}#shr .opt,#shr .send{grid-column:2}#shr:not(.zoomed) #pimg{height:min(660px,calc(100vh - 170px))}
+#sheet,#psh{left:576px;bottom:40px}
+#jump{flex-wrap:wrap;overflow:visible;margin-right:0;margin-left:0;padding:0}
+.item:hover,.row:hover{color:var(--act)}
+}
+#site{display:none}
+@media(min-width:1100px) and (min-height:521px){#site{display:grid;place-items:center;margin-bottom:18px}#site img{border-radius:14px;display:block}}
+.web{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+#ios{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--b,0px));z-index:9;background:var(--want);color:#2c2000;border-radius:24px;padding:16px 18px;display:grid;gap:10px;justify-items:start;box-shadow:var(--shade)}#ios .btn{background:#2c2000;color:#fff}

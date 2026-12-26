@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Country Map</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
 <link rel="stylesheet" href="app.css">
+<script src="web.js"></script>
 </head>
 <body>
 <header id="top"><h1 id="ttl">My Country Map</h1>
@@ -54,7 +55,7 @@
     <button class="set" data-opt="cont"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Countries on two continents</span></button>
     <button class="set" data-opt="uk"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg><span>United Kingdom</span><em id="vU"></em></button>
     <button class="set" data-opt="dis"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9.500 10a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01"/></svg><span>Disputed territories</span></button></div>
-  <div class="card sets"><h2>Your data</h2><p class="sub">Your travels stay on this phone, and in your Google backup if you use one. Save a backup before you change phones.</p>
+  <div class="card sets"><h2>Your data</h2><p class="sub" data-web="Your travels stay in this browser, on this device. Save a backup now and then, because clearing your browsing data removes them.">Your travels stay on this phone, and in your Google backup if you use one. Save a backup before you change phones.</p>
     <button class="set" id="bOut"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span>Save backup</span></button>
     <button class="set" id="bIn"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg><span>Restore backup</span></button>
     <button class="set" id="unr" hidden><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 0 12h-3"/></svg><span>Go back to before the restore</span></button>
@@ -63,7 +64,7 @@
     <button class="set" data-opt="privacy"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4"/></svg><span>Privacy policy</span></button>
     <button class="set" id="hiS2"><svg viewBox="0 0 24 24"><path d="M12 3l2.500 6.500L21 12l-6.500 2.500L12 21l-2.500-6.500L3 12l6.500-2.500z"/></svg><span>Welcome guide</span></button>
     <input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div>
-  <div class="card" id="phC" hidden><h2>Photos of places</h2><p class="sub">They load from Wikimedia and need internet. Photos you have opened stay on this phone.</p>
+  <div class="card" id="phC" hidden><h2>Photos of places</h2><p class="sub" data-web="They load from Wikimedia and need internet.">They load from Wikimedia and need internet. Photos you have opened stay on this phone.</p>
     <div class="seg" id="phS"><button data-v="on">On</button><button data-v="off">Off</button></div><button class="btn alt" id="phX" hidden></button></div>
   <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. Passport covers and place icons are drawn for this app. Country list from mledoze/countries (ODbL). UNESCO World Heritage sites match the list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p><button class="btn alt" data-opt="src">See all sources</button></div>
 </main>
