@@ -4,7 +4,7 @@
 
 An app for tracking where you've been, for Android and the web. No ads, no account, and your travels stay on your device. Works offline; only optional photos use the internet.
 
-**[Open it in your browser](https://anuj-ph.github.io/my-country-map/)**: works on a computer, iPhone or Android, with nothing to install.
+**[Open it in your browser](https://mycountrymap.com/)**: works on a computer, iPhone or Android, with nothing to install.
 
 **[Download the latest version](https://github.com/anuj-ph/my-country-map/releases/latest)** (APK, Android 9 or later). Coming to Google Play.
 

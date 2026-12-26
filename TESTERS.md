@@ -42,6 +42,6 @@ New to the app? See the [guide with pictures](guide/README.md).
 - **The app isn't available:** check that you joined the group with your Play Store account, then wait a few minutes and try again.
 - **There's no Install button:** it can take a while to appear. Try step 3 again later.
 - **You have an iPhone:** the app is only on Android for now.
-- **Anything else:** [report a problem](https://anuj-ph.github.io/my-country-map/docs/#report). It goes by email, so you don't need a GitHub account.
+- **Anything else:** [report a problem](https://mycountrymap.com/docs/#report). It goes by email, so you don't need a GitHub account.
 
 Thank you for helping!

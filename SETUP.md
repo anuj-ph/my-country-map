@@ -43,6 +43,8 @@ GitHub Pages publishes the whole repo from `main`, so a merge updates all of it:
 
 Keep the Pages folder set to `/ (root)`, or these links stop working.
 
+The address is `mycountrymap.com`, set by the `CNAME` file and the domain's DNS records at Porkbun. The old `anuj-ph.github.io/my-country-map/` links lead to it. `mycountrymap.net` forwards there too.
+
 To try it on a computer: `python3 -m http.server` in the folder above the repo, then open `http://localhost:8000/my-country-map/`.
 
 ## Google Play

@@ -159,4 +159,4 @@ Restoring replaces everything in the app with what's in the file.
 
 **Who can see my travels?** Nobody, unless you share them. They stay on your phone, and in your Google backup if you use one. Read the [privacy policy](../PRIVACY.md).
 
-**Something isn't working.** [Report a problem](https://anuj-ph.github.io/my-country-map/docs/#report) by email, or [open an issue](https://github.com/anuj-ph/my-country-map/issues/new) if you use GitHub.
+**Something isn't working.** [Report a problem](https://mycountrymap.com/docs/#report) by email, or [open an issue](https://github.com/anuj-ph/my-country-map/issues/new) if you use GitHub.
