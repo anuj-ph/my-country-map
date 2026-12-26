@@ -1,0 +1,118 @@
+import XCTest
+@testable import MyCountryMap
+
+@MainActor
+final class AppTests: XCTestCase {
+    private let atlas = Atlas.shared
+
+    private func file(_ name: String, in bundle: Bundle? = nil) -> Data {
+        try! Data(contentsOf: (bundle ?? Bundle(for: AppTests.self)).url(forResource: name, withExtension: "json")!)
+    }
+    private var demo: Data { file("demo", in: .main) }
+    private func store(_ data: Data? = nil) -> Store { Store(file: nil, start: data.map { try! Travels.decode($0, atlas: atlas).travels } ?? Travels()) }
+
+    func testListsAreComplete() {
+        let s = store()
+        XCTAssertEqual(s.record.counted.count, 195)
+        s.setGoal { $0.countsAll = true }
+        XCTAssertEqual(s.record.counted.count, 250)
+        XCTAssertEqual(atlas.setByID["unesco"]!.places.count, 1273)
+        XCTAssertEqual(atlas.cities.count, 7341)
+        for site in atlas.sites { XCTAssertFalse(SVGPath.path(site.icon).isEmpty, site.name) }
+    }
+
+    /// The Android app's own answers for the same trips, recorded from it
+    func testBadgesAndTotalsMatchAndroid() throws {
+        let android = try JSONSerialization.jsonObject(with: file("android-results")) as! [String: [String: Any]]
+        for (name, data) in [("demo", demo), ("other", file("other"))] {
+            let r = store(data).record, want = android[name]!
+            XCTAssertEqual(r.been.count, want["count"] as? Int, name)
+            XCTAssertEqual(r.counted.count, want["of"] as? Int, name)
+            XCTAssertEqual(r.badges.map { "\($0.id), \($0.current?.name ?? "not earned yet"), \($0.summary)" }, want["badges"] as? [String])
+            let continents = atlas.rules.continents.map { k in
+                let all = k == "Antarctica" ? r.borders.shown.filter { $0.id == "AQ" } : r.counted.filter { r.borders.continent($0) == k }
+                return "\(all.filter { r.status($0.id) == .been }.count)/\(all.count)"
+            }
+            XCTAssertEqual(continents, (want["continents"] as! [String]).map { $0.split(separator: " ").dropLast().last.map(String.init)! }, name)
+        }
+    }
+
+    func testBackupsSurviveARoundTrip() throws {
+        for data in [demo, file("other")] {
+            let first = try Travels.decode(data, atlas: atlas)
+            XCTAssertEqual(first.skipped, 0)
+            XCTAssertEqual(try Travels.decode(first.travels.encoded(), atlas: atlas).travels, first.travels)
+        }
+    }
+
+    func testBadFilesAreRefused() {
+        for text in ["", "[]", "{\"places\":{}}", "{\"app\":\"country-map\",\"v\":9,\"places\":{}}"] { XCTAssertThrowsError(try Travels.decode(Data(text.utf8), atlas: atlas), text) }
+    }
+
+    func testAnUnreadableFileIsNeverOverwritten() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID()).json"), bad = Data("{broken".utf8)
+        try bad.write(to: url)
+        let s = Store(file: url)
+        s.setStatus("FR", .been)
+        XCTAssertNil(s.record.status("FR"))
+        XCTAssertEqual(try Data(contentsOf: url), bad)
+        s.restore(Travels())
+        s.setStatus("FR", .been)
+        XCTAssertEqual(Store(file: url).record.status("FR"), .been)
+    }
+
+    func testCitiesAndPlacesMarkTheirCountry() {
+        let s = store(), tokyo = atlas.cities[0]
+        s.toggleCity(tokyo)
+        XCTAssertEqual(s.record.status("JP"), .been)
+        s.setSite(atlas.siteByID["u252"]!, .been)
+        XCTAssertEqual(s.record.status("IN"), .been)
+        XCTAssertNotNil(s.loss("JP", to: nil))
+        s.setStatus("JP", nil)
+        XCTAssertTrue(s.travels.cities.isEmpty)
+        s.undo(s.notice!)
+        XCTAssertEqual(s.travels.cities, [tokyo.id])
+    }
+
+    func testAPlansOldYearsAreNotVisits() {
+        let s = store()
+        s.setStatus("BR", .want)
+        s.toggleYear("BR", Record.thisYear + 2)
+        XCTAssertNotNil(s.loss("BR", to: .been))
+        s.setStatus("BR", .been)
+        XCTAssertEqual(s.record.visit("BR")?.years, [])
+    }
+
+    func testBordersFollowTheChoice() {
+        let s = store()
+        s.setStatus("TW", .been)
+        XCTAssertEqual(s.record.status("TW"), .been)
+        s.setOptions { $0.disputes["TW"] = "CN" }
+        XCTAssertEqual(s.record.status("CN"), .been)
+        XCTAssertFalse(s.borders.shown.contains { $0.id == "TW" })
+        s.setOptions { $0.ukNations = true }
+        XCTAssertTrue(s.borders.shown.contains { $0.id == "XWA" })
+        XCTAssertFalse(s.borders.shown.contains { $0.id == "GB" })
+    }
+
+    func testPhotosLandInTheRightCountry() {
+        let b = store().borders, world = WorldShapes.shared
+        for (lon, lat, id) in [(2.35, 48.86, "FR"), (151.21, -33.86, "AU"), (72.88, 19.08, "IN"), (120.98, 14.6, "PH"), (-73.99, 40.75, "US"), (28.05, -29.6, "LS"), (12.45, 41.9, "VA"), (103.82, 1.35, "SG"), (179.0, -17.8, "FJ"), (-62.0, -64.8, "AQ")] {
+            XCTAssertEqual(world.shape(lon: lon, lat: lat).map(b.visible), id, "\(lon), \(lat)")
+        }
+        XCTAssertNil(world.shape(lon: -30, lat: 30), "The middle of the Atlantic")
+    }
+
+    func testMostCitiesAreInsideTheirCountry() {
+        let b = store().borders
+        let wrong = atlas.cities.prefix(1500).filter { c in WorldShapes.shared.shape(lon: c.lon, lat: c.lat).map(b.visible) != b.visible(c.country) }
+        XCTAssertLessThan(wrong.count, 20, wrong.map(\.name).joined(separator: ", "))
+    }
+
+    func testIconPathsAreRead() {
+        XCTAssertEqual(SVGPath.path("M2 3h4v5H2z").boundingRect, CGRect(x: 2, y: 3, width: 4, height: 5))
+        let circle = SVGPath.path("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0").boundingRect
+        XCTAssertEqual(circle.width, 18, accuracy: 0.05)
+        XCTAssertEqual(circle.height, 18, accuracy: 0.05)
+    }
+}
