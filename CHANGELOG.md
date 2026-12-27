@@ -1,6 +1,6 @@
 # Changelog
 
-## 5.0
+## 5.0-rc1
 
 - Fixed: opening the app from the installer and then from its icon could start a second copy, and the older one could save over newer travels
 - Fixed: the keyboard no longer covers the note box on Android 9 and 10
