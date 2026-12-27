@@ -282,7 +282,7 @@ test('a badge opens its page, then only the places it counts', async t => {
 
 test('every badge page opens and leads somewhere', async t => {
   const a = await app(t, big); await a.page('badges'); const names = await a.g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b)); assert.equal(names.length, 17);
-  for (const n of names) { await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`); assert.doesNotMatch(await a.g.innerText('#oB'), /undefined|NaN|Infinity/); const steps = await a.g.$$eval('#oB .lvl small', e => e.map(x => +(x.textContent.replace(/,/g, '').match(/\d+/)?.[0] ?? 1))); assert.ok(steps.every((x, i) => !i || x > steps[i - 1]), n + ' ' + steps); await a.g.click('#oB .acts [data-b]'); assert.ok(await a.g.locator('#col:not([hidden]) .row, #add:not([hidden]) #rows > *').count(), n); await a.g.evaluate(() => { appBack(); appBack() }) }
+  for (const n of names) { await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`); assert.doesNotMatch(await a.g.innerText('#oB'), /undefined|NaN|Infinity/); const steps = await a.g.$$eval('#oB .lvl small', e => e.map(x => +(x.textContent.replace(/,/g, '').match(/\d+/)?.[0] ?? 1))); assert.ok(steps.every((x, i) => !i || x > steps[i - 1]), n + ' ' + steps); await a.g.click('#oB .acts [data-b]'); assert.ok(await a.g.locator('#col:not([hidden]) .row, #add:not([hidden]) #rows > *, #az:not([hidden]) #abc').count(), n); await a.g.evaluate(() => { appBack(); appBack() }) }
 });
 
 test('a new badge is announced once, after a restore it is not', async t => {
