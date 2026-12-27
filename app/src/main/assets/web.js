@@ -55,10 +55,10 @@ if (!window.Android) {
       const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
       let seen; try { seen = localStorage.ios } catch {}
       if (iPhone && !navigator.standalone && !seen) {
-        const tip = Object.assign(document.createElement('div'), {id: 'ios', role: 'status'});
-        tip.innerHTML = '<p><strong>Add this to your Home Screen first.</strong> In Safari, tap Share, then Add to Home Screen, and open it from there. Travels you add on this page don’t move across.</p><button class="btn alt">Stay here</button>';
+        const tip = Object.assign(document.createElement('div'), {id: 'ios'});
+        tip.innerHTML = '<p><strong>Tip: add this to your Home Screen</strong>It then opens like an app. In Safari, tap Share, then Add to Home Screen. It starts empty there, so move your travels with a backup from Settings.</p><button aria-label="Close this tip">×</button>';
         tip.lastChild.onclick = () => { try { localStorage.ios = '1' } catch {} tip.remove() };
-        document.body.append(tip);
+        document.getElementById('hb').before(tip);
       }
     });
   }

@@ -227,5 +227,5 @@ body{grid-template:auto minmax(0,1fr)/104px 440px minmax(0,1fr)}
 #site{display:none}
 @media(min-width:1100px) and (min-height:521px){#site{display:grid;place-items:center;margin-bottom:18px}#site img{border-radius:14px;display:block}}
 .web{--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
-#ios{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--b,0px));z-index:9;background:var(--want);color:#2c2000;border-radius:24px;padding:16px 18px;display:grid;gap:10px;justify-items:start;box-shadow:var(--shade)}#ios .btn{background:#2c2000;color:#fff}
+#ios{background:var(--want);color:#2c2000;border-radius:24px;padding:14px 6px 14px 18px;margin:12px 0;display:flex;gap:4px;align-items:start;font-size:16px}#ios p{flex:1}#ios strong{display:block}#ios button{flex:none;width:48px;height:48px;margin:-8px 0;border-radius:50%;font-size:26px;line-height:1;color:inherit}
 body:has(#hi:not([hidden])) #nav{visibility:hidden}
