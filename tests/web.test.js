@@ -144,3 +144,11 @@ test('an open web app moves to a new version by itself, but not while something 
   await g.click('#plus'); await g.evaluate(() => { document.querySelector('script[src*="app.js"]').setAttribute('src', 'app.js?00000000'); navigator.serviceWorker.dispatchEvent(new Event('controllerchange')) }); await g.waitForTimeout(1500); assert.equal(await g.evaluate(() => window.same), 1);
   await g.click('#aX'); await g.waitForFunction(() => !window.same, null, { timeout: 9000 }); await ready(g); assert.ok(g.url().endsWith('/map/'));
 });
+
+test('the iPhone tip covers nothing, closes with its cross and stays closed', async t => {
+  const cx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' }), g = await cx.newPage(); t.after(() => cx.close());
+  await g.goto(url + 'map/'); await g.waitForSelector('#hi:not([hidden])'); await g.waitForSelector('#ios', { state: 'attached' });
+  assert.equal(await g.evaluate(() => { const r = document.querySelector('#hi .btn:not(.alt)').getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('#ios') }), false);
+  await g.click('#hi button:has-text("Skip")'); assert.equal(await g.evaluate(() => getComputedStyle(document.querySelector('#ios')).position), 'static');
+  await g.click('#ios button'); assert.equal(await g.locator('#ios').count(), 0); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.equal(await g.locator('#ios').count(), 0);
+});
