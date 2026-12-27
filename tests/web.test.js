@@ -7,7 +7,7 @@ import { chromium } from 'playwright-core';
 
 // The website and the app in a browser, served the way GitHub Pages does it
 const ROOT = new URL('../', import.meta.url), BASE = '/my-country-map/';
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', png: 'image/png', webp: 'image/webp', webmanifest: 'application/manifest+json' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', png: 'image/png', svg: 'image/svg+xml', webp: 'image/webp', webmanifest: 'application/manifest+json' };
 let server, browser, url, stall = false;
 
 before(async () => {
@@ -35,8 +35,8 @@ const saved = g => g.evaluate(() => JSON.parse(localStorage['country-map'] || 'n
 
 test('the home page is only about the app, and its buttons open it', async t => {
   const g = await visit(t); await g.waitForSelector('#track li'); assert.equal(await g.locator('main input, main form').count(), 0);
-  for (const b of ['.open', '#hero .web']) { await g.goto(url); assert.equal(await g.innerText(b), 'Open web app'); await g.click(b); await ready(g); await g.waitForURL('**/map/') }
-  await g.goto(url); await g.click('#hero .get img'); assert.ok(g.url().endsWith('/docs/'));
+  for (const b of ['.open', '#hero .get [href="map/"]']) { await g.goto(url); await g.click(b); await ready(g); await g.waitForURL('**/map/') }
+  await g.goto(url); assert.deepEqual(await g.$$eval('#hero .get img', e => e.map(i => i.naturalWidth > 0 && i.alt)), ['Open the web app', 'Get it on Google Play', 'App Store']); await g.click('#hero .get [href="docs/"]'); assert.ok(g.url().endsWith('/docs/'));
 });
 
 test('the globe shows sea and land while it turns', async t => {
