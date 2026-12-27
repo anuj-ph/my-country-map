@@ -2,19 +2,19 @@
 
 ## 6.0
 
-- New Trips tab, in place of Journey: name a trip, give it a year and add your stops in order
+- New Trips tab, in place of Journey: name a trip, give it a start and end date and add your stops in order. Missed one? Add it between any two stops
 - Renders, in the Android app: turn a trip into a video that plays across a satellite globe. It asks first, and you can hide it in Settings
 - Go by plane, train, car, bus, boat, bike or on foot. Planes are quickest and boats slowest. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
 - Add up to 12 photos to each stop of a render
 - Play and save at 0.5x, 1x, 2x, 4x or 8x
 - Videos are made on your phone and stay in Renders, to watch, share, save or delete
 - Arrive in a new country and its passport stamp lands on the map
-- Save a trip file with its stops and photos, and open it again later or on another phone
+- Export and import trips with their photos, in Settings
 - Search 700,000 towns, islands, beaches and sights on your device, from Boracay to the bays of Antarctica
 - Put a pin on the map for anywhere else
 - Mark a trip's countries, cities and sites as been in one tap, with the year
 - Sharper satellite pictures load from NASA and, close up, from Sentinel-2. Turn this off under a render or the pin map to use only the map in the app
-- Your totals, goal and years are now under Trips, in My totals
+- Your totals, goal and years are now on the Map screen, in My totals
 - Trips are part of your backup and your Google backup, and of the text file. Photos and videos are not
 - Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open
 

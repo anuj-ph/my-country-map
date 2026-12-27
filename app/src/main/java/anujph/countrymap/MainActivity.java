@@ -469,7 +469,7 @@ public class MainActivity extends Activity {
             });
         }
 
-        // A video or a trip file. The page sends it in pieces, so a long one never sits in memory
+        // A video or exported trips. The page sends it in pieces, so a long one never sits in memory
         private File made(boolean video) { return video ? PictureProvider.render(MainActivity.this, "new", ".part") : PictureProvider.file(MainActivity.this, PictureProvider.TRIP); }
 
         @JavascriptInterface
@@ -628,9 +628,9 @@ public class MainActivity extends Activity {
                 for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
             }
             if (code == SAVE) from.delete();
-            note(code == PICTURE ? "Picture saved" : code == VIDEO ? "Video saved" : code == TRIP ? "Trip file saved" : "File saved");
+            note(code == PICTURE ? "Picture saved" : code == VIDEO ? "Video saved" : code == TRIP ? "Trips exported" : "File saved");
         } catch (TooLarge e) {
-            note(code == OPEN_TRIP ? "That file is too large to be a trip file from this app." : "That file is too large to be a backup from this app.");
+            note(code == OPEN_TRIP ? "That file is too large to hold trips from this app." : "That file is too large to be a backup from this app.");
         } catch (IOException | RuntimeException e) { // file apps can fail in their own ways
             note(code == SAVE || code == TRIP ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : code == VIDEO ? "The video could not be saved." : "That file could not be opened.");
         }

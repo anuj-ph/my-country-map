@@ -18,7 +18,7 @@ See everywhere you have been on one map.
 - Badges, stamps and a travel goal
 - Choose how disputed areas and the UK appear
 - An A to Z to fill, with a country for each letter
-- Keep your trips: name, year, stops from 700,000 places and how you got to each
+- Keep your trips: name, dates, stops from 700,000 places and how you got to each
 - Turn a trip into a video if you like: your route and photos on a satellite globe, by plane, train, car, bus, boat, bike or on foot
 - Share your map or your A to Z as a picture
 - Save and restore your data

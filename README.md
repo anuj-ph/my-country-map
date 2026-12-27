@@ -22,9 +22,9 @@ An app for tracking where you've been, for Android and the web. No ads, no accou
 - **Map:** globe or flat, 250 countries and territories
 - **Cities:** 7,514 to pin
 - **Collections:** all 1,273 UNESCO World Heritage sites, also sorted into wildlife, nature, architecture and the ancient world, plus 21 wonders and steps to both poles. Each list names its source
-- **Trips:** name, year, stops from 700,000 places and how you got to each. Part of every backup
+- **Trips:** name, start and end date, stops from 700,000 places and how you got to each. Part of every backup
 - **Renders:** Android only, and only if you want it. Plays a trip on a satellite globe with your photos, and makes an MP4 video of it that stays in the app. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
-- **My totals:** goal, years and continents, inside Trips
+- **My totals:** goal, years and continents, on the Map screen
 - **Passport:** a booklet with a stamp for every country
 - **Badges** from bronze to diamond, and astronaut for every country or every UNESCO site
 - **A to Z:** a tab for visiting a country for each letter, with a picture to share

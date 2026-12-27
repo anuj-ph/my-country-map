@@ -36,10 +36,18 @@ async function app(t, stored = '', { phone = false, renders = 'on' } = {}) {
 }
 
 test('a trip is made from a search, saved, and comes back after a restart', async t => {
-  const a = await app(t), g = a.g; await a.tab(); await g.click('#tNew'); assert.equal(await g.inputValue('#nwY'), String(new Date().getFullYear())); await g.fill('#nwN', 'Spring'); await g.fill('#nwY', '2019'); await g.click('#nwG'); await a.add('paris'); await a.add('lyon'); await a.add('tokyo');
-  const [trip] = (await a.saved()).trips; assert.deepEqual([trip.name, trip.y], ['Spring', 2019]); assert.deepEqual(trip.stops.map(s => [s.n, s.c, s.by]), [['Paris', 'FR', undefined], ['Lyon', 'FR', 'car'], ['Tokyo', 'JP', 'plane']]);
+  const a = await app(t), g = a.g; await a.tab(); await g.click('#tNew'); await g.fill('#nwN', 'Spring'); await g.fill('#nwS', '2019-03-28'); await g.fill('#nwE', '2019-04-04'); await g.click('#nwG'); await a.add('paris'); await a.add('lyon'); await a.add('tokyo');
+  const [trip] = (await a.saved()).trips; assert.deepEqual([trip.name, trip.from, trip.to, trip.y], ['Spring', '2019-03-28', '2019-04-04', 2019]); assert.deepEqual(trip.stops.map(s => [s.n, s.c, s.by]), [['Paris', 'FR', undefined], ['Lyon', 'FR', 'car'], ['Tokyo', 'JP', 'plane']]);
   await g.click('#tpL [data-way="1"]'); await g.click('#tsM [data-by=train]'); await g.click('#tsX'); assert.equal((await a.saved()).trips[0].stops[1].by, 'train');
-  await g.reload(); await a.tab(); await g.click('.trip'); assert.equal(await g.inputValue('#tpN'), 'Spring'); assert.equal(await g.inputValue('#tpY'), '2019'); assert.equal(await g.locator('.tstop').count(), 3); await g.fill('#tpY', '99'); await g.press('#tpY', 'Enter'); assert.equal((await a.saved()).trips[0].y, undefined, 'a year that makes no sense is left out');
+  await g.fill('#tpN', 'Spring break'); await g.click('#tpE'); assert.equal(await g.isVisible('#trp'), false, 'Save goes back to the list'); assert.equal(await g.innerText('#tT'), 'Trip saved'); assert.match(await g.innerText('.trip'), /Spring break\s+28 Mar to 4 Apr 2019\s+Paris to Tokyo, 3 stops/);
+  await g.reload(); await a.tab(); await g.click('.trip'); assert.equal(await g.inputValue('#tpN'), 'Spring break'); assert.equal(await g.inputValue('#tpF'), '2019-03-28'); assert.equal(await g.inputValue('#tpT'), '2019-04-04'); assert.equal(await g.locator('.tstop').count(), 3);
+});
+
+test('trip dates stay in order, older trips keep their year, and dates from a file are checked', async t => {
+  const S = [PARIS, LYON], a = await app(t, file([{ id: 'a', name: 'Old', y: 2015, stops: S }, { id: 'b', name: 'New year', from: '2026-12-20', to: '2027-01-05', y: 1999, stops: S }, { id: 'c', name: 'Bad', from: '2026-02-30', to: '<b>', stops: S }, { id: 'd', name: 'Back', from: '2024-05-09', to: '2024-05-01', stops: S }])), g = a.g; await a.tab();
+  const cards = await g.locator('.trip').allInnerTexts(); assert.match(cards[2], /Old\s+2015/); assert.match(cards[0], /20 Dec 2026 to 5 Jan 2027/); assert.match(cards[3], /^Bad\s+Paris/); assert.match(cards[1], /From 9 May 2024/);
+  await g.click('[data-trip=a]'); assert.match(await g.innerText('#tpS'), /^2015, 2 stops/); await g.fill('#tpF', '2016-03-12'); await g.fill('#tpT', '2016-03-20'); let [x] = (await a.saved()).trips; assert.deepEqual([x.from, x.to, x.y], ['2016-03-12', '2016-03-20', 2016]); await g.fill('#tpF', '2016-04-01'); [x] = (await a.saved()).trips; assert.deepEqual([x.from, x.to], ['2016-04-01', undefined]);
+  await g.fill('#tpT', '2016-03-01'); assert.match(await g.innerText('#tT'), /before the start/); assert.equal(await g.inputValue('#tpT'), ''); await g.fill('#tpF', ''); [x] = (await a.saved()).trips; assert.deepEqual([x.from, x.to, x.y], [undefined, undefined, undefined]);
 });
 
 test('stops can be moved, renamed and removed, with undo', async t => {
@@ -91,7 +99,7 @@ test('a render is a complete MP4 of the whole trip, and stays in the app until i
   const w0 = await g.context().newPage(); // the app's own page may not play video
   await w0.evaluate(b => { const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], { type: 'video/mp4' })); document.body.append(v) }, f.toString('base64'));
   const [len, w, h] = await w0.evaluate(() => new Promise((ok, no) => { const v = document.querySelector('video'); v.onerror = () => no(Error(v.error.message)); v.onseeked = () => ok([v.duration, v.videoWidth, v.videoHeight]); v.onloadeddata = () => { v.currentTime = v.duration - .2 } })), said = (await g.innerText('#plZ')).match(/(\d+):(\d+)/); assert.deepEqual([w, h], [180, 320]); assert.ok(Math.abs(len - (said[1] * 60 + +said[2])) < 1.1, `${len}`); await w0.close();
-  const [v] = await g.evaluate(() => JSON.parse(localStorage.kept)); assert.deepEqual([v.n, v.trip, v.b], ['Trip 2024', 'a', f.length]); await g.click('#plF'); await g.click('#plD'); assert.deepEqual((await g.evaluate(() => did)).slice(-2), [['share', v.id], ['save', v.id]]); await g.click('#plX'); assert.equal(await g.locator('#rnL [data-v]').count(), 1); assert.match(await g.innerText('#rnE'), /1 video, 1\sMB/);
+  const [v] = await g.evaluate(() => JSON.parse(localStorage.kept)); assert.deepEqual([v.n, v.trip, v.b], ['Trip 2024', 'a', f.length]); await g.click('#plF'); await g.click('#plD'); assert.deepEqual((await g.evaluate(() => did)).slice(-2), [['share', v.id], ['save', v.id]]); await g.click('#plX'); assert.equal(await g.locator('#rnL [data-v]').count(), 1); assert.match(await g.innerText('#rnF'), /1\s+video\s+1\s+MB/);
   await g.reload(); await a.tab(); await g.click('#tSeg [data-p=renders]'); await g.click('#rnL [data-v]'); assert.match(await g.innerText('#rsh'), /Trip 2024/); await g.click('#rsP'); assert.deepEqual(await g.evaluate(() => did.at(-1)), ['watch', v.id]); await g.click('#rsZ'); await g.click('#kY'); assert.equal(await g.locator('#rnL [data-v]').count(), 0); assert.equal(await g.isVisible('#rsh'), false); assert.equal((await a.saved()).trips.length, 1, 'the trip stays');
 });
 
@@ -108,8 +116,8 @@ test('Renders asks which trip, and Back closes one window at a time', async t =>
 });
 
 test('trips are part of the backup and of the text file', async t => {
-  const a = await app(t, file([{ id: 'a', name: 'Spring', y: 2024, stops: [PARIS, LYON, stop('Lagos', [3.39, 6.45], 'NG', 'plane'), stop('Beach', [3.4, 6.4], 'NG', 'walk')] }]), { phone: true }), g = a.g; assert.equal((await a.saved()).trips[0].stops.length, 4); await g.click('#nav [data-v=settings]'); await g.click('#txt');
-  assert.ok((await g.evaluate(() => text)).includes('Trips: 1\n  Spring (2024)\n    1. Paris, France\n    2. Lyon, France, by train\n    3. Lagos, Nigeria, by plane\n    4. Beach, Nigeria, on foot\n'));
+  const a = await app(t, file([{ id: 'a', name: 'Spring', from: '2024-03-12', to: '2024-03-20', stops: [PARIS, LYON, stop('Lagos', [3.39, 6.45], 'NG', 'plane'), stop('Beach', [3.4, 6.4], 'NG', 'walk')] }]), { phone: true }), g = a.g; assert.equal((await a.saved()).trips[0].stops.length, 4); await g.click('#nav [data-v=settings]'); await g.click('#txt');
+  assert.ok((await g.evaluate(() => text)).includes('Trips: 1\n  Spring (12 to 20 Mar 2024)\n    1. Paris, France\n    2. Lyon, France, by train\n    3. Lagos, Nigeria, by plane\n    4. Beach, Nigeria, on foot\n'));
 });
 
 test('marking a trip adds its year to the countries, but not a year still to come', async t => {
@@ -136,13 +144,13 @@ test('planes are quickest, then trains, cars and boats, and every speed only cha
   const long = async () => { const [, m, s] = (await g.innerText('#plN')).match(/\/ (\d+):(\d+)/); return m * 60 + +s }, one = await long(); await g.click('#plS [data-p="0.5"]'); assert.ok(Math.abs(await long() - one * 2) <= 1); await g.click('#plS [data-p="8"]'); assert.ok(await long() <= Math.ceil(one / 8)); assert.equal(await g.evaluate(() => localStorage.speed), '8');
 });
 
-test('a trip file brings a trip and its photos back, also after a visit to the web app, and other files are refused', async t => {
+test('exported trips come back with their photos, also after a visit to the web app, and other files are refused', async t => {
   const pic = `data:image/png;base64,${PIC.toString('base64')}`.split(',')[1], stops = [PARIS, { ...LYON, pics: ['p1'] }], first = Buffer.from(JSON.stringify({ app: 'my-country-map', file: 'trips', v: 1, trips: [{ id: 'a', name: 'Trip', y: 2026, stops }], photos: { p1: pic } })), a = await app(t), g = a.g; await a.tab();
-  await g.setInputFiles('#tF', { name: 'x.json', mimeType: 'application/json', buffer: first }); await g.waitForSelector('.trip'); const was = (await a.saved()).trips; assert.equal(was[0].stops[1].pics.length, 1); await g.click('.trip'); assert.equal(await g.locator('#trp img').count(), 0);
-  const [d] = await Promise.all([g.waitForEvent('download'), g.click('#tpE')]); assert.equal(d.suggestedFilename(), 'Trip trip.json'); const buffer = await readFile(await d.path()), box = { name: 'x.json', mimeType: 'application/json', buffer }; assert.deepEqual(Object.values(JSON.parse(buffer).photos), [pic], 'the photo is still in the file'); await g.click('#tpZ'); await g.click('#kY'); assert.equal((await a.saved()).trips, undefined);
+  await g.setInputFiles('#tF', { name: 'x.json', mimeType: 'application/json', buffer: first }); await a.tab(); await g.waitForSelector('.trip'); const was = (await a.saved()).trips; assert.equal(was[0].stops[1].pics.length, 1); await g.click('.trip'); assert.equal(await g.locator('#trp img').count(), 0);
+  await g.click('#tpX'); assert.equal(await g.locator('#trips #tOut, #trips #tIn').count(), 0, 'only in Settings'); await g.click('#nav [data-v=settings]'); const [d] = await Promise.all([g.waitForEvent('download'), g.click('#tOut')]); assert.equal(d.suggestedFilename(), 'My trips.json'); const buffer = await readFile(await d.path()), box = { name: 'x.json', mimeType: 'application/json', buffer }; assert.deepEqual(Object.values(JSON.parse(buffer).photos), [pic], 'the photo is still in the file'); await a.tab(); await g.click('.trip'); await g.click('#tpZ'); await g.click('#kY'); assert.equal((await a.saved()).trips, undefined);
   await g.setInputFiles('#tF', box); await g.waitForSelector('.trip'); assert.deepEqual((await a.saved()).trips, was); await g.click('.trip'); await g.fill('#tpN', 'Mine'); await g.press('#tpN', 'Enter'); await g.click('#tpX');
   await g.setInputFiles('#tF', box); await g.waitForSelector('#ask:not([hidden])'); assert.equal(await g.innerText('#kN'), 'Keep mine'); await g.click('#kN'); assert.equal((await a.saved()).trips[0].name, 'Mine'); await g.setInputFiles('#tF', box); await g.click('#kY'); await g.waitForFunction(() => JSON.parse(localStorage['country-map']).trips[0].name === 'Trip'); assert.equal((await a.saved()).trips.length, 1);
-  for (const x of ['no', '[]', '{"app":"other","trips":[{}]}', 'null']) { await g.setInputFiles('#tF', { ...box, buffer: Buffer.from(x) }); await g.waitForFunction(() => /not a trip file|no trips in/.test(document.querySelector('#tT').textContent)); await g.evaluate(() => { document.querySelector('#tT').textContent = '' }) } assert.equal((await a.saved()).trips.length, 1);
+  for (const x of ['no', '[]', '{"app":"other","trips":[{}]}', 'null']) { await g.setInputFiles('#tF', { ...box, buffer: Buffer.from(x) }); await g.waitForFunction(() => /no trips/.test(document.querySelector('#tT').textContent)); await g.evaluate(() => { document.querySelector('#tT').textContent = '' }) } assert.equal((await a.saved()).trips.length, 1);
 });
 
 test('the map asks only for pictures in view, and Sentinel only close up and only when the sharper map is on', async t => {
@@ -180,4 +188,18 @@ test('a video survives a double tap, and the film comes back after the phone tak
   await g.evaluate(() => { document.querySelector('#plV').click(); document.querySelector('#plV').click() }); await g.waitForTimeout(700); assert.ok(await g.evaluate(() => window.runs) < 2); await g.evaluate(() => document.querySelector('#plY').click()); await g.waitForSelector('#plV', { state: 'visible' });
   const lit = () => g.evaluate(() => { const c = document.querySelector('#plU canvas:not(#plC)'), k = document.createElement('canvas'); if (!c) return 0; k.width = k.height = 8; const x = k.getContext('2d'); document.querySelector('#plR').dispatchEvent(new Event('input')); x.drawImage(c, 0, 0, 8, 8); return x.getImageData(0, 0, 8, 8).data.reduce((s, v, i) => i % 4 < 3 ? s + v : s, 0) }); assert.ok(await lit() > 500);
   await g.evaluate(() => { const c = document.querySelector('#plU canvas:not(#plC)'); (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext() }); await g.waitForTimeout(600); await g.waitForSelector('#plM', { state: 'hidden' }); await g.waitForTimeout(400); assert.equal(await g.locator('#plU canvas').count(), 2); assert.ok(await lit() > 500);
+});
+
+test('a missed stop goes in the middle or at the start, and the ways around it still make sense', async t => {
+  const T = stops => file([{ id: 'a', name: 'Trip', stops }]), BKK = stop('Bangkok', [100.5, 13.75], 'TH'), HAN = stop('Hanoi', [105.85, 21.03], 'VN', 'plane'), a = await app(t, T([BKK, HAN])), g = a.g, S = async () => (await a.saved()).trips[0].stops.map(s => [s.n, s.by]); await a.tab(); await g.click('.trip');
+  await g.click('[data-gap="1"]'); assert.equal(await g.innerText('#tfS'), 'Between Bangkok and Hanoi'); await a.add('ninh binh'); assert.deepEqual(await S(), [['Bangkok', undefined], ['Ninh Bình', 'plane'], ['Hanoi', 'car']], 'the short leg is no longer a flight');
+  await g.click('[data-stop="0"]'); await g.click('#tsA'); assert.equal(await g.innerText('#tfS'), 'Before Bangkok'); await a.add('saraburi'); assert.deepEqual((await S()).slice(0, 2), [['Saraburi', undefined], ['Bangkok', 'car']]);
+  await g.click('[data-way="1"]'); await g.click('#tsM [data-by=train]'); await g.click('#tsX'); await g.click('[data-gap="1"]'); await a.add('ayutthaya'); assert.deepEqual((await S()).slice(0, 3).map(s => s[1]), [undefined, 'train', 'train'], 'a way that was chosen stays');
+  await g.click('#tpA'); assert.equal(await g.isVisible('#tfS'), false); await a.add('manila'); assert.equal((await S()).at(-1)[0], 'Manila'); await g.click('[data-gap="2"]'); await g.click('[data-pin]'); await g.fill('#tnN', 'Pin'); await g.click('#tnA'); assert.equal((await S())[2][0], 'Pin');
+});
+
+test('the plus button adds a trip on Trips, and a country shows the trips that went there', async t => {
+  const a = await app(t, file([{ id: 'a', name: 'Old', y: 2015, stops: [PARIS, LYON] }, { id: 'b', name: 'New', from: '2026-05-01', stops: [PARIS, stop('Lagos', [3.39, 6.45], 'NG', 'plane')] }]).replace('"places":{}', '"places":{"FR":{"s":"been"},"IT":{"s":"been"}}')), g = a.g;
+  await a.tab(); assert.deepEqual(await g.locator('.trip').evaluateAll(l => l.map(e => e.dataset.trip)), ['b', 'a'], 'newest first'); assert.match((await g.innerText('#tFig')).replace(/\s+/g, ' '), /2 trips 2 countries/); await g.click('#plus'); assert.ok(await g.isVisible('#tnw')); await g.click('#nwX'); await g.click('#nav [data-v=home]'); await g.click('#plus'); assert.ok(await g.isVisible('#add')); await g.click('#aX');
+  await g.click('#hb [data-id=IT]'); assert.equal(await g.isVisible('#cT'), false); await g.click('#cX'); await g.click('#hb [data-id=FR]'); assert.equal(await g.locator('#cTr button').count(), 2); await g.click('#cTr [data-trip=b]'); assert.equal(await g.inputValue('#tpN'), 'New'); await g.evaluate(() => appBack()); await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#home')); assert.equal(await g.innerText('#cN'), 'France');
 });

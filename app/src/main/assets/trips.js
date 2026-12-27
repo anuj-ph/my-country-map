@@ -5,6 +5,11 @@ const WAYS = Object.keys(Film.MODES), LINES = [['#ff5436', 'Coral'], ['#ffc93c',
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, pl = (n, w, s = w + 's') => `${n.toLocaleString('en')} ${n === 1 ? w : s}`, num = n => Math.round(n).toLocaleString('en');
 const PIN = 'M12 21.500S5 14.500 5 9.500a7 7 0 0 1 14 0c0 5-7 12-7 12zM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5', CAM = 'M4 7.500h3.500L9 5h6l1.500 2.500H20v11H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7', PLAY = 'M8 5l11 7-11 7z', HOLD = 'M8 5v14M16 5v14', AGAIN = 'M20 12a8 8 0 1 1-2.500-5.800M20 4v4.500h-4.500';
 const list = () => app.trips(), find = id => list().find(t => t.id === id), title = t => t.name || 'My trip', yearOf = v => { const y = Math.round(+v); return y >= 1900 && y <= 2100 ? y : 0 }, newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+// A trip has a start and end date, as 2026-12-20. y is the year it starts, or a year on its own for older trips
+const iso = v => { const d = typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && yearOf(v.slice(0, 4)) && new Date(v); return d && !isNaN(d) && d.toISOString().slice(0, 10) === v ? v : '' };
+const dated = (from, to, y) => { from = iso(from); to = iso(to); if (from && to < from) to = ''; y = yearOf((from || to).slice(0, 4)) || yearOf(y); return {from: from || undefined, to: to || undefined, y: y || undefined} };
+const say = (d, o) => new Date(d).toLocaleDateString('en-GB', {timeZone: 'UTC', ...o}), D = {day: 'numeric'}, M = {...D, month: 'short'}, F = {...M, year: 'numeric'};
+const when = ({from, to, y}) => from && to ? from === to ? say(from, F) : `${say(from, from.slice(0, 7) === to.slice(0, 7) ? D : from.slice(0, 4) === to.slice(0, 4) ? M : F)} to ${say(to, F)}` : from ? `From ${say(from, F)}` : to ? `Until ${say(to, F)}` : y ? String(y) : '';
 let cur = null, at = -1, globe = null;
 
 // Photos stay on the device, in the browser's own database. b: large, s: small
@@ -45,16 +50,21 @@ const line1 = t => { const s = t.stops; return s.length ? s.length === 1 ? s[0].
 const flags = t => [...new Set(t.stops.map(s => names.id(s.c)).filter(Boolean))].map(c => app.flag(c)).filter(Boolean).slice(0, 12).join(' ');
 function draw() {
   const ts = list(); if (!canRender()) pane = 'trips'; $('tSeg').hidden = !canRender(); $('tSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pane)); $('tPa').hidden = pane !== 'trips'; $('tPb').hidden = pane === 'trips';
-  $('tL').innerHTML = ts.map(t => `<button class="card trip" data-trip="${esc(t.id)}"><span class="ch"><h2>${esc(title(t))}</h2><span>${t.y || ''}</span></span><span class="sub">${esc(line1(t))}${t.stops.length ? `, ${pl(t.stops.length, 'stop')}` : ''}</span>${flags(t) && `<span class="flags" aria-hidden="true">${flags(t)}</span>`}</button>`).join('')
-    || `<div class="card empty"><h2>Keep your trips</h2><p>Name a trip, give it a year and add your stops in order. Your trips are part of your backup.</p></div>`;
-  $('tNew').lastChild.textContent = ts.length ? 'New trip' : 'Add your first trip'; $('tOut').hidden = !ts.length; $('tWeb').hidden = !!native;
+  const S = ts.flatMap(t => t.stops), lands = new Set(S.map(s => names.id(s.c)).filter(Boolean)).size, fig = (n, w) => `<div class="card"><b class="fig">${n}</b><span>${w}</span></div>`; $('tFig').hidden = !ts.length; $('tFig').innerHTML = fig(ts.length, ts.length === 1 ? 'trip' : 'trips') + fig(lands, lands === 1 ? 'country' : 'countries');
+  // Newest first, by date
+  $('tL').innerHTML = [...ts].sort((a, b) => (b.from || b.to || String(b.y || '')).localeCompare(a.from || a.to || String(a.y || ''))).map(t => `<button class="card my trip" data-trip="${esc(t.id)}"><span class="ch"><h2>${esc(title(t))}</h2></span>${when(t) && `<strong>${when(t)}</strong>`}<span class="sub">${esc(line1(t))}${t.stops.length ? `, ${pl(t.stops.length, 'stop')}` : ''}</span>${flags(t) && `<span class="flags" aria-hidden="true">${flags(t)}</span>`}</button>`).join('')
+    || `<div class="card empty"><h2>Keep your trips</h2><p>Name a trip, add its dates and your stops in order. Your trips are part of your backup.</p></div>`;
+  $('tNew').lastChild.textContent = 'Add your first trip'; $('tNew').hidden = !!ts.length; $('tWeb').hidden = !!native;
   if (!$('trips').hidden) { if (pane === 'renders') drawRenders(); setTimeout(tidy, 3000) } if (cur) { if (find(cur.id)) { cur = find(cur.id); if (!$('trp').hidden) drawTrip(); if (!$('ply').hidden) drawShots() } else shut() }
 }
 $('tSeg').onclick = e => { const p = e.target.closest('button')?.dataset.p; if (p) { pane = p; draw(); $('trips').scrollTop = 0 } };
-// A new trip starts with its name and year
-$('tNew').onclick = () => { if (app.blocked()) return; if (list().length >= 200) return app.toast('You can keep up to 200 trips.'); $('nwN').value = ''; $('nwY').value = new Date().getFullYear(); $('tnw').hidden = false; $('nwN').focus() };
-$('nwX').onclick = () => back(); $('tnw').onclick = e => { if (e.target === $('tnw')) back() }; $('nwN').onkeydown = e => { if (e.key === 'Enter') $('nwY').focus() }; $('nwY').onkeydown = e => { if (e.key === 'Enter') $('nwG').click() };
-$('nwG').onclick = () => { if (app.blocked()) return; const y = yearOf($('nwY').value), t = {id: newId(), name: $('nwN').value.trim().slice(0, 60), ...(y ? {y} : {}), stops: []}; document.activeElement?.blur?.(); $('tnw').hidden = true; app.save([t, ...list()]); openTrip(t.id); findStop() };
+// A new trip starts with its name and dates
+const newTrip = $('tNew').onclick = () => { if (app.blocked()) return; if (list().length >= 200) return app.toast('You can keep up to 200 trips.'); for (const k of ['nwN', 'nwS', 'nwE']) $(k).value = ''; $('nwE').min = ''; $('tnw').hidden = false; $('nwN').focus() };
+$('nwX').onclick = () => back(); $('tnw').onclick = e => { if (e.target === $('tnw')) back() }; $('nwN').onkeydown = e => { if (e.key === 'Enter') e.target.blur() };
+// The end can't come before the start
+function order(from, to, moved) { const a = $(from).value, b = $(to).value; if (a && b && b < a) { $(to).value = ''; if (moved === to) app.toast('The end date is before the start date.') } $(to).min = a }
+$('nwS').onchange = $('nwE').onchange = e => order('nwS', 'nwE', e.target.id);
+$('nwG').onclick = () => { if (app.blocked()) return; const t = {id: newId(), name: $('nwN').value.trim().slice(0, 60), ...dated($('nwS').value, $('nwE').value), stops: []}; document.activeElement?.blur?.(); $('tnw').hidden = true; app.save([t, ...list()]); openTrip(t.id); findStop() };
 $('tL').onclick = e => { const id = e.target.closest('[data-trip]')?.dataset.trip; if (id) openTrip(id) };
 
 // One trip
@@ -62,20 +72,21 @@ function openTrip(id) { cur = find(id); $('trp').hidden = false; $('trp').scroll
 const LAYERS = ['tnw', 'trp', 'tst', 'tfd', 'tpn', 'rpk', 'rsh', 'ply', 'tph'];
 function shut() { cur = null; at = -1; LAYERS.forEach(k => $(k).hidden = true); draw() }
 async function drawTrip() {
-  const t = cur; if (document.activeElement !== $('tpN')) $('tpN').value = t.name; if (document.activeElement !== $('tpY')) $('tpY').value = t.y || ''; const S = t.stops, none = !S.length;
-  $('tpV').hidden = S.length < 2 || !canRender(); $('tpZ').hidden = none; $('tpM').hidden = !app.fresh(S, t.y); $('tpE').hidden = $('tpK').hidden = none;
-  const meta = legs => { const lands = new Set(S.map(s => names.id(s.c)).filter(Boolean)).size; $('tpS').textContent = none ? 'Add the places you went, in order.' : [pl(S.length, 'stop'), lands && pl(lands, 'country', 'countries'), legs?.length && num(legs.reduce((s, l) => s + l.km, 0)) + ' km'].filter(Boolean).join(', ') };
-  const row = (s, i, legs) => (i ? `<button class="tleg" data-way="${i}" aria-label="${Film.MODES[s.by]} to ${esc(s.n)}. Change">${Film.iconSvg(s.by)}<span>${Film.MODES[s.by]}${legs ? `, ${num(legs[i - 1].km)} km` : ''}</span></button>` : '')
+  const t = cur; if (document.activeElement !== $('tpN')) $('tpN').value = t.name; for (const [k, v] of [['tpF', t.from], ['tpT', t.to]]) if (document.activeElement !== $(k)) $(k).value = v || ''; $('tpT').min = t.from || ''; const S = t.stops, none = !S.length;
+  $('tpV').hidden = S.length < 2 || !canRender(); $('tpZ').hidden = none; $('tpM').hidden = !app.fresh(S, t.y);
+  const meta = legs => { const lands = new Set(S.map(s => names.id(s.c)).filter(Boolean)).size; $('tpS').textContent = none ? 'Add the places you went, in order.' : [!t.from && !t.to && t.y, pl(S.length, 'stop'), lands && pl(lands, 'country', 'countries'), legs?.length && num(legs.reduce((s, l) => s + l.km, 0)) + ' km'].filter(Boolean).join(', ') };
+  const row = (s, i, legs) => (i ? `<div class="tgap"><button class="tleg" data-way="${i}" aria-label="${Film.MODES[s.by]} to ${esc(s.n)}. Change">${Film.iconSvg(s.by)}<span>${Film.MODES[s.by]}${legs ? `, ${num(legs[i - 1].km)} km` : ''}</span></button><button class="tadd" data-gap="${i}" aria-label="Add a stop between ${esc(S[i - 1].n)} and ${esc(s.n)}">+</button></div>` : '')
     + `<button class="tstop" data-stop="${i}"><span class="tpic"><span class="fl">${s.c ? app.flag(names.id(s.c)) : ''}</span></span><span>${esc(s.n)}<small>${esc(names.name(s.c) !== s.n ? names.name(s.c) : '')}</small></span><span class="chev">›</span></button>`;
-  const fill = legs => { const y = $('trp').scrollTop, f = document.activeElement?.dataset?.stop; $('tpL').innerHTML = S.map((s, i) => row(s, i, legs)).join(''); $('trp').scrollTop = y; if (f !== undefined) $('tpL').querySelector(`[data-stop="${f}"]`)?.focus({preventScroll: true}) };
+  const fill = legs => { const y = $('trp').scrollTop, f = document.activeElement?.dataset?.stop; $('tpL').hidden = none; $('tpL').innerHTML = S.map((s, i) => row(s, i, legs)).join(''); $('trp').scrollTop = y; if (f !== undefined) $('tpL').querySelector(`[data-stop="${f}"]`)?.focus({preventScroll: true}) };
   meta(); fill(); if (none) return; const legs = await routes(t); if (cur !== t) return; meta(legs); fill(legs);
 }
 function put(change) { if (app.blocked()) return false; const t = {...cur, ...change}; app.save(list().map(o => o.id === t.id ? t : o)); return true }
-$('tpN').onchange = () => put({name: $('tpN').value.trim().slice(0, 60)}); $('tpN').onkeydown = $('tpY').onkeydown = e => { if (e.key === 'Enter') e.target.blur() };
-$('tpY').onchange = () => { const y = yearOf($('tpY').value); put({y: y || undefined}); $('tpY').value = y || '' };
-$('tpX').onclick = () => back(); $('tpA').onclick = () => cur.stops.length < 200 ? findStop() : app.toast('A trip can have up to 200 stops.'); $('tpM').onclick = () => app.mark(cur.stops, cur.y); $('tpE').onclick = () => saveTrips([cur], title(cur));
+$('tpN').onchange = () => put({name: $('tpN').value.trim().slice(0, 60)}); $('tpN').onkeydown = e => { if (e.key === 'Enter') e.target.blur() };
+$('tpF').onchange = $('tpT').onchange = e => { order('tpF', 'tpT', e.target.id); put(dated($('tpF').value, $('tpT').value, cur.from || cur.to ? 0 : cur.y)) };
+$('tpX').onclick = () => back(); $('tpA').onclick = () => findStop(); $('tpM').onclick = () => app.mark(cur.stops, cur.y); // Every change is kept as it is made, so this only says so and goes back to the list
+$('tpE').onclick = () => { document.activeElement?.blur?.(); if (app.blocked()) return; pane = 'trips'; shut(); if (!app.locked()) app.toast('Trip saved') };
 $('tpZ').onclick = async () => { const t = cur, n = t.stops.flatMap(s => s.pics || []).length; if (app.blocked() || !await app.ask(`Delete ${title(t)}?`, ['The trip and its stops are removed.', ...(n ? ['Its photos are removed from this app. Your own copies are not touched.'] : []), ...(native && rendersOf(t.id).length ? ['Videos you made of it stay in Renders.'] : [])], 'Delete')) return; app.save(list().filter(o => o.id !== t.id)); shut(); sweep(t.stops.flatMap(s => s.pics || [])) };
-$('tpL').onclick = e => { const d = e.target.closest('button')?.dataset; if (d) openStop(+(d.stop ?? d.way)) };
+$('tpL').onclick = e => { const d = e.target.closest('button')?.dataset; if (d) d.gap ? findStop(+d.gap) : openStop(+(d.stop ?? d.way)) };
 $('tpV').onclick = async () => { const t = cur; if (app.pref('renders') !== 'on') { if (!await app.ask('Turn on renders?', ABOUT, 'Turn on')) return; app.pref('renders', 'on') } if (cur === t) openFilm(t.id) };
 
 // One stop
@@ -88,11 +99,11 @@ function drawStop() {
 }
 const edit = (i, change) => { const ok = put({stops: cur.stops.map((s, j) => j === i ? {...s, ...change} : s)}); if (!$('tst').hidden) drawStop(); return ok };
 function shift(by) { const S = [...cur.stops], [s] = S.splice(at, 1); S.splice(at + by, 0, s); at += by; if (put({stops: ways(S)})) drawStop() }
-const ways = S => { tell(); return S.map((s, i) => i && !s.by ? {...s, by: guess(S, i)} : s) };
+const ways = S => { tell(); const out = []; for (const s of S) out.push(out.length && !s.by ? {...s, by: guess(out[out.length - 1], s)} : s); return out };
 // Far or across the sea: a flight. A short crossing: a boat. Next door: on foot
-const guess = (S, i) => { const d = Film.km(Film.vec(S[i - 1].at), Film.vec(S[i].at)), was = S[i - 1].by, wet = Film.wet(S[i - 1].at, S[i].at); return d > 700 || wet > .3 && d > 160 ? 'plane' : d < 3.5 ? 'walk' : wet > .3 ? 'boat' : ['train', 'car', 'bus', 'bike'].includes(was) ? was : 'car' };
+const guess = (a, b, was = a.by) => { const d = Film.km(Film.vec(a.at), Film.vec(b.at)), wet = Film.wet(a.at, b.at); return d > 700 || wet > .3 && d > 160 ? 'plane' : d < 3.5 ? 'walk' : wet > .3 ? 'boat' : ['train', 'car', 'bus', 'bike'].includes(was) ? was : 'car' };
 $('tsN').onchange = () => { const n = $('tsN').value.trim().slice(0, 60); if (n) edit(at, {n}); else $('tsN').value = cur.stops[at].n }; $('tsN').onkeydown = e => { if (e.key === 'Enter') $('tsN').blur() };
-$('tsX').onclick = () => back(); $('tsU').onclick = () => shift(-1); $('tsD').onclick = () => shift(1);
+$('tsX').onclick = () => back(); $('tsA').onclick = () => { $('tst').hidden = true; findStop(at) }; $('tsU').onclick = () => shift(-1); $('tsD').onclick = () => shift(1);
 $('tsM').onclick = e => { const w = e.target.closest('[data-by]')?.dataset.by; if (w) edit(at, {by: w}) };
 $('tsR').onclick = () => { if (app.blocked()) return; const old = cur, i = at, s = cur.stops[i]; $('tst').hidden = true; if (put({stops: ways(cur.stops.filter((_, j) => j !== i))})) { setTimeout(() => sweep(s.pics || []), 9000); app.toast(`${s.n} removed`, () => { const t = find(old.id); if (t) app.save(list().map(o => o.id === old.id ? {...o, stops: ways([...o.stops.slice(0, i), s, ...o.stops.slice(i)])} : o)) }) } };
 // Deletes photos that no trip uses any more
@@ -101,12 +112,16 @@ let swept = false;
 async function tidy() { if (swept || !list().length || app.locked()) return; swept = true; try { const all = await store('readonly', s => s.getAllKeys()), kept = app.kept(); if (kept === null) return; await sweep(all.filter(id => !kept.includes(id))) } catch {} }
 // Finding a place. The big list opens with the search and stays on the device
 let found = [], book = null;
-function findStop() { $('tfd').hidden = false; $('tfd').scrollTop = 0; $('tfQ').value = ''; drawFind(); setTimeout(() => $('tfQ').focus()); openBook() }
+let gap = 0; // where the new stop goes
+function findStop(i = cur.stops.length) {
+  if (cur.stops.length >= 200) return app.toast('A trip can have up to 200 stops.'); gap = i; const a = cur.stops[i - 1], b = cur.stops[i]; $('tfS').hidden = !b; $('tfS').textContent = b ? a ? `Between ${a.n} and ${b.n}` : `Before ${b.n}` : '';
+  $('tfd').hidden = false; $('tfd').scrollTop = 0; $('tfQ').value = ''; drawFind(); setTimeout(() => $('tfQ').focus()); openBook();
+}
 let failed = false; // the big list did not open
 function openBook() { if (book) return; failed = false; Atlas.open().then(b => { book = b; failed = !b; if (!$('tfd').hidden) drawFind() }) }
 const asCity = t => ({n: t[1], sub: [t[5], names.name(t[2])].filter(Boolean).join(', '), at: [t[3], t[4]], c: t[2], id: t[0], ic: app.flag(names.id(t[2]))}), asSpot = p => ({n: p[10] && p[10].length < p[1].length ? p[10] : p[1], sub: app.where(p), at: [p[3], p[4]], c: p[2][0], id: p[0], ic: app.pin(p), raw: 1}), asLand = c => ({n: c.name, sub: 'Country', at: c.ll, c: c.id, id: '', ic: app.flag(c.id)});
 const asPlace = p => ({n: p.n, sub: [p.k, p.r !== names.name(p.c) && p.r !== p.n && p.r, names.name(p.c)].filter(Boolean).join(', '), at: p.at.map(v => +v.toFixed(3)), c: p.c, id: '', ic: app.flag(names.id(p.c))});
-const near = () => { const s = cur?.stops[cur.stops.length - 1]; return s?.at };
+const near = () => (cur?.stops[gap - 1] || cur?.stops[gap])?.at;
 // The place that the last words of a search name, such as El Nido in "papaya beach el nido"
 function area(words) {
   const f = Atlas.fold(words).trim(); if (f.length < 3) return null; const at = near(), is = (name, p) => p.startsWith(f) && Atlas.fold(name).trim() === f, t = app.cities().filter(t => is(t[1], t.p)).sort((a, b) => at ? Atlas.km(at, [a[3], a[4]]) - Atlas.km(at, [b[3], b[4]]) : 0)[0], c = app.lands().find(c => is(c.name, c.p)); if (c) return {land: c.id};
@@ -126,7 +141,7 @@ function match(text) {
   out.sort((a, b) => b.s - a.s); const key = o => bare(Atlas.fold(o.n).trim()), list = []; for (const o of out) { const k = key(o); if (!list.some(a => a.k === k && Atlas.km(a.at, o.at) < 25)) list.push({...o, k}); if (list.length > 39) break } return list;
 }
 function drawFind() {
-  const text = $('tfQ').value.trim(), S = cur.stops, last = S[S.length - 1]; let head = 'Matches';
+  const text = $('tfQ').value.trim(), S = gap ? cur.stops.slice(0, gap) : cur.stops.slice(0, 1), last = S[S.length - 1]; let head = 'Matches';
   if (text) found = match(text);
   else if (S.length) { head = 'Nearby and earlier stops'; const v = Film.vec(last.at), back = S.slice(0, -1).filter((s, i, a) => s.n !== last.n && a.findIndex(o => o.n === s.n) === i).slice(0, 3).map(s => ({n: s.n, sub: s === S[0] ? 'Back to the start' : 'Earlier stop', at: s.at, c: s.c, id: s.id, ic: s.c ? app.flag(names.id(s.c)) : ''})); found = [...back, ...app.cities().map(t => [Film.km(v, Film.vec([t[3], t[4]])), t]).filter(d => d[0] > 15 && d[0] < 900).sort((a, b) => a[0] - b[0]).slice(0, 60).sort((a, b) => app.rank(a[1]) - app.rank(b[1])).slice(0, 14).map(d => asCity(d[1]))] }
   else { head = 'Start from'; const home = app.home(), mine = app.mine(); found = [...app.cities().filter(t => home && names.id(t[2]) === home).slice(0, 6), ...mine.slice(0, 10)].filter((t, i, a) => a.indexOf(t) === i).map(asCity); if (!found.length) found = app.cities().slice(0, 14).map(asCity) }
@@ -137,13 +152,18 @@ function drawFind() {
 }
 $('tfQ').oninput = () => { drawFind(); $('tfd').scrollTop = 0 }; $('tfQ').onkeydown = e => { if (e.key === 'Enter') $('tfQ').blur() }; $('tfX').onclick = () => back();
 $('tfR').onclick = e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.pin) return openPin(); if (d.again) { openBook(); return drawFind() } const o = found[+d.f]; addStop({n: o.n.slice(0, 60), at: o.at, c: o.c, id: o.id}) };
-function addStop(s) { const S = ways([...cur.stops, {...s, pics: []}]); if (!put({stops: S})) return; $('tfd').hidden = $('tpn').hidden = true; $('tpA').scrollIntoView({block: 'nearest'}) }
+function addStop(s) {
+  tell(); const S = [...cur.stops], a = S[gap - 1], b = S[gap], one = {...s, ...(a ? {by: guess(a, s, b?.by || a.by)} : {}), pics: []};
+  // The way to the next stop was a guess for a longer leg, so it is guessed again. One that was chosen stays
+  if (a && b && b.by === guess(a, b)) S[gap] = {...b, by: guess(one, b)}; S.splice(gap, 0, one); if (!put({stops: ways(S)})) return;
+  $('tfd').hidden = $('tpn').hidden = true; (b ? $('tpL').querySelector(`[data-stop="${gap}"]`) : $('tpA')).scrollIntoView({block: b ? 'center' : 'nearest'});
+}
 
 // A pin for anywhere else
 let pinBoard = null;
 async function openPin() {
   if (!world()) return app.toast('This device can’t draw the map.'); globe.retry(); $('tnH').checked = sharp(); $('tpn').hidden = false; $('tnN').value = $('tfQ').value.trim(); if (!pinBoard) { pinBoard = Film.Board($('tnC'), (x, c) => { x.setTransform(1, 0, 0, 1, 0, 0); const g = world(); if (g) x.drawImage(g.draw(c, [['all', .4, true]]), 0, 0); credit('tnG', g) }); pinBoard.moved = where; pinBoard.tap = ll => { if (ll) { pinBoard.at = Film.vec(ll); where(); pinBoard.draw() } } }
-  const S = cur.stops, ll = S.length ? S[S.length - 1].at : app.land(app.home())?.ll || [15, 25]; pinBoard.at = Film.vec(ll); pinBoard.w = (S.length ? 900 : 5000) / 6371; where(); requestAnimationFrame(() => { pinBoard.size(); pinBoard.draw() });
+  const S = cur.stops, ll = near() || app.land(app.home())?.ll || [15, 25]; pinBoard.at = Film.vec(ll); pinBoard.w = (S.length ? 900 : 5000) / 6371; where(); requestAnimationFrame(() => { pinBoard.size(); pinBoard.draw() });
   await globe.need(pinBoard.cam()); if (globe.bare && !$('tpn').hidden) app.toast('The map needs internet the first time it is used in a browser.');
 }
 $('tnH').onchange = () => { app.pref('sharp', $('tnH').checked ? 'on' : 'off'); globe.sharp = sharp(); pinBoard.draw() };
@@ -157,12 +177,12 @@ let vids = [], shown = null;
 const allRenders = () => { try { return JSON.parse(native.renders()).filter(v => v && typeof v.id === 'string').sort((a, b) => b.t - a.t) } catch { return [] } }, rendersOf = id => allRenders().filter(v => v.trip === id);
 const mb = n => `${Math.max(1, Math.round(n / 1e6)).toLocaleString('en')}\u00a0MB`, day = v => new Date(v.t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}), about = v => `${clock(v.s)}, ${mb(v.b)}`;
 function drawRenders() {
-  const on = app.pref('renders') === 'on'; $('rnI').hidden = on; $('rnO').hidden = !on; if (!on) return; vids = allRenders(); const none = !ready().length; $('rnA').hidden = none;
+  const on = app.pref('renders') === 'on'; $('rnI').hidden = on; $('rnO').hidden = !on; if (!on) return; vids = allRenders(); const none = !ready().length; $('rnA').hidden = none || !!vids.length; $('rnF').hidden = !vids.length; $('rnF').innerHTML = `<div class="card"><b class="fig">${vids.length}</b><span>${vids.length === 1 ? 'video' : 'videos'}</span></div><div class="card"><b class="fig">${Math.max(1, Math.round(vids.reduce((n, v) => n + v.b, 0) / 1e6))}</b><span>MB on this phone</span></div>`;
   $('rnL').innerHTML = vids.map((v, i) => `<button data-v="${i}"><img alt="" src="render/${esc(v.id)}"><span>${esc(String(v.n))}<small>${day(v)}</small><small>${about(v)}</small></span></button>`).join('');
-  $('rnE').textContent = vids.length ? `${pl(vids.length, 'video')}, ${mb(vids.reduce((n, v) => n + v.b, 0))}. Not part of a backup.` : none ? 'Add a trip with at least two stops first. Then make a video of it here.' : 'Pick a trip, add photos if you like, and make a video. It stays here until you delete it.';
+  $('rnE').textContent = vids.length ? 'Videos are not part of a backup.' : none ? 'Add a trip with at least two stops first. Then make a video of it here.' : 'Pick a trip, add photos if you like, and make a video. It stays here until you delete it.';
 }
 $('rnY').onclick = () => { app.pref('renders', 'on'); draw() }; $('rnN').onclick = () => { app.pref('renders', 'off'); draw(); app.toast('Renders is hidden. You can turn it on in Settings.') };
-$('rnA').onclick = () => { const ts = ready(); if (ts.length === 1) return openFilm(ts[0].id); $('rpL').innerHTML = ts.map(t => `<button class="item" data-trip="${esc(t.id)}"><span></span><span>${esc(title(t))}<small>${esc([t.y, line1(t)].filter(Boolean).join(', '))}</small></span></button>`).join(''); $('rpk').hidden = false };
+const newRender = $('rnA').onclick = () => { const ts = ready(); if (ts.length === 1) return openFilm(ts[0].id); $('rpL').innerHTML = ts.map(t => `<button class="item" data-trip="${esc(t.id)}"><span></span><span>${esc(title(t))}<small>${esc([when(t), line1(t)].filter(Boolean).join(', '))}</small></span></button>`).join(''); $('rpk').hidden = false };
 $('rpL').onclick = e => { const id = e.target.closest('[data-trip]')?.dataset.trip; if (id) { $('rpk').hidden = true; openFilm(id) } };
 $('rnL').onclick = e => { const v = vids[e.target.closest('[data-v]')?.dataset.v]; if (v) openRender(v) };
 function openRender(v) { shown = v; $('rsT').textContent = v.n; $('rsS').textContent = `${day(v)}, ${about(v)}, no sound`; $('rsI').src = 'render/' + v.id; $('rsh').hidden = false }
@@ -240,28 +260,28 @@ $('plF').onclick = () => native.shareRender(made.id); $('plD').onclick = () => n
 // A small picture for the list, from the last moment of the video: the whole route
 function poster(cv) { const k = document.createElement('canvas'); k.width = 360; k.height = 640; k.getContext('2d').drawImage(cv, 0, 0, 360, 640); return k.toDataURL('image/jpeg', .82).split(',')[1] }
 
-// A trip file holds whole trips with their photos, to keep safe or open on another device
+// Export and import, in Settings: whole trips with their photos, to keep safe or open on another device
 const asB64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(blob) });
 let writing = false;
-async function saveTrips(ts, name) {
-  if (writing || !ts.length) return; writing = true; const parts = [], put = async text => { const b = new TextEncoder().encode(text); if (native) { for (let i = 0; i < b.length; i += 600000) if (!native.filePart(false, b64(b.subarray(i, i + 600000)))) throw Error('space') } else parts.push(new Blob([b])) }, ids = [...new Set(ts.flatMap(t => t.stops.flatMap(s => s.pics || [])))];
+async function saveTrips() {
+  const ts = list(); if (!ts.length) return app.toast('There are no trips to export yet.'); if (writing) return; writing = true; const parts = [], put = async text => { const b = new TextEncoder().encode(text); if (native) { for (let i = 0; i < b.length; i += 600000) if (!native.filePart(false, b64(b.subarray(i, i + 600000)))) throw Error('space') } else parts.push(new Blob([b])) }, ids = [...new Set(ts.flatMap(t => t.stops.flatMap(s => s.pics || [])))];
   try {
     if (ids.length > 6) app.toast('Getting the photos ready…'); if (native) native.fileStart(false); await put(`{"app":"my-country-map","file":"trips","v":1,"trips":${JSON.stringify(ts)},"photos":{`); let any = '';
     for (const id of ids) { const p = await getPic(id).catch(() => null); if (!p) continue; await put(`${any}${JSON.stringify(id)}:"${await asB64(p.b)}"`); any = ',' } await put('}}');
-    const file = (name.replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'My trip') + ' trip.json'; if (native) native.saveTrip(file); else app.keep(new Blob(parts, {type: 'application/json'}), file);
+    const file = 'My trips.json'; if (native) native.saveTrip(file); else app.keep(new Blob(parts, {type: 'application/json'}), file);
   } catch (e) { app.toast(e.message === 'space' ? 'There is not enough free space for the file.' : 'The file could not be made. Try again.') } writing = false;
 }
 async function readTrips(get) {
-  if (app.blocked()) return; let d; try { d = JSON.parse(await (await get()).text()) } catch { return app.toast('That is not a trip file from this app.') }
+  if (app.blocked()) return; let d; try { d = JSON.parse(await (await get()).text()) } catch { return app.toast('That file has no trips from this app.') }
   const mine = d?.app === 'my-country-map' && d.file === 'trips', got = mine || d?.app === 'country-map' ? read(d.trips, app.known) : []; if (!got.length) return app.toast('There are no trips in that file.');
   const old = got.filter(t => find(t.id)), swap = old.length && await app.ask(old.length === 1 ? `Replace ${title(find(old[0].id))}?` : `Replace ${old.length} trips?`, ['The file has a trip that is already here. Replace it with the one in the file, or keep yours.'], 'Replace', 'Keep mine'), use = got.filter(t => !find(t.id) || swap); if (!use.length) return;
   const pics = mine && d.photos && typeof d.photos === 'object' ? d.photos : {}, ids = [...new Set(use.flatMap(t => t.stops.flatMap(s => s.pics)))]; let lost = 0; if (ids.length > 6) app.toast('Opening the photos…');
   for (const id of ids) try { if (typeof pics[id] !== 'string') { if (!await getPic(id)) lost++; continue } const t = atob(pics[id]), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); const p = await shrink(new Blob([a], {type: 'image/jpeg'}), true); await store('readwrite', s => { s.put(p, id) }); if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id) } } catch { lost++ }
   const keep = new Set(ids), gone = use.flatMap(t => find(t.id)?.stops.flatMap(s => s.pics || []) || []).filter(id => !keep.has(id)), now = list(); app.save([...use.filter(t => !now.some(o => o.id === t.id)), ...now.map(o => use.find(t => t.id === o.id) || o)]); dropPics(gone);
-  app.toast(`${use.length === 1 ? title(use[0]) : pl(use.length, 'trip')} opened` + (lost ? `. ${pl(lost, 'photo')} ${lost === 1 ? 'is' : 'are'} not in the file` : ''));
+  app.toast(`${use.length === 1 ? title(use[0]) : pl(use.length, 'trip')} imported` + (lost ? `. ${pl(lost, 'photo')} ${lost === 1 ? 'is' : 'are'} not in the file` : ''));
 }
 $('tIn').onclick = () => { if (!app.blocked()) native ? native.openTrip() : $('tF').click() }; $('tF').onchange = () => { const f = $('tF').files[0]; $('tF').value = ''; if (f) readTrips(async () => f) };
-window.onTripFile = async () => { await readTrips(() => fetch('trip-in?' + Date.now())); native?.doneTrip() }; $('tOut').onclick = () => saveTrips(list(), list().length === 1 ? title(list()[0]) : 'All my trips');
+window.onTripFile = async () => { await readTrips(() => fetch('trip-in?' + Date.now())); native?.doneTrip() }; $('tOut').onclick = saveTrips;
 
 // Closes the top window. False when none is open
 function back() {
@@ -275,7 +295,7 @@ function back() {
 function leave() { pause(); build++; stage(false); $('ply').hidden = $('tph').hidden = true; film?.close(); film = null; made = null; if ($('trp').hidden) { cur = null; draw() } }
 // Checks trips from a backup, and leaves out what it does not know
 const once = () => { const had = new Set(); return id => { const v = typeof id === 'string' && /^\w{1,24}$/.test(id) && !had.has(id) ? id : newId(); had.add(v); return v } };
-const read = (a, known, id = once()) => (Array.isArray(a) ? a : []).filter(t => t && typeof t === 'object').slice(0, 200).map(t => ({id: id(t.id), name: typeof t.name === 'string' ? t.name.slice(0, 60) : '', ...(yearOf(t.y) ? {y: yearOf(t.y)} : {}),
+const read = (a, known, id = once()) => (Array.isArray(a) ? a : []).filter(t => t && typeof t === 'object').slice(0, 200).map(t => ({id: id(t.id), name: typeof t.name === 'string' ? t.name.slice(0, 60) : '', ...Object.fromEntries(Object.entries(dated(t.from, t.to, t.y)).filter(e => e[1])),
   stops: (Array.isArray(t.stops) ? t.stops : []).filter(s => s && typeof s.n === 'string' && Array.isArray(s.at) && s.at.length === 2 && Math.abs(+s.at[0]) <= 180 && Math.abs(+s.at[1]) <= 90).slice(0, 200).map((s, i) => ({n: s.n.slice(0, 60), at: s.at.map(Number), c: known(s.c) ? s.c : '', id: ['string', 'number'].includes(typeof s.id) ? s.id : '', ...(i ? {by: WAYS.includes(s.by) ? s.by : 'plane'} : WAYS.includes(s.by) ? {by: s.by} : {}), pics: (Array.isArray(s.pics) ? s.pics : []).filter(p => typeof p === 'string' && /^\w{1,24}$/.test(p)).slice(0, 12)}))}));
-return {draw, back, read, close: () => { if (making) making.off = true; if (!$('ply').hidden) leave(); if (LAYERS.some(k => !$(k).hidden)) shut() }, steps: () => LAYERS.filter(k => !$(k).hidden).length};
+return {draw, back, read, when, add: () => pane === 'renders' && app.pref('renders') === 'on' && ready().length ? newRender() : newTrip(), open: id => { pane = 'trips'; draw(); openTrip(id) }, in: c => list().filter(t => t.stops.some(s => names.id(s.c) === c)).map(t => [t.id, title(t)]), close: () => { pane = 'trips'; if (making) making.off = true; if (!$('ply').hidden) leave(); if (LAYERS.some(k => !$(k).hidden)) shut() }, steps: () => LAYERS.filter(k => !$(k).hidden).length};
 };

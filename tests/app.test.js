@@ -43,7 +43,7 @@ async function app(t, stored = '', { width = 400, height = 860, hello = false } 
     restore: async (text, yes = true) => { await g.evaluate(x => { window.onBackup(x) }, text); await g.waitForTimeout(50); if (await g.isVisible('#ask')) await g.click(yes ? '#kY' : '#kN') },
     toast: async () => await g.isVisible('#toast') ? g.innerText('#tT') : '', add: async () => { if (!await g.isVisible('#add')) await g.click('#plus') },
     tick: async id => { await o.add(); await g.click(`#rows [data-t=${id}]`) }, open: async id => { await o.add(); await g.click(`#rows [data-id=${id}]`) },
-    status: s => g.click(`#st [data-s="${s}"]`), page: async v => { await g.click(`#nav [data-v=${v === 'you' ? 'trips' : v}]`); if (v === 'you') await g.click('#tTot') },
+    status: s => g.click(`#st [data-s="${s}"]`), page: async v => { await g.click(`#nav [data-v=${v === 'you' ? 'home' : v}]`); if (v === 'you') { await g.click('#tabs [data-t=countries]'); await g.click('#hTot') } },
     city: async q => { await o.add(); await g.click('#kind [data-k=t]'); await g.fill('#q', q); await g.click('#rows .tick >> nth=0'); await g.click('#kind [data-k=c]') },
   };
   return o;
@@ -832,4 +832,13 @@ test('the results the iPhone app is checked against are up to date', async t => 
   }
   if (process.env.RECORD) await writeFile(at, JSON.stringify(now, null, 1));
   assert.deepEqual(now, JSON.parse(await readFile(at, 'utf8')));
+});
+
+test('no two parts of the page share an id', async () => {
+  const ids = [...(await readFile(new URL('../app/src/main/assets/index.html', import.meta.url), 'utf8')).matchAll(/ id="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids.filter((v, i) => ids.indexOf(v) !== i), []);
+});
+
+test('My totals belongs to the Map screen, and Back returns there', async t => {
+  const a = await app(t, big), g = a.g; await a.page('trips'); assert.doesNotMatch(await g.innerText('#trips'), /My totals/); await a.page('you'); assert.ok(await g.isVisible('#you')); assert.equal(await g.getAttribute('#nav [data-v=home]', 'aria-current'), 'true'); assert.equal(await g.getAttribute('#nav [data-v=trips]', 'aria-current'), 'false');
+  await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#home')); await a.page('you'); await g.click('#nav [data-v=home]'); assert.ok(await g.isVisible('#home')); assert.equal(await g.isVisible('#you'), false);
 });

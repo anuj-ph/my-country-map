@@ -14,9 +14,9 @@ The map for pins and trip videos can use a sharper satellite map from NASA and, 
 
 The place search in Trips works on your device. What you type is not sent anywhere.
 
-Trip videos are only in the Android app, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. Neither is part of a backup, but a trip file you save has that trip’s photos in it.
+Trip videos are only in the Android app, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. Neither is part of a backup, but trips you export have their photos with them.
 
-Backups, trip files, text files, pictures and videos leave the app only when you save or share them.
+Backups, exported trips, text files, pictures and videos leave the app only when you save or share them.
 
 To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.
 

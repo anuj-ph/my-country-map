@@ -56,6 +56,8 @@ Countries you've been to are orange. Ones you want to visit are yellow.
 
 <img src="images/05-map.png" width="280" alt="The map with visited countries filled in">
 
+To see your goal, years and continents, tap **My totals** under the map.
+
 ## 6. Add years, cities and notes
 
 Tap a country on the map or in a list to open its page.
@@ -125,26 +127,25 @@ You get a stamp for every country you've been to.
 
 ## 13. Keep your trips
 
-Tap **Trips** at the bottom, then **Add your first trip**. Type its name and year, then search for your first stop. Tap **Add a stop** for each place, in the order you went.
+Tap **Trips** at the bottom, then **Add your first trip**. Type its name, pick the start and end date, then search for your first stop. Tap **Add a stop** for each place, in the order you went. Missed one? Tap **+** between two stops to add it there.
 
 The search has 700,000 towns, islands, beaches and sights, and works offline. Add the town if a name is common, such as “papaya beach el nido”. If a place isn't there, tap **Put a pin on the map**.
 
 1. Tap a stop to choose how you got there: plane, train, car, bus, boat, bike or walk.
-2. Tap **Make a render** to turn the trip into a video. This is only in the Android app.
+2. Tap **Save trip** to go back to your trips. Tap **+** there to add another.
+3. Tap **Render** to turn the trip into a video. This is only in the Android app.
 
 <img src="images/13-trips.png" width="280" alt="A trip through Southeast Asia with its stops">
 
-Your trips are part of your backup. **Save trip file** keeps one trip in its own file, with any photos you added. To bring it back, or open it on another phone, tap **Trips**, then **Open a trip file**.
+Your trips are part of your backup. To keep them with the photos you added, tap **Settings**, then **Export trips with photos**. **Import trips** brings them back, also on another phone.
 
 In a browser, add a stop once with internet, so the place list is kept for later.
-
-To see your goal, years and continents, tap **Trips**, then **My totals**.
 
 ## 14. Turn a trip into a video
 
 This is only in the Android app. Tap **Trips**, then **Renders**, then **Turn on renders**. If you don't want it, tap **No thanks** and the tab goes away. You can bring it back in **Settings**, under **Renders**.
 
-1. Tap **New render** and pick a trip. Watch it play, then pick a speed from 0.5x to 8x and a line colour. Tap a stop to add photos. Then tap **Make video**, and keep the app open until it's done.
+1. Tap **+** and pick a trip. Watch it play, then pick a speed from 0.5x to 8x and a line colour. Tap a stop to add photos. Then tap **Make video**, and keep the app open until it's done.
 2. Your videos stay here. Tap one to watch, share, save or delete it.
 
 <img src="images/17-renders.png" width="280" alt="The Renders tab with two trip videos">

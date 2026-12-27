@@ -6,7 +6,7 @@
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="app.css?ece03059">
+<link rel="stylesheet" href="app.css?ff8449cd">
 <script src="web.js?91ec05db"></script>
 </head>
 <body>
@@ -38,17 +38,16 @@
 <main id="az" class="page" hidden></main>
 
 <main id="trips" class="page" hidden>
-  <div class="seg" id="tSeg" role="group" aria-label="Trips or renders" hidden><button data-p="trips">Trips</button><button data-p="renders">Renders</button></div>
+  <div id="tSeg" role="group" aria-label="Trips or renders" hidden><button data-p="trips"><svg viewBox="0 0 48 48"><path d="M9 38h22a7 7 0 0 0 0-14H18a7 7 0 0 1 0-14h20v5H18a2 2 0 0 0 0 4h13a12 12 0 0 1 0 24H9z" class="b"/><circle cx="10" cy="40" r="6" class="c"/><circle cx="38" cy="12" r="6" class="d"/></svg>Trips</button><button data-p="renders"><svg viewBox="0 0 48 48"><path d="M4 12h30v26H4z" class="b"/><path d="M34 22l10-7v20l-10-7z" class="d"/><path d="M14 18l12 7-12 7z" class="c"/></svg>Renders</button></div>
   <div id="tPa">
   <button class="btn wide" id="tNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New trip</button>
+  <div class="two" id="tFig"></div>
   <div id="tL"></div>
-  <div class="acts" id="tFs"><button class="btn alt" id="tIn">Open a trip file</button><button class="btn alt" id="tOut">Save all trips</button></div><input type="file" id="tF" accept=".json,application/json" aria-label="Trip file" hidden>
   <p class="sub mid" id="tWeb" hidden>The Android app can also turn your trips into videos.</p>
-  <button class="card next" id="tTot"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span><strong>My totals</strong><span class="sub">Your goal, years and continents</span></span></button>
   </div>
   <div id="tPb" hidden>
     <div class="card" id="rnI"><h2>Turn trips into videos</h2><p>Play a trip across a satellite globe with your photos, and make a video of it.</p><p class="sub">Videos are made and kept on this phone. The map loads sharper pictures from the internet, which you can turn off. You can hide this tab, and bring it back in Settings.</p><div class="acts"><button class="btn alt" id="rnN">No thanks</button><button class="btn" id="rnY">Turn on renders</button></div></div>
-    <div id="rnO" hidden><button class="btn wide" id="rnA"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New render</button><div id="rnL"></div><p class="sub mid" id="rnE"></p></div>
+    <div id="rnO" hidden><div class="two" id="rnF"></div><button class="btn wide" id="rnA"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New render</button><div id="rnL"></div><p class="sub mid" id="rnE"></p></div>
   </div>
 </main>
 
@@ -78,6 +77,8 @@
     <button class="set" id="bOut"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span>Save backup</span></button>
     <button class="set" id="bIn"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg><span>Restore backup</span></button>
     <button class="set" id="unr" hidden><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 0 12h-3"/></svg><span>Go back to before the restore</span></button>
+    <button class="set" id="tOut"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><span data-web="Export trips">Export trips with photos</span></button>
+    <button class="set" id="tIn"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg><span>Import trips</span></button><input type="file" id="tF" accept=".json,application/json" aria-label="Trips file" hidden>
     <button class="set" id="txt"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/></svg><span>Save travels and notes as text</span></button>
     <button class="set" id="copy"><svg viewBox="0 0 24 24"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg><span>Copy visited countries</span></button>
     <button class="set" data-opt="privacy"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4"/></svg><span>Privacy policy</span></button>
@@ -114,6 +115,7 @@
   <div class="seg" id="st"><button data-s="been">Been</button><button data-s="want">Want to go</button><button data-s="">Not yet</button></div>
   <div class="fld" id="yW"><span id="yL">Years</span><div class="chips"><span class="chips" id="yC"></span><form id="yF"><input id="yI" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Add a year"><button class="btn alt">Add</button></form></div></div>
   <div class="fld" id="tW"><span>Cities</span><div class="chips"><span class="chips" id="tC"></span><button id="tA">Add a city</button></div></div>
+  <div class="fld" id="cT"><span>Trips</span><div class="chips" id="cTr"></div></div>
   <button class="btn alt" id="rB"></button>
   <label class="fld" id="nW">Note<textarea id="nI" rows="2" maxlength="5000"></textarea></label>
 </div>
@@ -165,27 +167,28 @@
 <div class="behind" id="tnw" tabindex="-1" hidden><div class="sheet2" role="dialog" aria-modal="true" aria-labelledby="nwT">
   <div class="line"><h2 id="nwT">New trip</h2><button class="x" id="nwX" aria-label="Close">×</button></div>
   <label class="fld">Trip name<input id="nwN" maxlength="60" placeholder="Such as Philippines" autocomplete="off"></label>
-  <label class="fld">Year<input id="nwY" type="number" inputmode="numeric" min="1900" max="2100"></label>
+  <div class="dates"><label class="fld">Start date<input id="nwS" type="date" min="1900-01-01" max="2100-12-31"></label><label class="fld">End date<input id="nwE" type="date" max="2100-12-31"></label></div>
   <button class="btn wide" id="nwG">Add the first stop</button>
 </div></div>
 
 <div class="full over" id="trp" role="dialog" tabindex="-1" aria-label="Trip" hidden><div>
-  <div class="line"><input id="tpN" maxlength="60" placeholder="Name this trip" aria-label="Trip name" autocomplete="off"><input id="tpY" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year"><button class="x" id="tpX" aria-label="Close">×</button></div>
+  <div class="line"><input id="tpN" maxlength="60" placeholder="Name this trip" aria-label="Trip name" autocomplete="off"><button class="x" id="tpX" aria-label="Close">×</button></div>
+  <div class="dates"><label class="fld">Start date<input id="tpF" type="date" min="1900-01-01" max="2100-12-31"></label><label class="fld">End date<input id="tpT" type="date" max="2100-12-31"></label></div>
   <p class="sub" id="tpS"></p>
   <div id="tpL"></div>
   <button class="btn alt wide" id="tpA"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a stop</button>
-  <div class="acts"><button class="btn alt" id="tpE">Save trip file</button><button class="btn alt" id="tpM">Mark these as been on my map</button><button class="btn alt" id="tpZ">Delete trip</button></div>
-  <p class="sub mid" id="tpK">A trip file lets you open this trip again, or on another phone.</p>
-  <div class="send"><button class="btn" id="tpV"><svg viewBox="0 0 24 24"><path d="M4 7h11v10H4zM15 11l5-3v8l-5-3"/></svg>Make a render</button></div></div></div>
+  <div class="acts"><button class="btn alt" id="tpM">Mark these as been on my map</button><button class="btn alt" id="tpZ">Delete trip</button></div>
+  <div class="send"><button class="btn alt" id="tpV"><svg viewBox="0 0 24 24"><path d="M4 7h11v10H4zM15 11l5-3v8l-5-3"/></svg>Render</button><button class="btn" id="tpE">Save trip</button></div></div></div>
 
 <div id="tst" class="low" role="dialog" tabindex="-1" aria-label="Stop" hidden>
   <header><span class="fl" id="tsF"></span><div><input id="tsN" maxlength="60" aria-label="Name of this stop" autocomplete="off"><p id="tsS"></p></div><button class="x" id="tsX" aria-label="Close">×</button></header>
   <div class="fld" id="tsW"><span>How you got here</span><div id="tsM" role="group" aria-label="How you got here"></div></div>
+  <button class="btn alt wide" id="tsA"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a stop before this one</button>
   <div class="acts"><button class="btn alt" id="tsU">Move up</button><button class="btn alt" id="tsD">Move down</button><button class="btn alt" id="tsR">Remove</button></div>
 </div>
 
 <div class="full over" id="tfd" role="dialog" tabindex="-1" aria-label="Add a stop" hidden><div>
-  <div class="tools"><div class="line"><input id="tfQ" type="search" placeholder="City, island, beach or sight" aria-label="Search for a stop" autocomplete="off"><button class="x" id="tfX" aria-label="Close">×</button></div></div>
+  <div class="tools"><div class="line"><input id="tfQ" type="search" placeholder="City, island, beach or sight" aria-label="Search for a stop" autocomplete="off"><button class="x" id="tfX" aria-label="Close">×</button></div><p class="sub" id="tfS" hidden></p></div>
   <div id="tfR"></div></div></div>
 
 <div class="full over" id="tpn" role="dialog" tabindex="-1" aria-label="Put a pin on the map" hidden><div>
@@ -236,10 +239,10 @@
 <script src="names.js?a666f56b"></script>
 <script src="stamps.js?e406693d"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="film.js?ef9c53f5"></script>
+<script src="film.js?6ecaa672"></script>
 <script src="atlas.js?44d8dc4d"></script>
-<script src="trips.js?844159a1"></script>
-<script src="app.js?ff2b0af0"></script>
+<script src="trips.js?ee060c21"></script>
+<script src="app.js?9e4ac50b"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

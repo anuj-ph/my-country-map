@@ -18,7 +18,7 @@ const inOrder = new Intl.Collator('en').compare;
 // State
 // places: {IN: {s: 'been'|'want', y: [years], n: note}}
 let log = {}; // places you went: {u1: {y: [years], c: 'EC'}}
-let trips = []; // [{id, name, stops: [{n: name, at: [longitude, latitude], c: country, id: city or place, by: how you got there, pics: [photo ids]}]}]
+let trips = []; // [{id, name, from, to, y: year, stops: [{n: name, at: [longitude, latitude], c: country, id: city or place, by: how you got there, pics: [photo ids]}]}]
 const NONE = () => ({seen: [], wish: [], log: {}});
 let old = NONE(); // marks on places no longer listed, kept but not shown
 let C = [], byId = Object.create(null), places = {}, towns = [], seen = [], wish = [], goal = {n: 50, y: new Date().getFullYear() + 4, c: 'un'};
@@ -80,8 +80,8 @@ const PRIVACY = [
   'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings. Map pictures for trips are kept too, up to 160 MB, and Android may clear them.',
   'The map for pins and trip videos can use a sharper satellite map from NASA and, close up, from EOX IT Services in Austria. It is on until you turn it off. While it is on, placing a pin, playing a trip or making its video loads map pictures of those areas from them over the internet. They then see your IP address and which map pictures were asked for, under their own privacy policies. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under the pin map or the video to use only the map that comes with the app.',
   'The place search in Trips works on your device. What you type is not sent anywhere.',
-  'Trip videos are only in the Android app, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. Neither is part of a backup, but a trip file you save has that trip’s photos in it.',
-  'Backups, trip files, text files, pictures and videos leave the app only when you save or share them.',
+  'Trip videos are only in the Android app, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. Neither is part of a backup, but trips you export have their photos with them.',
+  'Backups, exported trips, text files, pictures and videos leave the app only when you save or share them.',
   'To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.',
   'In a browser, your travels stay in that browser on that device. To delete them, along with any photos it kept, clear the browser’s data for this site. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.',
   'Questions: write to ortspoon211@gmail.com.',
@@ -526,9 +526,11 @@ function drawSheet() {
   $('yC').innerHTML = fold(p?.y || [], 'y', y => `<button data-y="${+y}" aria-label="Remove ${+y}">${+y} ×</button>`);
   $('tC').innerHTML = fold(towns.filter(t => cityBy[t].c === sel), 't', t => `<button data-c="${+t}" aria-label="Remove ${esc(cityName(t))}">${esc(cityName(t))} ×</button>`);
   if (document.activeElement !== $('nI') && !noteTimer) $('nI').value = noteFor(sel);
+  const went = TR.in(sel); $('cT').hidden = !went.length; $('cTr').innerHTML = went.map(([id, n]) => `<button data-trip="${esc(id)}">${esc(n)}</button>`).join('');
   const ice = sel === 'AQ', here = X.filter(p => p[0][0] === 'u' && p.c.includes(sel)); $('rB').hidden = !ice && !here.length;
   $('rB').textContent = ice ? 'Antarctica steps: ' + progress(SETS.find(v => v.id === 'south')).join(' of ') : `UNESCO World Heritage sites: ${here.filter(p => seen.includes(p[0])).length} of ${here.length}`;
 }
+$('cTr').onclick = e => { const id = e.target.closest('[data-trip]')?.dataset.trip; if (id) { mark(); close(); LAYERS.forEach(k => $(k).hidden = true); page = ''; show('trips'); TR.open(id) } };
 $('cX').onclick = close;
 $('st').onclick = e => { const s = e.target.dataset.s; if (s !== undefined) setStatus(sel, s) };
 $('yF').onsubmit = e => { e.preventDefault(); const y = +$('yI').value; if (!(y >= 1900 && y <= 2100)) return toast('Enter a year between 1900 and 2100.');
@@ -772,7 +774,7 @@ $('q').oninput = () => { cityMax = 60; drawList(); $('add').scrollTop = 0 };
 $('filt').onclick = e => { if (e.target.dataset.f) { filt = e.target.dataset.f; drawList(); $('add').scrollTop = 0 } };
 $('sort').onclick = e => { const o = e.target.dataset.o; if (o) { sort = o; pref('sort', o); drawList(); $('add').scrollTop = 0 } };
 $('kind').onclick = e => { if (e.target.dataset.k) { kind = e.target.dataset.k; cityIn = ''; $('q').value = ''; cityMax = 60; drawList(); $('add').scrollTop = 0 } };
-$('plus').onclick = () => { close(); openAdd(view !== 'home' ? 'c' : {cities: 't', collections: 'p'}[tab] || 'c') };
+$('plus').onclick = () => { close(); if (view === 'trips') return TR.add(); openAdd(view !== 'home' ? 'c' : {cities: 't', collections: 'p'}[tab] || 'c') };
 $('aX').onclick = goBack;
 
 // Home
@@ -789,6 +791,7 @@ function drawHome() {
     if (!all.length) h = `<div class="card empty"><h2>Where have you been?</h2><p>Tap a country on the map, or pick from the list.</p><button class="btn" data-go="add">Add countries</button></div>`;
     h += `<div class="two"><button class="card" data-go="add"><b class="fig">${n}</b><span>of ${set.length} countries</span></button><button class="card" data-go="you"><b class="fig">${percent(n, set.length)}%</b><span>of the world</span>${bar(n, set.length)}</button></div>`;
     if (n < set.length && next <= set.length) h += `<button class="card next" data-go="you">${medal(n, next, next)}<span><strong>${next - n} to go until ${next} countries</strong>${bar(n, next)}</span></button>`;
+    h += '<button class="card next" id="hTot" data-go="you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span><strong>My totals</strong><span class="sub">Your goal, years and continents</span></span></button>';
     const groups = CONTS.map(k => [k, all.filter(c => c.cont === k)]).filter(g => g[1].length);
     if (all.length) h += `<div id="jump">${groups.map(([k, cs]) => `<button data-j="${k}">${k}<b>${cs.length}</b></button>`).join('')}${want.length ? `<button data-j="want">Want to go<b>${want.length}</b></button>` : ''}</div>`;
     if (ukOnly()) h += `<div class="card empty"><h2>Which UK nations have you been to?</h2><p>Your UK visit still counts. Pick the nations and it moves to them, with its years and note.</p><button class="btn" data-go="uk">Choose nations</button></div>`;
@@ -1158,7 +1161,7 @@ document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => openOpt(b
 $('txt').onclick = () => {
   flushNote(); const b = beenIn(C), w = C.filter(c => st(c.id) === 'want'), line = c => '  ' + c.name + ((rec(c.id).y || []).length ? ` (${rec(c.id).y.join(', ')})` : '') + (rec(c.id).n ? `: ${rec(c.id).n.replace(/\s+/g, ' ')}` : '');
   const spotLine = p => `  ${spotBy[p][1]}, ${where(spotBy[p])}` + (log[p]?.y?.length ? ` (${log[p].y.join(', ')})` : '');
-  const tripLines = t => [`  ${t.name || 'My trip'}` + (t.y ? ` (${t.y})` : ''), ...t.stops.map((s, i) => { const c = byId[vis(s.c)]?.name; return `    ${i + 1}. ${s.n}${c && c !== s.n ? ', ' + c : ''}${i ? `, ${s.by === 'walk' ? 'on foot' : 'by ' + Film.MODES[s.by].toLowerCase()}` : ''}` })];
+  const tripLines = t => [`  ${t.name || 'My trip'}` + (TR.when(t) ? ` (${TR.when(t)})` : ''), ...t.stops.map((s, i) => { const c = byId[vis(s.c)]?.name; return `    ${i + 1}. ${s.n}${c && c !== s.n ? ', ' + c : ''}${i ? `, ${s.by === 'walk' ? 'on foot' : 'by ' + Film.MODES[s.by].toLowerCase()}` : ''}` })];
   const t = ['My Country Map', '', `Been: ${b.length}`, ...CONTS.flatMap(k => { const cs = b.filter(c => c.cont === k); return cs.length ? ['', `${k} (${cs.length})`, ...cs.map(line)] : [] }),
     '', `Want to go: ${w.length}`, ...w.map(line), '', `Cities: ${towns.length}`, ...towns.map(t => `  ${cityName(t)}, ${byId[cityBy[t].c].name}`), '', `Places been: ${seen.length}`, ...seen.map(spotLine), '', `Places I want to go: ${wish.length}`, ...wish.map(spotLine), ...(trips.length ? ['', `Trips: ${trips.length}`, ...trips.flatMap(tripLines)] : []), ''].join('\n');
   if (native) native.exportText(t); else saveAs(t, 'my-travels.txt')
@@ -1346,7 +1349,8 @@ function show(v) {
   if (v !== view) mark(); view = v; for (const k in TITLES) $(k).hidden = k !== v;
   if (wide.matches) $('home').before($('map')); else if ($('map').parentNode !== $('home')) $('home').prepend($('map')); // on phones it scrolls with the list
   $('map').hidden = !wide.matches && v !== 'home'; $('ttl').textContent = TITLES[v];
-  $('nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === (v === 'you' ? 'trips' : v)));
+  $('nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === (v === 'you' ? 'home' : v)));
+  $('pic').hidden = v === 'trips'; $('plus').setAttribute('aria-label', v === 'trips' ? 'New trip or render' : 'Add a country, city or place');
   if (v === 'you') markDot(); if (v === 'trips') TR.draw(); keepPlace();
 }
 // Android starts the page again when dark mode, text size or language changes, and comes back here
@@ -1428,7 +1432,6 @@ const TR = Trips({$, esc, app: {
   known: knownLand, locked: () => !!locked || unsaved || shut, kept: () => { try { return native ? native.load() + native.loadCopy() : Object.values(localStorage).join('\n') } catch { return null } }, stampPics: async ids => { await loadFont(); return (await stampPics(ids.map(id => byId[id]).filter(Boolean), 'light')).map(([c, i]) => [c.id, i]) },
   flagPics: async ids => (await flagPics(ids.map(id => byId[id]).filter(Boolean), 'flags-wide')).map(([c, i]) => [c.id, i]), keep: (blob, name) => saveBlob(blob, name),
 }});
-$('tTot').onclick = () => show('you');
 
 // Start
 const again = location.hash === '#again'; // read now, as the address changes once the page has loaded

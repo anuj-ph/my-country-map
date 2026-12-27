@@ -387,7 +387,10 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
     for (let i = 0; i < 3; i++) P[i].push(v[i]); Z.push(Math.log(w / KM)); Y.push(y);
   }
   const smooth = (a, r) => { for (let pass = 0; pass < 2; pass++) { const s = [0]; a.forEach((v, i) => s.push(s[i] + v)); a = a.map((_, i) => { const h = Math.min(r, i, a.length - 1 - i); return (s[i + h + 1] - s[i - h]) / (2 * h + 1) }) } return a };
-  const X3 = P.map(a => smooth(a, 5)), Zs = smooth(Z, 9), Ys = smooth(Y, 7);
+  const X3 = P.map(a => smooth(a, 5));
+  // On a long flight the smooth camera falls behind, so it stays far enough out to keep the plane well inside the picture
+  for (let n = 0; n < frames; n++) { const lag = km(unit(X3.map(a => a[n])), P.map(a => a[n])); if (lag > 1) Z[n] = Math.max(Z[n], Math.log(Math.min(lag / .14, 9000) / KM)) }
+  const Zs = smooth(Z, 9), Ys = smooth(Y, 7);
   // Between two frames the camera is in between too, so every speed is smooth
   const view = (now, W, H) => { const f = clamp(now * FPS, 0, frames - 1), n = Math.floor(f), m = Math.min(n + 1, frames - 1), at = a => mix(a[n], a[m], f - n); return camera(unit(X3.map(at)), Math.exp(at(Zs)), at(Ys), W, H) };
   // Only the photos needed soon are kept open
