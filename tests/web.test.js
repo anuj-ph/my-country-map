@@ -8,11 +8,12 @@ import { chromium } from 'playwright-core';
 // The website and the app in a browser, served the way GitHub Pages does it
 const ROOT = new URL('../', import.meta.url), BASE = '/my-country-map/';
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', png: 'image/png', svg: 'image/svg+xml', webp: 'image/webp', webmanifest: 'application/manifest+json' };
-let server, browser, url, stall = false;
+let server, browser, url, stall = false, slow = false;
 
 before(async () => {
   server = createServer(async (q, a) => {
     if (stall) return; // accepted, never answered
+    if (slow && q.url.includes('cities.json')) await new Promise(r => setTimeout(r, 1200));
     let p = decodeURI(q.url.split('?')[0]).replace(BASE, ''); if (!p || p.endsWith('/')) p += 'index.html';
     try { const b = await readFile(new URL(p, ROOT)); a.setHeader('content-type', TYPES[p.split('.').pop()] ?? 'text/plain'); a.end(b) } catch { a.statusCode = 404; a.end() }
   }).listen(0, '127.0.0.1');
@@ -119,7 +120,12 @@ test('a country’s page does not cover the country', async t => {
 
 test('a reload comes back to the same tab, and settings lead to help', async t => {
   const g = await visit(t, 'map/', { width: 390, height: 844, stored: TRIPS }); await ready(g); await g.click('#nav [data-v=settings]');
-  assert.deepEqual(await g.$$eval('#settings [data-url]', e => e.map(b => new URL(b.dataset.url).pathname)), ['/guide/', '/docs/', '/']); await g.waitForTimeout(250); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.ok(await g.isVisible('#settings')); assert.ok(g.url().endsWith('/map/'));
+  assert.deepEqual(await g.$$eval('#settings [data-url]', e => e.map(b => new URL(b.dataset.url).pathname)), ['/guide/', '/docs/', '/']); await g.waitForTimeout(250); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.ok(await g.isVisible('#settings')); await g.waitForURL('**/map/');
+});
+
+test('a reload comes back to the same tab when the map arrives late', async t => {
+  slow = true; t.after(() => slow = false); const cx = await browser.newContext(), g = await cx.newPage(); t.after(() => cx.close());
+  await g.addInitScript(() => { localStorage.hello = '1'; localStorage.at ??= '["settings","countries",-1]' }); await g.goto(url + 'app/src/main/assets/index.html#again'); await g.waitForURL('**/map/'); assert.equal(await g.locator('#hb > *').count(), 0); await ready(g); assert.ok(await g.isVisible('#settings'));
 });
 
 test('the app still works when the browser blocks saved data, and says so', async t => {
@@ -142,7 +148,7 @@ test('an open web app moves to a new version by itself, but not while something 
   const g = await visit(t, 'map/', { width: 390, height: 844, stored: TRIPS }); await ready(g); await g.evaluate(() => navigator.serviceWorker.ready); await g.waitForFunction(() => navigator.serviceWorker.controller); await g.reload(); await g.waitForURL('**/map/'); await ready(g); await g.waitForTimeout(1500);
   await g.evaluate(() => { window.same = 1; navigator.serviceWorker.dispatchEvent(new Event('controllerchange')) }); await g.waitForTimeout(800); assert.equal(await g.evaluate(() => window.same), 1);
   await g.click('#plus'); await g.evaluate(() => { document.querySelector('script[src*="app.js"]').setAttribute('src', 'app.js?00000000'); navigator.serviceWorker.dispatchEvent(new Event('controllerchange')) }); await g.waitForTimeout(1500); assert.equal(await g.evaluate(() => window.same), 1);
-  await g.click('#aX'); await g.waitForFunction(() => !window.same, null, { timeout: 9000 }); await ready(g); assert.ok(g.url().endsWith('/map/'));
+  await g.click('#aX'); await g.waitForFunction(() => !window.same, null, { timeout: 9000 }); await ready(g); await g.waitForURL('**/map/');
 });
 
 test('the iPhone tip covers nothing, closes with its cross and stays closed', async t => {

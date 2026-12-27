@@ -12,6 +12,7 @@
 - Sharper satellite pictures load from NASA while a trip plays. Turn this off to use only the map in the app
 - Your totals, goal and years are now under Trips, in My totals
 - Backups include trips, but not their photos
+- Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open
 
 ## 5.1
 

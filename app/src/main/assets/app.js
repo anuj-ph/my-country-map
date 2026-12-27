@@ -1418,6 +1418,7 @@ const TR = Trips({$, esc, app: {
 $('tTot').onclick = () => show('you');
 
 // Start
+const again = location.hash === '#again'; // read now, as the address changes once the page has loaded
 async function start() {
   show('home'); readPal();
   try {
@@ -1431,7 +1432,7 @@ async function start() {
   if (W) { setupFlat(); homeFlat() }
   load();
   if (!locked && !pref('hello') && !Object.keys(places).length && !towns.length && !seen.length && !wish.length) hello();
-  if (location.hash === '#again') backToPlace(); else keepPlace();
+  if (again) backToPlace(); else keepPlace();
   native?.ready?.();
 }
 start();
