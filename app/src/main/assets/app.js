@@ -78,7 +78,7 @@ const PRIVACY = [
   'What you enter, such as countries, cities, places, years, notes and plans, stays on your device until you delete it. If Android backup is on, your Google account backup may include it, under Google’s privacy policy.',
   'Photos of places are off until you turn them on. When they are on, opening a place loads its photo from Wikimedia over the internet. Wikimedia then sees your IP address and which photo was opened, under its own privacy policy. The Android app also sends its name and version. Your travels are not part of it.',
   'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings. Map pictures for trips are kept too, up to 160 MB, with the answers to your last online place searches, and Android may clear them.',
-  'Trips can use a sharper satellite map from NASA and, close up, from EOX IT Services in Austria. When that is on, looking at a trip’s map, playing it or saving its video loads map pictures of the areas on your route from them over the internet. They then see your IP address and which map pictures were asked for, under their own privacy policies. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under the trip’s video to use only the map that comes with the app.',
+  'Trips can use a sharper satellite map from NASA and, close up, from EOX IT Services in Austria. It is on until you turn it off. While it is on, looking at a trip’s map, placing a pin, playing a trip or saving its video loads map pictures of those areas from them over the internet. They then see your IP address and which map pictures were asked for, under their own privacy policies. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under a trip’s stops or its video to use only the map that comes with the app.',
   'The place search in Trips works on your device. Only when you tap Search online are the words you typed sent to OpenStreetMap’s search, run by the OpenStreetMap Foundation. It then sees those words and your IP address, under its own privacy policy. The Android app also sends its name and version, and first asks our website which search to use.',
   'Photos you add to a trip are copied into the app, made smaller and without their location. They stay on your device until you remove them. They are not part of a backup, but a trip file you save has that trip’s photos in it.',
   'Backups, trip files, text files, pictures and videos leave the app only when you save or share them.',
@@ -982,7 +982,8 @@ function checkWon() {
   if (fresh.length) { clearTimeout(wonTimer); wonTimer = setTimeout(showWon, 700) }
 }
 function showWon() {
-  if (['sheet', 'psh', 'shr', 'ask'].some(k => !$(k).hidden) || document.activeElement?.matches('input,textarea')) return wonTimer = setTimeout(showWon, 700);
+  // In a trip, the badge waits until Undo has gone, so it never covers it
+  if (['sheet', 'psh', 'shr', 'ask'].some(k => !$(k).hidden) || !$('trp').hidden && !$('toast').hidden && !$('tU').hidden || document.activeElement?.matches('input,textarea')) return wonTimer = setTimeout(showWon, 700);
   const got = fresh.map(findBadge).filter(tier).sort((a, b) => tier(b) - tier(a)); fresh = []; if (!got.length) return;
   const b = wonNow = got[0]; $('wnM').innerHTML = badge(b); $('wnT').textContent = `${b[0]}, ${lowAt(b, level(b))}`;
   $('wnB').textContent = (b[2] === b.pool ? 'That is every single one. ' : '') + `You have earned it with ${some1(b[2], b[1])}.` + (got.length > 1 ? ` Also earned: ${got.slice(1).map(x => x[0]).join(', ')}.` : ''); $('won').hidden = false;
@@ -1420,7 +1421,8 @@ const TR = Trips({$, esc, app: {
   fresh: (stops, year) => stops.some(s => byId[vis(s.c)] && (st(vis(s.c)) !== 'been' || year && year <= thisYear() && !rec(vis(s.c)).y?.includes(year)) || cityBy[s.id] && !towns.includes(s.id) || spotBy[s.id] && !seen.includes(s.id)),
   land: id => byId[id], lands: () => C, cities: () => T, spots: () => X.filter(p => !GONE.includes(p[0])), rank: t => T.indexOf(t), home: () => opts.home, mine: () => T.filter(t => towns.includes(t[0])),
   feats: () => feats, areaAt: ll => feats.find(f => f.id !== '__' && d3.geoContains(f, ll))?.id || '', borders: () => topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && vis(a.id) !== vis(b.id)).coordinates,
-  known: knownLand, stampPics: async ids => { await loadFont(); return (await stampPics(ids.map(id => byId[id]).filter(Boolean), 'light')).map(([c, i]) => [c.id, i]) },
+  // Every saved text that may name a photo, so none is deleted that a copy still uses
+  known: knownLand, locked: () => !!locked || unsaved || shut, kept: () => { try { return native ? native.load() + native.loadCopy() : Object.values(localStorage).join('\n') } catch { return null } }, stampPics: async ids => { await loadFont(); return (await stampPics(ids.map(id => byId[id]).filter(Boolean), 'light')).map(([c, i]) => [c.id, i]) },
   flagPics: async ids => (await flagPics(ids.map(id => byId[id]).filter(Boolean), 'flags-wide')).map(([c, i]) => [c.id, i]), give: (blob, name) => giveFile(blob, name), keep: (blob, name) => saveBlob(blob, name),
 }});
 $('tTot').onclick = () => show('you');

@@ -6,7 +6,8 @@ Islands, villages, lakes, peaks and regions: OpenStreetMap names (ODbL), from gi
 Beaches, waterfalls, castles, ruins, Arctic coasts and the like: GeoNames gazetteer (CC BY 4.0), as world.tsv from gazetteer.py.
 Antarctica: SCAR Composite Gazetteer of Antarctica (CC BY 4.0), data/names.csv from github.com/Tristan-Hotham/antarctica-names (CC BY 4.0).
 python3 places.py cities500.json osm.tsv world.tsv names.csv ../app/src/main/assets/data out.bin
-Layout: see readPlaces() in trips.js.
+known.txt: names travellers look for. They come first in the search.
+Layout: see read() in atlas.js.
 """
 import csv, gzip, json, math, os, re, struct, sys, unicodedata
 from collections import defaultdict
@@ -14,6 +15,8 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 towns, osm, world, south, data, out = sys.argv[1:7]
+# The app keeps these apart from the country they are filed under
+PARTS = {'IN': ['IN', '_KI'], 'PK': ['PK', '_KP'], 'GB': ['GB', 'XEN', 'XSC', 'XWA', 'XNI'], 'GE': ['GE', 'XAB', 'XSO'], 'CY': ['CY', 'XNC']}
 MOST = 700000  # villages with the least to say, and the closest to a bigger place, are left out beyond this
 KINDS = ['', 'Island', 'Lake', 'Mountain', 'Volcano', 'Bay', 'Region', 'Desert', 'Point', 'Harbour', 'Channel', 'Glacier', 'Station', 'Place', 'Beach', 'Waterfall', 'Hot spring', 'Cave', 'Canyon', 'Fjord', 'Lagoon', 'Reef', 'Cape', 'Peninsula', 'Pass', 'Park', 'Reserve', 'Castle', 'Fort', 'Palace', 'Ruins', 'Ancient site', 'Historic site', 'Monument', 'Museum', 'Lighthouse', 'Temple', 'Cove', 'Valley', 'River', 'Cliff', 'Hill']
 LATIN = re.compile(r"^[A-Za-z\u00c0-\u024f\u1e00-\u1eff'’ʻ‘.,()\-–/& 0-9]+$")
@@ -23,6 +26,7 @@ AWAY = {'fr': 'GP MQ GF RE YT PM BL MF NC PF WF TF', 'us': 'PR VI GU AS MP', 'gb
 countries = {c['id'] for c in json.load(open(f'{data}/countries.json'))}
 
 
+simple = lambda s: ' '.join(re.findall(r'[a-z0-9]+', unicodedata.normalize('NFD', s.lower().replace("'", '').replace('’', '')).encode('ascii', 'ignore').decode()))
 def latin(name, others):
     """The name in Latin letters. Some places are signed in three scripts at once"""
     if LATIN.match(name):
@@ -48,8 +52,8 @@ for l in open(osm, encoding='utf8'):
     name, others, kind, lon, lat, imp, state, land, wiki, data_id, w, s, e, n = f[:14]
     lon, lat, imp = float(lon), float(lat), float(imp or 0); known = bool(wiki or data_id); k, big = -1, 0
     across = math.hypot((float(e) - float(w)) * math.cos(math.radians(lat)), float(n) - float(s)) * 111 if w and e else 0
-    if state and kind in ('place=town', 'place=village', 'place=city') and LATIN.match(state):
-        seats.append((lon, lat, land.upper(), state))
+    if state and kind in ('place=town', 'place=village', 'place=city'):
+        seats.append((lon, lat, land.upper(), state if LATIN.match(state) else ''))
     if kind == 'place=island' or kind == 'multiple=islet':
         if known or across > 1.2 or (others and across > .5) or land == 'aq': k, big = 1, 95 + min(60, 14 * math.log2(1 + across))
     elif kind in ('place=city', 'place=town'): k, big = 0, 95
@@ -135,6 +139,7 @@ cell = lambda lon, lat: (int(lon * 4), int(lat * 4)); seen = defaultdict(list)
 same = lambda key, lon, lat, km: next(((x, y, c) for i in (-1, 0, 1) for j in (-1, 0, 1) for x, y, c in seen.get((key, int(lon * 4) + i, int(lat * 4) + j), ()) if math.hypot((lon - x) * math.cos(math.radians(lat)), lat - y) * 111 < km), None)
 def mark(key, lon, lat, city=0): seen[(key, *cell(lon, lat))].append((lon, lat, city))
 for t in json.load(open(f'{data}/cities.json')): mark(plain(t[1]), t[3], t[4], t[0])
+lift = {}  # already on the list, and in famous.tsv too
 def other(r, key):  # other names worth typing, such as Bombay
     names, had = [], set()
     for o in r[8]:
@@ -154,17 +159,41 @@ for r in sorted(rows, key=lambda r: -r[5]) + sorted(extra + gaz, key=lambda r: -
     if not twin and c and len(c) > 4 and r[5] != 180 and r[3] != 'AQ' and same(c, r[1], r[2], 16 if r[4] == 1 else 7): continue
     if twin:
         if twin[2] and names and twin[2] not in city: city[twin[2]] = names
+        if r[5] == 180: lift[twin] = names + lift.get(twin, [])
         continue
     mark(key, r[1], r[2]); c and mark(c, r[1], r[2]); keep.append((r[3], r[6][:40], r[0], r[1], r[2], r[4], r[5], names, r[4] == 0 and not r[7] and len(r[8]) < 3 and r[5] < 90 or r[4] == 1 and r[5] == 69))
+keep = [(*r[:6], 180, [*r[7], *lift[r[3], r[4], 0]], False) if (r[3], r[4], 0) in lift else r for r in keep]
 small = [r for r in keep if r[8]]; keep = [r for r in keep if not r[8]]; print(len(keep), 'to keep', len(small), 'small ones')
 d, _ = cKDTree(xyz(np.array([r[3:5] for r in keep]))).query(xyz(np.array([r[3:5] for r in small]))); keep += [r for _, r in sorted(zip(d, small), key=lambda z: -z[1][6] - 7 * math.log2(1 + z[0]))][:max(0, MOST - len(keep))]
+# Names people look for go to the front: here, and as a list of city ids for the ones in cities.json
+index, star, lost, words = defaultdict(list), {t[2] for t in lift if t[2]}, 0, defaultdict(list)
+for i, r in enumerate(keep):
+    for n in [r[2], *r[7]]: index[plain(n)].append(i)
+    for w in set(simple(r[2]).split()): words[r[0], w].append(i)
+cities = defaultdict(list)
+for t in json.load(open(f'{data}/cities.json')): cities[plain(t[1])].append((t[0], t[2]))
+for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'known.txt'), encoding='utf8'):
+    if l[0] == '#': continue
+    ccs, names = l.rstrip('\n').split(': ', 1); ccs = [c for x in ccs.split() for c in PARTS.get(x, [x])]
+    for n in names.split('; '):
+        key = plain(n); mine = [i for i in index.get(key, ()) if keep[i][0] in ccs]; town = [c for c, land in cities.get(key, ()) if land in ccs]
+        if town: star.add(town[0])
+        elif mine: i = max(mine, key=lambda i: keep[i][6]); keep[i] = (*keep[i][:6], 232, *keep[i][7:])
+        else:
+            # Koh Lanta is filed as Ko Lanta Yai, Kremlin as Kazan Kremlin: the best-known one that holds the same words also gets the name as typed
+            want = ['ko' if w == 'koh' else w for w in simple(n).split()]; near = [i for c in ccs for i in words.get((c, want[0]), ()) if f" {' '.join(want)} " in f' {simple(keep[i][2])} '] if len(key) > 3 else []
+            if near: i = max(near, key=lambda i: (keep[i][6], -len(keep[i][2]))); keep[i] = (*keep[i][:6], 232, [*keep[i][7], n], *keep[i][8:]); print('  ', n, '->', keep[i][2], keep[i][0])
+            else: lost += 1
+for i, r in enumerate(keep):
+    if r[6] == 180: keep[i] = (*r[:6], 232, *r[7:])
+print(len(star), 'well-known cities', lost, 'known names under another spelling')
 keep.sort(key=lambda r: (r[0], r[1], plain(r[2])))
 groups = []
 for r in keep:
     if not groups or groups[-1][:2] != [r[0], r[1]]: groups.append([r[0], r[1], 0])
     groups[-1][2] += 1
 also = [[i, *r[7]] for i, r in enumerate(keep) if r[7]]
-head = json.dumps({'groups': groups, 'kinds': KINDS, 'also': also, 'city': [[c, *n] for c, n in city.items()]}, ensure_ascii=False, separators=(',', ':')).encode()
+head = json.dumps({'groups': groups, 'kinds': KINDS, 'also': also, 'city': [[c, *n] for c, n in city.items()], 'star': sorted(star)}, ensure_ascii=False, separators=(',', ':')).encode()
 text = '\n'.join(r[2] for r in keep).encode()
 lon = np.round((np.array([r[3] for r in keep]) + 180) * 180).clip(0, 65535).astype('<u2'); lat = np.round((np.array([r[4] for r in keep]) + 90) * 360).clip(0, 65535).astype('<u2')
 planes = b''.join(a.astype('<u2').tobytes()[k::2] for a in (lon, lat) for k in (0, 1)) + bytes(r[5] for r in keep) + bytes(r[6] // 4 for r in keep)

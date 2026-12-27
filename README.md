@@ -2,7 +2,7 @@
 
 # My Country Map
 
-An app for tracking where you've been, for Android and the web. No ads, no account, and your travels stay on your device. Works offline; only photos of places, the sharper trip map and the online place search use the internet, and you choose when.
+An app for tracking where you've been, for Android and the web. No ads, no account, and your travels stay on your device. Works offline; only photos of places, the sharper trip map and the online place search use the internet. Photos and the search are up to you, and the sharper map can be turned off.
 
 **[Open the web app](https://mycountrymap.com/map/)**: works on a computer, iPhone or Android, with nothing to install. The website is [mycountrymap.com](https://mycountrymap.com/).
 

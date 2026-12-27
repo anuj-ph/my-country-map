@@ -74,7 +74,7 @@ Dharamshala	Dharamsala		IN	32.21	76.32
 McLeod Ganj			IN	32.24	76.33
 Triund			IN	32.26	76.36
 Khajjiar		Lake	IN	32.55	76.06
-Pangong Lake		Lake	IN	33.95	78.43
+Pangong Lake	Pangong Tso	Lake	IN	33.95	78.43
 Hunder			IN	34.58	77.46
 Zanskar		Place	IN	33.48	76.83
 Thiksey			IN	34.05	77.67
@@ -83,10 +83,10 @@ Trimbakeshwar		Place	IN	19.99	73.52
 Tadoba			IN	20.41	79.28
 Ganpatipule			IN	17.15	73.27
 Tarkarli			IN	16.01	73.49
-Rann of Kutch		Place	IN	24.08	70.17
+Rann of Kutch	White Rann|Great Rann	Place	IN	24.08	70.17
 Dhordo			IN	23.76	69.51
 Bet Dwarka		Island	IN	22.46	69.11
-Kevadia			IN	21.29	73.15
+Kevadia			IN	21.88	73.71
 Aihole			IN	16.02	75.88
 Om Beach		Beach	IN	14.52	74.32
 Jog Falls		Waterfall	IN	14.23	74.81
@@ -174,7 +174,7 @@ The Remarkables	THE REMARKABLES	Mountain	NZ	-45.1	168.79
 Key Summit		Mountain	NZ	-44.82	168.13
 Yasawa Islands	Yasawa Island	Island	FJ	-16.77	177.53
 Beachcomber Island		Beach	FJ	-17.65	177.26
-Coral Coast		Place	FJ	-17.75	177.3
+Coral Coast		Place	FJ	-18.15	177.5
 Anakena			CL	-27.08	-109.32
 Walt Disney World		Park	US	28.41	-81.58
 Magic Kingdom		Place	US	28.42	-81.58
@@ -235,7 +235,7 @@ Rio Celeste	Río Celeste		CR	10.71	-84.95
 Lake Titicaca	Lake Titikaka	Lake	BO	-15.92	-69.29
 Amantani		Island	PE	-15.67	-69.71
 Laguna 69		Lake	PE	-9.01	-77.61
-Salar de Uyuni		Place	BO	-20.33	-67.7
+Salar de Uyuni	Uyuni Salt Flats|Uyuni Salt Flat	Place	BO	-20.33	-67.7
 Purmamarca			AR	-23.75	-65.5
 Punta del Diablo			UY	-34.04	-53.55
 Jose Ignacio	José Ignacio		UY	-34.84	-54.64
@@ -363,7 +363,7 @@ Kleine Scheidegg		Place	CH	46.59	7.96
 Gornergrat		Place	CH	45.98	7.78
 Grimsel Pass	Grimselpass	Pass	CH	46.56	8.34
 Diavolezza		Place	CH	46.42	9.97
-Malbun			AT	47.1	9.61
+Malbun			LI	47.1	9.61
 Keukenhof		Place	NL	52.27	4.54
 Zaanse Schans			NL	52.48	4.82
 Tivoli Gardens		Place	DK	55.67	12.57
@@ -1210,4 +1210,151 @@ Sary-Chelek		Lake	KG	41.87	71.97
 Mount Yasur		Volcano	VU	-19.532	169.447
 Clearwater Beach		Beach	US	27.977	-82.827
 Huacachina	Huacachina Oasis	Lake	PE	-14.0875	-75.763
-Cocos Islands	Cocos Keeling Islands	Island	CC	-12.17	96.83
+Hidden Beach	Matinloc Hidden Beach	Beach	PH	11.187	119.283
+Anawangin Cove		Cove	PH	14.893	120.072
+Lake Manasarovar	Lake Mansarovar|Mansarovar	Lake	CN	30.68	81.47
+Zion National Park	Zion	Park	US	37.25	-113.02
+Yosemite National Park	Yosemite	Park	US	37.80	-119.55
+Yellowstone National Park	Yellowstone	Park	US	44.60	-110.55
+Grand Canyon	Grand Canyon National Park	Canyon	US	36.10	-112.11
+Horseshoe Bend		Place	US	36.879	-111.510
+Hunza Valley	Hunza	Valley	PK	36.32	74.65
+Garden Route		Place	ZA	-33.98	22.60
+Shibuya Crossing		Place	JP	35.6595	139.7005
+Changi Airport	Singapore Changi Airport	Place	SG	1.364	103.991
+Gullfoss		Waterfall	IS	64.327	-20.120
+Milford Sound	Piopiotahi	Fjord	NZ	-44.641	167.897
+Fitz Roy	Mount Fitz Roy|Monte Fitz Roy	Mountain	AR	-49.271	-73.043
+Disneyland	Disneyland Park|Disneyland California	Park	US	33.812	-117.919
+Central Park		Park	US	40.782	-73.965
+Times Square		Place	US	40.758	-73.9855
+Statue of Liberty		Monument	US	40.689	-74.0445
+Brooklyn Bridge		Monument	US	40.706	-73.997
+Big Ben	Elizabeth Tower	Monument	GB	51.5007	-0.1246
+Eiffel Tower	Tour Eiffel	Monument	FR	48.8584	2.2945
+Louvre	Louvre Museum	Museum	FR	48.861	2.336
+Notre-Dame	Notre Dame de Paris	Temple	FR	48.853	2.3499
+Colosseum	Colosseo	Ancient site	IT	41.890	12.492
+Trevi Fountain	Fontana di Trevi	Monument	IT	41.901	12.483
+Leaning Tower of Pisa		Monument	IT	43.723	10.3966
+Sagrada Familia		Temple	ES	41.4036	2.1744
+Taj Mahal		Monument	IN	27.175	78.042
+Goa		Region	IN	15.35	74.05
+Kerala		Region	IN	10.2	76.4
+Rajasthan		Region	IN	26.6	73.8
+Ladakh		Region	IN	34.2	77.6
+Kashmir		Region	IN	34.08	74.80
+Bali		Island	ID	-8.45	115.10
+Sa Pa	Sapa		VN	22.336	103.844
+Nara			JP	34.685	135.805
+Queenstown			NZ	-45.031	168.662
+Cape Horn	Cabo de Hornos	Cape	CL	-55.98	-67.27
+Matterhorn	Monte Cervino	Mountain	CH	45.9763	7.6586
+Mont Blanc	Monte Bianco	Mountain	FR	45.8326	6.8652
+Mount Everest	Everest|Sagarmatha|Chomolungma	Mountain	NP	27.988	86.925
+K2		Mountain	PK	35.881	76.513
+Kilimanjaro	Mount Kilimanjaro	Mountain	TZ	-3.0674	37.3556
+Table Mountain		Mountain	ZA	-33.963	18.403
+Uluru	Ayers Rock	Place	AU	-25.344	131.037
+Great Barrier Reef		Reef	AU	-16.90	146.00
+Sydney Opera House		Monument	AU	-33.857	151.215
+Niagara Falls		Waterfall	CA	43.079	-79.078
+Machu Picchu		Ancient site	PE	-13.163	-72.545
+Galapagos Islands	Galapagos	Island	EC	-0.60	-90.60
+Patagonia		Region	AR	-46.0	-71.0
+Amalfi Coast	Costiera Amalfitana	Place	IT	40.63	14.60
+French Riviera	Cote d'Azur	Place	FR	43.55	7.02
+Tuscany	Toscana	Region	IT	43.45	11.15
+Provence		Region	FR	43.80	5.30
+Scottish Highlands	Highlands	Region	GB	57.30	-4.80
+Santorini	Thira	Island	GR	36.40	25.44
+Mykonos		Island	GR	37.445	25.345
+Red Square		Monument	RU	55.754	37.620
+Forbidden City		Palace	CN	39.916	116.397
+Great Wall of China	Great Wall	Historic site	CN	40.432	116.570
+Terracotta Army	Terracotta Warriors	Museum	CN	34.384	109.278
+Petra		Ancient site	JO	30.329	35.444
+Pyramids of Giza	Giza Pyramids|Great Pyramid	Ancient site	EG	29.979	31.134
+Angkor Wat		Temple	KH	13.4125	103.867
+Christ the Redeemer	Cristo Redentor	Monument	BR	-22.952	-43.2105
+Dead Sea		Lake	JO	31.50	35.50
+Serengeti		Park	TZ	-2.33	34.83
+Lofoten		Island	NO	68.20	13.90
+Siargao		Island	PH	9.86	126.05
+Palawan		Island	PH	9.85	118.75
+Herm	Herm Island	Island	GG	49.471	-2.449
+Uros	Uros Floating Islands|Islas Uros		PE	-15.818	-69.969
+Haa	Haa Valley|Ha Valley		BT	27.387	89.281
+Masca			ES	28.304	-16.840
+Auli			IN	30.529	79.567
+Moni			ID	-8.753	121.844
+Minca			CO	11.142	-74.117
+MONA	Museum of Old and New Art	Museum	AU	-42.812	147.261
+St Kilda	Hirta	Island	XSC	57.815	-8.585
+Grand-Place	Grand Place|Grote Markt Brussels	Place	BE	50.8467	4.3525
+Litchfield National Park	Litchfield	Park	AU	-13.10	130.80
+Yala National Park	Yala	Park	LK	6.37	81.52
+Khao Yai National Park	Khao Yai	Park	TH	14.44	101.37
+Taman Negara National Park	Taman Negara	Park	MY	4.70	102.50
+Abel Tasman National Park	Abel Tasman	Park	NZ	-40.93	172.97
+Te Papa	Museum of New Zealand	Museum	NZ	-41.2905	174.7820
+Te Puia	Pohutu Geyser	Hot spring	NZ	-38.163	176.253
+Freycinet National Park	Freycinet	Park	AU	-42.15	148.30
+Mornington Peninsula		Peninsula	AU	-38.37	145.02
+Acadia National Park	Acadia	Park	US	44.34	-68.27
+Smithsonian	Smithsonian Institution	Museum	US	38.8887	-77.0260
+Everglades National Park	Everglades	Park	US	25.32	-80.93
+Graceland		Place	US	35.0477	-90.0260
+Liberty Bell	Independence Hall	Monument	US	39.9496	-75.1503
+Saguaro National Park	Saguaro	Park	US	32.28	-111.17
+Arches National Park	Arches	Park	US	38.73	-109.59
+Lassen Volcanic National Park	Lassen	Park	US	40.49	-121.42
+Yoho National Park	Yoho	Park	CA	51.40	-116.49
+Kootenay National Park	Kootenay	Park	CA	50.88	-116.05
+Bahias de Huatulco	Huatulco	Bay	MX	15.770	-96.130
+Blue Mountains	Blue Mountain Peak	Mountain	JM	18.047	-76.579
+Eleuthera		Island	BS	25.14	-76.15
+Grand Bahama		Island	BS	26.65	-78.35
+Pitons	Gros Piton|Petit Piton	Mountain	LC	13.815	-61.065
+Moorea		Island	PF	-17.54	-149.83
+Itaipu Dam	Itaipu	Place	BR	-25.408	-54.589
+Pelourinho	Historic Centre of Salvador	Place	BR	-12.9715	-38.5085
+Catatumbo Lightning	Catatumbo	Place	VE	9.35	-71.71
+Alappuzha	Alleppey		IN	9.490	76.330
+Puducherry	Pondicherry		IN	11.934	79.830
+Mysuru	Mysore		IN	12.300	76.650
+Cape Maclear		Cape	MW	-14.02	34.84
+Kgalagadi Transfrontier Park	Kgalagadi	Park	ZA	-25.77	20.38
+Chobe National Park	Chobe	Park	BW	-18.60	24.40
+Ennedi Plateau	Ennedi	Region	TD	17.04	21.86
+Gallipoli Peninsula	Gallipoli	Peninsula	TR	40.35	26.45
+Pic du Midi de Bigorre	Pic du Midi	Mountain	FR	42.937	0.141
+Loire Valley		Valley	FR	47.41	0.70
+Montserrat	Montserrat Abbey	Mountain	ES	41.593	1.837
+Mezquita	Great Mosque of Cordoba	Place	ES	37.8789	-4.7794
+Pantheon	Pantheon, Rome	Temple	IT	41.8986	12.4768
+Chianti		Region	IT	43.50	11.32
+Gran Sasso	Corno Grande	Mountain	IT	42.469	13.566
+Bastei	Bastei Bridge	Cliff	DE	50.962	14.073
+Lavaux	Lavaux Vineyards	Region	CH	46.490	6.745
+Auschwitz	Auschwitz-Birkenau	Historic site	PL	50.027	19.203
+Olympia	Ancient Olympia	Ancient site	GR	37.638	21.630
+Kremlin	Moscow Kremlin	Palace	RU	55.752	37.617
+Hermitage Museum	Hermitage	Museum	RU	59.940	30.314
+Stonehenge		Ancient site	GB	51.1789	-1.8262
+Orkney	Orkney Islands	Island	GB	59.00	-3.05
+Royal Mile		Place	GB	55.9500	-3.1880
+Naran	Kaghan Valley		PK	34.907	73.650
+Gir National Park	Gir	Park	IN	21.13	70.80
+Herculaneum	Ercolano ruins	Ancient site	IT	40.806	14.348
+Caprivi Strip	Caprivi	Region	NA	-17.90	23.00
+Glacier Bay	Glacier Bay National Park	Bay	US	58.67	-136.90
+Almirante Brown Station	Almirante Brown	Station	AQ	-64.895	-62.870
+Crystal Cave	Crystal and Fantasy Caves	Cave	BM	32.339	-64.713
+Mount Pelee	Montagne Pelee	Volcano	MQ	14.809	-61.166
+White Island	Camiguin White Island	Island	PH	9.259	124.655
+Rinca	Rinca Island	Island	ID	-8.68	119.70
+Horseshoe Island		Island	AQ	-67.850	-67.200
+Fish Islands	Fish Island	Island	AQ	-66.033	-65.417
+Vai Beach	Vai	Beach	GR	35.254	26.265
+Evia	Euboea	Island	GR	38.55	23.90

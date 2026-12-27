@@ -18,24 +18,27 @@ async function read() {
   await nap(); for (let i = 0; i < n; i += 50000) { low.push(fold(text.slice(at[i], at[Math.min(n, i + 50000)] - 1))); await nap() }
   const L = '\n' + low.join('\n') + '\n', F = L.replaceAll(' ', ''); await nap(); const lowAt = lines(L.slice(1), n); await nap(); const flatAt = lines(F.slice(1), n), first = []; let k = 0; for (const g of head.groups) { first.push(k); k += g[2] } first.push(n); const starts = Uint32Array.from(first), spot = i => [(row[i] + row[n + i] * 256) / 180 - 180, (row[2 * n + i] + row[3 * n + i] * 256) / 360 - 90], w = i => row[5 * n + i] * 4;
   const also = head.also.flatMap(([i, ...s]) => s.map(s => [fold(s).replaceAll(' ', ''), i])), city = new Map(head.city.flatMap(([id, ...s]) => s.map(s => [fold(s).replaceAll(' ', ''), id])));
-  return {n, L, F, lowAt, flatAt, also, city, w, at: spot, place: i => { const g = head.groups[find(starts, i)]; return {i, n: text.slice(at[i], at[i + 1] - 1), at: spot(i), c: g[0], r: g[1], k: head.kinds[row[4 * n + i]], w: w(i)} }};
+  return {n, L, F, lowAt, flatAt, also, city, star: new Set(head.star), w, at: spot, place: i => { const g = head.groups[find(starts, i)]; return {i, n: text.slice(at[i], at[i + 1] - 1), at: spot(i), c: g[0], r: g[1], k: head.kinds[row[4 * n + i]], w: w(i)} }};
 }
 // The best matches for some words. near: a place to prefer, only: how many km from it at most, land: a country it must be in
 function seek(A, words, {near, only = 0, land, limit = 14} = {}) {
-  const f = fold(words).trim(), q = f.replaceAll(' ', ''), hits = new Map(); if (q.length < 3) return [];
+  const f = fold(words).trim(), q = f.replaceAll(' ', ''), hits = new Map(), short = q.length < 3; if (q.length < 2) return [];
   const hit = (i, base) => { if (hits.get(i)?.[0] >= base) return; hits.set(i, [base]) };
-  for (let p = A.F.indexOf('\n' + q), n = 0; p >= 0 && n < 60000; p = A.F.indexOf('\n' + q, p + 1), n++) hit(find(A.flatAt, p), A.F.charCodeAt(p + 1 + q.length) === 10 ? 170 : 100);
-  for (let p = A.L.indexOf(' ' + f), n = 0; p >= 0 && n < 20000; p = A.L.indexOf(' ' + f, p + 1), n++) hit(find(A.lowAt, p), [10, 32].includes(A.L.charCodeAt(p + 1 + f.length)) ? 85 : 55);
-  for (const [s, i] of A.also) if (s.startsWith(q)) hit(i, s === q ? 160 : 90);
+  for (let p = A.F.indexOf('\n' + q), n = 0; p >= 0 && n < 60000; p = A.F.indexOf('\n' + q, p + 1), n++) { const whole = A.F.charCodeAt(p + 1 + q.length) === 10; if (whole || !short) hit(find(A.flatAt, p), whole ? 170 : 100) }
+  if (!short)
+ for (let p = A.L.indexOf(' ' + f), n = 0; p >= 0 && n < 20000; p = A.L.indexOf(' ' + f, p + 1), n++) hit(find(A.lowAt, p), [10, 32].includes(A.L.charCodeAt(p + 1 + f.length)) ? 85 : 55);
+  for (const [s, i] of A.also) if (short ? s === q : s.startsWith(q)) hit(i, s === q ? 160 : 90);
   const out = []; for (const [i, [base]] of hits) { let s = base + A.w(i) * .5; if (near) { const d = km(near, A.at(i)); if (only && d > only) continue; s += only ? 60 * (1 - d / only) : d < 150 ? 60 : d < 600 ? 40 : d < 2000 ? 12 : 0 } out.push([s, i, base]) }
-  out.sort((a, b) => b[0] - a[0]); const list = []; for (const [s, i, base] of out) { const p = A.place(i); if (land && p.c !== land) continue; list.push({...p, s, whole: base >= 160}); if (list.length >= limit) break } return list;
+  out.sort((a, b) => b[0] - a[0]); const list = []; for (const [s, i, base] of out) { const p = A.place(i); if (land && p.c !== land) continue; list.push({...p, s, base, whole: base >= 160}); if (list.length >= limit) break } return list;
 }
-// "papaya beach in el nido": the last words can say where. where() turns them into {at, only} or {land}
-function search(A, text, where, near) {
-  const all = seek(A, text, {near}), told = text.match(/^(.+?)(?:\s*,\s*|\s+(?:in|near|at)\s+)(.+)$/i), words = text.trim().split(/\s+/); if (!told && (all.some(p => p.whole) || all.length > 3)) return all;
+// "papaya beach in el nido": the last words can say where. where() turns them into {at, only} or {land}. sure: the whole name was found elsewhere
+function search(A, text, where, near, sure) {
+  const all = seek(A, text, {near}), told = text.match(/^(.+?)(?:\s*,\s*|\s+(?:in|near|at)\s+)(.+)$/i), words = text.trim().split(/\s+/); if (!told && (sure || all.some(p => p.whole) || all.length > 3)) return all;
   const cuts = told ? [[told[1], told[2]]] : []; for (let i = words.length - 1; i > 0; i--) cuts.push([words.slice(0, i).join(' '), words.slice(i).join(' ')]);
-  for (const [a, b] of cuts) { const spot = where(b); if (!spot) continue; const got = seek(A, a, spot.land ? {land: spot.land} : {near: spot.at, only: spot.only || 120}); if (got.length) return [...got, ...all.filter(p => !got.some(g => g.i === p.i))] }
-  return all;
+  for (const [a, b] of cuts) { const spot = where(b); if (!spot) continue; const got = seek(A, a, spot.land ? {land: spot.land} : {near: spot.at, only: spot.only || 120}).filter(p => told || p.whole || a.length > 4); if (got.length) return [...got.map(p => ({...p, here: true})), ...all.filter(p => !got.some(g => g.i === p.i))] }
+  if (all.length) return all;
+  // Zion National Park is filed as Zion
+  const bare = fold(text).trim().replace(/^(mount|lake|the) | (national park|park|islands?|beach|falls|valley|lake|tso|castle|city|temple)$/g, ''); return bare !== fold(text).trim() && bare.length > 2 ? seek(A, bare, {near}).filter(p => p.whole || p.base >= 100) : all;
 }
 return {open, seek, search, fold, km};
 })();

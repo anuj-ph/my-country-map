@@ -6,7 +6,7 @@
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at https://nominatim.openstreetmap.org; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="app.css?2ee9a03c">
+<link rel="stylesheet" href="app.css?c872b8a3">
 <script src="web.js?91ec05db"></script>
 </head>
 <body>
@@ -152,20 +152,22 @@
   <div><h1 id="hiT"></h1><p class="sub" id="hiS"></p></div>
   <div id="hiB"></div>
   <div class="acts" id="hiA"><button class="btn alt" id="hiP">Back</button><button class="btn" id="hiF">Next</button></div></div></div>
-<div class="sheet2" id="tnw" role="dialog" tabindex="-1" aria-labelledby="nwT" hidden>
+<div class="behind" id="tnw" hidden><div class="sheet2" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="nwT">
   <div class="line"><h2 id="nwT">New trip</h2><button class="x" id="nwX" aria-label="Close">×</button></div>
   <label class="fld">Trip name<input id="nwN" maxlength="60" placeholder="Such as Philippines" autocomplete="off"></label>
   <label class="fld">Year<input id="nwY" type="number" inputmode="numeric" min="1900" max="2100"></label>
   <button class="btn wide" id="nwG">Add the first stop</button>
-</div>
+</div></div>
 
 <div class="full over" id="trp" role="dialog" tabindex="-1" aria-label="Trip" hidden><div>
   <div class="line"><input id="tpN" maxlength="60" placeholder="Name this trip" aria-label="Trip name" autocomplete="off"><input id="tpY" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year"><button class="x" id="tpX" aria-label="Close">×</button></div>
   <canvas id="tpC" role="img" aria-label="Map of the trip. The stops are listed below." hidden></canvas>
+  <p class="cred" id="tpG" hidden></p>
   <p class="sub" id="tpS"></p>
   <div id="tpL"></div>
   <button class="btn alt wide" id="tpA"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a stop</button>
   <div class="acts"><button class="btn alt" id="tpE">Save trip file</button><button class="btn alt" id="tpM">Mark these as been on my map</button><button class="btn alt" id="tpZ">Delete trip</button></div>
+  <label class="opt" id="tpHW"><span>Sharper map<small>Loads satellite pictures from NASA and, close up, EOX. Uses internet</small></span><input type="checkbox" id="tpH" role="switch"></label>
   <p class="sub mid" id="tpK">A trip file keeps the stops and photos, so you can open the trip again or on another phone.</p>
   <div class="send"><button class="btn" id="tpP"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Play and make video</button></div></div></div>
 
@@ -183,6 +185,7 @@
 <div class="full over" id="tpn" role="dialog" tabindex="-1" aria-label="Put a pin on the map" hidden><div>
   <div class="line"><h2>Move the map under the pin</h2><button class="x" id="tnX" aria-label="Close">×</button></div>
   <div id="tnW"><canvas id="tnC" role="img" aria-label="Map. Drag to move it under the pin."></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500S5 14.500 5 9.500a7 7 0 0 1 14 0c0 5-7 12-7 12z"/><circle cx="12" cy="9.500" r="2.500"/></svg><div><button id="tnI" aria-label="Zoom in">+</button><button id="tnO" aria-label="Zoom out">−</button></div></div>
+  <p class="cred" id="tnG"></p>
   <p class="sub" id="tnS" aria-live="polite"></p>
   <label class="fld">Name<input id="tnN" maxlength="60" placeholder="Such as Home, or Moraine Lake" autocomplete="off"></label>
   <div class="send"><button class="btn" id="tnA">Add this stop</button></div></div></div>
@@ -208,10 +211,10 @@
 <script src="names.js?a666f56b"></script>
 <script src="stamps.js?e406693d"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="film.js?074e148a"></script>
-<script src="atlas.js?420f75c2"></script>
-<script src="trips.js?3debcc3d"></script>
-<script src="app.js?825be624"></script>
+<script src="film.js?0b1500a6"></script>
+<script src="atlas.js?44d8dc4d"></script>
+<script src="trips.js?9f7da3c0"></script>
+<script src="app.js?a250d8eb"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

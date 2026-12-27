@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
     private static int stops;
     private static String finder;
     private static long asked;
+    private static final java.util.concurrent.atomic.AtomicInteger added = new java.util.concurrent.atomic.AtomicInteger();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -77,6 +78,7 @@ public class MainActivity extends Activity {
         // Opened from the installer, then from the icon: go back to the first copy, so two never save over each other
         if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())) { finish(); return; }
         now = this;
+        if (state == null) new Thread(this::tidy).start();
         started = SystemClock.elapsedRealtime();
         final FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bg));
@@ -179,7 +181,7 @@ public class MainActivity extends Activity {
                     if (p.startsWith("/sat/")) return map(p.substring(5));
                     if (p.startsWith("/near/")) return near(p.substring(6));
                     if (p.equals("/find")) return find(u.getQueryParameter("q"));
-                    if (p.startsWith("/picked/")) return new WebResourceResponse("image/jpeg", null, new FileInputStream(picked(Integer.parseInt(p.substring(8)))));
+                    if (p.matches("/picked/\\d{1,18}/\\d{1,2}")) return new WebResourceResponse("image/jpeg", null, new FileInputStream(picked(p.substring(8).replace('/', '-'))));
                     if (p.equals("/trip-in")) return new WebResourceResponse("application/json", "utf-8", new FileInputStream(tripIn()));
                 } catch (IOException | RuntimeException e) { return missing(); }
                 try { return new WebResourceResponse(type(p), "utf-8", getAssets().open(p.substring(1))); }
@@ -256,7 +258,7 @@ public class MainActivity extends Activity {
         synchronized (FIND) {
             if (!f.isFile()) {
                 if (finder == null) finder = finder();
-                if (finder.isEmpty()) throw new IOException("off");
+                if (finder.isEmpty()) return new WebResourceResponse("text/plain", "utf-8", 410, "Switched off", null, new ByteArrayInputStream(new byte[0]));
                 long wait = asked + 1100 - SystemClock.elapsedRealtime();
                 if (asked > 0 && wait > 0) SystemClock.sleep(wait);
                 asked = SystemClock.elapsedRealtime();
@@ -287,17 +289,25 @@ public class MainActivity extends Activity {
         File part = File.createTempFile("part", null, dir);
         try (OutputStream out = new FileOutputStream(part)) { out.write(b); }
         if (!part.renameTo(f)) { part.delete(); throw new IOException("save"); }
-        trim(dir, space);
+        if (added.incrementAndGet() % 40 == 1) trim(dir, space); // looks through the whole folder, so not for every picture
         return f;
     }
 
     private File tripIn() { return new File(getCacheDir(), "trip-in.json"); }
 
-    private File picked(int n) { return new File(getCacheDir(), "picked-" + n + ".jpg"); }
+    // Named by batch, so photos picked later never replace ones still being read
+    private File picked(String name) { return new File(getCacheDir(), "picked-" + name + ".jpg"); }
+
+    // Copies left over from last time, such as after the app was closed halfway
+    private void tidy() {
+        File[] old = getCacheDir().listFiles(f -> f.getName().matches("picked-.*\\.jpg|trip-in\\.json|trip\\.(mp4|json)") && f.lastModified() < System.currentTimeMillis() - 24 * 60 * 60 * 1000L);
+        if (old != null) for (File f : old) f.delete();
+    }
 
     // Smaller, the right way up and without the place it was taken, before the page sees it
     private void take(List<Uri> from) {
-        int n = 0;
+        int n = 0, missed = 0;
+        long batch = System.currentTimeMillis();
         for (Uri u : from) {
             if (n == MAX_PHOTOS) break;
             try {
@@ -307,12 +317,12 @@ public class MainActivity extends Activity {
                     d.setTargetSize(Math.max(1, Math.round(w * f)), Math.max(1, Math.round(h * f)));
                     d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
                 });
-                try (OutputStream out = new FileOutputStream(picked(n))) { b.compress(Bitmap.CompressFormat.JPEG, 90, out); }
+                try (OutputStream out = new FileOutputStream(picked(batch + "-" + n))) { b.compress(Bitmap.CompressFormat.JPEG, 90, out); }
                 b.recycle();
                 n++;
-            } catch (IOException | RuntimeException e) { /* counted below */ }
+            } catch (IOException | RuntimeException e) { missed++; }
         }
-        if (n > 0) send("window.onPhotos(" + n + ")"); else note("Those photos could not be opened.");
+        if (n > 0) send("window.onPhotos(" + n + ",'" + batch + "'," + missed + ")"); else note("Those photos could not be opened.");
     }
 
     private byte[] fetch(String url, String type) throws IOException {
@@ -471,6 +481,16 @@ public class MainActivity extends Activity {
         public void pickPhotos() {
             pick(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PHOTOS);
         }
+
+        // The page has its own copies now
+        @JavascriptInterface
+        public void donePhotos(String batch) {
+            if (!batch.matches("\\d{1,18}")) return;
+            for (int i = 0; i < MAX_PHOTOS; i++) picked(batch + "-" + i).delete();
+        }
+
+        @JavascriptInterface
+        public void doneTrip() { tripIn().delete(); }
 
         @JavascriptInterface
         public void keepOn(boolean on) {

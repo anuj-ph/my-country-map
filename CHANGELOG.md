@@ -13,7 +13,7 @@
 - Search 700,000 towns, islands, beaches and sights on your device, from Boracay to the bays of Antarctica
 - Search online with OpenStreetMap for anywhere else, or put a pin on the map
 - Mark a trip's countries, cities and sites as been in one tap, with the year
-- Sharper satellite pictures load from NASA, and close up from Sentinel-2, while a trip plays. Turn this off to use only the map in the app
+- Sharper satellite pictures load from NASA and, close up, from Sentinel-2. Turn this off on a trip to use only the map in the app
 - Your totals, goal and years are now under Trips, in My totals
 - Backups include trips, but not their photos
 - Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open

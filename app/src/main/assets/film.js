@@ -68,12 +68,12 @@ function Globe() {
   const misses = {far: 0, fine: 0}; let tick = 0, gone = false, busy = 0, soft = false; const queue = [], slots = [];
   // Ten pictures from the internet at a time, the newest wanted first
   const turn = () => new Promise(go => { busy < 10 ? (busy++, go()) : queue.push(go) }), next = () => { const go = queue.pop(); go ? go() : busy-- };
-  cv.addEventListener('webglcontextlost', () => gone = true);
+  cv.addEventListener('webglcontextlost', () => { gone = true; me.dropped?.() });
 
   const me = {cv, sharp: true, get lost() { return gone }, get offline() { return misses.far > 5 }, retry: () => { misses.far = misses.fine = 0; for (const [k, t] of tiles) if (t.bad) tiles.delete(k) },
     // While a film plays, new pictures arrive a few per frame and fade in, so the motion never stops for them
-    get soft() { return soft }, set soft(v) { soft = v; if (!v) while (slots.length) slots.shift()() }, get fine() { return me.sharp && misses.far <= 5 && misses.fine <= 5 }};
-  const limit = () => me.sharp && misses.far <= 5 ? TOP : HELD;
+    get soft() { return soft }, set soft(v) { soft = v; if (!v) while (slots.length) slots.shift()() }, get fine() { return me.sharp && misses.far <= 5 && misses.fine <= 5 }, bare: false};
+  const limit = sharp => sharp && misses.far <= 5 ? TOP : HELD, small = navigator.deviceMemory <= 4 ? 1.3 : .95; // a phone with little memory gets fewer, larger pictures
   async function load(z, r, c, fine) {
     const k = name(z, r, c, fine); let t = tiles.get(k); if (t && (t.tex || t.wait || t.bad > Date.now())) return t.wait;
     tiles.set(k, t = {used: tick, fine});
@@ -85,8 +85,8 @@ function Globe() {
         const pic = await createImageBitmap(await a.blob()); if (soft) await new Promise(go => slots.push(go)); if (gone) return;
         t.tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic); pic.close(); gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (lean) gl.texParameterf(gl.TEXTURE_2D, lean.TEXTURE_MAX_ANISOTROPY_EXT, most);
-        t.at = sheet(area(z, r, c, fine), fine ? 6 : 20); t.born = performance.now(); if (far) misses[m] = 0; me.loaded?.();
-      } catch { t.bad = Date.now() + 20000; if (far) misses[m]++ } finally { clearTimeout(timer); t.wait = null; if (far) next() }
+        t.at = sheet(area(z, r, c, fine), fine ? 6 : 20); t.born = performance.now(); if (far) misses[m] = 0; me.bare = false; me.loaded?.();
+      } catch { t.bad = Date.now() + 20000; if (far) misses[m]++; else me.bare = true } finally { clearTimeout(timer); t.wait = null; if (far) next() }
     })();
   }
   // A ball around each tile tells whether it can be in the picture, and how near it is
@@ -97,13 +97,14 @@ function Globe() {
   // Towards the poles tiles get narrow, so they need to be split less
   const narrow = (r, z) => Math.max(.02, Math.cos((90 - (r + .5) * 288 / 2 ** z) * RAD)) ** .55;
   // Tiles this view needs, coarse ones first
-  me.tiles = c => {
-    const out = [], top = limit(), look = eye(c), visit = (z, r, q) => { const near = look(ball(z, r, q)); if (!near) return; out.push([z, r, q]); if (z < top && 288 / 2 ** z / 512 * narrow(r, z) > near / c.S / RAD * .95) for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) visit(z + 1, 2 * r + a, 2 * q + b) };
+  // sharp: whether the internet may be asked, for drawing one picture without changing the setting
+  me.tiles = (c, sharp = me.sharp) => {
+    const out = [], top = limit(sharp), look = eye(c), visit = (z, r, q) => { const near = look(ball(z, r, q)); if (!near) return; out.push([z, r, q]); if (z < top && 288 / 2 ** z / 512 * narrow(r, z) > near / c.S / RAD * small) for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) visit(z + 1, 2 * r + a, 2 * q + b) };
     for (let r = 0; r < 5; r++) for (let q = 0; q < 10; q++) visit(3, r, q); return out.sort((a, b) => a[0] - b[0]);
   };
   // The same for Sentinel-2, only where the ground is close enough. It has no pictures south of 60 degrees
-  me.close = c => {
-    if (!me.fine || c.d / c.S > SEE) return []; const [L] = geo(c.at); let l0 = 1e9, l1 = -1e9, b0 = 1e9, b1 = -1e9;
+  me.close = (c, sharp = me.sharp) => {
+    if (!sharp || !me.fine || c.d / c.S > SEE) return []; const [L] = geo(c.at); let l0 = 1e9, l1 = -1e9, b0 = 1e9, b1 = -1e9;
     for (let i = 0; i <= 6; i++) for (let j = 0; j <= 12; j++) { const g = pickAt(c, i / 6 * c.W, j / 12 * c.H); if (!g) continue; const p = vec(g); if (Math.hypot(p[0] - c.C[0], p[1] - c.C[1], p[2] - c.C[2]) / c.S > SEE * 1.15) continue; const l = ((g[0] - L + 540) % 360 + 360) % 360 - 180; l0 = Math.min(l0, l); l1 = Math.max(l1, l); b0 = Math.min(b0, g[1]); b1 = Math.max(b1, g[1]) }
     if (l0 > l1) return []; const [z0, z1] = FINE, s = 180 / 2 ** z0, n = 360 / s, out = [];
     const look = eye(c), visit = (z, r, q) => {
@@ -113,13 +114,13 @@ function Globe() {
     for (let r = Math.floor((90 - b1) / s - .3); r <= (90 - b0) / s + .3; r++) for (let q = Math.floor((L + l0 + 180) / s - .3); q <= (L + l1 + 180) / s + .3; q++) visit(z0, r, (q + n) % n);
     return out;
   };
-  me.need = c => Promise.all([...me.tiles(c).map(t => load(...t)), ...me.close(c).map(t => load(...t, true))]);
+  me.need = (c, sharp) => Promise.all([...me.tiles(c, sharp).map(t => load(...t)), ...me.close(c, sharp).map(t => load(...t, true))]);
   // Border lines: {id: [[lon, lat], ...] lines}
   me.shape = (id, lines) => { const a = []; for (const l of lines) for (let i = 1; i < l.length; i++) a.push(...vec(l[i - 1]), ...vec(l[i])); shapes.set(id, {b: buf(new Float32Array(a)), n: a.length / 3}) };
   me.has = id => shapes.has(id);
   // True when the last picture drawn had Sentinel-2 in it
   me.close2 = false;
-  me.draw = (c, borders = []) => {
+  me.draw = (c, borders = [], sharp = me.sharp) => {
     tick++; for (let i = 0; i < 3 && slots.length; i++) slots.shift()(); if (cv.width !== c.W || cv.height !== c.H) { cv.width = c.W; cv.height = c.H }
     const now = performance.now(), cam = ({p, u}) => { gl.useProgram(p); for (const k of 'CEVF') if (u[k]) gl.uniform3fv(u[k], c[k]) }, K = [2 * c.S / c.W, 2 * c.S / c.H, 1 - 2 * c.cy / c.H, 0];
     const put = (u, t, a) => { const o = t.at.o, m = mesh(t.at.G); gl.uniform1f(u.o2, a); gl.uniform3fv(u.O, o); gl.uniform3f(u.D, o[0] - c.C[0], o[1] - c.C[1], o[2] - c.C[2]); gl.bindBuffer(gl.ARRAY_BUFFER, t.at.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, m.uv); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ix); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0) }, age = t => soft ? clamp((now - t.born) / 260, .02, 1) : 1;
@@ -127,8 +128,8 @@ function Globe() {
     cam(sky); gl.uniform4f(sky.u.k, 0, K[2], 1 / K[0], 1 / K[1]); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enableVertexAttribArray(1); gl.activeTexture(gl.TEXTURE0);
     cam(land); gl.uniform4fv(land.u.k, K); gl.uniform1i(land.u.t, 0);
-    for (const [z, r, q] of me.tiles(c)) { const t = tiles.get(name(z, r, q)); if (!t?.tex) { load(z, r, q); continue } t.used = tick; gl.bindTexture(gl.TEXTURE_2D, t.tex); put(land.u, t, z < 4 ? 1 : age(t)) }
-    const fine = new Map(); for (const [z, r, q] of me.close(c)) { const k = name(z, r, q, true), t = tiles.get(k); if (t?.tex) fine.set(k, [z, r, q, t]); else { load(z, r, q, true); for (let i = 1; z - i >= FINE[0]; i++) { const a = [z - i, r >> i, q >> i], up = tiles.get(name(...a, true)); if (up?.tex) { fine.set(name(...a, true), [...a, up]); break } } } if (t?.tex && soft && now - t.born < 260 && z > FINE[0]) { const a = [z - 1, r >> 1, q >> 1], up = tiles.get(name(...a, true)); if (up?.tex) fine.set(name(...a, true), [...a, up]) } }
+    for (const [z, r, q] of me.tiles(c, sharp)) { const t = tiles.get(name(z, r, q)); if (!t?.tex) { load(z, r, q); continue } t.used = tick; gl.bindTexture(gl.TEXTURE_2D, t.tex); put(land.u, t, z < 4 ? 1 : age(t)) }
+    const fine = new Map(); for (const [z, r, q] of me.close(c, sharp)) { const k = name(z, r, q, true), t = tiles.get(k); if (t?.tex) fine.set(k, [z, r, q, t]); else { load(z, r, q, true); for (let i = 1; z - i >= FINE[0]; i++) { const a = [z - i, r >> i, q >> i], up = tiles.get(name(...a, true)); if (up?.tex) { fine.set(name(...a, true), [...a, up]); break } } } if (t?.tex && soft && now - t.born < 260 && z > FINE[0]) { const a = [z - 1, r >> 1, q >> 1], up = tiles.get(name(...a, true)); if (up?.tex) fine.set(name(...a, true), [...a, up]) } }
     if (me.close2 = fine.size > 0) {
       cam(near); gl.uniform4fv(near.u.k, K); gl.uniform1i(near.u.t, 0); gl.uniform1i(near.u.n, 1); gl.uniform1f(near.u.f, 1 / c.S);
       for (const [z, r, q, t] of [...fine.values()].sort((a, b) => a[0] - b[0])) {
@@ -330,8 +331,8 @@ function fit(S, legs, W, H, [x0, y0, x1, y1]) {
   return [at, w, y];
 }
 // The trip's own map. Returns the stops to tap: [stop, x, y, reach]
-function overview(x, globe, c, {S, legs, thumbs, line, names, hush}) {
-  const {W, H} = c, q = Math.min(W, H * 1.1) / 760; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(globe.draw(c, [['all', .34, W > 700]]), 0, 0);
+function overview(x, globe, c, {S, legs, thumbs, line, names, hush, sharp}) {
+  const {W, H} = c, q = Math.min(W, H * 1.1) / 760; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(globe.draw(c, [['all', .34, W > 700]], sharp), 0, 0);
   for (const flat of [false, true]) { x.beginPath(); legs.forEach((l, j) => { if ((S[j + 1].by === 'plane') === flat) trail(x, c, W, H, l, l.km) }); x.lineCap = 'round'; if (flat) x.setLineDash([12 * q, 17 * q]); stroke(x, q, line); x.setLineDash([]) }
   const hits = marks(x, c, {S, legs, thumbs, line, q, W, H});
   if (!hush) { x.font = `800 ${30 * q}px Overpass, "Segoe UI", sans-serif`; x.textAlign = 'center'; const had = hits.map(h => [h[1], h[2], h[3]]); for (const id of new Set(S.map(s => names.id(s.c)).filter(Boolean))) { const ll = names.at(id); if (!ll || !seen(c, vec(ll))) continue; const [a, b] = project(c, vec(ll)), t = names.name(id), w = x.measureText(t).width / 2; if (a < w || a > W - w || b < 40 * q || b > H - 20 * q || had.some(h => Math.abs(h[0] - a) < h[2] + w && Math.abs(h[1] - b + 8 * q) < h[2] + 20 * q)) continue; had.push([a, b, w]); x.lineWidth = 7 * q; x.lineJoin = 'round'; x.strokeStyle = 'rgba(4,24,30,.75)'; x.strokeText(t, a, b); x.fillStyle = '#fff'; x.fillText(t, a, b) } }

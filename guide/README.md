@@ -127,7 +127,7 @@ You get a stamp for every country you've been to.
 
 Tap **Trips** at the bottom, then **Make your first trip**. Type its name and year, then search for your first stop. Tap **Add a stop** for each place, in the order you went.
 
-The search has 700,000 towns, islands, beaches and sights, and works offline. Add the town if a name is common, such as *hidden beach coron*. If a place isn't there, tap **Search online**, or **Put a pin on the map**.
+The search has 700,000 towns, islands, beaches and sights, and works offline. Add the town if a name is common, such as *papaya beach el nido*. If a place isn't there, tap **Search online**, or **Put a pin on the map**.
 
 1. Tap a stop to add photos and choose how you got there: plane, train, car, bus, boat, bike or walk.
 2. Tap **Play and make video**.
@@ -136,7 +136,9 @@ The search has 700,000 towns, islands, beaches and sights, and works offline. Ad
 
 Watch it play, pick a speed from 0.5x to 8x and a line colour, then tap **Make video**. Keep the app open until it's done, then tap **Share video**, or the arrow to save it. The video has no sound, so you can add music in Instagram or TikTok.
 
-**Sharper map** loads satellite pictures from NASA and, close up, from Sentinel-2 over the internet. Turn it off to use the map that comes with the app.
+**Sharper map** loads satellite pictures from NASA and, close up, from Sentinel-2 over the internet. It's on until you turn it off, here or under a trip's stops. Without it, trips use the map that comes with the app.
+
+In a browser, open a trip once with internet, so the map and the place list are kept for later.
 
 **Save trip file** keeps the stops and photos of a trip in one file. To bring it back, or open it on another phone, tap **Trips**, then **Open a trip file**. Backups keep your trips too, but not their photos.
 
