@@ -23,6 +23,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
 import org.json.JSONObject;
@@ -52,7 +53,8 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private int top, bottom;
-    private boolean loaded, ready;
+    private boolean loaded, ready, backOn;
+    private OnBackInvokedCallback back;
     // Shared, so a file picked just before a restart still reaches the page
     private static final List<String> waiting = new ArrayList<>();
     private static MainActivity now;
@@ -109,11 +111,20 @@ public class MainActivity extends Activity {
         s.setTextZoom(Math.min(130, Math.round(100 * getResources().getConfiguration().fontScale)));
         web.setWebViewClient(new Pages());
         web.addJavascriptInterface(new Bridge(), "Android");
-        web.loadUrl("https://" + HOST + "/index.html");
+        web.loadUrl("https://" + HOST + "/index.html" + (state == null ? "" : "#again"));
 
         if (Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+            back = this::goBack;
+            setBack(true);
         }
+    }
+
+    // With nothing to close, Android handles Back itself and shows the screen behind the app
+    private void setBack(boolean on) {
+        if (Build.VERSION.SDK_INT < 33 || on == backOn) return;
+        backOn = on;
+        if (on) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
+        else getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
     }
 
     private void sendInsets() {
@@ -294,6 +305,9 @@ public class MainActivity extends Activity {
         public void ready() {
             runOnUiThread(() -> { ready = true; for (String code : waiting) js(code); waiting.clear(); });
         }
+
+        @JavascriptInterface
+        public void setBack(boolean on) { runOnUiThread(() -> MainActivity.this.setBack(on)); }
 
         @JavascriptInterface
         public double photoSize() { return size(photos()); }

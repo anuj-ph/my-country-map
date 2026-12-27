@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.4-rc6
+## 5.0
 
 - Fixed: opening the app from the installer and then from its icon could start a second copy, and the older one could save over newer travels
 - Fixed: the keyboard no longer covers the note box on Android 9 and 10
@@ -17,6 +17,10 @@
 - Capitals updated for Equatorial Guinea, Eswatini and Mongolia
 - Ticking a country is much faster when the UK is shown as four countries
 - Fixed: correcting your home in the welcome guide left the first one marked
+- The app comes back to the same screen after dark mode, text size or language changes
+- On Android 13 and later, the back gesture can show the screen behind the app
+- Countries on the equator count for both halves of the world
+- Every photo names its photographer or who shared it
 - Screen readers and keyboards now follow a window that opens over another
 
 ## 4.4-rc5

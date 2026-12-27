@@ -6,9 +6,7 @@ An app for tracking where you've been, for Android and the web. No ads, no accou
 
 **[Open the web app](https://mycountrymap.com/map/)**: works on a computer, iPhone or Android, with nothing to install. The website is [mycountrymap.com](https://mycountrymap.com/).
 
-**[Download the latest version](https://github.com/anuj-ph/my-country-map/releases/latest)** (APK, Android 9 or later). Coming to Google Play.
-
-**[Help test it on Google Play](TESTERS.md)**: join in a few steps.
+**[Get the Android app](TESTERS.md)**: it's in testing on Google Play. Join in a few steps. The files under [Releases](https://github.com/anuj-ph/my-country-map/releases) are test copies, signed with a public test key.
 
 **[How to use the app](guide/README.md)**: a step by step guide with pictures.
 

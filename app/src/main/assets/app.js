@@ -12,6 +12,9 @@ const wide = matchMedia('(min-width:860px), (min-width:560px) and (max-height:52
 // Older web viewers lack this
 CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath() };
 
+// Far quicker than comparing names one by one
+const inOrder = new Intl.Collator('en').compare;
+
 // State
 // places: {IN: {s: 'been'|'want', y: [years], n: note}}
 let log = {}; // places you went: {u1: {y: [years], c: 'EC'}}
@@ -109,7 +112,7 @@ function rebuild() {
   const ar = {}; feats.forEach(f => ar[f.id] = d3.geoArea(f)); ALL.forEach(c => c.area = ar[c.id] || 0);
   T.forEach(t => t.c = vis(t[2]));
   X.forEach(p => { p.c = [...new Set(p[2].map(vis))]; p.p = plain(p[1] + ' ' + (p[10] || '') + ' ' + (p.as || '') + ' ' + p.c.map(c => byId[c].name).join(' ')) });
-  SETS.forEach(v => inSet[v.id] = X.filter(v.has).sort((a, b) => a.c[0] === b.c[0] ? a[1].localeCompare(b[1]) : byId[a.c[0]].name.localeCompare(byId[b.c[0]].name)));
+  SETS.forEach(v => inSet[v.id] = X.filter(v.has).sort((a, b) => a.c[0] === b.c[0] ? inOrder(a[1], b[1]) : inOrder(byId[a.c[0]].name, byId[b.c[0]].name)));
   if (sel && !C.some(c => c.id === sel)) { sel = null; $('sheet').hidden = true }
   if (W) { setupFlat(); clampFlat() }
 }
@@ -535,6 +538,10 @@ window.appBack = () => {
   return true;
 };
 addEventListener('keydown', e => { if (e.key === 'Escape') window.appBack() });
+// Tells Android whether Back has anything to close, so it can show the screen behind the app
+let canBack = null;
+function tellBack() { const can = !!trail.length || big || view !== 'home' || WINDOWS.some(w => !w.hidden); if (can !== canBack) { canBack = can; native?.setBack?.(can) } }
+for (const k of ['click', 'pointerup', 'keyup']) addEventListener(k, () => setTimeout(tellBack));
 
 // Collections
 const pick7 = (id, name, sub, ids) => ({id, name, sub, has: p => ids.includes(p[0])});
@@ -715,7 +722,7 @@ function drawList() {
   $('q').placeholder = addOnly ? `Search the ${pool.length} tiny countries` : `Search ${set.length} ${un ? 'UN countries' : 'countries'}`;
   const one = /^[a-z]$/.test(q);
   const hit = c => (!q || (one ? c.p.startsWith(q) : (c.p + ' ' + plain(c.cap) + (PARTS.includes(c.id) ? ' united kingdom' : '')).includes(q) || c.id.toLowerCase() === q)) && (filt === 'all' || (filt === 'not' ? !st(c.id) : st(c.id) === filt));
-  const groups = sort === 'az' ? [[addOnly ? 'Tiny countries' : un ? 'UN countries' : 'All countries', [...pool].sort((a, b) => a.name.localeCompare(b.name))]] : CONTS.map(k => [k, pool.filter(c => c.cont === k)]);
+  const groups = sort === 'az' ? [[addOnly ? 'Tiny countries' : un ? 'UN countries' : 'All countries', [...pool].sort((a, b) => inOrder(a.name, b.name))]] : CONTS.map(k => [k, pool.filter(c => c.cont === k)]);
   if (un && !addOnly && (q || filt === 'been' || filt === 'want')) groups.push(['Not in the UN count', C.filter(c => !pool.includes(c))]);
   $('rows').innerHTML = groups.map(([k, all]) => {
     const cs = all.filter(hit); if (!cs.length) return '';
@@ -765,7 +772,7 @@ function drawHome() {
   }
   $('hb').innerHTML = h;
 }
-function setTab(t) { tab = t; drawHome(); draw(); $('home').scrollTop = 0 }
+function setTab(t) { tab = t; drawHome(); draw(); $('home').scrollTop = 0; keepPlace() }
 $('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) setTab(b.dataset.t) };
 $('hb').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -856,6 +863,8 @@ const stepRow = id => {
   const on = STEP[id].on(), site = id === 'site', later = on && !STEP[id].own?.() && spotBy[id], to = site ? 'data-set="arctic"' : id === 'foot' ? 'data-cid="AQ"' : `data-sp="${id}"`;
   return row(on ? 'been' : wanted(id) ? 'want' : '', on, to, site ? to : later ? 'disabled' : `data-stp="${id}"`, site ? pin(spotBy.u1149) : id === 'foot' ? flag('AQ') : pin(spotBy[id]), STEP[id].name || spotBy[id][1], stepText(id), undefined, site || later ? '-' : `data-stw="${id}"`);
 };
+// Countries on the equator lie in both halves
+const EQUATOR = ['BR', 'CD', 'CG', 'CO', 'EC', 'GA', 'GQ', 'ID', 'KE', 'KI', 'MV', 'SO', 'ST', 'UG'], inHalf = (c, k) => EQUATOR.includes(c.id) || c.ll[1] * k > 0;
 let ladders = {}, group = '';
 function countBadges() {
   const set = countSet(), been = beenIn(set), az = azSet(), L = letters(az), sites = inSet.unesco.filter(p => seen.includes(p[0]));
@@ -863,7 +872,7 @@ function countBadges() {
   const been0 = beenIn(C);
   // name, what is counted, the year of each one, levels up to gold
   ladders = {
-    Atlas: [['Countries', 'countries', been.map(firstYear), [10, 25, 50]], ['Continents', 'continents', least(CONTS, (c, k) => c.cont === k && (k !== 'Antarctica' || c.id === 'AQ')), [2, 4, 7]], ['Cities', 'cities', towns.map(() => Infinity), [10, 50, 100]], ['Small wonders', 'tiny countries', been.filter(c => SMALL.includes(c.id)).map(firstYear), [1, 5, 10]], ['Both halves', 'hemispheres', least([1, -1], (c, k) => c.ll[1] * k > 0), [2]], ['A to Z', 'letters', least(L.filter(a => a[2] === 'been').map(a => a[0]), (c, k) => az.includes(c) && c.p[0] === k.toLowerCase()), [5, 10, 15]]],
+    Atlas: [['Countries', 'countries', been.map(firstYear), [10, 25, 50]], ['Continents', 'continents', least(CONTS, (c, k) => c.cont === k && (k !== 'Antarctica' || c.id === 'AQ')), [2, 4, 7]], ['Cities', 'cities', towns.map(() => Infinity), [10, 50, 100]], ['Small wonders', 'tiny countries', been.filter(c => SMALL.includes(c.id)).map(firstYear), [1, 5, 10]], ['Both halves', 'hemispheres', least([1, -1], (c, k) => inHalf(c, k)), [2]], ['A to Z', 'letters', least(L.filter(a => a[2] === 'been').map(a => a[0]), (c, k) => az.includes(c) && c.p[0] === k.toLowerCase()), [5, 10, 15]]],
     UNESCO: [['UNESCO World Heritage', 'UNESCO sites', sites.map(p => spotYear(p[0])), [10, 50, 100]], ['Heritage trail', 'countries with a site', [...new Set(sites.map(landOf).filter(Boolean))].map(k => Math.min(...sites.filter(p => landOf(p) === k).map(p => spotYear(p[0])))), [5, 10, 25]], ...CATS.map(([name], i) => [name, 'UNESCO sites', spots2('cat' + i), [1, 10, 25]])],
     Wonders: [['Modern wonders', 'wonders', spots2('modern'), [1, 4, 7]], ['Natural wonders', 'wonders', spots2('natural'), [1, 4, 7]], ['Ancient wonders', 'wonders', spots2('ancient'), [1]]],
     Polar: Object.entries(POLAR).map(([name, ids]) => [name, 'steps', ids.filter(id => STEP[id].on()).map(id => STEP[id].year()), [1, 2, 3, 4]]),
@@ -914,7 +923,7 @@ function partsOf(name) {
     case 'Countries': return set.map(land);
     case 'Small wonders': return C.filter(c => SMALL.includes(c.id)).map(land);
     case 'Continents': return CONTS.map(k => group(k, C.filter(c => c.cont === k && (k !== 'Antarctica' || c.id === 'AQ'))));
-    case 'Both halves': return [['Northern half', 1], ['Southern half', -1]].map(([t, k]) => group(t, C.filter(c => c.ll[1] * k > 0)));
+    case 'Both halves': return [['Northern half', 1], ['Southern half', -1]].map(([t, k]) => group(t, C.filter(c => inHalf(c, k))));
     case 'A to Z': return letters(azSet()).filter(l => l[1]).map(([l]) => group(l, azSet().filter(c => c.p[0] === l.toLowerCase())));
     case 'Cities': return towns.map(t => [`data-cid="${cityBy[t].c}"`, `<span class="fl">${flag(cityBy[t].c)}</span>`, cityName(t), byId[cityBy[t].c].name, true]);
     case 'Heritage trail': return [...new Set(inSet.unesco.flatMap(p => p.c))].map(id => { const s = inSet.unesco.filter(p => seen.includes(p[0]) && landOf(p) === id); return [`data-cid="${id}"`, `<span class="fl">${flag(id)}</span>`, byId[id].name, s.slice(0, 2).map(p => p[1]).join(', ') + (s.length > 2 ? ` and ${s.length - 2} more` : ''), !!s.length] });
@@ -923,7 +932,7 @@ function partsOf(name) {
   }
 }
 function levelPage(b) {
-  const x = b[3][step], got = b[2] >= x, all = POLAR[b[0]] ? partsOf(b[0]) : partsOf(b[0]).sort((p, q) => p[2].localeCompare(q[2])), left = all.filter(p => !p[4]), t = nameAt(b, step + 1);
+  const x = b[3][step], got = b[2] >= x, all = POLAR[b[0]] ? partsOf(b[0]) : partsOf(b[0]).sort((p, q) => inOrder(p[2], q[2])), left = all.filter(p => !p[4]), t = nameAt(b, step + 1);
   const list = (title, ps) => ps.length ? `<div class="card"><h2>${title}</h2>${ps.map(([d, pic, name, more]) => `<${d ? 'button' : 'div'} class="part" ${d}>${pic}<span>${esc(name)}${more ? `<small>${esc(more)}</small>` : ''}</span>${d ? '<span class="chev" aria-hidden="true">›</span>' : ''}</${d ? 'button' : 'div'}>`).join('')}</div>` : '';
   return `<div class="hero">${medalArt(ART[b[0]], got ? metalOf(b, step + 1) : 0, x)}<h2>${t}</h2><p class="sub">${need(b, x)}. ${got ? 'Earned' + (earned(b, x) ? ` in ${earned(b, x)}` : '') : `${(x - b[2]).toLocaleString('en')} to go`}</p></div>${list(`Your ${some1(b[2], b[1])}`, all.filter(p => p[4]))}${got || left.length > 40 ? '' : list('Still to go', left)}${got || b[0] !== 'Cities' && left.length <= 40 ? '' : `<button class="btn alt" data-b="${b[0]}">${b[0] === 'Cities' ? 'Add a city' : 'Find more'}</button>`}`;
 }
@@ -1037,7 +1046,7 @@ function drawOpt() {
   const set = countSet(), n = beenIn(set).length;
   if (page === 'years') {
     const row = c => `<button class="item" data-yr="${c.id}"><span class="fl">${flag(c.id)}</span><span>${esc(c.name)}<small>${(rec(c.id).y || []).join(', ') || 'No year yet'}</small></span><span>Add</span></button>`;
-    const by = s => (s === 'been' ? beenIn(C) : C.filter(c => st(c.id) === s)).sort((a, b) => (firstYear(b) === Infinity) - (firstYear(a) === Infinity) || a.name.localeCompare(b.name));
+    const by = s => (s === 'been' ? beenIn(C) : C.filter(c => st(c.id) === s)).sort((a, b) => (firstYear(b) === Infinity) - (firstYear(a) === Infinity) || inOrder(a.name, b.name));
     $('oT').textContent = 'Add a year'; $('oS').textContent = 'Tap a country to add the years you went, or plan when you will go.';
     $('oB').innerHTML = [['Been', by('been')], ['Want to go', by('want')]].filter(([, cs]) => cs.length).map(([t, cs]) => `<div class="card"><h2>${t}</h2>${cs.map(row).join('')}</div>`).join('') || '<p class="none">Mark a country as Been or Want to go first.</p>';
     return;
@@ -1053,10 +1062,10 @@ function drawOpt() {
   $('oB').innerHTML = page === 'count' ? `<div class="card"><div class="tot"><p><b>${n}</b><i>/ ${set.length}</i><span>counted</span></p><p><b>${percent(n, set.length)}</b><i>%</i><span>of the total</span></p></div></div>
     <div class="card">${COUNT.map(([k, t, d]) => `<button class="tk ${goal.c === k ? 'been' : ''}" data-c="${k}" aria-pressed="${goal.c === k}"><span></span><span>${t}<small>${d}</small></span><span class="tick"><i></i></span></button>`).join('')}</div><button class="btn alt" data-go="list">See the ${set.length} ${goal.c === 'all' ? 'territories' : 'countries'}</button>`
   : page === 'list' ? CONTS.map(k => { const cs = set.filter(c => c.cont === k); return cs.length ? `<div class="card"><div class="ch"><h2>${k}</h2><span>${set.filter(c => c.cont === k).length}</span></div>${cs.map(c => `<div class="item"><span class="fl">${flag(c.id)}</span><span>${esc(c.name)}</span><span>${st(c.id) === 'been' ? 'Been' : ''}</span></div>`).join('')}</div>` : '' }).join('')
-  : page === 'cont' ? `<div class="card">${Object.keys(TWO).sort((a, b) => byId[a].name.localeCompare(byId[b].name)).map(id => `<div class="pick"><h3>${flag(id)} ${esc(byId[id].name)}</h3><div class="chips">${TWO[id].map(k => pill(`data-w="${id}" data-v="${k}"`, byId[id].cont === k, '', k)).join('')}</div></div>`).join('')}</div>`
+  : page === 'cont' ? `<div class="card">${Object.keys(TWO).sort((a, b) => inOrder(byId[a].name, byId[b].name)).map(id => `<div class="pick"><h3>${flag(id)} ${esc(byId[id].name)}</h3><div class="chips">${TWO[id].map(k => pill(`data-w="${id}" data-v="${k}"`, byId[id].cont === k, '', k)).join('')}</div></div>`).join('')}</div>`
   : page === 'uk' ? `<div class="two uk">${[[1, 'As 1 country', 'Shown as the United Kingdom'], [4, 'As 4 countries', 'England, Scotland, Wales and Northern Ireland shown apart']].map(([v, t, d]) => `<button class="card" data-uk="${v}" aria-pressed="${opts.uk === v}">${ukMap(v)}<strong>${t}</strong><span>${d}</span></button>`).join('')}</div><p class="sub">The United Nations counts one United Kingdom, so your UN total still adds one. The total for all territories counts all four.</p>`
-  : page === 'home' ? `<div class="card">${[['', 'No country'], ...C.filter(c => c.id !== 'AQ').sort((a, b) => a.name.localeCompare(b.name)).map(c => [c.id, c.name])].map(([k, t]) => `<button class="tk ${opts.home === k ? 'been' : ''}" data-home="${k}" aria-pressed="${opts.home === k}"><span class="fl">${k && flag(k)}</span><span>${esc(t)}</span><span class="tick"><i></i></span></button>`).join('')}</div>`
-  : `<div class="card"><label class="view"><span>Draw the map as one country claims it</span><select id="claim"><option value="">Choose a country</option>${[...new Set(DISPUTES.flatMap(d => d[2]))].filter(Boolean).sort((a, b) => byId[a].name.localeCompare(byId[b].name)).map(k => `<option value="${k}">${esc(byId[k].name)}</option>`).join('')}</select></label></div>${Object.entries(AREAS).map(([k, list]) => `<div class="card"><h2>${k}</h2>${areas(list)}</div>`).join('')}<div class="card"><button class="btn alt" data-reset="1">Reset all</button></div><div class="card"><h2>Special regions</h2><p class="sub">Not disputed, but many travellers list them separately.</p>${areas(SPECIAL)}</div><button class="card next" data-go="src"><span><strong>Sources</strong><span class="sub">Where these areas, borders and lists come from</span></span><span class="chev" aria-hidden="true">›</span></button>`;
+  : page === 'home' ? `<div class="card">${[['', 'No country'], ...C.filter(c => c.id !== 'AQ').sort((a, b) => inOrder(a.name, b.name)).map(c => [c.id, c.name])].map(([k, t]) => `<button class="tk ${opts.home === k ? 'been' : ''}" data-home="${k}" aria-pressed="${opts.home === k}"><span class="fl">${k && flag(k)}</span><span>${esc(t)}</span><span class="tick"><i></i></span></button>`).join('')}</div>`
+  : `<div class="card"><label class="view"><span>Draw the map as one country claims it</span><select id="claim"><option value="">Choose a country</option>${[...new Set(DISPUTES.flatMap(d => d[2]))].filter(Boolean).sort((a, b) => inOrder(byId[a].name, byId[b].name)).map(k => `<option value="${k}">${esc(byId[k].name)}</option>`).join('')}</select></label></div>${Object.entries(AREAS).map(([k, list]) => `<div class="card"><h2>${k}</h2>${areas(list)}</div>`).join('')}<div class="card"><button class="btn alt" data-reset="1">Reset all</button></div><div class="card"><h2>Special regions</h2><p class="sub">Not disputed, but many travellers list them separately.</p>${areas(SPECIAL)}</div><button class="card next" data-go="src"><span><strong>Sources</strong><span class="sub">Where these areas, borders and lists come from</span></span><span class="chev" aria-hidden="true">›</span></button>`;
 }
 function ukMap(v) {
   const gs = topo.objects.g.geometries.filter(g => PARTS.includes(g.id)), all = {type: 'Feature', geometry: topojson.merge(topo, gs)}, p = d3.geoPath(d3.geoMercator().fitExtent([[4, 4], [116, 146]], all));
@@ -1138,10 +1147,10 @@ let drawing = 0;
 // No sharing until the picture matches the choices
 const hold = on => $('pS').disabled = $('pD').disabled = on;
 async function picture() {
-  const run = ++drawing, latest = beenIn(countSet()).sort((a, b) => firstYear(a) - firstYear(b) || a.name.localeCompare(b.name));
+  const run = ++drawing, latest = beenIn(countSet()).sort((a, b) => firstYear(a) - firstYear(b) || inOrder(a.name, b.name));
   hold(true);
   try {
-    const pics = below === 'stamps' ? (await loadFont(), await stampPics(latest)) : below === 'none' ? [] : await flagPics([...(below === 'all' ? gridSet() : latest)].sort((a, b) => a.name.localeCompare(b.name)), below === 'all' ? 'flags-wide' : 'flags');
+    const pics = below === 'stamps' ? (await loadFont(), await stampPics(latest)) : below === 'none' ? [] : await flagPics([...(below === 'all' ? gridSet() : latest)].sort((a, b) => inOrder(a.name, b.name)), below === 'all' ? 'flags-wide' : 'flags');
     if (run !== drawing) return;
     drawCard(pics); hold(false);
   } catch { if (run === drawing) toast('The picture could not be made. Try another style.') }
@@ -1245,6 +1254,7 @@ new MutationObserver(() => {
   const top = stack[stack.length - 1]?.el, modal = top && (top !== $('sheet') || stack.length > 1);
   [...document.body.children].forEach(e => { if (!['toast', 'warn'].includes(e.id) && e.tagName !== 'SCRIPT') e.inert = !!modal && e !== top });
   if (back) refind(back)?.focus({preventScroll: true});
+  tellBack();
 }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['hidden']});
 
 // A tap beside a country sheet closes it
@@ -1260,7 +1270,13 @@ function show(v) {
   if (wide.matches) $('home').before($('map')); else if ($('map').parentNode !== $('home')) $('home').prepend($('map')); // on phones it scrolls with the list
   $('map').hidden = !wide.matches && v !== 'home'; $('ttl').textContent = TITLES[v];
   $('nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));
-  if (v === 'you') markDot()
+  if (v === 'you') markDot(); keepPlace();
+}
+// Android starts the page again when dark mode, text size or language changes, and comes back here
+const keepPlace = () => { if (ready) pref('at', JSON.stringify([view, tab, $('hi').hidden ? -1 : hiAt])) };
+function backToPlace() {
+  try { const [v, t, h] = JSON.parse(pref('at')); if (v in TITLES) show(v); if (['countries', 'cities', 'collections'].includes(t)) setTab(t); if (h > 0 && !$('hi').hidden) { hiHome = opts.home; hiAt = h; drawHi() } } catch {}
+  trail.length = 0;
 }
 $('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { close(); show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
 wide.addEventListener('change', () => { setBig(false); show(view) });
@@ -1278,7 +1294,7 @@ function hiDone() { pref('hello', '1'); $('hi').hidden = true }
 function hiBack() { if (hiAt) { hiAt--; drawHi() } else hiDone() }
 const hiRow = c => `<button class="tk ${hiHome === c.id ? 'been' : ''}" data-home="${c.id}" aria-pressed="${hiHome === c.id}"><span class="fl">${flag(c.id)}</span><span>${esc(c.name)}</span><span class="tick"><i></i></span></button>`;
 function hiList() {
-  const q = plain($('hiQ').value.trim()), all = C.filter(c => c.id !== 'AQ').sort((a, b) => a.name.localeCompare(b.name)), first = [hiHome, guess()].map(id => all.find(c => c.id === id)).filter((c, i, a) => c && a.indexOf(c) === i);
+  const q = plain($('hiQ').value.trim()), all = C.filter(c => c.id !== 'AQ').sort((a, b) => inOrder(a.name, b.name)), first = [hiHome, guess()].map(id => all.find(c => c.id === id)).filter((c, i, a) => c && a.indexOf(c) === i);
   const list = q ? all.filter(c => c.p.includes(q)).sort((a, b) => b.p.startsWith(q) - a.p.startsWith(q)) : [...first, ...all.filter(c => !first.includes(c))];
   $('hiL').innerHTML = list.map(hiRow).join('') || '<p class="none">No country matches.</p>';
 }
@@ -1333,6 +1349,7 @@ async function start() {
   if (W) { setupFlat(); homeFlat() }
   load();
   if (!locked && !pref('hello') && !Object.keys(places).length && !towns.length && !seen.length && !wish.length) hello();
+  if (location.hash === '#again') backToPlace(); else keepPlace();
   native?.ready?.();
 }
 start();

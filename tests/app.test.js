@@ -179,6 +179,21 @@ test('changing your home in the guide takes back the first one', async t => {
   const s = await a.saved(); assert.deepEqual([Object.keys(s.places), s.opts.home], [['AU'], 'AU']);
 });
 
+test('the app comes back to the same screen when Android starts it again', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } })); await a.page('home'); await a.g.click('#tabs [data-t=cities]'); await a.page('badges'); await a.g.goto(url + '#again'); await a.g.reload(); await a.g.waitForFunction(() => document.body.classList.contains('ready'));
+  assert.equal(await a.g.isVisible('#badges'), true); await a.page('home'); assert.equal(await a.g.getAttribute('#tabs [data-t=cities]', 'aria-pressed'), 'true');
+});
+
+test('Android is told when Back has nothing left to close', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } })); await a.g.evaluate(() => { window.said = []; window.Android.setBack = v => window.said.push(v) }); const last = async () => { await a.g.waitForTimeout(60); return a.g.evaluate(() => window.said[window.said.length - 1]) };
+  await a.g.click('#plus'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.mouse.click(5, 5); assert.equal(await last(), false);
+  await a.g.click('#hb .item'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); assert.equal(await last(), false); await a.page('you'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.waitForTimeout(50); assert.equal(await a.g.evaluate(() => appBack()), false);
+});
+
+test('Kenya counts for both halves of the world', async t => {
+  const a = await app(t, file({ KE: { s: 'been' } })); await a.page('badges'); assert.match(await a.g.getAttribute('#bb .mdls [data-b="Both halves"]', 'aria-label'), /Diamond/);
+});
+
 test('one nation already marked takes the UK’s years', async t => {
   const a = await app(t, file({ GB: { s: 'been', y: [2022] }, XEN: { s: 'been', y: [2019] } })); await a.page('settings'); await a.g.click('[data-opt=uk]'); await a.g.click('#oB [data-uk="4"]');
   assert.deepEqual((await a.saved()).places, { XEN: { s: 'been', y: [2019, 2022] } });
