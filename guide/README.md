@@ -127,7 +127,7 @@ You get a stamp for every country you've been to.
 
 Tap **Trips** at the bottom, then **Make your first trip**. Type its name and year, then search for your first stop. Tap **Add a stop** for each place, in the order you went.
 
-The search has 700,000 towns, islands, beaches and sights, and works offline. Add the town if a name is common, such as *papaya beach el nido*. If a place isn't there, tap **Search online**, or **Put a pin on the map**.
+The search has 700,000 towns, islands, beaches and sights, and works offline. Add the town if a name is common, such as “papaya beach el nido”. If a place isn't there, tap **Put a pin on the map**.
 
 1. Tap a stop to add photos and choose how you got there: plane, train, car, bus, boat, bike or walk.
 2. Tap **Play and make video**.

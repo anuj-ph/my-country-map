@@ -262,7 +262,6 @@ OpenStreetMap, through OSMNames (https://github.com/OSMNames/OSMNames). (c) Open
 GeoNames (https://www.geonames.org), through geonamescache and PyWorldAtlas. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 SCAR Composite Gazetteer of Antarctica, Scientific Committee on Antarctic Research, hosted by the Australian Antarctic Data Centre, from the copy by Tristan Hotham (https://doi.org/10.5281/zenodo.24075309). CC BY 4.0
 As a whole, places.bin is a derivative database of OpenStreetMap and is offered under the Open Database License: https://opendatacommons.org/licenses/odbl/1-0/
-Answers from the online search: (c) OpenStreetMap contributors, Open Database License
 
 == Photos of places ==
 Not part of the app. They load from Wikimedia Commons when photos are turned on.

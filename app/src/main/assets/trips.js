@@ -2,7 +2,7 @@
 window.Trips = ({$, esc, app}) => {
 const WAYS = Object.keys(Film.MODES), LINES = [['#ff5436', 'Coral'], ['#ffc93c', 'Yellow'], ['#5fe0c8', 'Mint'], ['#ffffff', 'White']], SPEEDS = ['0.5', '1', '2', '4', '8'], native = window.Android;
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, pl = (n, w, s = w + 's') => `${n.toLocaleString('en')} ${n === 1 ? w : s}`, num = n => Math.round(n).toLocaleString('en');
-const PIN = 'M12 21.500S5 14.500 5 9.500a7 7 0 0 1 14 0c0 5-7 12-7 12zM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5', CAM = 'M4 7.500h3.500L9 5h6l1.500 2.500H20v11H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7', PLAY = 'M8 5l11 7-11 7z', HOLD = 'M8 5v14M16 5v14', AGAIN = 'M20 12a8 8 0 1 1-2.500-5.800M20 4v4.500h-4.500', WEB = 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18';
+const PIN = 'M12 21.500S5 14.500 5 9.500a7 7 0 0 1 14 0c0 5-7 12-7 12zM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5', CAM = 'M4 7.500h3.500L9 5h6l1.500 2.500H20v11H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7', PLAY = 'M8 5l11 7-11 7z', HOLD = 'M8 5v14M16 5v14', AGAIN = 'M20 12a8 8 0 1 1-2.500-5.800M20 4v4.500h-4.500';
 const list = () => app.trips(), find = id => list().find(t => t.id === id), title = t => t.name || 'My trip', yearOf = v => { const y = Math.round(+v); return y >= 1900 && y <= 2100 ? y : 0 }, newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 let cur = null, at = -1, globe = null, board = null, thumbs = new Map(), run = 0;
 
@@ -122,9 +122,8 @@ $('tsI').onchange = () => { const f = [...$('tsI').files]; $('tsI').value = ''; 
 window.onPhotos = async (n, batch, missed) => { await take(Array.from({length: n}, (_, i) => async () => { const r = await fetch(`picked/${batch}/${i}`); if (!r.ok) throw 0; return r.blob() }), missed); native?.donePhotos(batch) };
 
 // Finding a place. The big list opens with the search and stays on the device
-let found = [], book = null, asked = '';
-const answers = new Map();
-function findStop() { $('tfd').hidden = false; $('tfd').scrollTop = 0; $('tfQ').value = ''; asked = ''; drawFind(); setTimeout(() => $('tfQ').focus()); openBook() }
+let found = [], book = null;
+function findStop() { $('tfd').hidden = false; $('tfd').scrollTop = 0; $('tfQ').value = ''; drawFind(); setTimeout(() => $('tfQ').focus()); openBook() }
 let failed = false; // the big list did not open
 function openBook() { if (book) return; failed = false; Atlas.open().then(b => { book = b; failed = !b; if (!$('tfd').hidden) drawFind() }) }
 const asCity = t => ({n: t[1], sub: [t[5], names.name(t[2])].filter(Boolean).join(', '), at: [t[3], t[4]], c: t[2], id: t[0], ic: app.flag(names.id(t[2]))}), asSpot = p => ({n: p[10] && p[10].length < p[1].length ? p[10] : p[1], sub: app.where(p), at: [p[3], p[4]], c: p[2][0], id: p[0], ic: app.pin(p), raw: 1}), asLand = c => ({n: c.name, sub: 'Country', at: c.ll, c: c.id, id: '', ic: app.flag(c.id)});
@@ -149,31 +148,17 @@ function match(text) {
   out.sort((a, b) => b.s - a.s); const key = o => bare(Atlas.fold(o.n).trim()), list = []; for (const o of out) { const k = key(o); if (!list.some(a => a.k === k && Atlas.km(a.at, o.at) < 25)) list.push({...o, k}); if (list.length > 39) break } return list;
 }
 function drawFind() {
-  const text = $('tfQ').value.trim(), S = cur.stops, last = S[S.length - 1], net = answers.get(text.toLowerCase()); let head = 'Matches';
-  if (text) { found = match(text); if (net?.length && asked === text) { head = 'From OpenStreetMap'; found = [...net, ...found] } }
+  const text = $('tfQ').value.trim(), S = cur.stops, last = S[S.length - 1]; let head = 'Matches';
+  if (text) found = match(text);
   else if (S.length) { head = 'Nearby and earlier stops'; const v = Film.vec(last.at), back = S.slice(0, -1).filter((s, i, a) => s.n !== last.n && a.findIndex(o => o.n === s.n) === i).slice(0, 3).map(s => ({n: s.n, sub: s === S[0] ? 'Back to the start' : 'Earlier stop', at: s.at, c: s.c, id: s.id, ic: s.c ? app.flag(names.id(s.c)) : ''})); found = [...back, ...app.cities().map(t => [Film.km(v, Film.vec([t[3], t[4]])), t]).filter(d => d[0] > 15 && d[0] < 900).sort((a, b) => a[0] - b[0]).slice(0, 60).sort((a, b) => app.rank(a[1]) - app.rank(b[1])).slice(0, 14).map(d => asCity(d[1]))] }
   else { head = 'Start from'; const home = app.home(), mine = app.mine(); found = [...app.cities().filter(t => home && names.id(t[2]) === home).slice(0, 6), ...mine.slice(0, 10)].filter((t, i, a) => a.indexOf(t) === i).map(asCity); if (!found.length) found = app.cities().slice(0, 14).map(asCity) }
   const row = (key, icon, name, sub) => `<button class="item" ${key}><span class="fl">${svg(icon)}</span><span>${name}<small>${sub}</small></span></button>`;
-  const long = text.length > 2 || text.length > 1 && /[^\u0000-\u024f]/.test(text), web = long && !noNet && asked !== text ? row('data-net="1"', WEB, `Search online for “${esc(text)}”`, 'Asks OpenStreetMap, which sees only these words and your IP address') : '', pin = row('data-pin="1"', PIN, 'Put a pin on the map', 'For anywhere that is not on the list');
+  const pin = row('data-pin="1"', PIN, 'Put a pin on the map', 'For anywhere that is not on the list');
   const rows = found.map((o, i) => `<button class="item" data-f="${i}"><span class="fl">${o.ic}</span><span>${esc(o.n)}<small>${esc(o.sub)}</small></span></button>`).join('');
-  $('tfR').innerHTML = text ? (rows ? `<h3>${head}</h3>` + rows : `<p class="none">${asked === text ? 'OpenStreetMap has no match either. Put a pin on the map instead.' : book ? 'Not on the list in the app.' : failed ? 'Only cities and UNESCO sites can be searched right now.' : 'Looking…'}</p>`) + (failed ? row('data-again="1"', AGAIN, 'Try the full list again', 'It did not open. In a browser it needs internet the first time') : '') + web + pin + (asked === text && net?.length ? '<p class="sub mid">© OpenStreetMap contributors</p>' : '') : pin + (rows ? `<h3>${head}</h3>` + rows : '');
-}
-// One question at a time, at least a second apart, and answers are kept, as OpenStreetMap asks. find.json on the website can move or stop this
-let finder = null, lastAsk = 0, asking = false, noNet = false;
-const FIND = 'https://nominatim.openstreetmap.org/search';
-async function online() {
-  const text = $('tfQ').value.trim(), key = text.toLowerCase(); if (asking || !text) return; $('tfQ').blur(); if (answers.has(key)) { asked = text; return drawFind() }
-  asking = true; $('tfR').querySelector('[data-net] small').textContent = 'Asking OpenStreetMap…';
-  try {
-    let r; if (native) { r = await fetch('find?q=' + encodeURIComponent(key)); if (r.status === 410) finder = '' }
-    else { finder ??= await fetch(location.origin + '/find.json').then(r => r.ok ? r.json() : {}).then(d => typeof d.url === 'string' && (!d.url || d.url.startsWith('https://')) ? d.url : FIND).catch(() => FIND); if (!finder) throw 0; await new Promise(go => setTimeout(go, Math.max(0, lastAsk + 1100 - Date.now()))); lastAsk = Date.now(); r = await fetch(`${finder}?format=jsonv2&addressdetails=1&limit=12&accept-language=en&q=${encodeURIComponent(key)}`, {cache: 'force-cache'}) }
-    if (!r.ok) throw 0; const got = (await r.json()).filter(o => o && Number.isFinite(+o.lat) && Number.isFinite(+o.lon) && (o.name || o.display_name)).map(o => { const n = String(o.name || o.display_name.split(',')[0]).slice(0, 60), c = String(o.address?.country_code || '').toUpperCase(), a = o.address || {}, town = a.city || a.town || a.village || a.island || a.municipality || a.county; return {n, sub: [town !== n && town, a.state !== town && a.state, names.name(c) || a.country].filter(Boolean).join(', '), at: [+(+o.lon).toFixed(4), +(+o.lat).toFixed(4)], c: names.id(c) && names.name(c) ? c : app.areaAt([+o.lon, +o.lat]) || '', id: '', ic: names.name(c) ? app.flag(names.id(c)) : svg(PIN)} });
-    if (answers.size > 60) answers.delete(answers.keys().next().value); answers.set(key, got.filter((o, i) => got.findIndex(p => p.n === o.n && Atlas.km(p.at, o.at) < 3) === i)); asked = text;
-  } catch { noNet = finder === ''; app.toast(noNet ? 'The online search is switched off for now. Put a pin on the map instead.' : 'The online search did not answer. Check your internet, or put a pin on the map.') }
-  asking = false; if (!$('tfd').hidden) { drawFind(); $('tfd').scrollTop = 0 }
+  $('tfR').innerHTML = text ? (rows ? `<h3>${head}</h3>` + rows : `<p class="none">${book ? 'Not on the list.' : failed ? 'Only cities and UNESCO sites can be searched right now.' : 'Looking…'}</p>`) + (failed ? row('data-again="1"', AGAIN, 'Try the full list again', 'It did not open. In a browser it needs internet the first time') : '') + pin : pin + (rows ? `<h3>${head}</h3>` + rows : '');
 }
 $('tfQ').oninput = () => { drawFind(); $('tfd').scrollTop = 0 }; $('tfQ').onkeydown = e => { if (e.key === 'Enter') $('tfQ').blur() }; $('tfX').onclick = () => back();
-$('tfR').onclick = e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.pin) return openPin(); if (d.net) return online(); if (d.again) { openBook(); return drawFind() } const o = found[+d.f]; addStop({n: o.n.slice(0, 60), at: o.at, c: o.c, id: o.id}) };
+$('tfR').onclick = e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.pin) return openPin(); if (d.again) { openBook(); return drawFind() } const o = found[+d.f]; addStop({n: o.n.slice(0, 60), at: o.at, c: o.c, id: o.id}) };
 function addStop(s) { const S = ways([...cur.stops, {...s, pics: []}]); if (!put({stops: S})) return; $('tfd').hidden = $('tpn').hidden = true; $('tpA').scrollIntoView({block: 'nearest'}) }
 
 // A pin for anywhere else

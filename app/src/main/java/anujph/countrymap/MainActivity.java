@@ -29,7 +29,6 @@ import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
@@ -43,7 +42,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -55,9 +53,7 @@ public class MainActivity extends Activity {
     private static final String HOST = "app.local";
     private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7,
             MAX_PHOTOS = 12, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024, MAX_TRIP = 250 * 1024 * 1024;
-    private static final long PHOTO_SPACE = 100_000_000L, MAP_SPACE = 60_000_000L, NEAR_SPACE = 100_000_000L, FIND_SPACE = 2_000_000L;
-    // OpenStreetMap's own search. find.json on the website can point to another one, or switch it off, without an app update
-    private static final String FIND = "https://nominatim.openstreetmap.org/search", FIND_AT = "https://mycountrymap.com/find.json";
+    private static final long PHOTO_SPACE = 100_000_000L, MAP_SPACE = 60_000_000L, NEAR_SPACE = 100_000_000L;
 
     private WebView web;
     private int top, bottom;
@@ -68,8 +64,6 @@ public class MainActivity extends Activity {
     private static MainActivity now;
     private static long started;
     private static int stops;
-    private static String finder;
-    private static long asked;
     private static final java.util.concurrent.atomic.AtomicInteger added = new java.util.concurrent.atomic.AtomicInteger();
 
     @Override
@@ -180,7 +174,6 @@ public class MainActivity extends Activity {
                     if (p.startsWith("/photo/")) return photo(String.valueOf(u.getEncodedPath()).substring(7));
                     if (p.startsWith("/sat/")) return map(p.substring(5));
                     if (p.startsWith("/near/")) return near(p.substring(6));
-                    if (p.equals("/find")) return find(u.getQueryParameter("q"));
                     if (p.matches("/picked/\\d{1,18}/\\d{1,2}")) return new WebResourceResponse("image/jpeg", null, new FileInputStream(picked(p.substring(8).replace('/', '-'))));
                     if (p.equals("/trip-in")) return new WebResourceResponse("application/json", "utf-8", new FileInputStream(tripIn()));
                 } catch (IOException | RuntimeException e) { return missing(); }
@@ -250,42 +243,15 @@ public class MainActivity extends Activity {
                 "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84/" + path + ".jpg")));
     }
 
-    // Looks a place up online, only after a tap on Search online. One at a time, a second apart, and answers are kept
-    private WebResourceResponse find(String words) throws IOException {
-        if (words == null || words.trim().length() < 2 || words.length() > 120) throw new IOException("words");
-        String q = words.trim().toLowerCase(java.util.Locale.ROOT);
-        File f = new File(new File(getCacheDir(), "find"), name(q));
-        synchronized (FIND) {
-            if (!f.isFile()) {
-                if (finder == null) finder = finder();
-                if (finder.isEmpty()) return new WebResourceResponse("text/plain", "utf-8", 410, "Switched off", null, new ByteArrayInputStream(new byte[0]));
-                long wait = asked + 1100 - SystemClock.elapsedRealtime();
-                if (asked > 0 && wait > 0) SystemClock.sleep(wait);
-                asked = SystemClock.elapsedRealtime();
-                kept(f.getParentFile(), FIND_SPACE, q, finder + "?format=jsonv2&addressdetails=1&limit=12&accept-language=en&q=" + URLEncoder.encode(q, "UTF-8"), "application/json");
-            }
-        }
-        return new WebResourceResponse("application/json", "utf-8", new FileInputStream(f));
-    }
-
-    private String finder() {
-        try {
-            String u = new JSONObject(new String(fetch(FIND_AT, "application/json"), StandardCharsets.UTF_8)).optString("url", FIND);
-            return u.isEmpty() || u.startsWith("https://") ? u : FIND;
-        } catch (IOException | JSONException e) { return FIND; }
-    }
-
     // The saved copy of a file from the internet, loaded the first time
-    private File kept(File dir, long space, String path, String url) throws IOException { return kept(dir, space, path, url, "image/"); }
-
-    private File kept(File dir, long space, String path, String url, String type) throws IOException {
+    private File kept(File dir, long space, String path, String url) throws IOException {
         File f = new File(dir, name(path));
         if (f.isFile()) {
             f.setLastModified(System.currentTimeMillis());
             return f;
         }
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("folder");
-        byte[] b = fetch(url, type);
+        byte[] b = fetch(url);
         File part = File.createTempFile("part", null, dir);
         try (OutputStream out = new FileOutputStream(part)) { out.write(b); }
         if (!part.renameTo(f)) { part.delete(); throw new IOException("save"); }
@@ -325,13 +291,13 @@ public class MainActivity extends Activity {
         if (n > 0) send("window.onPhotos(" + n + ",'" + batch + "'," + missed + ")"); else note("Those photos could not be opened.");
     }
 
-    private byte[] fetch(String url, String type) throws IOException {
+    private byte[] fetch(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000);
         c.setReadTimeout(20000);
-        c.setRequestProperty("User-Agent", "MyCountryMap/" + version() + " (Android; https://github.com/anuj-ph/my-country-map)"); // Wikimedia and OpenStreetMap ask for one
+        c.setRequestProperty("User-Agent", "MyCountryMap/" + version() + " (Android; https://github.com/anuj-ph/my-country-map)"); // Wikimedia asks for one
         try {
-            if (c.getResponseCode() != 200 || !String.valueOf(c.getContentType()).startsWith(type)) throw new IOException("not " + type);
+            if (c.getResponseCode() != 200 || !String.valueOf(c.getContentType()).startsWith("image/")) throw new IOException("not a picture");
             try (InputStream in = c.getInputStream()) { return read(in, MAX_PHOTO); }
         } finally { c.disconnect(); }
     }

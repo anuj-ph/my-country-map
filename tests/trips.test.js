@@ -97,11 +97,9 @@ test('small and remote places are found on the device, without the internet', as
   assert.deepEqual(a.asked, [], 'nothing was asked online');
 });
 
-test('the online search asks once, only when tapped, and shows its answers safely', async t => {
-  const a = await app(t), g = a.g, asks = []; await g.route('https://nominatim.openstreetmap.org/**', r => { asks.push(new URL(r.request().url()).searchParams.get('q')); return r.fulfill({ json: [{ name: '<img src=x onerror=alert(1)>', lat: '11.17', lon: '119.38', address: { town: 'El Nido', country_code: 'ph' } }, { name: 'Nowhere', lat: 'x', lon: '1' }], headers: { 'access-control-allow-origin': '*' } }) });
-  await a.tab(); await g.click('#tNew'); await g.click('#nwG'); await g.fill('#tfQ', 'zzqx cove'); await g.waitForTimeout(300); assert.deepEqual(asks, [], 'typing asks nothing');
-  await g.click('[data-net]'); await g.waitForSelector('#tfR [data-f="0"]'); assert.deepEqual(asks, ['zzqx cove']); assert.equal(await g.locator('#tfR img').count(), 0); assert.equal(await g.locator('#tfR [data-f]').count(), 1);
-  await g.fill('#tfQ', 'zzqx'); await g.fill('#tfQ', 'zzqx cove'); await g.click('#tfR [data-f="0"]'); assert.deepEqual(asks, ['zzqx cove'], 'the answer is kept'); const [s] = (await a.saved()).trips[0].stops; assert.deepEqual([s.n, s.c, s.at], ['<img src=x onerror=alert(1)>', 'PH', [119.38, 11.17]]); assert.equal(await g.locator('#tpL img').count(), 0);
+test('a place that is not on the list gets a pin, its name is safe, and nothing is sent', async t => {
+  const a = await app(t), g = a.g; await a.tab(); await g.click('#tNew'); await g.click('#nwG'); await g.evaluate(() => Atlas.open()); await g.fill('#tfQ', 'zzqx <img src=x>'); assert.match(await g.innerText('#tfR'), /Not on the list/); assert.doesNotMatch(await g.innerText('#tfR'), /online/i); assert.equal(await g.locator('#tfR button').count(), 1);
+  await g.press('#tfQ', 'Enter'); await g.click('[data-pin]'); await g.click('#tnA'); const [s] = (await a.saved()).trips[0].stops; assert.equal(s.n, 'zzqx <img src=x>'); assert.equal(await g.locator('#tpL img').count(), 0); assert.deepEqual(a.asked, []);
 });
 
 test('planes are quickest, then trains, cars and boats, and every speed only changes the clock', async t => {
@@ -127,11 +125,6 @@ test('well-known places come first in the search, and Enter only closes the keyb
   const a = await app(t), g = a.g; await a.tab(); await g.click('#tNew'); await g.click('#nwG'); await g.evaluate(() => Atlas.open());
   for (const [q, want] of [['goa', /^🇮🇳 Goa/], ['bali', /^🇮🇩 Bali/], ['nara', /^🇯🇵 Nara/], ['cancun', /^🇲🇽 Cancún/], ['sapa', /^🇻🇳 Sa Pa/], ['disneyland', /^🇺🇸 Disneyland/], ['big ben', /^🇬🇧 Big Ben/], ['eiffel tower', /^🇫🇷 Eiffel Tower/], ['yosemite', /^🇺🇸 Yosemite/], ['k2', /^🇵🇰 K2/], ['hobart', /^🇦🇺 Hobart/], ['oxford', /^🇬🇧 Oxford United Kingdom/], ['stonehenge', /Stonehenge .*(England|United Kingdom)/], ['port of spain', /^🇹🇹 Port-of-Spain/], ['koh lanta', /^🇹🇭 Ko Lanta/], ['hunza valley', /^🇵🇰 Hunza Valley/], ['zion national park', /^🇺🇸 Zion/], ['graceland', /^🇺🇸 Graceland/], ['lake mansarovar', /Manasarovar .*China/]]) { await g.fill('#tfQ', q); assert.match((await g.locator('#tfR [data-f="0"]').innerText()).replace(/\s+/g, ' '), want, q) }
   await g.fill('#tfQ', 'zzqx cove'); await g.press('#tfQ', 'Enter'); await g.waitForTimeout(200); assert.deepEqual(a.asked, [], 'Enter sends nothing'); assert.notEqual(await g.evaluate(() => document.activeElement.id), 'tfQ');
-});
-
-test('the online search can be switched off from the website', async t => {
-  const a = await app(t), g = a.g; await g.route('**/find.json', r => r.fulfill({ json: { url: '' } })); await a.tab(); await g.click('#tNew'); await g.click('#nwG'); await g.fill('#tfQ', 'zzqx cove'); await g.click('[data-net]');
-  await g.waitForFunction(() => /switched off/.test(document.querySelector('#tT').textContent)); assert.equal(await g.locator('[data-net]').count(), 0); assert.ok(await g.isVisible('[data-pin]')); assert.deepEqual(a.asked, []);
 });
 
 test('photos from the phone go to the stop they were picked for, even after moving on', async t => {

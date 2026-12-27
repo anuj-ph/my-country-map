@@ -43,11 +43,6 @@ Trips work from files in `app/src/main/assets/globe`, made once by the scripts i
 
 Each script says where its data comes from. If you make the files again, raise `globe-1` in `sw.js` so browsers fetch the new ones. Sharper tiles come from [NASA GIBS](https://www.earthdata.nasa.gov/gibs), on the same grid, and close-up ones from [Sentinel-2 cloudless 2016](https://s2maps.eu) by EOX.
 
-**Search online** uses OpenStreetMap's own search, under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/): at most one search a second for all users of the app together, only when someone taps the button, no searching while they type, answers kept, and OpenStreetMap credited. It suits an app with few users. `find.json` in the main folder says which search the app uses, so you can change it without an app update:
-
-- Another service of the same kind (Nominatim): put its `https` address in `url`. The Android app follows it at once. For the web app, also change `nominatim.openstreetmap.org` in the `Content-Security-Policy` line of `app/src/main/assets/index.html`
-- Switch the online search off: `{"url": ""}`
-
 ## Website
 
 GitHub Pages publishes from `main`, apart from what `_config.yml` leaves out:

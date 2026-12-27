@@ -11,7 +11,7 @@
 - Save a trip file with its stops and photos, and open it again later or on another phone
 - A map of the whole trip, with your photos and how you travelled
 - Search 700,000 towns, islands, beaches and sights on your device, from Boracay to the bays of Antarctica
-- Search online with OpenStreetMap for anywhere else, or put a pin on the map
+- Put a pin on the map for anywhere else
 - Mark a trip's countries, cities and sites as been in one tap, with the year
 - Sharper satellite pictures load from NASA and, close up, from Sentinel-2. Turn this off on a trip to use only the map in the app
 - Your totals, goal and years are now under Trips, in My totals
