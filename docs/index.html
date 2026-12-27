@@ -73,7 +73,7 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
 </style>
 </head>
 <body>
-<div id="bar"><a href="../"><img src="images/icon.png" width="36" height="36" alt="">My Country Map</a><a href="../map/">Open web app</a></div>
+<div id="bar" role="banner"><a href="../"><img src="images/icon.png" width="36" height="36" alt="">My Country Map</a><a href="../map/">Open web app</a></div>
 <main>
   <div class="intro">
   <div class="say">
@@ -179,7 +179,7 @@ ticks.forEach((b, i) => b.onclick = () => { done[i] = done[i] ? 0 : Date.now(); 
 draw();
 
 const [what, phone, mail, issue] = ['what', 'phone', 'mail', 'issue'].map(id => document.getElementById(id));
-const title = () => what.value.trim().split('\n')[0].slice(0, 70);
+const title = () => what.value.trim().split('\n')[0].replace(/^(.{70}).*/su, '$1');
 const message = () => (what.value.trim() || 'What happened:\n\nWhat I tapped just before:') + '\n\nPhone model: ' + phone.value.trim();
 const query = o => Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v.replace(/\r?\n/g, '\r\n'))).join('&');
 mail.onclick = () => { mail.href = 'mailto:ortspoon211@gmail.com?' + query({subject: 'My Country Map problem' + (title() && ': ' + title()), body: message()}) };

@@ -17,7 +17,7 @@ final class AppTests: XCTestCase {
         s.setGoal { $0.countsAll = true }
         XCTAssertEqual(s.record.counted.count, 250)
         XCTAssertEqual(atlas.setByID["unesco"]!.places.count, 1273)
-        XCTAssertEqual(atlas.cities.count, 7341)
+        XCTAssertEqual(atlas.cities.count, 7514)
         for site in atlas.sites { XCTAssertFalse(SVGPath.path(site.icon).isEmpty, site.name) }
     }
 

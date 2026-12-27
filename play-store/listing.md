@@ -13,7 +13,7 @@ See everywhere you have been on one map.
 - All 1,273 UNESCO World Heritage sites, with a summary and why UNESCO listed each one
 - Modern, natural and ancient wonders, and polar milestones
 - Optional photos of places, loaded from Wikimedia
-- 7,341 cities to pin
+- 7,514 cities to pin
 - A passport booklet with a stamp for every country
 - Badges, stamps and a travel goal
 - Choose how disputed areas and the UK appear

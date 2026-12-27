@@ -9,6 +9,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.AtomicFile;
 import android.util.Base64;
 import android.view.View;
@@ -52,13 +53,19 @@ public class MainActivity extends Activity {
     private WebView web;
     private int top, bottom;
     private boolean loaded, ready;
-    private final List<String> waiting = new ArrayList<>();
+    // Shared, so a file picked just before a restart still reaches the page
+    private static final List<String> waiting = new ArrayList<>();
+    private static MainActivity now;
+    private static long started;
+    private static int stops;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         // Opened from the installer, then from the icon: go back to the first copy, so two never save over each other
         if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())) { finish(); return; }
+        now = this;
+        started = SystemClock.elapsedRealtime();
         final FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bg));
         web = new WebView(this);
@@ -120,7 +127,7 @@ public class MainActivity extends Activity {
 
     // Holds messages until the page can take them, such as a backup picked before a restart
     private void send(String code) {
-        runOnUiThread(() -> { if (ready) js(code); else waiting.add(code); });
+        runOnUiThread(() -> { if (now != null && now.ready) now.js(code); else waiting.add(code); });
     }
 
     private void goBack() {
@@ -135,6 +142,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (now == this) now = null;
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -171,7 +179,9 @@ public class MainActivity extends Activity {
             ((ViewGroup) v.getParent()).removeView(v);
             v.destroy();
             web = null;
-            recreate();
+            ready = false;
+            stops = SystemClock.elapsedRealtime() - started < 10000 ? stops + 1 : 1;
+            if (stops > 3) { stops = 0; finish(); } else recreate();
             return true;
         }
 
@@ -406,7 +416,7 @@ public class MainActivity extends Activity {
             note(code == PICTURE ? "Picture saved" : "File saved");
         } catch (TooLarge e) {
             note("That file is too large to be a backup from this app.");
-        } catch (IOException | SecurityException e) {
+        } catch (IOException | RuntimeException e) { // file apps can fail in their own ways
             note(code == SAVE ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : "That file could not be opened.");
         }
     }

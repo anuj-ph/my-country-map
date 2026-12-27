@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { linked } from './hash.mjs';
 import { chromium } from 'playwright-core';
 
 // The website and the app in a browser, served the way GitHub Pages does it
@@ -30,37 +30,25 @@ async function visit(t, path = '', { width = 1440, height = 900, stored = '' } =
   t.after(async () => { await cx.close(); assert.deepEqual(errors, [], 'nothing failed to load or run') });
   return g;
 }
-const add = async (g, name) => { await g.fill('#q', name); await g.press('#q', 'Enter') };
 const ready = g => g.waitForFunction(() => document.querySelector('#hb')?.children.length);
 const saved = g => g.evaluate(() => JSON.parse(localStorage['country-map'] || 'null'));
 
-test('countries picked on the home page open in the app', async t => {
-  const g = await visit(t); await g.waitForSelector('#track li');
-  await add(g, 'Kenya'); await add(g, 'japan');
-  assert.equal(await g.innerText('#n'), '2'); assert.equal(await g.innerText('#start'), 'Keep all 2 in the web app');
-  await g.click('#start'); await ready(g);
-  assert.deepEqual(Object.keys((await saved(g)).places).sort(), ['JP', 'KE']);
+test('the home page is only about the app, and its buttons open it', async t => {
+  const g = await visit(t); await g.waitForSelector('#track li'); assert.equal(await g.locator('main input, main form').count(), 0);
+  for (const b of ['.open', '#hero .web']) { await g.goto(url); assert.equal(await g.innerText(b), 'Open web app'); await g.click(b); await ready(g); await g.waitForURL('**/map/') }
+  await g.goto(url); await g.click('#hero .get img'); assert.ok(g.url().endsWith('/docs/'));
 });
 
-test('the home page never replaces a map that is already there', async t => {
-  const mine = JSON.stringify({ app: 'country-map', v: 5, places: { FR: { s: 'been', y: [2020] } }, towns: [], seen: [] });
-  const g = await visit(t, '', { stored: mine }); await g.waitForSelector('#track li');
-  assert.equal(await g.innerText('#start'), 'Open web app'); assert.equal(await g.innerText('#n'), '1');
-  await g.click('#start'); await ready(g); assert.deepEqual(Object.keys((await saved(g)).places), ['FR']);
+test('the globe shows sea and land while it turns', async t => {
+  const g = await visit(t); await g.waitForSelector('.leaf svg');
+  for (let i = 0; i < 8; i++) {
+    const sea = await g.evaluate(() => { const c = document.getElementById('globe'), n = c.width, d = c.getContext('2d').getImageData(n * .2, n * .2, n * .6, n * .6).data; let k = 0; for (let i = 0; i < d.length; i += 400) if (d[i] < 60 && d[i + 1] > 90) k++; return k / (d.length / 400) });
+    assert.ok(sea > .2 && sea < .95, `${Math.round(sea * 100)}% sea`); await g.waitForTimeout(350);
+  }
 });
 
-test('every link to the app keeps the countries picked, even after opening it empty', async t => {
-  const empty = JSON.stringify({ app: 'country-map', v: 5, places: {}, towns: [], seen: [], opts: { uk: 1, home: 'AU' } });
-  const g = await visit(t, '', { stored: empty }); await g.waitForSelector('#track li'); await add(g, 'Kenya'); await g.click('.open'); await ready(g);
-  const s = await saved(g); assert.deepEqual(Object.keys(s.places), ['KE']); assert.equal(s.opts.home, 'AU', 'settings stay');
-});
-
-test('common names find the right country, and unclear ones ask', async t => {
-  const g = await visit(t); await g.waitForSelector('#track li');
-  const said = q => g.evaluate(q => { document.getElementById('q').value = q; document.getElementById('q').dispatchEvent(new Event('input')); document.getElementById('find').requestSubmit(); return document.getElementById('q').validationMessage || document.getElementById('undo').textContent }, q);
-  for (const [q, name] of [['UK', 'United Kingdom'], ['us', 'United States'], ['America', 'United States'], ['Turkey', 'Türkiye'], ['holland', 'Netherlands'], ['Trinidad & Tobago', 'Trinidad and Tobago'], ['St Lucia', 'Saint Lucia'], ['The Gambia', 'Gambia'], ['Curacao', 'Curaçao'], ['Niger', 'Niger'], ['Cote d\'Ivoire', 'Ivory Coast']]) assert.equal(await said(q), `Remove ${name}`, q);
-  assert.match(await said('Korea'), /Which one: .*North Korea.*South Korea/); assert.match(await said('a'), /little more/); assert.match(await said('Narnia'), /spelling/);
-  const n = +await g.innerText('#n'); await said('Fiji'); assert.equal(+await g.innerText('#n'), n + 1); await g.click('#undo'); assert.equal(+await g.innerText('#n'), n);
+test('the heading never covers the logo', async t => {
+  const g = await visit(t); for (const [width, height] of [[1366, 650], [1440, 700], [1920, 800], [1024, 700], [360, 640]]) { await g.setViewportSize({ width, height }); assert.ok(await g.evaluate(() => document.getElementById('h').getBoundingClientRect().top - document.getElementById('bar').getBoundingClientRect().bottom) >= 0, `${width} by ${height}`) }
 });
 
 test('two tabs never undo each other', async t => {
@@ -84,9 +72,8 @@ test('on a computer the list sits beside the map', async t => {
   assert.ok(l.right <= m.left + 1, 'they do not overlap'); assert.ok(m.width > 700, 'the map keeps most of the screen');
 });
 
-test('the home page asks for the newest styles and script', async () => {
-  const page = await readFile(new URL('index.html', ROOT), 'utf8');
-  for (const f of ['site/home.css', 'site/home.js']) assert.ok(page.includes(`${f}?${createHash('sha256').update(await readFile(new URL(f, ROOT))).digest('hex').slice(0, 8)}"`), `update the ${f} link in index.html`);
+test('links carry a code for the newest files', async () => {
+  for (const [f, s] of Object.entries(await linked())) assert.equal(await readFile(new URL(f, ROOT), 'utf8'), s, `run node tests/hash.mjs to update ${f}`);
 });
 
 test('the saved app opens when the internet stalls', async t => {

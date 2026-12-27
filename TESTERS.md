@@ -41,7 +41,7 @@ New to the app? See the [guide with pictures](guide/README.md).
 - **The group says you don't have permission:** you're probably signed out. Tap **Sign in** and choose your Play Store account.
 - **The app isn't available:** check that you joined the group with your Play Store account, then wait a few minutes and try again.
 - **There's no Install button:** it can take a while to appear. Try step 3 again later.
-- **You have an iPhone:** the app is only on Android for now.
+- **You have an iPhone:** the iPhone app is coming soon. Until then, open the [web app](https://mycountrymap.com/map/) in Safari, tap Share, then Add to Home Screen.
 - **Anything else:** [report a problem](https://mycountrymap.com/docs/#report). It goes by email, so you don't need a GitHub account.
 
 Thank you for helping!

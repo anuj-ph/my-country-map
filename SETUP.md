@@ -35,7 +35,7 @@ Every other build signs with a throwaway key, only to check that signing works.
 
 ## Website
 
-GitHub Pages publishes the whole repo from `main`, so a merge updates all of it:
+GitHub Pages publishes from `main`, apart from what `_config.yml` leaves out:
 
 - `/` is the home page: `index.html` and `site/`.
 - `/map/` opens the app itself from `app/src/main/assets`. `web.js` holds what only the browser version needs, and `sw.js` keeps it working offline.
@@ -43,7 +43,9 @@ GitHub Pages publishes the whole repo from `main`, so a merge updates all of it:
 
 Keep the Pages folder set to `/ (root)`, or these links stop working.
 
-The address is `mycountrymap.com`, set by the `CNAME` file and the domain's DNS records at Porkbun. The old `anuj-ph.github.io/my-country-map/` links lead to it. `mycountrymap.net` forwards there too.
+The address is `mycountrymap.com`, set by the `CNAME` file and the domain's DNS records at Porkbun. The old `anuj-ph.github.io/my-country-map/` links lead to it, but travels saved in the web app at the old address stay there. `mycountrymap.net` forwards there too.
+
+After changing the website or the app's files, run `node tests/hash.mjs`. It updates the codes in the links, so nobody gets a mix of old and new files.
 
 To try it on a computer: `python3 -m http.server` in the folder above the repo, then open `http://localhost:8000/my-country-map/`.
 

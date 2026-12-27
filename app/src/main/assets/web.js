@@ -7,7 +7,7 @@ if (!window.Android) {
 
   // The page moves to a short address once loaded, so files are found from here
   const get = window.fetch;
-  window.fetch = (u, o) => get(typeof u === 'string' ? new URL(u, here) : u, o);
+  window.fetch = (u, o) => get(typeof u === 'string' ? new URL(u, here) : u, {cache: 'no-cache', ...o});
 
   // Windows has no flag emoji
   const g = document.createElement('canvas').getContext('2d', {willReadFrequently: true});

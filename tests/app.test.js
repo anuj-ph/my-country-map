@@ -11,7 +11,7 @@ let server, browser, url;
 
 before(async () => {
   server = createServer(async (q, a) => {
-    const p = q.url === '/' ? 'index.html' : q.url.slice(1);
+    const p = q.url === '/' ? 'index.html' : q.url.slice(1).split('?')[0];
     try { a.setHeader('content-type', TYPES[p.split('.').pop()] ?? 'text/plain'); a.end(await readFile(new URL(p, ASSETS))) } catch { a.statusCode = 404; a.end() }
   }).listen(0, '127.0.0.1');
   await new Promise(r => server.once('listening', r));
@@ -169,8 +169,28 @@ test('a strange backup leaves nothing behind that breaks a page', async t => {
   const s = await a.saved(); assert.deepEqual([Object.keys(s.places), s.towns, s.seen, s.wish, s.log], [['FR'], [], [], [], {}]); await a.page('home'); await a.g.click('#tabs [data-t=collections]'); await a.page('settings');
 });
 
+test('focus goes to the window that opens on top', async t => {
+  const a = await app(t, file({ FR: { s: 'been', y: [2020] } })); await a.open('FR'); assert.equal(await a.g.evaluate(() => document.activeElement.closest('#sheet') !== null), true);
+  const b = await app(t, file({ FR: { s: 'been', y: [2020] } })); await b.page('you'); await b.g.click('#yAdd'); await b.g.click('#oB [data-yr=FR]'); assert.equal(await b.g.evaluate(() => document.activeElement.id), 'yI');
+});
+
+test('changing your home in the guide takes back the first one', async t => {
+  const a = await app(t, '', { hello: true }); await a.g.click('#hiR [data-home=AT], [data-home=AT]'); await a.g.click('#hiF'); await a.g.click('#hiP'); await a.g.click('[data-home=AU]'); await a.g.click('#hiF');
+  const s = await a.saved(); assert.deepEqual([Object.keys(s.places), s.opts.home], [['AU'], 'AU']);
+});
+
+test('one nation already marked takes the UK’s years', async t => {
+  const a = await app(t, file({ GB: { s: 'been', y: [2022] }, XEN: { s: 'been', y: [2019] } })); await a.page('settings'); await a.g.click('[data-opt=uk]'); await a.g.click('#oB [data-uk="4"]');
+  assert.deepEqual((await a.saved()).places, { XEN: { s: 'been', y: [2019, 2022] } });
+});
+
+test('following one country’s claims starts afresh, and Hong Kong keeps its choice', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } }, { opts: { uk: 1, d: { HK: 'CN' } } })); await a.page('settings'); await a.g.click('[data-opt=dis]'); await a.g.selectOption('#claim', 'CN'); assert.equal((await a.saved()).opts.d.TW, 'CN');
+  await a.g.selectOption('#claim', 'JP'); const d = (await a.saved()).opts.d; assert.deepEqual([d.TW, d.HK, d._SE], [undefined, 'CN', 'JP']); await a.g.click('#oB [data-reset]'); assert.deepEqual((await a.saved()).opts.d, { HK: 'CN' });
+});
+
 test('countries are found by the names people use', async t => {
-  const a = await app(t); await a.add(); for (const [q, id] of [['uk', 'GB'], ['usa', 'US'], ['holland', 'NL'], ['turkey', 'TR'], ['burma', 'MM']]) { await a.g.fill('#q', q); assert.equal(await a.g.locator(`#rows [data-id=${id}]`).count(), 1, q) }
+  const a = await app(t); await a.add(); for (const [q, id] of [['uk', 'GB'], ['usa', 'US'], ['holland', 'NL'], ['turkey', 'TR'], ['burma', 'MM'], ['cote d\'ivoire', 'CI'], ['st lucia', 'LC'], ['guinea bissau', 'GW'], ['timor leste', 'TL'], ['the gambia', 'GM'], ['u.s.', 'US']]) { await a.g.fill('#q', q); assert.equal(await a.g.locator(`#rows [data-id=${id}]`).count(), 1, q) }
 });
 
 test('every country is counted once under each setting', async t => {
@@ -514,7 +534,8 @@ test('the privacy policy in the app matches the published one', async t => {
 
 test('old web viewers get plain colours and a clear message', async t => {
   for (const f of ['app.css', 'app.js']) assert.doesNotMatch(await readFile(new URL(f, ASSETS), 'utf8'), /light-dark\(/);
-  const g = await browser.newPage(); t.after(() => g.close()); await g.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: 'let = ;' }));
+  const g = await browser.newPage(); t.after(() => g.close()); await g.route('**/app.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'let = ;' }));
+  await g.goto(url); assert.match(await g.innerText('body'), /Check your internet/); await g.addInitScript(() => { window.Android = {} });
   await g.goto(url); assert.match(await g.innerText('body'), /Update Android System WebView/);
 });
 

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My Country Map: keep track of everywhere you've been</title>
-<meta name="description" content="A free app for Android and the web. Tap the countries, cities and UNESCO sites you've been to, and watch your map, passport and badges fill in. Free, with no account.">
+<title>My Country Map: a free app for tracking where you've been</title>
+<meta name="description" content="A free app for Android and the web. Mark the countries, cities and UNESCO sites you've been to, and your map, passport and badges fill in. No ads and no account.">
 <meta property="og:title" content="My Country Map">
-<meta property="og:description" content="Tap everywhere you've been, and watch your map, passport and badges fill in.">
+<meta property="og:description" content="A free app for Android and the web. Mark where you've been, and your map, passport and badges fill in.">
 <meta property="og:image" content="https://mycountrymap.com/docs/images/share.jpg">
 <meta property="og:url" content="https://mycountrymap.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#08191d" media="(prefers-color-scheme:dark)">
 <link rel="icon" href="map/icon-192.png">
 <link rel="apple-touch-icon" href="map/icon-180.png">
-<link rel="stylesheet" href="site/home.css?198eada4">
+<link rel="stylesheet" href="site/home.css?f640df43">
 </head>
 <body>
 <header id="bar">
@@ -25,26 +25,25 @@
 
 <main>
 <section id="hero" aria-labelledby="h">
-  <canvas id="globe" aria-hidden="true"></canvas>
-  <div id="tip" hidden></div>
   <div class="say">
-    <h1 id="h">Tap everywhere you’ve been</h1>
-    <p>My Country Map is a free app for keeping track of your travels. Try it on this globe, then carry on in the app. There’s no account to make.</p>
-    <form id="find">
-      <label for="q">Or type a country</label>
-      <input id="q" list="names" autocomplete="off" placeholder="Japan"><datalist id="names"></datalist>
-      <button disabled>Add</button>
-    </form>
-    <p id="score" role="status"><b id="n">0</b> <span id="of">of 195 countries</span><button type="button" id="undo" hidden></button><span id="rank"></span></p>
-    <div class="go"><a class="main" id="start" href="map/">Open web app</a><a class="alt" href="#get">Get the Android app</a></div>
+    <h1 id="h">See everywhere you’ve been on one map</h1>
+    <p>My Country Map is a free app for Android and the web. Mark the countries, cities and UNESCO sites you’ve visited, and your map, passport and badges fill in. There are no ads and no account.</p>
+    <ul class="get">
+      <li><a class="web" href="map/">Open web app</a><span>In any browser</span></li>
+      <li><a href="docs/"><img src="site/google-play.png" width="564" height="168" alt="Get it on Google Play"></a><span>In testing, open to join</span></li>
+      <li><span class="ios">App Store</span><span>Coming soon</span></li>
+    </ul>
   </div>
-  <div id="stamps" aria-hidden="true"></div>
+  <div class="show">
+    <canvas id="globe" aria-hidden="true"></canvas>
+    <picture><source srcset="site/phone-dark.webp" media="(prefers-color-scheme:dark)"><img src="site/phone.webp" width="412" height="892" alt="The app on a phone, showing 25 countries visited on a world map"></picture>
+  </div>
 </section>
 
 <section id="passport" aria-labelledby="ph">
   <div class="text">
     <h2 id="ph">A stamp for every country</h2>
-    <p id="pt">Each country and territory has its own stamp, drawn in the style of the real one. They go into a passport in the order you travelled, and you can turn its pages.</p>
+    <p id="pt">Each country and territory has its own stamp, drawn in the style of the real one. In the app they go into a passport in the order you travelled, and you can turn its pages.</p>
   </div>
   <div id="book"><div class="leaf"></div><div class="leaf"></div></div>
 </section>
@@ -52,7 +51,7 @@
 <section id="unesco" aria-labelledby="uh">
   <div class="text">
     <h2 id="uh">All 1,273 UNESCO sites, by the names people use</h2>
-    <p>Tick off the ones you’ve seen, read what each one is and why it’s on the list. <span id="near">Choose a dot to see what it is.</span></p>
+    <p>In the app you can tick off the ones you’ve seen, read what each one is and find out why it’s on the list.</p>
   </div>
   <div id="pan" tabindex="0" role="region" aria-label="UNESCO map, scrolls sideways on small screens"><canvas id="dots" role="img" aria-label="World map with a dot for each UNESCO World Heritage site"></canvas></div>
   <p class="key"><span><i class="cu"></i>Culture</span><span><i class="na"></i>Nature</span></p>
@@ -61,7 +60,7 @@
 <section id="levels" aria-labelledby="lh">
   <div class="text">
     <h2 id="lh">From Day tripper to Astronaut</h2>
-    <p id="lt">Your level goes up with every few countries. There are badges for continents, cities, wonders and both poles too.</p>
+    <p id="lt">Your level in the app goes up as you add countries. There are badges for continents, cities, wonders and both poles too.</p>
   </div>
   <ol id="track" tabindex="0" aria-label="Levels"></ol>
 </section>
@@ -84,7 +83,7 @@
       <p>Coming soon. Until then, open the <a href="map/">web app</a> in Safari, tap Share, then <strong>Add to Home Screen</strong>. It works offline too.</p>
     </div>
   </div>
-  <figure><picture><source srcset="site/desktop-dark.webp" media="(prefers-color-scheme:dark)"><img class="wide" src="site/desktop.webp" width="1440" height="900" loading="lazy" alt="The app on a computer, with a list of countries beside a world map"></picture><picture><source srcset="site/phone-dark.webp" media="(prefers-color-scheme:dark)"><img class="tall" src="site/phone.webp" width="412" height="892" loading="lazy" alt="The app on a phone"></picture></figure>
+  <figure><picture><source srcset="site/desktop-dark.webp" media="(prefers-color-scheme:dark)"><img class="wide" src="site/desktop.webp" width="1440" height="900" loading="lazy" alt="The web app on a computer, with a list of countries beside a world map"></picture></figure>
 </section>
 
 <section id="yours" aria-labelledby="yh">
@@ -102,14 +101,13 @@
   <a href="docs/#report">Report a problem</a>
   <a href="https://github.com/anuj-ph/my-country-map/blob/main/PRIVACY.md">Privacy policy</a>
   <a href="app/src/main/assets/LICENSES.txt">Licences</a>
-  <p>Map from Natural Earth, countries from mledoze/countries, place details from Wikidata. Not connected with UNESCO.</p>
+  <p>Map from Natural Earth, countries from mledoze/countries, place details from Wikidata. Not connected with UNESCO. Google Play and the Google Play logo are trademarks of Google LLC.</p>
 </footer>
 
 <script src="app/src/main/assets/lib/d3-array.min.js"></script>
 <script src="app/src/main/assets/lib/d3-geo.min.js"></script>
 <script src="app/src/main/assets/lib/topojson-client.min.js"></script>
-<script src="app/src/main/assets/names.js"></script>
-<script src="app/src/main/assets/stamps.js"></script>
-<script src="site/home.js?baa9813c"></script>
+<script src="app/src/main/assets/stamps.js?e406693d"></script>
+<script src="site/home.js?40d6fd2a"></script>
 </body>
 </html>

@@ -12,6 +12,12 @@
 - The Globe button fits its label at large text sizes, and switches and focus rings are easier to see
 - Licences can be read in Settings, under Sources
 - Redrawn icon: Bhutan and Eswatini were missing
+- Cities: 176 added, such as Pattaya, Tulum and Avignon. 25 moved to the right country, more than 70 names corrected, and old names still find them
+- UNESCO: countries, positions, years or summaries corrected for about 60 sites. Every site now has a summary
+- Capitals updated for Equatorial Guinea, Eswatini and Mongolia
+- Ticking a country is much faster when the UK is shown as four countries
+- Fixed: correcting your home in the welcome guide left the first one marked
+- Screen readers and keyboards now follow a window that opens over another
 
 ## 4.4-rc5
 
