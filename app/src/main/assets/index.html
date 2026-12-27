@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Country Map</title>
+<link rel="canonical" href="https://mycountrymap.com/map/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="app.css?dbe8c476">
-<script src="web.js?a03d0dec"></script>
+<link rel="stylesheet" href="app.css?de1873dd">
+<script src="web.js?c8a8b5ee"></script>
 </head>
 <body>
+<noscript><p style="padding:20px">My Country Map needs JavaScript. Turn it on in your browser, then open this page again.</p></noscript>
 <header id="top"><h1 id="ttl">My Country Map</h1>
   <button class="rnd" id="pic" aria-label="Share a picture of your map"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button>
   <button class="rnd hot" id="plus" aria-label="Add a country, city or place"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
@@ -32,6 +34,8 @@
 </main>
 
 <main id="badges" class="page" hidden><button class="card next" id="stb"><svg viewBox="0 0 24 24"><path d="M9 13c1-3-1-4-1-6a4 4 0 0 1 8 0c0 2-2 3-1 6M5 13h14v4H5zM5 21h14"/></svg><span><strong>My passport</strong><span class="sub">Turn the pages of your stamps</span></span></button><div id="bb"></div></main>
+
+<main id="az" class="page" hidden></main>
 
 <main id="you" class="page" hidden>
   <button class="btn wide" id="pic2"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share my map</button>
@@ -64,6 +68,10 @@
     <button class="set" data-opt="privacy"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6zM9 12l2 2 4-4"/></svg><span>Privacy policy</span></button>
     <button class="set" id="hiS2"><svg viewBox="0 0 24 24"><path d="M12 3l2.500 6.500L21 12l-6.500 2.500L12 21l-2.500-6.500L3 12l6.500-2.500z"/></svg><span>Welcome guide</span></button>
     <input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div>
+  <div class="card sets"><h2>Help</h2>
+    <button class="set" data-url="https://mycountrymap.com/guide/"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><span>How to use the app</span></button>
+    <button class="set" data-url="https://mycountrymap.com/docs/#report"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4zM12 8v3M12 13.5v.01"/></svg><span>Report a problem</span></button>
+    <button class="set" data-url="https://mycountrymap.com/"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Website</span></button></div>
   <div class="card" id="phC" hidden><h2>Photos of places</h2><p class="sub" data-web="They load from Wikimedia and need internet.">They load from Wikimedia and need internet. Photos you have opened stay on this phone.</p>
     <div class="seg" id="phS"><button data-v="on">On</button><button data-v="off">Off</button></div><button class="btn alt" id="phX" hidden></button></div>
   <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. Passport covers and place icons are drawn for this app. Country list from mledoze/countries (ODbL). UNESCO World Heritage sites match the list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p><button class="btn alt" data-opt="src">See all sources</button></div>
@@ -72,6 +80,7 @@
 <nav id="nav" aria-label="Main">
   <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Map</button>
   <button data-v="badges"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.500 14L7 21l5-2.500L17 21l-1.500-7"/></svg>Badges</button>
+  <button data-v="az"><svg viewBox="0 0 24 24"><path d="M2.5 17l4-10 4 10M4 13.5h5M14 7.5h7l-7 9.5h7"/></svg>A to Z</button>
   <button data-v="you"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.500"/></svg>Journey</button>
   <button data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</button>
 </nav>
@@ -126,10 +135,10 @@
   <button id="pZ" aria-label="See the picture larger"><img id="pimg" alt="Your map card"></button>
   <div class="opt"><span>Colour</span><div id="sw" role="group" aria-label="Card colour"><button data-w="light" aria-label="Light"></button><button data-w="dark" aria-label="Dark"></button><button data-w="coral" aria-label="Coral"></button></div></div>
   <div class="opt onmap"><span>Map</span><div class="seg" id="pP" role="group" aria-label="Map shape"><button data-p="ee">Equal Earth</button><button data-p="merc">Mercator</button></div></div>
-  <div class="opt"><span>Show</span><div class="seg" id="pB" role="group" aria-label="What to show"><button data-b="flags">My flags</button><button data-b="all">All flags</button><button data-b="stamps">Stamps</button><button data-b="none">Map only</button></div></div>
+  <div class="opt"><span>Show</span><div class="seg" id="pB" role="group" aria-label="What to show"><button data-b="flags">My flags</button><button data-b="all">All flags</button><button data-b="stamps">Stamps</button><button data-b="az">A to Z</button><button data-b="none">Map only</button></div></div>
   <div class="opt" hidden><span>Flags to include</span><div class="seg" id="pU" role="group" aria-label="Flags to include"><button data-u="un">195 countries</button><button data-u="all">All territories</button></div></div>
   <label class="opt onmap"><span>Show my cities</span><input type="checkbox" id="pC" role="switch"></label>
-  <label class="opt onmap"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
+  <label class="opt"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
   <div class="send"><button class="rnd" id="pD" aria-label="Save picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="pS"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share</button></div></div></div>
 <div class="full over" id="hi" role="dialog" tabindex="-1" aria-labelledby="hiT" hidden><div>
   <div class="line"><p class="sub" id="hiN"></p><button class="btn alt" id="hiX">Skip</button></div>
@@ -141,13 +150,13 @@
 <div id="warn" role="alert" hidden><p id="wT"></p><div class="acts"><button id="wA">Try again</button><button id="wR">Restore backup</button><button id="wD">Save the damaged file</button><button id="wN">Start empty</button></div></div>
 <div id="toast" role="status" hidden><span id="tT"></span><button id="tU">Undo</button></div>
 
-<script src="lib/d3-array.min.js"></script>
-<script src="lib/d3-geo.min.js"></script>
-<script src="lib/topojson-client.min.js"></script>
+<script src="lib/d3-array.min.js?468f7b9e"></script>
+<script src="lib/d3-geo.min.js?1ea4c960"></script>
+<script src="lib/topojson-client.min.js?25cd02ae"></script>
 <script src="names.js?a666f56b"></script>
 <script src="stamps.js?e406693d"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="app.js?03b3da76"></script>
+<script src="app.js?b0e5e984"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

@@ -282,7 +282,7 @@ test('a badge opens its page, then only the places it counts', async t => {
 
 test('every badge page opens and leads somewhere', async t => {
   const a = await app(t, big); await a.page('badges'); const names = await a.g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b)); assert.equal(names.length, 17);
-  for (const n of names) { await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`); assert.doesNotMatch(await a.g.innerText('#oB'), /undefined|NaN|Infinity/); const steps = await a.g.$$eval('#oB .lvl small', e => e.map(x => +(x.textContent.replace(/,/g, '').match(/\d+/)?.[0] ?? 1))); assert.ok(steps.every((x, i) => !i || x > steps[i - 1]), n + ' ' + steps); await a.g.click('#oB .acts [data-b]'); assert.ok(await a.g.locator('#col:not([hidden]) .row, #add:not([hidden]) #rows > *').count(), n); await a.g.evaluate(() => { appBack(); appBack() }) }
+  for (const n of names) { await a.page('badges'); await a.g.click(`#bb .mdls [data-b="${n}"]`); assert.doesNotMatch(await a.g.innerText('#oB'), /undefined|NaN|Infinity/); const steps = await a.g.$$eval('#oB .lvl small', e => e.map(x => +(x.textContent.replace(/,/g, '').match(/\d+/)?.[0] ?? 1))); assert.ok(steps.every((x, i) => !i || x > steps[i - 1]), n + ' ' + steps); await a.g.click('#oB .acts [data-b]'); assert.ok(await a.g.locator('#col:not([hidden]) .row, #add:not([hidden]) #rows > *, #az:not([hidden]) #abc').count(), n); await a.g.evaluate(() => { appBack(); appBack() }) }
 });
 
 test('a new badge is announced once, after a restore it is not', async t => {
@@ -332,9 +332,20 @@ test('each badge matches its collection, and finishing one is diamond', async t 
   await a.page('badges'); for (const n of await g.$$eval('#bb .mdls [data-b]', e => e.map(x => x.dataset.b))) { await a.page('badges'); await g.click(`#bb .mdls [data-b="${n}"]`); const l = await g.$$eval('#oB .lvl strong', e => e.map(x => x.textContent)); if (n !== 'Countries') { assert.equal(l.at(-1), n === 'UNESCO World Heritage' ? 'Astronaut' : 'Diamond', n); assert.equal(new Set(l).size, l.length, n) } await g.click('#oX') }
 });
 
-test('A to Z counts the UK nations when they are apart', async t => {
-  const a = await app(t, file({ XWA: { s: 'been' } }, { opts: { uk: 4 } })); await a.page('badges'); await a.g.click('#bb .mdls [data-b="A to Z"]');
-  assert.match(await a.g.innerText('#oS'), /1 letter so far/); assert.equal(await a.g.getAttribute('#abc [data-l=W]', 'class'), 'been'); await a.g.click('#abc [data-l=W]'); assert.match(await a.g.innerText('#rows'), /Wales/);
+test('A to Z has its own tab, and counts the UK nations when they are apart', async t => {
+  const a = await app(t, file({ XWA: { s: 'been' }, KE: { s: 'want' } }, { opts: { uk: 4 } })), g = a.g; await a.page('az'); assert.equal(await g.innerText('#ttl'), 'A to Z');
+  assert.match(await g.innerText('#az .rank'), /1 of 25 letters\s+4 more for bronze/); assert.equal(await g.getAttribute('#abc [data-l=W]', 'class'), 'been'); assert.equal(await g.isDisabled('#abc [data-l=X]'), true);
+  assert.equal(await g.locator('#az .part').count(), 24); assert.match(await g.innerText('#az .part[data-l=K]'), /^K\s+Kenya, /);
+  await g.click('#abc [data-l=W]'); assert.match(await g.innerText('#rows'), /Wales/); await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#abc'));
+  await g.click('#az .rank'); assert.ok(await g.isVisible('#oB .lvl')); await g.click('#oB .acts [data-b]'); assert.ok(await g.isVisible('#abc')); assert.equal(await g.isVisible('#opt'), false);
+});
+
+test('the A to Z picture opens from its tab and leaves the usual picture alone', async t => {
+  const a = await app(t, big), g = a.g, ready = () => g.waitForFunction(() => !document.querySelector('#pS').disabled), at = () => g.getAttribute('#pB [aria-pressed=true]', 'data-b');
+  await a.page('az'); await g.click('#az [data-share]'); await ready(); assert.equal(await at(), 'az'); assert.equal(await g.innerText('#pT'), 'Share my A to Z'); assert.equal(await g.isVisible('#pP'), false);
+  const first = await g.getAttribute('#pimg', 'src'); await g.click('#sw [data-w=dark]'); await ready(); assert.notEqual(await g.getAttribute('#pimg', 'src'), first);
+  await g.click('#pX'); await a.page('home'); await g.click('#pic'); await ready(); assert.equal(await at(), 'flags'); assert.equal(await g.innerText('#pT'), 'Share my map');
+  await g.click('#pB [data-b=az]'); await ready(); await g.reload(); await g.waitForSelector('#hb > *'); await g.click('#pic'); await ready(); assert.equal(await at(), 'az');
 });
 
 test('pinned headings never cover the first row', async t => {

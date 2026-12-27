@@ -88,3 +88,52 @@ for (const [name, width, height] of [['phone', 360, 740], ['tablet', 820, 1180],
   const wide = () => g.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(await wide() <= 0);
   await g.goto(url + 'docs/'); assert.ok(await wide() <= 0);
 });
+
+test('the share picture can be saved from the web app', async t => {
+  const g = await visit(t); await g.goto(url + 'map/'); await ready(g); await g.evaluate(() => { document.querySelector('#hi').hidden = true }); await g.click('#nav [data-v=az]'); await g.click('#az [data-share]'); await g.waitForFunction(() => !document.querySelector('#pS').disabled);
+  const [d] = await Promise.all([g.waitForEvent('download'), g.locator('#pS').click()]); assert.equal(d.suggestedFilename(), 'my-country-map.png'); assert.equal((await readFile(await d.path())).subarray(1, 4).toString(), 'PNG');
+});
+
+const TRIPS = JSON.stringify({ app: 'country-map', v: 5, places: { FR: { s: 'been', y: [2020] }, JP: { s: 'been' } }, towns: [], seen: [], goal: { n: 50, y: 2030, c: 'un' } });
+
+test('the Back button closes what is open before it leaves the web app', async t => {
+  const g = await visit(t, '', { width: 390, height: 844, stored: TRIPS }), wait = () => g.waitForTimeout(250), back = async () => { await g.goBack(); await wait() };
+  await g.click('#hero .get [href="map/"]'); await ready(g); await g.waitForURL('**/map/');
+  await g.click('#nav [data-v=settings]'); await g.click('[data-opt=dis]'); await g.click('#oB [data-go=src]'); await wait(); assert.equal(await g.innerText('#oX'), '‹');
+  await back(); assert.equal(await g.innerText('#oT'), 'Disputed territories'); await back(); assert.equal(await g.isVisible('#opt'), false); assert.ok(await g.isVisible('#settings')); await back(); assert.ok(await g.isVisible('#home')); assert.ok(g.url().endsWith('/map/'));
+  await g.click('#plus'); await wait(); await g.click('#aX'); await wait(); await g.click('#plus'); await wait(); await back(); assert.equal(await g.isVisible('#add'), false); assert.ok(g.url().endsWith('/map/')); await back(); assert.ok(g.url().endsWith('/my-country-map/'));
+});
+
+test('on a computer the side menu works while a list or page is open', async t => {
+  const g = await visit(t, 'map/', { stored: TRIPS }); await ready(g);
+  await g.click('#plus'); assert.equal(await g.evaluate(() => document.activeElement.id), 'q'); await g.click('#nav [data-v=badges]'); assert.equal(await g.isVisible('#add'), false); assert.ok(await g.isVisible('#badges'));
+  await g.click('#stb'); await g.click('#nav [data-v=you]'); assert.equal(await g.isVisible('#stm'), false); assert.ok(await g.isVisible('#you')); await g.goBack(); await g.waitForTimeout(250); assert.ok(await g.isVisible('#stm'));
+});
+
+test('a country’s page does not cover the country', async t => {
+  for (const [width, height] of [[1024, 768], [1440, 900]]) {
+    const g = await visit(t, 'map/', { width, height, stored: TRIPS }); await ready(g); await g.click('#hb [data-id=FR]'); await g.waitForTimeout(700);
+    const ok = await g.evaluate(() => { const [x, y] = xyOf([2.3, 46.6]), s = document.querySelector('#sheet').getBoundingClientRect(), m = document.querySelector('#cv').getBoundingClientRect(); return !(x > s.left && x < s.right && y > s.top && y < s.bottom) && x > m.left && x < m.right && y > m.top && y < m.bottom }); assert.ok(ok, `${width}`);
+  }
+});
+
+test('a reload comes back to the same tab, and settings lead to help', async t => {
+  const g = await visit(t, 'map/', { width: 390, height: 844, stored: TRIPS }); await ready(g); await g.click('#nav [data-v=settings]');
+  assert.deepEqual(await g.$$eval('#settings [data-url]', e => e.map(b => new URL(b.dataset.url).pathname)), ['/guide/', '/docs/', '/']); await g.waitForTimeout(250); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.ok(await g.isVisible('#settings')); assert.ok(g.url().endsWith('/map/'));
+});
+
+test('the app still works when the browser blocks saved data, and says so', async t => {
+  const cx = await browser.newContext(), g = await cx.newPage(); t.after(() => cx.close()); await g.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no') } }));
+  await g.goto(url + 'map/'); await g.waitForSelector('#warn:not([hidden])'); assert.match(await g.innerText('#wT'), /blocking saved data/); assert.equal(await g.isVisible('#wN'), false);
+});
+
+test('a map that does not load offers to try again', async t => {
+  const cx = await browser.newContext({ serviceWorkers: 'block' }), g = await cx.newPage(); t.after(() => cx.close()); await g.route('**/data/world.json*', r => r.abort()); await g.goto(url + 'map/'); await g.waitForSelector('#again'); await g.unroute('**/data/world.json*'); await g.click('#again'); await g.waitForFunction(() => document.querySelector('#hb .two, #hb .empty button')); assert.equal(await g.locator('#again').count(), 0);
+});
+
+test('the guide, privacy and licences are pages of the website with every link working', async t => {
+  for (const p of ['guide/', 'privacy/', 'licences/', 'docs/', '']) {
+    const g = await visit(t, p), links = await g.$$eval('a[href]', e => e.map(a => a.href).filter(h => h.startsWith(location.origin)));
+    for (const l of new Set(links)) { const [to, id] = l.split('#'), r = await g.request.get(to); assert.ok(r.ok(), `${p}: ${l}`); if (id && !['report'].includes(id)) assert.match(await r.text(), new RegExp(`id="${decodeURIComponent(id)}"`), l) }
+  }
+});

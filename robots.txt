@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mycountrymap.com/sitemap.xml

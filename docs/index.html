@@ -6,18 +6,23 @@
 <title>Test My Country Map</title>
 <meta name="description" content="Help test My Country Map, a free Android app for marking the places you've been.">
 <meta property="og:title" content="Help test My Country Map">
-<meta property="og:description" content="A free Android app for marking the places you've been. Four steps, about two minutes.">
+<meta property="og:description" content="A free Android app for marking the places you've been. Four short steps.">
 <meta property="og:image" content="https://mycountrymap.com/docs/images/share.jpg">
+<meta property="og:url" content="https://mycountrymap.com/docs/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mycountrymap.com/docs/">
+<meta name="theme-color" content="#eef3f2" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#08191d" media="(prefers-color-scheme:dark)">
 <link rel="icon" href="images/icon.png">
 <style>
-@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-latin-400-normal.woff2)}
-@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-latin-600-normal.woff2)}
-@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-latin-800-normal.woff2)}
-:root{color-scheme:light dark;--bg:#eef3f2;--card:#fff;--ink:#0c2b30;--soft:#4b666a;--rule:#d9e4e3;--act:#0a5f68;--onact:#fff;--been:#ff5436;--want:#ffc93c}
+@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(../app/src/main/assets/lib/overpass-latin-400-normal.woff2)}
+@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(../app/src/main/assets/lib/overpass-latin-600-normal.woff2)}
+@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(../app/src/main/assets/lib/overpass-latin-800-normal.woff2)}
+:root{color-scheme:light dark;--bg:#eef3f2;--card:#fff;--ink:#0c2b30;--soft:#4b666a;--rule:#d9e4e3;--act:#0a5f68;--onact:#fff;--been:#ff5436;--want:#ffc93c;--side:clamp(20px,5vw,84px)}
 @media(prefers-color-scheme:dark){:root{--bg:#08191d;--card:#11292f;--ink:#eef7f5;--soft:#a5bfc1;--rule:#23434a;--act:#7fd3d8;--onact:#062a30;--been:#ff6a4b;--want:#ffd05a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Overpass,system-ui,sans-serif}
-main{max-width:620px;margin:auto;padding:28px 16px 40px;display:grid;gap:20px}
+main{max-width:660px;margin:auto;padding:28px 20px 40px;display:grid;gap:20px}
 h1,h2,h3,p,ol,ul{margin:0}
 h1{font-size:32px;line-height:1.15;font-weight:800}
 h2{font-size:21px;line-height:1.3;font-weight:800}
@@ -35,7 +40,7 @@ li.step:first-child{border:0}
 .tick[aria-pressed=true]{background:var(--been);border-color:var(--been);color:#2b0a03}
 .body{display:grid;gap:10px;justify-items:start}
 .body h3{line-height:1.3;padding-top:10px}
-.go{display:inline-block;background:var(--act);color:var(--onact);text-decoration:none;border-radius:24px;padding:12px 22px 10px}
+.go{display:inline-block;background:var(--been);color:#2a0a04;text-decoration:none;border-radius:24px;padding:12px 22px 10px}
 :focus-visible{outline:3px solid var(--act);outline-offset:3px}
 .card{background:var(--card);border-radius:26px;padding:20px 18px;display:grid;gap:12px}
 .nums{list-style:none;padding:0;display:grid;gap:8px;counter-reset:n}
@@ -46,12 +51,11 @@ nav{display:flex;flex-wrap:wrap;gap:4px 22px}
 nav a{padding:8px 0}
 main>h2{font-size:26px;padding-top:12px;scroll-margin-top:8px}
 .small{font-size:15px}
-#bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px 0;max-width:620px;margin:auto}#bar a{color:var(--ink);text-decoration:none}#bar a:first-child{display:flex;align-items:center;gap:10px;font-weight:800}#bar img{border-radius:10px}#bar a:last-child{color:var(--act);text-decoration:underline}
+#bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:14px max(var(--side),50vw - 650px)}.name{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;color:inherit;text-decoration:none;margin-right:auto}.name img{border-radius:9px}.open{background:var(--act);color:var(--onact);text-decoration:none;border-radius:999px;font-size:16px;padding:8px 15px 6px;white-space:nowrap}
 .intro,.say,.tasks,.ends,.ends>div,.part,.part>div{display:grid;gap:20px}.part,.part>div{gap:10px;justify-items:start;align-content:start}.body>.part+.part{margin-top:14px}
 .ends>div>h2{font-size:26px;scroll-margin-top:8px}
-@media(max-width:480px){#bar a:last-child{display:none}}
 @media(min-width:980px){
-body{font-size:18px}main,#bar{max-width:1180px;padding-inline:32px}#bar{padding-top:22px}main{gap:28px;padding-bottom:72px}
+body{font-size:18px}main{max-width:none;padding-inline:max(var(--side),50vw - 650px);gap:28px;padding-bottom:72px}#bar{padding-block:20px}.name{font-size:20px;gap:12px}.name img{width:40px;height:40px;border-radius:11px}.open{font-size:18px;padding:10px 20px 8px}
 .intro{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:center;padding:36px 0 20px}h1{font-size:54px;line-height:1;letter-spacing:-.02em}header{grid-template-columns:1fr}header img{display:none}
 main>h2,.ends>div>h2{font-size:40px;line-height:1.1;letter-spacing:-.02em;padding-top:36px}
 li.step{padding:34px;grid-template-columns:56px minmax(0,1fr)}.body h3{font-size:24px}.tick{width:48px;height:48px}
@@ -63,7 +67,7 @@ label{font-weight:600}
 textarea,#phone{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:14px;padding:11px 14px}
 textarea{resize:vertical}
 ::placeholder{color:var(--soft);opacity:1}
-form .go{justify-self:start;margin-top:6px}
+form .go{justify-self:start;margin-top:6px}#copy{font:inherit;font-weight:600;color:var(--act);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 details{border-top:1px solid var(--rule);padding-top:12px}
 summary{font-weight:600;cursor:pointer;min-height:28px}
 details p{padding-top:6px}
@@ -73,7 +77,7 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
 </style>
 </head>
 <body>
-<div id="bar" role="banner"><a href="../"><img src="images/icon.png" width="36" height="36" alt="">My Country Map</a><a href="../map/">Open web app</a></div>
+<div id="bar" role="banner"><a class="name" href="../"><img src="images/icon.png" width="34" height="34" alt="">My Country Map</a><a class="open" href="../map/">Open web app</a></div>
 <main>
   <div class="intro">
   <div class="say">
@@ -82,17 +86,17 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
     <h1>Help test My Country Map</h1>
   </header>
   <p>Mark the countries, cities and UNESCO sites you've been to, and watch your map, passport and badges fill up. It's free, with no ads and no account.</p>
-  <p><strong>Why am I being asked?</strong> Google won't let a new app onto the Play Store until at least 12 people have tested it for 14 days. The Google Group is how testers get access.</p>
+  <p><strong>Why isn't it in the Play Store yet?</strong> The app is still being tested. Google won't let a new app onto the Play Store until at least 12 people have tested it for 14 days. The Google Group is how testers get access.</p>
   <nav aria-label="On this page"><a href="#join">Join the test</a><a href="#test">How to test the app</a><a href="#help">Get help</a><a href="#report">Report a problem</a></nav>
   </div>
   <div class="shots">
-    <img src="images/map.webp" width="540" height="960" alt="A flat map with visited countries in orange">
-    <img src="images/passport.webp" width="540" height="960" alt="A passport page with six stamps">
-    <img src="images/badges.webp" width="540" height="960" alt="Badges with progress to the next level">
+    <picture><source srcset="images/map-dark.webp" media="(prefers-color-scheme:dark)"><img src="images/map.webp" width="540" height="960" alt="A flat map with visited countries in orange"></picture>
+    <picture><source srcset="images/passport-dark.webp" media="(prefers-color-scheme:dark)"><img src="images/passport.webp" width="540" height="960" alt="A passport page with six stamps"></picture>
+    <picture><source srcset="images/a-to-z-dark.webp" media="(prefers-color-scheme:dark)"><img src="images/a-to-z.webp" width="540" height="960" alt="The A to Z tab with 14 of 24 letters found"></picture>
   </div>
   </div>
-  <p class="note"><strong>Do the steps in order, all with the Google account you use in the Play Store.</strong> You need a phone with Android 9 or later.</p>
   <h2 id="join">Join the test</h2>
+  <p class="note"><strong>Do the steps in order, all with the Google account you use in the Play Store.</strong> You need a phone with Android 9 or later.</p>
   <ol class="steps">
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 1 as done">1</button>
@@ -104,7 +108,7 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
     </li>
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 3 as done">3</button>
-      <div class="body"><div class="part"><div><h3>Install the app</h3><p>Tap <strong>Install</strong>. It installs from Google Play, like any other app.</p><a class="go" href="https://play.google.com/store/apps/details?id=anujph.countrymap" target="_blank" rel="noopener">Open Google Play</a></div><div class="pics"><img class="pic" src="images/join-install.webp" width="640" height="710" loading="lazy" alt="Drawing of the app in the Play Store with the Install button marked"></div></div></div>
+      <div class="body"><div class="part"><div><h3>Install the app</h3><p>Tap <strong>Install</strong>. It installs from Google Play, like any other app. No Install button yet? Google can take a while to add you, so try again later.</p><a class="go" href="https://play.google.com/store/apps/details?id=anujph.countrymap" target="_blank" rel="noopener">Open Google Play</a></div><div class="pics"><img class="pic" src="images/join-install.webp" width="640" height="710" loading="lazy" alt="Drawing of the app in the Play Store with the Install button marked"></div></div></div>
     </li>
     <li class="step">
       <button class="tick" aria-pressed="false" aria-label="Mark step 4 as done">4</button>
@@ -133,7 +137,7 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
   </section>
   <section class="card">
     <h3>Share your map</h3>
-    <p>Tap <strong>Journey</strong>, then <strong>Share my map</strong>.</p><ol class="nums"><li><span>Pick a colour.</span></li><li><span>Choose what to show under the map.</span></li><li><span>Tap the arrow to save the picture to your phone.</span></li><li><span>Tap <strong>Share</strong> to send it to someone.</span></li></ol><img class="pic" src="images/try-share.webp" width="640" height="1280" loading="lazy" alt="The Share my map screen">
+    <p>Tap <strong>Journey</strong>, then <strong>Share my map</strong>.</p><ol class="nums"><li><span>Pick a colour.</span></li><li><span>Choose what to show under the map, or pick <strong>A to Z</strong>.</span></li><li><span>Tap the arrow to save the picture to your phone.</span></li><li><span>Tap <strong>Share</strong> to send it to someone.</span></li></ol><img class="pic" src="images/try-share.webp" width="640" height="1280" loading="lazy" alt="The Share my map screen">
   </section>
   </div>
   <div class="ends">
@@ -146,6 +150,7 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
     <input id="phone" placeholder="Samsung Galaxy A54" autocomplete="off">
     <a class="go" id="mail" href="mailto:ortspoon211@gmail.com?subject=My%20Country%20Map%20problem">Send by email</a>
     <p class="soft small">Your email app opens with this filled in. Add a screenshot if you can, then tap send.</p>
+    <p id="long" class="small" role="status" hidden>That's a long one, so some email apps may cut it short. <button type="button" id="copy">Copy the whole report</button> and paste it into the email.</p>
     <p class="small">Nothing opened? Write to <a href="mailto:ortspoon211@gmail.com">ortspoon211@gmail.com</a>. If you use GitHub, you can <a id="issue" href="https://github.com/anuj-ph/my-country-map/issues/new" target="_blank" rel="noopener">open an issue</a> instead.</p>
   </form>
   </div>
@@ -160,8 +165,8 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
   </section>
   </div>
   <footer>
-    <a href="https://github.com/anuj-ph/my-country-map/blob/main/guide/README.md">How to use the app</a>
-    <a href="https://github.com/anuj-ph/my-country-map/blob/main/PRIVACY.md">Privacy policy</a>
+    <a href="../guide/">How to use the app</a>
+    <a href="../privacy/">Privacy policy</a>
     <a href="https://github.com/anuj-ph/my-country-map">Source code</a>
   </footer>
 </main>
@@ -181,9 +186,13 @@ draw();
 const [what, phone, mail, issue] = ['what', 'phone', 'mail', 'issue'].map(id => document.getElementById(id));
 const title = () => what.value.trim().split('\n')[0].replace(/^(.{70}).*/su, '$1');
 const message = () => (what.value.trim() || 'What happened:\n\nWhat I tapped just before:') + '\n\nPhone model: ' + phone.value.trim();
+// Some email apps and GitHub refuse very long links
+const fit = (text, max) => { let t = text; while (encodeURIComponent(t).length > max) t = [...t].slice(0, -Math.max(1, [...t].length >> 4)).join(''); return t };
 const query = o => Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v.replace(/\r?\n/g, '\r\n'))).join('&');
-mail.onclick = () => { mail.href = 'mailto:ortspoon211@gmail.com?' + query({subject: 'My Country Map problem' + (title() && ': ' + title()), body: message()}) };
-issue.onclick = () => { issue.href = 'https://github.com/anuj-ph/my-country-map/issues/new?' + query({title: title(), body: message()}) };
+mail.onclick = () => { mail.href = 'mailto:ortspoon211@gmail.com?' + query({subject: 'My Country Map problem' + (title() && ': ' + title()), body: fit(message(), 1500)}) };
+issue.onclick = () => { issue.href = 'https://github.com/anuj-ph/my-country-map/issues/new?' + query({title: title(), body: fit(message(), 6000)}) };
+what.oninput = phone.oninput = () => document.getElementById('long').hidden = encodeURIComponent(message()).length <= 1500;
+document.getElementById('copy').onclick = async e => { try { await navigator.clipboard.writeText(message()); e.target.textContent = 'Copied' } catch { what.select() } };
 document.querySelector('form').onsubmit = e => e.preventDefault();
 </script>
 </body>

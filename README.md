@@ -25,6 +25,7 @@ An app for tracking where you've been, for Android and the web. No ads, no accou
 - **Journey:** totals, goal and timeline
 - **Passport:** a booklet with a stamp for every country
 - **Badges** from bronze to diamond, and astronaut for every country or every UNESCO site
+- **A to Z:** a tab for visiting a country for each letter, with a picture to share
 - **Share** your map as a picture
 
 ## Settings

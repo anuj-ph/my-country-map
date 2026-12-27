@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.1
+
+- A to Z has its own tab, beside Badges: your letters, what is left and which countries start with each
+- Share or save your A to Z as a picture, with the flags that earned each letter
+- Fixed: saving and sharing pictures works in the web app
+- Fixed: on computers the share picture no longer covers its own settings
+- Settings has links to the guide, the website and a way to report a problem
+- The map stops at its edges, and its buttons no longer cover Japan on phones
+- The selected option is easier to see in dark mode
+- Web app: the browser's Back button closes what is open, and a reload keeps your place
+- Web app: on computers the side menu works while a list is open, and a country's page no longer covers the country
+- Web app: a message with Try again if the map does not load, and an explanation if the browser blocks saved data
+- Website: guide, privacy and licences pages, one look on every page, a lighter globe, and safer updates and offline use
+
 ## 5.0-rc1
 
 - Fixed: opening the app from the installer and then from its icon could start a second copy, and the older one could save over newer travels
