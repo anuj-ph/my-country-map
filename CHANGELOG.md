@@ -1,5 +1,28 @@
 # Changelog
 
+## 5.0-rc1
+
+- Fixed: opening the app from the installer and then from its icon could start a second copy, and the older one could save over newer travels
+- Fixed: the keyboard no longer covers the note box on Android 9 and 10
+- If Android closes the page to free memory, the app starts it again instead of closing
+- A UK visit counts on every screen until you pick its nations
+- 100% only shows when nothing is left
+- Search finds names like UK, USA, Holland and Turkey
+- A note on a country no longer marks it as visited when only an area inside it was
+- The Globe button fits its label at large text sizes, and switches and focus rings are easier to see
+- Licences can be read in Settings, under Sources
+- Redrawn icon: Bhutan and Eswatini were missing
+- Cities: 176 added, such as Pattaya, Tulum and Avignon. 25 moved to the right country, more than 70 names corrected, and old names still find them
+- UNESCO: countries, positions, years or summaries corrected for about 60 sites. Every site now has a summary
+- Capitals updated for Equatorial Guinea, Eswatini and Mongolia
+- Ticking a country is much faster when the UK is shown as four countries
+- Fixed: correcting your home in the welcome guide left the first one marked
+- The app comes back to the same screen after dark mode, text size or language changes
+- On Android 13 and later, the back gesture can show the screen behind the app
+- Countries on the equator count for both halves of the world
+- Every photo names its photographer or who shared it
+- Screen readers and keyboards now follow a window that opens over another
+
 ## 4.4-rc5
 
 - Fixed: adding a city from the passport opened the list behind it, so taps added cities you couldn't see. The UNESCO sites button had the same problem

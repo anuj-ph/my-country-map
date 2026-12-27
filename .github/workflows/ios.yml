@@ -8,7 +8,7 @@ on:
     paths: ['ios/**', 'app/src/main/assets/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
@@ -37,14 +37,25 @@ jobs:
           grep -E "Executed .* tests" "$RUNNER_TEMP/build.log" | tail -1
       - name: Take pictures of each screen
         run: ios/screenshots.sh "${{ steps.test.outputs.sim }}" "$RUNNER_TEMP/build/Build/Products/Debug-iphonesimulator/MyCountryMap.app"
-      - uses: actions/upload-artifact@v6
-        with: { name: iphone-screens, path: ios/shots }
-      # A branch that only holds the latest pictures and build notes, so they can be opened without downloading a zip
-      - name: Post the pictures
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+      - name: Collect the pictures and build notes
+        if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/out"; cp ios/shots/* "$RUNNER_TEMP/out/" 2> /dev/null || true
           { grep -E "error:|warning: .*(deprecated|never)|Fatal|XCTAssert|failed|Executed .* tests" "$RUNNER_TEMP/build.log" | sort -u | head -200; } > "$RUNNER_TEMP/out/build.txt" || true
           tail -60 "$RUNNER_TEMP/build.log" > "$RUNNER_TEMP/out/build-end.txt" || true
-          cd "$RUNNER_TEMP/out"; git init -q -b iphone-screens; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: iphone-screens, path: "${{ runner.temp }}/out" }
+  # A branch that only holds the latest pictures and build notes, so they can be opened without downloading a zip
+  post:
+    needs: build
+    if: always() && needs.build.result != 'cancelled' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { name: iphone-screens, path: out }
+      - run: |
+          cd out; git init -q -b iphone-screens; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .; git commit -qm "Screens from ${{ github.event.pull_request.head.sha }}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" iphone-screens

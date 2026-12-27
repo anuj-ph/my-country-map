@@ -9,18 +9,21 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.AtomicFile;
 import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
 import org.json.JSONObject;
@@ -50,12 +53,21 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private int top, bottom;
-    private boolean loaded, ready;
-    private final List<String> waiting = new ArrayList<>();
+    private boolean loaded, ready, backOn;
+    private OnBackInvokedCallback back;
+    // Shared, so a file picked just before a restart still reaches the page
+    private static final List<String> waiting = new ArrayList<>();
+    private static MainActivity now;
+    private static long started;
+    private static int stops;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Opened from the installer, then from the icon: go back to the first copy, so two never save over each other
+        if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())) { finish(); return; }
+        now = this;
+        started = SystemClock.elapsedRealtime();
         final FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bg));
         web = new WebView(this);
@@ -78,12 +90,16 @@ public class MainActivity extends Activity {
                 keyboard = in.getInsets(WindowInsets.Type.ime()).bottom;
             } else {
                 l = in.getSystemWindowInsetLeft(); r = in.getSystemWindowInsetRight();
-                top = in.getSystemWindowInsetTop(); bottom = in.getSystemWindowInsetBottom();
+                top = in.getSystemWindowInsetTop(); bottom = in.getStableInsetBottom();
+                keyboard = in.getSystemWindowInsetBottom();
             }
             if (keyboard > bottom) { bottom = 0; } else { keyboard = 0; }
             v.setPadding(l, 0, r, keyboard);
             sendInsets();
-            return in;
+            if (Build.VERSION.SDK_INT < 30) return in;
+            // Handled above, so newer web viewers must not add them again
+            int done = WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout();
+            return new WindowInsets.Builder(in).setInsets(done, android.graphics.Insets.NONE).setInsets(WindowInsets.Type.ime(), android.graphics.Insets.NONE).build();
         });
 
         WebSettings s = web.getSettings();
@@ -95,11 +111,20 @@ public class MainActivity extends Activity {
         s.setTextZoom(Math.min(130, Math.round(100 * getResources().getConfiguration().fontScale)));
         web.setWebViewClient(new Pages());
         web.addJavascriptInterface(new Bridge(), "Android");
-        web.loadUrl("https://" + HOST + "/index.html");
+        web.loadUrl("https://" + HOST + "/index.html" + (state == null ? "" : "#again"));
 
         if (Build.VERSION.SDK_INT >= 33) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+            back = this::goBack;
+            setBack(true);
         }
+    }
+
+    // With nothing to close, Android handles Back itself and shows the screen behind the app
+    private void setBack(boolean on) {
+        if (Build.VERSION.SDK_INT < 33 || on == backOn) return;
+        backOn = on;
+        if (on) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back);
+        else getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(back);
     }
 
     private void sendInsets() {
@@ -109,14 +134,15 @@ public class MainActivity extends Activity {
                 + "document.documentElement.style.setProperty('--b','" + Math.round(bottom / d) + "px')");
     }
 
-    private void js(String code) { if (!isDestroyed()) web.evaluateJavascript(code, null); }
+    private void js(String code) { if (web != null && !isDestroyed()) web.evaluateJavascript(code, null); }
 
     // Holds messages until the page can take them, such as a backup picked before a restart
     private void send(String code) {
-        runOnUiThread(() -> { if (ready) js(code); else waiting.add(code); });
+        runOnUiThread(() -> { if (now != null && now.ready) now.js(code); else waiting.add(code); });
     }
 
     private void goBack() {
+        if (web == null) return;
         web.evaluateJavascript("!!(window.appBack && appBack())", r -> { if (!"true".equals(r)) finish(); });
     }
 
@@ -127,7 +153,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        web.destroy();
+        if (now == this) now = null;
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 
@@ -155,6 +182,19 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !HOST.equals(q.getUrl().getHost()); }
+
+        // Android can stop the page to free memory. Start it again instead of closing
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            if (v != web) return true;
+            ((ViewGroup) v.getParent()).removeView(v);
+            v.destroy();
+            web = null;
+            ready = false;
+            stops = SystemClock.elapsedRealtime() - started < 10000 ? stops + 1 : 1;
+            if (stops > 3) { stops = 0; finish(); } else recreate();
+            return true;
+        }
 
         @Override
         public void onPageFinished(WebView v, String url) { loaded = true; sendInsets(); }
@@ -265,6 +305,9 @@ public class MainActivity extends Activity {
         public void ready() {
             runOnUiThread(() -> { ready = true; for (String code : waiting) js(code); waiting.clear(); });
         }
+
+        @JavascriptInterface
+        public void setBack(boolean on) { runOnUiThread(() -> MainActivity.this.setBack(on)); }
 
         @JavascriptInterface
         public double photoSize() { return size(photos()); }
@@ -387,7 +430,7 @@ public class MainActivity extends Activity {
             note(code == PICTURE ? "Picture saved" : "File saved");
         } catch (TooLarge e) {
             note("That file is too large to be a backup from this app.");
-        } catch (IOException | SecurityException e) {
+        } catch (IOException | RuntimeException e) { // file apps can fail in their own ways
             note(code == SAVE ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : "That file could not be opened.");
         }
     }

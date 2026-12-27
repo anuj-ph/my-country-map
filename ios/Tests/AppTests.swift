@@ -17,7 +17,7 @@ final class AppTests: XCTestCase {
         s.setGoal { $0.countsAll = true }
         XCTAssertEqual(s.record.counted.count, 250)
         XCTAssertEqual(atlas.setByID["unesco"]!.places.count, 1273)
-        XCTAssertEqual(atlas.cities.count, 7341)
+        XCTAssertEqual(atlas.cities.count, 7514)
         for site in atlas.sites { XCTAssertFalse(SVGPath.path(site.icon).isEmpty, site.name) }
     }
 
@@ -30,7 +30,7 @@ final class AppTests: XCTestCase {
             XCTAssertEqual(r.counted.count, want["of"] as? Int, name)
             XCTAssertEqual(r.badges.map { "\($0.id), \($0.current?.name ?? "not earned yet"), \($0.summary)" }, want["badges"] as? [String])
             let continents = atlas.rules.continents.map { k in
-                let all = k == "Antarctica" ? r.borders.shown.filter { $0.id == "AQ" } : r.counted.filter { r.borders.continent($0) == k }
+                let all = r.counted(in: k)
                 return "\(all.filter { r.status($0.id) == .been }.count)/\(all.count)"
             }
             XCTAssertEqual(continents, (want["continents"] as! [String]).map { $0.split(separator: " ").dropLast().last.map(String.init)! }, name)

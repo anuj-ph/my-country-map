@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
 const ASSETS = new URL('../app/src/main/assets/', import.meta.url);
@@ -11,7 +11,7 @@ let server, browser, url;
 
 before(async () => {
   server = createServer(async (q, a) => {
-    const p = q.url === '/' ? 'index.html' : q.url.slice(1);
+    const p = q.url === '/' ? 'index.html' : q.url.slice(1).split('?')[0];
     try { a.setHeader('content-type', TYPES[p.split('.').pop()] ?? 'text/plain'); a.end(await readFile(new URL(p, ASSETS))) } catch { a.statusCode = 404; a.end() }
   }).listen(0, '127.0.0.1');
   await new Promise(r => server.once('listening', r));
@@ -145,6 +145,67 @@ test('a goal cannot be more than what counts', async t => {
 test('a UK visit moves to the nation picked, with its year and note', async t => {
   const a = await app(t, file({ GB: { s: 'been', y: [2019], n: 'Rain' } }, { opts: { uk: 4 } })); assert.match(await a.g.innerText('#hb'), /Which UK nations/); await a.g.click('[data-go=uk]'); await a.g.click('#rows [data-t=XSC]');
   assert.deepEqual((await a.saved()).places, { XSC: { s: 'been', y: [2019], n: 'Rain' } }); await a.g.click('#rows [data-t=XSC]'); await a.g.click('#kY'); assert.deepEqual((await a.saved()).places, {});
+});
+
+test('a UK visit counts everywhere until its nations are picked', async t => {
+  for (const c of ['un', 'all']) {
+    const a = await app(t, file({ GB: { s: 'been', y: [2019] } }, { goal: { n: 50, y: YEAR + 4, c }, opts: { uk: 4 } })); assert.match(await a.g.innerText('#hb .fig'), /^1$/); assert.doesNotMatch(await a.g.innerText('#hb'), /Where have you been/);
+    assert.equal(await a.g.textContent('#sN'), '1'); await a.page('badges'); await a.g.click('#stb'); assert.match(await a.g.innerText('#sc'), /^1 stamp/);
+  }
+});
+
+test('a note on a country goes to the area visited, not a new visit', async t => {
+  const a = await app(t, file({ TW: { s: 'been', y: [2018] } }, { opts: { uk: 1, d: { TW: 'CN' } } })); await a.open('CN'); await a.g.fill('#nI', 'Taipei'); await a.g.press('#nI', 'Tab');
+  assert.deepEqual((await a.saved()).places, { TW: { s: 'been', y: [2018], n: 'Taipei' } });
+});
+
+test('100% is only for everything', async t => {
+  const a = await app(t); const all = await a.g.evaluate(async () => (await (await fetch('data/countries.json')).json()).filter(c => c.un || c.id === 'VA' || c.id === 'PS').map(c => c.id)); assert.equal(all.length, 195);
+  await a.restore(file(Object.fromEntries(all.slice(1).map(k => [k, { s: 'been' }])))); await a.page('home'); assert.match(await a.g.innerText('#hb'), /99%/); await a.restore(file(Object.fromEntries(all.map(k => [k, { s: 'been' }])))); await a.page('home'); assert.match(await a.g.innerText('#hb'), /100%/);
+});
+
+test('a strange backup leaves nothing behind that breaks a page', async t => {
+  const a = await app(t); await a.restore(JSON.stringify({ app: 'country-map', v: 5, places: { FR: { s: 'been' }, constructor: { s: 'been' } }, towns: ['constructor'], seen: ['constructor', 'toString', '__proto__'], wish: ['valueOf'], log: { constructor: { y: [2000], c: 'toString' } } }));
+  const s = await a.saved(); assert.deepEqual([Object.keys(s.places), s.towns, s.seen, s.wish, s.log], [['FR'], [], [], [], {}]); await a.page('home'); await a.g.click('#tabs [data-t=collections]'); await a.page('settings');
+});
+
+test('focus goes to the window that opens on top', async t => {
+  const a = await app(t, file({ FR: { s: 'been', y: [2020] } })); await a.open('FR'); assert.equal(await a.g.evaluate(() => document.activeElement.closest('#sheet') !== null), true);
+  const b = await app(t, file({ FR: { s: 'been', y: [2020] } })); await b.page('you'); await b.g.click('#yAdd'); await b.g.click('#oB [data-yr=FR]'); assert.equal(await b.g.evaluate(() => document.activeElement.id), 'yI');
+});
+
+test('changing your home in the guide takes back the first one', async t => {
+  const a = await app(t, '', { hello: true }); await a.g.click('#hiR [data-home=AT], [data-home=AT]'); await a.g.click('#hiF'); await a.g.click('#hiP'); await a.g.click('[data-home=AU]'); await a.g.click('#hiF');
+  const s = await a.saved(); assert.deepEqual([Object.keys(s.places), s.opts.home], [['AU'], 'AU']);
+});
+
+test('the app comes back to the same screen when Android starts it again', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } })); await a.page('home'); await a.g.click('#tabs [data-t=cities]'); await a.page('badges'); await a.g.goto(url + '#again'); await a.g.reload(); await a.g.waitForFunction(() => document.body.classList.contains('ready'));
+  assert.equal(await a.g.isVisible('#badges'), true); await a.page('home'); assert.equal(await a.g.getAttribute('#tabs [data-t=cities]', 'aria-pressed'), 'true');
+});
+
+test('Android is told when Back has nothing left to close', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } })); await a.g.evaluate(() => { window.said = []; window.Android.setBack = v => window.said.push(v) }); const last = async () => { await a.g.waitForTimeout(60); return a.g.evaluate(() => window.said[window.said.length - 1]) };
+  await a.g.click('#plus'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.mouse.click(5, 5); assert.equal(await last(), false);
+  await a.g.click('#hb .item'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); assert.equal(await last(), false); await a.page('you'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.waitForTimeout(50); assert.equal(await a.g.evaluate(() => appBack()), false);
+});
+
+test('Kenya counts for both halves of the world', async t => {
+  const a = await app(t, file({ KE: { s: 'been' } })); await a.page('badges'); assert.match(await a.g.getAttribute('#bb .mdls [data-b="Both halves"]', 'aria-label'), /Diamond/);
+});
+
+test('one nation already marked takes the UK’s years', async t => {
+  const a = await app(t, file({ GB: { s: 'been', y: [2022] }, XEN: { s: 'been', y: [2019] } })); await a.page('settings'); await a.g.click('[data-opt=uk]'); await a.g.click('#oB [data-uk="4"]');
+  assert.deepEqual((await a.saved()).places, { XEN: { s: 'been', y: [2019, 2022] } });
+});
+
+test('following one country’s claims starts afresh, and Hong Kong keeps its choice', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } }, { opts: { uk: 1, d: { HK: 'CN' } } })); await a.page('settings'); await a.g.click('[data-opt=dis]'); await a.g.selectOption('#claim', 'CN'); assert.equal((await a.saved()).opts.d.TW, 'CN');
+  await a.g.selectOption('#claim', 'JP'); const d = (await a.saved()).opts.d; assert.deepEqual([d.TW, d.HK, d._SE], [undefined, 'CN', 'JP']); await a.g.click('#oB [data-reset]'); assert.deepEqual((await a.saved()).opts.d, { HK: 'CN' });
+});
+
+test('countries are found by the names people use', async t => {
+  const a = await app(t); await a.add(); for (const [q, id] of [['uk', 'GB'], ['usa', 'US'], ['holland', 'NL'], ['turkey', 'TR'], ['burma', 'MM'], ['cote d\'ivoire', 'CI'], ['st lucia', 'LC'], ['guinea bissau', 'GW'], ['timor leste', 'TL'], ['the gambia', 'GM'], ['u.s.', 'US']]) { await a.g.fill('#q', q); assert.equal(await a.g.locator(`#rows [data-id=${id}]`).count(), 1, q) }
 });
 
 test('every country is counted once under each setting', async t => {
@@ -488,7 +549,8 @@ test('the privacy policy in the app matches the published one', async t => {
 
 test('old web viewers get plain colours and a clear message', async t => {
   for (const f of ['app.css', 'app.js']) assert.doesNotMatch(await readFile(new URL(f, ASSETS), 'utf8'), /light-dark\(/);
-  const g = await browser.newPage(); t.after(() => g.close()); await g.route('**/app.js', r => r.fulfill({ contentType: 'text/javascript', body: 'let = ;' }));
+  const g = await browser.newPage(); t.after(() => g.close()); await g.route('**/app.js*', r => r.fulfill({ contentType: 'text/javascript', body: 'let = ;' }));
+  await g.goto(url); assert.match(await g.innerText('body'), /Check your internet/); await g.addInitScript(() => { window.Android = {} });
   await g.goto(url); assert.match(await g.innerText('body'), /Update Android System WebView/);
 });
 
@@ -745,4 +807,18 @@ test('the UNESCO list filters by the four categories, in one country too', async
   assert.doesNotMatch(await g.innerText('#col'), /Cultural,|Natural,|Mixed/); await g.click('#co');
   await a.page('home'); await g.click('#tabs [data-t=countries]'); await a.open('IN'); await g.click('#rB'); assert.equal(await g.getAttribute('#ck [data-k=all]', 'aria-pressed'), 'true');
   await g.click('#ck [data-k=Architecture]'); assert.match(await g.innerText('#cr'), /Taj Mahal\s+Architecture, India/); assert.doesNotMatch(await g.innerText('#cr'), /Ajanta/); await g.click('#cr [data-sp=u252]'); assert.equal(await g.innerText('#qS'), 'Architecture, India');
+});
+
+// The iPhone app's tests compare themselves with this file. RECORD=1 writes it again
+test('the results the iPhone app is checked against are up to date', async t => {
+  const ios = new URL('../ios/', import.meta.url), at = new URL('Tests/android-results.json', ios), now = {};
+  for (const [name, f] of [['demo', 'App/Demo/demo.json'], ['other', 'Tests/other.json']]) {
+    const a = await app(t, await readFile(new URL(f, ios), 'utf8')), g = a.g; await a.page('badges');
+    const badges = await g.$$eval('#bb .mdls button', e => e.map(x => x.getAttribute('aria-label')));
+    await a.page('settings'); await g.click('[data-opt=count]'); const [count, of] = await g.$$eval('#oB .tot p:first-child :is(b, i)', e => e.map(x => +x.textContent.match(/\d+/)[0])); await g.click('#oX');
+    now[name] = { badges, count, of };
+    await a.page('you'); now[name].continents = await g.$$eval('#mine .card:has(.cont) >> nth=0 >> .cont', e => e.map(x => [...x.children].map(y => y.textContent).filter(Boolean).join(' ')));
+  }
+  if (process.env.RECORD) await writeFile(at, JSON.stringify(now, null, 1));
+  assert.deepEqual(now, JSON.parse(await readFile(at, 'utf8')));
 });

@@ -8,7 +8,7 @@ on:
     paths-ignore: ['ios/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -43,26 +43,39 @@ jobs:
           fi
           bash ./gradlew --no-daemon bundleRelease
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep "jar verified" || { echo "::error::The Google Play file is not signed."; exit 1; }
+          mv app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/my-country-map-$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)-build-$GITHUB_RUN_NUMBER.aab"
           if [ -n "$REAL" ]; then echo "made=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Signing works, but the real key was not used, so there is no file for Google Play."; fi
       - uses: actions/upload-artifact@v6
         if: steps.play.outputs.made == '1'
         with: { name: google-play-aab, path: app/build/outputs/bundle/release/*.aab, if-no-files-found: error }
+  # The only job that may change the repository
+  post:
+    needs: build
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with: { name: test-app-apk }
       - name: Post the app as a direct download
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          cp app/build/outputs/apk/candidate/app-candidate.apk my-country-map-test.apk
+          VERSION="$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
+          APK="my-country-map-$VERSION-build-$GITHUB_RUN_NUMBER.apk"; TEST="${APK%.apk}-test.apk"
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            VERSION="v$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
+            VERSION="v$VERSION"; mv app-candidate.apk "$APK"
             if gh release view "$VERSION" > /dev/null 2>&1; then echo "::notice::$VERSION is already released. Raise versionName to make a new release."; exit 0; fi
             NAME="$VERSION (test app)"
             case "$VERSION" in *-rc*) NAME="${VERSION%-rc*} release candidate ${VERSION##*-rc}" ;; esac
-            APK="my-country-map-${VERSION#v}.apk"; mv my-country-map-test.apk "$APK"
             gh release create "$VERSION" "$APK" --target "$COMMIT" --latest --title "$NAME" --generate-notes
           else
             # The build can outlast the pull request, whose test builds are removed when it closes.
             if [ -n "$PR" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" = "closed" ]; then echo "::notice::#$PR is closed, so no test build was posted."; exit 0; fi
-            gh release create "test-$GITHUB_RUN_NUMBER" my-country-map-test.apk --target "$COMMIT" --prerelease --title "Test build $GITHUB_RUN_NUMBER${PR:+ for pull request #$PR}" --notes "Test build${PR:+ for #$PR}. Tap my-country-map-test.apk to download it."
+            mv app-candidate.apk "$TEST"
+            gh release create "test-$GITHUB_RUN_NUMBER" "$TEST" --target "$COMMIT" --prerelease --title "Test build $GITHUB_RUN_NUMBER${PR:+ for pull request #$PR}" --notes "Test build${PR:+ for #$PR}. Tap $TEST to download it."
           fi

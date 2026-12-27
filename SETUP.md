@@ -35,7 +35,7 @@ Every other build signs with a throwaway key, only to check that signing works.
 
 ## Website
 
-GitHub Pages publishes the whole repo from `main`, so a merge updates all of it:
+GitHub Pages publishes from `main`, apart from what `_config.yml` leaves out:
 
 - `/` is the home page: `index.html` and `site/`.
 - `/map/` opens the app itself from `app/src/main/assets`. `web.js` holds what only the browser version needs, and `sw.js` keeps it working offline.
@@ -43,7 +43,9 @@ GitHub Pages publishes the whole repo from `main`, so a merge updates all of it:
 
 Keep the Pages folder set to `/ (root)`, or these links stop working.
 
-The address is `mycountrymap.com`, set by the `CNAME` file and the domain's DNS records at Porkbun. The old `anuj-ph.github.io/my-country-map/` links lead to it. `mycountrymap.net` forwards there too.
+The address is `mycountrymap.com`, set by the `CNAME` file and the domain's DNS records at Porkbun. The old `anuj-ph.github.io/my-country-map/` links lead to it, but travels saved in the web app at the old address stay there. `mycountrymap.net` forwards there too.
+
+After changing the website or the app's files, run `node tests/hash.mjs`. It updates the codes in the links, so nobody gets a mix of old and new files.
 
 To try it on a computer: `python3 -m http.server` in the folder above the repo, then open `http://localhost:8000/my-country-map/`.
 
@@ -66,7 +68,7 @@ The test app has a separate ID. To move your data to the Play app, save a backup
 The iPhone app is in `ios`, written in Swift for iOS 17 and later. Every change to it is built and tested on one of GitHub's Macs, which also takes a picture of each screen.
 
 - `ios/shared-data.mjs` copies the lists and badge rules from the Android app, so change them there, not in `ios`
-- `ios/Tests/android-results.json` holds what the Android app shows for two sets of made-up trips. The tests fail if the iPhone app disagrees
+- `ios/Tests/android-results.json` holds what the Android app shows for two sets of made-up trips. The tests fail if the iPhone app disagrees. After an intended change, write it again with `RECORD=1` and the app tests
 - The newest pictures from a pull request are on the `iphone-screens` branch
 
 To open it on a Mac with Xcode and Node:

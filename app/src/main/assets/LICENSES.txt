@@ -186,6 +186,10 @@ Source: https://github.com/mledoze/countries
 == Natural Earth (map shapes) ==
 Public domain
 
+== GeoNames (some cities) ==
+Cities added or corrected with data from geonames.org, licensed CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/
+
 == Wikidata (heritage sites, nature spots and landmarks) ==
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 

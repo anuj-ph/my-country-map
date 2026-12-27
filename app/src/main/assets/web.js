@@ -3,10 +3,11 @@ if (!window.Android) {
   const here = new URL('.', document.currentScript.src), root = new URL('../../../../', here), hosted = here.pathname.endsWith('/app/src/main/assets/');
   const html = document.documentElement, add = (tag, attrs) => document.head.append(Object.assign(document.createElement(tag), attrs));
   html.classList.add('web');
+  if (location.protocol === 'http:' && location.hostname.endsWith('mycountrymap.com')) location.protocol = 'https:'; // the two would keep separate maps
 
   // The page moves to a short address once loaded, so files are found from here
   const get = window.fetch;
-  window.fetch = (u, o) => get(typeof u === 'string' ? new URL(u, here) : u, o);
+  window.fetch = (u, o) => get(typeof u === 'string' ? new URL(u, here) : u, {cache: 'no-cache', ...o});
 
   // Windows has no flag emoji
   const g = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
@@ -23,7 +24,7 @@ if (!window.Android) {
     add('link', {rel: 'icon', href: new URL('map/icon-192.png', root)});
     addEventListener('load', () => {
       history.replaceState(null, '', new URL('map/', root));
-      const home = Object.assign(document.createElement('a'), {id: 'site', href: root, ariaLabel: 'My Country Map home page'});
+      const home = Object.assign(document.createElement('a'), {id: 'site', href: root, ariaLabel: 'My Country Map website', title: 'Website'});
       home.append(Object.assign(new Image(48, 48), {src: new URL('map/icon-192.png', root), alt: ''}));
       document.getElementById('nav').prepend(home);
       navigator.serviceWorker?.register(new URL('sw.js', root)).catch(() => {});

@@ -33,9 +33,14 @@ test('every UNESCO site has criteria and a year that agree with its type', () =>
 test('summaries and photos are for listed places and carry their credits', () => {
   const info = read('info'), known = new Set(places.map(p => p[0])), all = Object.entries(info); assert.ok(all.length > 1270);
   for (const [id, [text, title, shot]] of all) {
-    assert.ok(known.has(id), id); if (text) assert.ok(title && text.length > 30 && text.length < 700 && !/[{}[\]<>]|==|\(\s*[,;)]/.test(text), id + text);
+    assert.ok(known.has(id), id); if (text) assert.ok(typeof title === 'string' && /[.!?)”"]$/.test(text.trim()) && text.length > 30 && text.length < 700 && !/[{}[\]<>]|==|\(\s*[,;)]/.test(text), id + text);
     if (shot) assert.ok(shot.length === 4 && shot[0].startsWith('commons/') && !shot[0].includes('/..') && /^commons\/[A-Za-z0-9%/._()!*',~:;@&=+$-]+$/.test(shot[0]) && shot[1] && shot[2] && shot[3], id + shot);
   }
+});
+test('every place has a summary, and every city is in one country the app lists', () => {
+  const info = read('info'); assert.deepEqual(places.filter(p => p[0][0] === 'u' && !info[p[0]]?.[0]).map(p => p[1]), []);
+  const cities = read('cities'), names = cities.map(c => c[1]); assert.equal(new Set(cities.map(c => c[0])).size, cities.length); assert.deepEqual(names.filter(n => /\s\s|\u200e|^\s|\s$/.test(n)), []);
+  for (const [n, c] of [['Cayenne', 'GF'], ['Fort-de-France', 'MQ'], ['Kapan', 'AM'], ['Saint-Louis', 'SN'], ['Astana', 'KZ'], ['Copenhagen', 'DK'], ['Yacuíba', 'BO'], ['Hebron', 'PS']]) assert.ok(cities.some(x => x[1] === n && x[2] === c), n);
 });
 test('the four categories hold the places people expect', () => {
   const is = id => { const p = places.find(p => p[0] === id); return [p[7].includes('0') && 'W', /[78]/.test(p[7]) && 'N', p[9]].filter(Boolean).join('') };

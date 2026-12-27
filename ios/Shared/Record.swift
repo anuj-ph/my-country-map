@@ -35,6 +35,11 @@ struct Record {
     var been: [Country] { counted.filter { status($0.id) == .been } }
     var wanted: [Country] { counted.filter { status($0.id) == .want } }
     var allBeen: [Country] { borders.shown.filter { status($0.id) == .been } }
+    /// Antarctica always has a row, even when it is outside the count
+    func counted(in continent: String) -> [Country] {
+        let all = counted.filter { borders.continent($0) == continent }
+        return all.isEmpty ? borders.shown.filter { $0.id == "AQ" } : all
+    }
 
     func cities(in id: String) -> [City] { travels.cities.compactMap { atlas.cityByID[$0] }.filter { borders.visible($0.country) == id } }
     func countries(of s: Site) -> [String] { var had = Set<String>(); return s.countries.map(borders.visible).filter { had.insert($0).inserted } }
