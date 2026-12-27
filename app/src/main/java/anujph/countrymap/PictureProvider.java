@@ -13,8 +13,8 @@ import java.io.File;
 import java.io.FileNotFoundException;
 
 public class PictureProvider extends ContentProvider {
-    static final String SAVED = "saved.png", VIDEO = "trip.mp4";
-    static volatile String videoName = VIDEO;
+    static final String SAVED = "saved.png", VIDEO = "trip.mp4", TRIP = "trip.json";
+    static volatile String videoName = VIDEO, tripName = TRIP;
     private static final long DAY = 24 * 60 * 60 * 1000L;
 
     static File file(Context c, String name) { return new File(c.getCacheDir(), name); }
@@ -28,15 +28,15 @@ public class PictureProvider extends ContentProvider {
 
     private File shared(Uri u) throws FileNotFoundException {
         String name = u.getLastPathSegment();
-        if (name == null || !name.equals(VIDEO) && !name.matches("map-\\d+\\.png")) throw new FileNotFoundException();
+        if (name == null || !name.equals(VIDEO) && !name.equals(TRIP) && !name.matches("map-\\d+\\.png")) throw new FileNotFoundException();
         return file(getContext(), name);
     }
 
     @Override public boolean onCreate() { return true; }
 
-    private static boolean video(Uri u) { return VIDEO.equals(u.getLastPathSegment()); }
+    private static boolean is(Uri u, String name) { return name.equals(u.getLastPathSegment()); }
 
-    @Override public String getType(Uri u) { return video(u) ? "video/mp4" : "image/png"; }
+    @Override public String getType(Uri u) { return is(u, VIDEO) ? "video/mp4" : is(u, TRIP) ? "application/json" : "image/png"; }
 
     @Override
     public ParcelFileDescriptor openFile(Uri u, String mode) throws FileNotFoundException {
@@ -47,7 +47,7 @@ public class PictureProvider extends ContentProvider {
     @Override
     public Cursor query(Uri u, String[] cols, String where, String[] args, String sort) {
         MatrixCursor c = new MatrixCursor(new String[]{OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE}, 1);
-        try { c.addRow(new Object[]{video(u) ? videoName : "my-country-map.png", shared(u).length()}); } catch (FileNotFoundException e) { /* no row */ }
+        try { c.addRow(new Object[]{is(u, VIDEO) ? videoName : is(u, TRIP) ? tripName : "my-country-map.png", shared(u).length()}); } catch (FileNotFoundException e) { /* no row */ }
         return c;
     }
 

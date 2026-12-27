@@ -2,7 +2,7 @@
 
 # My Country Map
 
-An app for tracking where you've been, for Android and the web. No ads, no account, and your travels stay on your device. Works offline; only photos of places and the sharper trip map use the internet, and both can be turned off.
+An app for tracking where you've been, for Android and the web. No ads, no account, and your travels stay on your device. Works offline; only photos of places, the sharper trip map and the online place search use the internet, and you choose when.
 
 **[Open the web app](https://mycountrymap.com/map/)**: works on a computer, iPhone or Android, with nothing to install. The website is [mycountrymap.com](https://mycountrymap.com/).
 
@@ -22,7 +22,7 @@ An app for tracking where you've been, for Android and the web. No ads, no accou
 - **Map:** globe or flat, 250 countries and territories
 - **Cities:** 7,514 to pin
 - **Collections:** all 1,273 UNESCO World Heritage sites, also sorted into wildlife, nature, architecture and the ancient world, plus 21 wonders and steps to both poles. Each list names its source
-- **Trips:** add your stops, how you got to each and your photos, then watch the trip on a satellite globe or save it as an MP4 video. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
+- **Trips:** add your stops from 700,000 places, how you got to each and your photos, then watch the trip on a satellite globe or save it as an MP4 video. A trip file keeps it all, photos included. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
 - **My totals:** goal, years and continents, inside Trips
 - **Passport:** a booklet with a stamp for every country
 - **Badges** from bronze to diamond, and astronaut for every country or every UNESCO site
@@ -48,4 +48,4 @@ Plain HTML, CSS and JavaScript in a small Java app.
 
 ## Data
 
-[Natural Earth](https://www.naturalearthdata.com), [NASA Blue Marble](https://www.earthdata.nasa.gov/gibs), [mledoze/countries](https://github.com/mledoze/countries) (ODbL) and [Wikidata](https://www.wikidata.org). [Licences](app/src/main/assets/LICENSES.txt). Not connected with UNESCO.
+[Natural Earth](https://www.naturalearthdata.com), [NASA Blue Marble](https://www.earthdata.nasa.gov/gibs), [Sentinel-2 cloudless](https://s2maps.eu) by EOX, [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), [GeoNames](https://www.geonames.org), the SCAR gazetteer of Antarctica, [mledoze/countries](https://github.com/mledoze/countries) (ODbL) and [Wikidata](https://www.wikidata.org). [Licences](app/src/main/assets/LICENSES.txt). Not connected with UNESCO.

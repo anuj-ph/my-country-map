@@ -2,14 +2,18 @@
 
 ## 6.0
 
-- New Trips tab, in place of Journey: add your stops and watch the trip play across a satellite globe
-- Go by plane, train, car, bus, boat, bike or on foot. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
+- New Trips tab, in place of Journey: name a trip, give it a year, add your stops and watch it play across a satellite globe
+- Go by plane, train, car, bus, boat, bike or on foot. Planes are quickest and boats slowest. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
 - Add up to 12 photos to each stop
+- Play and save at 0.5x, 1x, 2x, 4x or 8x
 - Save or share the trip as an MP4 video, made on your device
+- Arrive in a new country and its passport stamp lands on the map
+- Save a trip file with its stops and photos, and open it again later or on another phone
 - A map of the whole trip, with your photos and how you travelled
-- Stops can be cities, countries, UNESCO sites or a pin anywhere on the map
-- Mark a trip's countries, cities and sites as been in one tap
-- Sharper satellite pictures load from NASA while a trip plays. Turn this off to use only the map in the app
+- Search 700,000 towns, islands, beaches and sights on your device, from Boracay to the bays of Antarctica
+- Search online with OpenStreetMap for anywhere else, or put a pin on the map
+- Mark a trip's countries, cities and sites as been in one tap, with the year
+- Sharper satellite pictures load from NASA, and close up from Sentinel-2, while a trip plays. Turn this off to use only the map in the app
 - Your totals, goal and years are now under Trips, in My totals
 - Backups include trips, but not their photos
 - Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open

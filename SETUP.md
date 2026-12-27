@@ -39,8 +39,14 @@ Trips work from files in `app/src/main/assets/globe`, made once by the scripts i
 
 - `globe.py`: the packed satellite map, from NASA Blue Marble and Natural Earth relief
 - `network.py`: roads and railways to find routes on, from Natural Earth
+- `places.py`: the 700,000 places in the search. `gazetteer.py` and `places.awk` get its sources ready, and `famous.tsv` is a list picked by hand of well-known places the sources miss. Add a line there when someone reports one
 
-Each script says where its data comes from. If you make the files again, raise `globe-1` in `sw.js` so browsers fetch the new ones. Sharper tiles come from [NASA GIBS](https://www.earthdata.nasa.gov/gibs), on the same grid.
+Each script says where its data comes from. If you make the files again, raise `globe-1` in `sw.js` so browsers fetch the new ones. Sharper tiles come from [NASA GIBS](https://www.earthdata.nasa.gov/gibs), on the same grid, and close-up ones from [Sentinel-2 cloudless 2016](https://s2maps.eu) by EOX.
+
+**Search online** uses OpenStreetMap's own search, under its [usage policy](https://operations.osmfoundation.org/policies/nominatim/): at most one search a second for all users of the app together, only when someone taps the button, no searching while they type, answers kept, and OpenStreetMap credited. It suits an app with few users. `find.json` in the main folder says which search the app uses, so you can change it without an app update:
+
+- Another service of the same kind (Nominatim): put its `https` address in `url`
+- Switch the online search off: `{"url": ""}`
 
 ## Website
 

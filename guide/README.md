@@ -125,16 +125,20 @@ You get a stamp for every country you've been to.
 
 ## 13. Turn a trip into a video
 
-Tap **Trips** at the bottom, then **Make your first trip**. Search for your first stop, then tap **Add a stop** for each place, in the order you went. If a place isn't on the list, tap **Put a pin on the map**.
+Tap **Trips** at the bottom, then **Make your first trip**. Type its name and year, then search for your first stop. Tap **Add a stop** for each place, in the order you went.
+
+The search has 700,000 towns, islands, beaches and sights, and works offline. Add the town if a name is common, such as *hidden beach coron*. If a place isn't there, tap **Search online**, or **Put a pin on the map**.
 
 1. Tap a stop to add photos and choose how you got there: plane, train, car, bus, boat, bike or walk.
 2. Tap **Play and make video**.
 
 <img src="images/13-trips.png" width="280" alt="A trip through Southeast Asia with its stops and photos">
 
-Watch it play, pick a line colour and pace, then tap **Make video**. Keep the app open until it's done, then tap **Share video**, or the arrow to save it. The video has no sound, so you can add music in Instagram or TikTok.
+Watch it play, pick a speed from 0.5x to 8x and a line colour, then tap **Make video**. Keep the app open until it's done, then tap **Share video**, or the arrow to save it. The video has no sound, so you can add music in Instagram or TikTok.
 
-**Sharper map** loads satellite pictures from NASA over the internet. Turn it off to use the map that comes with the app.
+**Sharper map** loads satellite pictures from NASA and, close up, from Sentinel-2 over the internet. Turn it off to use the map that comes with the app.
+
+**Save trip file** keeps the stops and photos of a trip in one file. To bring it back, or open it on another phone, tap **Trips**, then **Open a trip file**. Backups keep your trips too, but not their photos.
 
 To see your goal, years and continents, tap **Trips**, then **My totals**.
 

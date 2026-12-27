@@ -29,6 +29,7 @@ import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
@@ -42,6 +43,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -51,8 +53,11 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
-    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, MAX_PHOTOS = 12, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024;
-    private static final long PHOTO_SPACE = 100_000_000L, MAP_SPACE = 60_000_000L;
+    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7,
+            MAX_PHOTOS = 12, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024, MAX_TRIP = 250 * 1024 * 1024;
+    private static final long PHOTO_SPACE = 100_000_000L, MAP_SPACE = 60_000_000L, NEAR_SPACE = 100_000_000L, FIND_SPACE = 2_000_000L;
+    // OpenStreetMap's own search. find.json on the website can point to another one, or switch it off, without an app update
+    private static final String FIND = "https://nominatim.openstreetmap.org/search", FIND_AT = "https://mycountrymap.com/find.json";
 
     private WebView web;
     private int top, bottom;
@@ -63,6 +68,8 @@ public class MainActivity extends Activity {
     private static MainActivity now;
     private static long started;
     private static int stops;
+    private static String finder;
+    private static long asked;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -170,8 +177,11 @@ public class MainActivity extends Activity {
                 try {
                     if (p.startsWith("/photo/")) return photo(String.valueOf(u.getEncodedPath()).substring(7));
                     if (p.startsWith("/sat/")) return map(p.substring(5));
+                    if (p.startsWith("/near/")) return near(p.substring(6));
+                    if (p.equals("/find")) return find(u.getQueryParameter("q"));
                     if (p.startsWith("/picked/")) return new WebResourceResponse("image/jpeg", null, new FileInputStream(picked(Integer.parseInt(p.substring(8)))));
-                } catch (IOException | NumberFormatException e) { return missing(); }
+                    if (p.equals("/trip-in")) return new WebResourceResponse("application/json", "utf-8", new FileInputStream(tripIn()));
+                } catch (IOException | RuntimeException e) { return missing(); }
                 try { return new WebResourceResponse(type(p), "utf-8", getAssets().open(p.substring(1))); }
                 catch (IOException e) { /* 404 below */ }
             } else if ("data".equals(u.getScheme()) || "blob".equals(u.getScheme())) {
@@ -231,21 +241,57 @@ public class MainActivity extends Activity {
                 "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/BlueMarble_ShadedRelief_Bathymetry/default/500m/" + path + ".jpeg")));
     }
 
+    // Close up: level/row/column on the grid of EOX's Sentinel-2 map
+    private WebResourceResponse near(String path) throws IOException {
+        if (!path.matches("(8|9|1[0-2])/\\d{1,4}/\\d{1,4}")) throw new IOException("path");
+        return new WebResourceResponse("image/jpeg", null, new FileInputStream(kept(new File(getCacheDir(), "near"), NEAR_SPACE, path,
+                "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84/" + path + ".jpg")));
+    }
+
+    // Looks a place up online, only after a tap on Search online. One at a time, a second apart, and answers are kept
+    private WebResourceResponse find(String words) throws IOException {
+        if (words == null || words.trim().length() < 2 || words.length() > 120) throw new IOException("words");
+        String q = words.trim().toLowerCase(java.util.Locale.ROOT);
+        File f = new File(new File(getCacheDir(), "find"), name(q));
+        synchronized (FIND) {
+            if (!f.isFile()) {
+                if (finder == null) finder = finder();
+                if (finder.isEmpty()) throw new IOException("off");
+                long wait = asked + 1100 - SystemClock.elapsedRealtime();
+                if (asked > 0 && wait > 0) SystemClock.sleep(wait);
+                asked = SystemClock.elapsedRealtime();
+                kept(f.getParentFile(), FIND_SPACE, q, finder + "?format=jsonv2&addressdetails=1&limit=12&accept-language=en&q=" + URLEncoder.encode(q, "UTF-8"), "application/json");
+            }
+        }
+        return new WebResourceResponse("application/json", "utf-8", new FileInputStream(f));
+    }
+
+    private String finder() {
+        try {
+            String u = new JSONObject(new String(fetch(FIND_AT, "application/json"), StandardCharsets.UTF_8)).optString("url", FIND);
+            return u.isEmpty() || u.startsWith("https://") ? u : FIND;
+        } catch (IOException | JSONException e) { return FIND; }
+    }
+
     // The saved copy of a file from the internet, loaded the first time
-    private File kept(File dir, long space, String path, String url) throws IOException {
+    private File kept(File dir, long space, String path, String url) throws IOException { return kept(dir, space, path, url, "image/"); }
+
+    private File kept(File dir, long space, String path, String url, String type) throws IOException {
         File f = new File(dir, name(path));
         if (f.isFile()) {
             f.setLastModified(System.currentTimeMillis());
             return f;
         }
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("folder");
-        byte[] b = fetch(url);
+        byte[] b = fetch(url, type);
         File part = File.createTempFile("part", null, dir);
         try (OutputStream out = new FileOutputStream(part)) { out.write(b); }
         if (!part.renameTo(f)) { part.delete(); throw new IOException("save"); }
         trim(dir, space);
         return f;
     }
+
+    private File tripIn() { return new File(getCacheDir(), "trip-in.json"); }
 
     private File picked(int n) { return new File(getCacheDir(), "picked-" + n + ".jpg"); }
 
@@ -269,13 +315,13 @@ public class MainActivity extends Activity {
         if (n > 0) send("window.onPhotos(" + n + ")"); else note("Those photos could not be opened.");
     }
 
-    private byte[] fetch(String url) throws IOException {
+    private byte[] fetch(String url, String type) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000);
         c.setReadTimeout(20000);
-        c.setRequestProperty("User-Agent", "MyCountryMap/" + version() + " (Android; https://github.com/anuj-ph/my-country-map)"); // Wikimedia asks for one
+        c.setRequestProperty("User-Agent", "MyCountryMap/" + version() + " (Android; https://github.com/anuj-ph/my-country-map)"); // Wikimedia and OpenStreetMap ask for one
         try {
-            if (c.getResponseCode() != 200 || !String.valueOf(c.getContentType()).startsWith("image/")) throw new IOException("not a photo");
+            if (c.getResponseCode() != 200 || !String.valueOf(c.getContentType()).startsWith(type)) throw new IOException("not " + type);
             try (InputStream in = c.getInputStream()) { return read(in, MAX_PHOTO); }
         } finally { c.disconnect(); }
     }
@@ -434,30 +480,34 @@ public class MainActivity extends Activity {
             });
         }
 
-        private File video() { return PictureProvider.file(MainActivity.this, PictureProvider.VIDEO); }
+        // A video or a trip file. The page sends it in pieces, so a long one never sits in memory
+        private File made(boolean video) { return PictureProvider.file(MainActivity.this, video ? PictureProvider.VIDEO : PictureProvider.TRIP); }
 
         @JavascriptInterface
-        public void videoStart() { video().delete(); }
+        public void fileStart(boolean video) { made(video).delete(); }
 
-        // The page sends the video in pieces as it is made. False when there is no room
+        // False when there is no room
         @JavascriptInterface
-        public boolean videoPart(String base64) {
-            try (OutputStream out = new FileOutputStream(video(), true)) {
+        public boolean filePart(boolean video, String base64) {
+            try (OutputStream out = new FileOutputStream(made(video), true)) {
                 out.write(Base64.decode(base64, Base64.DEFAULT));
                 return true;
             } catch (IOException e) { return false; }
         }
 
         @JavascriptInterface
-        public void shareVideo(String name) {
-            PictureProvider.videoName = name;
-            give(PictureProvider.VIDEO, "video/mp4");
+        public void shareFile(boolean video, String name) {
+            if (video) PictureProvider.videoName = name; else PictureProvider.tripName = name;
+            give(video ? PictureProvider.VIDEO : PictureProvider.TRIP, video ? "video/mp4" : "application/json");
         }
 
         @JavascriptInterface
-        public void saveVideo(String name) {
-            pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("video/mp4").putExtra(Intent.EXTRA_TITLE, name), VIDEO);
+        public void saveFile(boolean video, String name) {
+            pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(video ? "video/mp4" : "application/json").putExtra(Intent.EXTRA_TITLE, name), video ? VIDEO : TRIP);
         }
+
+        @JavascriptInterface
+        public void openTrip() { pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), OPEN_TRIP); }
 
         @JavascriptInterface
         public void exportBackup(String json) { write(json, "application/json", "country-map-backup.json"); }
@@ -512,18 +562,31 @@ public class MainActivity extends Activity {
                 }
                 return;
             }
-            File from = code == PICTURE ? PictureProvider.file(this, PictureProvider.SAVED) : code == VIDEO ? PictureProvider.file(this, PictureProvider.VIDEO) : export();
+            if (code == OPEN_TRIP) {
+                try (InputStream in = getContentResolver().openInputStream(u); OutputStream out = new FileOutputStream(tripIn())) {
+                    if (in == null) throw new IOException();
+                    byte[] b = new byte[65536];
+                    long all = 0;
+                    for (int n; (n = in.read(b)) > 0; ) {
+                        out.write(b, 0, n);
+                        if ((all += n) > MAX_TRIP) throw new TooLarge();
+                    }
+                }
+                send("window.onTripFile()");
+                return;
+            }
+            File from = code == PICTURE ? PictureProvider.file(this, PictureProvider.SAVED) : code == VIDEO ? PictureProvider.file(this, PictureProvider.VIDEO) : code == TRIP ? PictureProvider.file(this, PictureProvider.TRIP) : export();
             try (InputStream in = new FileInputStream(from); OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
                 if (out == null) throw new IOException();
                 byte[] b = new byte[65536];
                 for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
             }
             if (code == SAVE) from.delete();
-            note(code == PICTURE ? "Picture saved" : code == VIDEO ? "Video saved" : "File saved");
+            note(code == PICTURE ? "Picture saved" : code == VIDEO ? "Video saved" : code == TRIP ? "Trip file saved" : "File saved");
         } catch (TooLarge e) {
-            note("That file is too large to be a backup from this app.");
+            note(code == OPEN_TRIP ? "That file is too large to be a trip file from this app." : "That file is too large to be a backup from this app.");
         } catch (IOException | RuntimeException e) { // file apps can fail in their own ways
-            note(code == SAVE ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : code == VIDEO ? "The video could not be saved." : "That file could not be opened.");
+            note(code == SAVE || code == TRIP ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : code == VIDEO ? "The video could not be saved." : "That file could not be opened.");
         }
     }
 

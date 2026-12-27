@@ -22,7 +22,7 @@ See everywhere you have been on one map.
 - Share your map or your A to Z as a picture
 - Save and restore your data
 
-Works offline, apart from photos of places and the sharper trip map. No ads, no account, and we never receive your travels.
+Works offline, apart from photos of places, the sharper trip map and the online place search. No ads, no account, and we never receive your travels.
 
 Not connected with UNESCO.
 
@@ -34,6 +34,6 @@ Not connected with UNESCO.
 - **Privacy policy:** a public link to `PRIVACY.md`, for example its GitHub page if the repository is public
 - **App access:** all functions available without special access
 - **Ads:** no
-- **Data safety:** the app sends none of the user's travels anywhere. With photos on, a photo request reaches Wikimedia and carries the IP address, like opening a web page. Playing a trip with the sharper map on asks NASA for map pictures along the route, also with the IP address. Photos added to a trip stay on the phone. Check Google's current wording before answering "no data collected"; the privacy policy describes it
+- **Data safety:** the app sends none of the user's travels anywhere. With photos on, a photo request reaches Wikimedia and carries the IP address, like opening a web page. Playing a trip with the sharper map on asks NASA and EOX for map pictures along the route, also with the IP address. Tapping Search online sends the typed words to OpenStreetMap's search. Photos added to a trip stay on the phone. Check Google's current wording before answering "no data collected"; the privacy policy describes it
 - **Content rating:** no violence, sexual content, gambling, user interaction or location sharing
 - **Target audience:** 18 and over is simplest; including children brings extra rules

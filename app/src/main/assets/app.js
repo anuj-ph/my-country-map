@@ -66,16 +66,22 @@ const SOURCES = [['Natural Earth, disputed areas', 'Shapes for each disputed are
 const LISTS = [['UNESCO World Heritage List', 'All 1,273 sites as of July 2026, with the criteria and year for each. Wildlife holds the sites UNESCO chose for rare species, Nature those for beauty or Earth’s history. We sorted Architecture and Ancient world ourselves.', 'whc.unesco.org/en/list'],
   ['New7Wonders', 'Modern wonders are the New7Wonders of the World, 2007. Natural wonders are the New7Wonders of Nature, 2011.', 'new7wonders.com'], ['Antarctic Treaty Secretariat', 'The treaty covers everything south of 60° south, one of the Antarctica steps.', 'ats.aq'],
   ['GeoNames', 'Some cities, and corrections to others. CC BY 4.0.', 'geonames.org'], ['Wikidata', 'Positions and details of places. Public domain.', 'wikidata.org'], ['Wikipedia', 'Summaries of places, shortened. CC BY-SA 4.0.', 'en.wikipedia.org'], ['Wikimedia Commons', 'Photos of places. Each one names its photographer and licence.', 'commons.wikimedia.org']];
-const FILMS = [['NASA Blue Marble and GIBS', 'The satellite map in Trips. A small copy comes with the app, and sharper pictures load from NASA’s Global Imagery Browse Services. NASA does not endorse this app. Public domain.', 'earthdata.nasa.gov/gibs'], ['Natural Earth, relief, roads and railways', 'Mountains on the packed map, and the routes that cars, buses, bikes and trains follow. Public domain.', 'naturalearthdata.com']];
+const FILMS = [['NASA Blue Marble and GIBS', 'The satellite map in Trips. A small copy comes with the app, and sharper pictures load from NASA’s Global Imagery Browse Services. NASA does not endorse this app. Public domain.', 'earthdata.nasa.gov/gibs'],
+  ['Sentinel-2 cloudless', 'The close-up map in Trips. Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 and 2017). CC BY 4.0.', 's2maps.eu'],
+  ['OpenStreetMap', 'Towns, islands, lakes and peaks you can add to a trip, from the OSMNames file, and the online search. © OpenStreetMap contributors, ODbL.', 'openstreetmap.org/copyright'],
+  ['GeoNames, for trips', 'Towns, beaches, waterfalls, castles and more that you can add to a trip. CC BY 4.0.', 'geonames.org'],
+  ['SCAR Composite Gazetteer of Antarctica', 'Place names in Antarctica, from the copy published by Tristan Hotham. CC BY 4.0.', 'data.aad.gov.au/aadc/gaz/scar'],
+  ['Natural Earth, relief, roads and railways', 'Mountains on the packed map, and the routes that cars, buses, bikes and trains follow. Public domain.', 'naturalearthdata.com']];
 // Same words as PRIVACY.md
 const PRIVACY = [
   'My Country Map has no accounts, ads or analytics, and we never receive your travels.',
   'What you enter, such as countries, cities, places, years, notes and plans, stays on your device until you delete it. If Android backup is on, your Google account backup may include it, under Google’s privacy policy.',
   'Photos of places are off until you turn them on. When they are on, opening a place loads its photo from Wikimedia over the internet. Wikimedia then sees your IP address and which photo was opened, under its own privacy policy. The Android app also sends its name and version. Your travels are not part of it.',
-  'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings. Map pictures from NASA are kept too, up to 60 MB, and Android may clear them.',
-  'Trips can use a sharper satellite map from NASA. When that is on, playing a trip or saving its video loads map pictures of the areas on your route from NASA over the internet. NASA then sees your IP address and which map pictures were asked for, under its own privacy policy. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under the trip’s video to use only the map that comes with the app.',
-  'Photos you add to a trip are copied into the app, made smaller and without their location. They stay on your device until you remove them, and are not part of a backup.',
-  'Backups, text files, pictures and videos leave the app only when you save or share them.',
+  'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings. Map pictures for trips are kept too, up to 160 MB, with the answers to your last online place searches, and Android may clear them.',
+  'Trips can use a sharper satellite map from NASA and, close up, from EOX IT Services in Austria. When that is on, looking at a trip’s map, playing it or saving its video loads map pictures of the areas on your route from them over the internet. They then see your IP address and which map pictures were asked for, under their own privacy policies. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under the trip’s video to use only the map that comes with the app.',
+  'The place search in Trips works on your device. Only when you tap Search online are the words you typed sent to OpenStreetMap’s search, run by the OpenStreetMap Foundation. It then sees those words and your IP address, under its own privacy policy. The Android app also sends its name and version, and first asks our website which search to use.',
+  'Photos you add to a trip are copied into the app, made smaller and without their location. They stay on your device until you remove them. They are not part of a backup, but a trip file you save has that trip’s photos in it.',
+  'Backups, trip files, text files, pictures and videos leave the app only when you save or share them.',
   'To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.',
   'In a browser, your travels stay in that browser on that device. To delete them, along with any photos it kept, clear the browser’s data for this site. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.',
   'Questions: write to ortspoon211@gmail.com.',
@@ -125,7 +131,7 @@ const press = (box, key, val) => $(box).querySelectorAll('button').forEach(b => 
 // Saving
 const LS = 'country-map', native = window.Android;
 // Display settings kept in backups
-const PREFS = {mode: ['flat', 'globe'], sort: ['cont', 'az'], look: ['dark', 'light', 'coral', 'sand'], proj: ['ee', 'merc'], below: ['flags', 'all', 'stamps', 'az', 'none']};
+const PREFS = {mode: ['flat', 'globe'], sort: ['cont', 'az'], look: ['dark', 'light', 'coral', 'sand'], proj: ['ee', 'merc'], below: ['flags', 'all', 'stamps', 'az', 'none'], speed: ['0.5', '1', '2', '4', '8'], line: ['#ff5436', '#ffc93c', '#5fe0c8', '#ffffff']};
 const prefs = () => Object.fromEntries(Object.keys(PREFS).map(k => [k, pref(k)]).filter(([k, v]) => PREFS[k].includes(v)));
 // Older versions would drop trips, so a file with trips asks for version 6
 const pack = () => JSON.stringify({app: 'country-map', v: trips.length ? 6 : 5, places, towns, seen, wish, log, goal, opts, ...(trips.length ? {trips} : {}), prefs: prefs(), ...(old.seen.length || old.wish.length ? {old} : {})});
@@ -183,7 +189,7 @@ function unpack(text) {
   const g = d.goal || {}, n = Math.round(+g.n), y = Math.round(+g.y);
   const own = a => arr(a).filter(v => ['string', 'number'].includes(typeof v)), ids = (a, fix, known) => [...new Set(own(a).map(fix))].filter(k => known[k]), left = a => [...new Set(own(a).map(nowId))].filter(k => !spotBy[k] && !bygone(k)).length;
   const tw = ids(d.towns, t => CITY_NOW[t] || Number(t), cityBy), sn = ids([...arr(d.seen), ...was('seen')], nowId, spotBy), ws = ids([...arr(d.wish), ...was('wish')], nowId, spotBy);
-  return {trips: TR.read(d.trips, c => typeof c === 'string' && (!!byId[c] || /^_[A-Z]{2}$/.test(c))), old: gone, log: lg, prefs: pr, places: p, towns: tw, seen: sn, wish: ws.filter(k => !sn.includes(k)),
+  return {trips: TR.read(d.trips, knownLand), old: gone, log: lg, prefs: pr, places: p, towns: tw, seen: sn, wish: ws.filter(k => !sn.includes(k)),
     skipped: Object.keys(d.places).length - Object.keys(p).length + new Set((Array.isArray(d.towns) ? d.towns : []).map(Number)).size - tw.length + left(d.seen) + left(d.wish),
     goal: {n: n >= 1 && n <= 260 ? n : goal.n, y: y >= 2000 && y <= 2100 ? y : goal.y, c: g.c === 'all' ? 'all' : 'un'}, opts: readOpts(d.opts)};
 }
@@ -252,8 +258,8 @@ async function swapBack(sure) {
 window.onNote = t => toast(t);
 
 let answer = null;
-function ask(title, lines, yes) {
-  answer?.(false); $('kT').textContent = title; $('kB').innerHTML = lines.map(l => `<p>${esc(l)}</p>`).join(''); $('kY').textContent = yes; $('ask').hidden = false;
+function ask(title, lines, yes, no = 'Cancel') {
+  answer?.(false); $('kT').textContent = title; $('kB').innerHTML = lines.map(l => `<p>${esc(l)}</p>`).join(''); $('kY').textContent = yes; $('kN').textContent = no; $('ask').hidden = false;
   return new Promise(done => answer = v => { answer = null; $('ask').hidden = true; done(v) });
 }
 $('kY').onclick = () => answer?.(true); $('kN').onclick = () => answer?.(false);
@@ -1172,7 +1178,7 @@ const inkCss = () => font64 ? `<style>@font-face{font-family:Overpass;font-weigh
 async function loadFont() { if (font64) return; try { const b = new Uint8Array(await (await fetch('lib/overpass-latin-800-normal.woff2')).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); font64 = btoa(t) } catch {} }
 const asPic = (key, svg) => new Promise(ok => { const i = new Image(); i.onload = () => ok([key, i]); i.onerror = () => ok(null); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) });
 // Stamps in inks that suit the card behind them
-const stampPics = list => { const L = LOOK[look], ink = Object.fromEntries(Object.entries(INKS).map(([k, v]) => [v, L.inks?.[k] || L.inks?.all || v]));
+const stampPics = (list, as = look) => { const L = LOOK[as], ink = Object.fromEntries(Object.entries(INKS).map(([k, v]) => [v, L.inks?.[k] || L.inks?.all || v]));
   return Promise.all(list.map(c => asPic(c, stamp(c).replace('<svg class="stamp" ', '<svg xmlns="http://www.w3.org/2000/svg" width="416" height="296" font-family="Overpass, sans-serif" ').replace('style="', `style="--paper:${L.card};`).replace('<g fill="none"', inkCss() + '<g fill="none"').replace(/#[0-9a-f]{6}/g, h => ink[h] || h)))).then(a => a.filter(Boolean)) };
 const art = {};
 const flagPics = async (list, file) => { const all = art[file] ??= await (await fetch(`data/${file}.json`)).json(); const sized = s => /^<svg[^>]* width=/.test(s) ? s : s.replace(/^<svg/, () => { const [, , w, h] = s.match(/viewBox="([^"]+)"/)[1].split(/[ ,]+/); return `<svg width="${w}" height="${h}"` }); return (await Promise.all(list.map(c => asPic(c, sized(all[c.id]))))).filter(Boolean) };
@@ -1403,16 +1409,18 @@ $('hiB').onclick = e => {
 };
 
 // Trips
-function markTrip(stops) {
+const knownLand = c => typeof c === 'string' && (!!byId[c] || /^_[A-Z]{2}$/.test(c));
+function markTrip(stops, year) {
   if (blocked()) return; const old = snap(), was = [tally(), towns.length];
-  for (const s of stops) { const c = vis(s.c); if (!byId[c]) continue; if (st(c) !== 'been') places[c] = visited(c); if (cityBy[s.id] && !towns.includes(s.id)) towns = [...towns, s.id]; if (spotBy[s.id] && !seen.includes(s.id)) { seen = [...seen, s.id]; wish = wish.filter(v => v !== s.id) } }
+  for (const s of stops) { const c = vis(s.c); if (!byId[c]) continue; if (st(c) !== 'been') places[c] = visited(c); if (year && year <= thisYear()) places[c] = {...places[c], y: yearsOf([...(places[c].y || []), year])}; if (cityBy[s.id] && !towns.includes(s.id)) towns = [...towns, s.id]; if (spotBy[s.id] && !seen.includes(s.id)) { seen = [...seen, s.id]; wish = wish.filter(v => v !== s.id) } }
   save(); render(); told(`Added ${listOf([[tally() - was[0], 'country', 'countries'], [towns.length - was[1], 'city', 'cities']].filter(a => a[0]).map(a => pl(...a))) || 'the places'} to your map`, undoOf(old));
 }
 const TR = Trips({$, esc, app: {
   trips: () => trips, save: list => { if (blocked()) return; trips = list; save(); TR.draw() }, blocked, pref, toast, ask, plain, flag, vis, pin, where, calm, mark: markTrip,
-  fresh: stops => stops.some(s => byId[vis(s.c)] && st(vis(s.c)) !== 'been' || cityBy[s.id] && !towns.includes(s.id) || spotBy[s.id] && !seen.includes(s.id)),
+  fresh: (stops, year) => stops.some(s => byId[vis(s.c)] && (st(vis(s.c)) !== 'been' || year && year <= thisYear() && !rec(vis(s.c)).y?.includes(year)) || cityBy[s.id] && !towns.includes(s.id) || spotBy[s.id] && !seen.includes(s.id)),
   land: id => byId[id], lands: () => C, cities: () => T, spots: () => X.filter(p => !GONE.includes(p[0])), rank: t => T.indexOf(t), home: () => opts.home, mine: () => T.filter(t => towns.includes(t[0])),
   feats: () => feats, areaAt: ll => feats.find(f => f.id !== '__' && d3.geoContains(f, ll))?.id || '', borders: () => topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && vis(a.id) !== vis(b.id)).coordinates,
+  known: knownLand, stampPics: async ids => { await loadFont(); return (await stampPics(ids.map(id => byId[id]).filter(Boolean), 'light')).map(([c, i]) => [c.id, i]) },
   flagPics: async ids => (await flagPics(ids.map(id => byId[id]).filter(Boolean), 'flags-wide')).map(([c, i]) => [c.id, i]), give: (blob, name) => giveFile(blob, name), keep: (blob, name) => saveBlob(blob, name),
 }});
 $('tTot').onclick = () => show('you');
