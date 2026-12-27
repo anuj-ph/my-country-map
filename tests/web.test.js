@@ -137,3 +137,10 @@ test('the guide, privacy and licences are pages of the website with every link w
     for (const l of new Set(links)) { const [to, id] = l.split('#'), r = await g.request.get(to); assert.ok(r.ok(), `${p}: ${l}`); if (id && !['report'].includes(id)) assert.match(await r.text(), new RegExp(`id="${decodeURIComponent(id)}"`), l) }
   }
 });
+
+test('an open web app moves to a new version by itself, but not while something is open', async t => {
+  const g = await visit(t, 'map/', { width: 390, height: 844, stored: TRIPS }); await ready(g); await g.evaluate(() => navigator.serviceWorker.ready); await g.waitForFunction(() => navigator.serviceWorker.controller); await g.reload(); await g.waitForURL('**/map/'); await ready(g); await g.waitForTimeout(1500);
+  await g.evaluate(() => { window.same = 1; navigator.serviceWorker.dispatchEvent(new Event('controllerchange')) }); await g.waitForTimeout(800); assert.equal(await g.evaluate(() => window.same), 1);
+  await g.click('#plus'); await g.evaluate(() => { document.querySelector('script[src*="app.js"]').setAttribute('src', 'app.js?00000000'); navigator.serviceWorker.dispatchEvent(new Event('controllerchange')) }); await g.waitForTimeout(1500); assert.equal(await g.evaluate(() => window.same), 1);
+  await g.click('#aX'); await g.waitForFunction(() => !window.same, null, { timeout: 9000 }); await ready(g); assert.ok(g.url().endsWith('/map/'));
+});
