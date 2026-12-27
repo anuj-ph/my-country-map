@@ -66,8 +66,8 @@ const SOURCES = [['Natural Earth, disputed areas', 'Shapes for each disputed are
 const LISTS = [['UNESCO World Heritage List', 'All 1,273 sites as of July 2026, with the criteria and year for each. Wildlife holds the sites UNESCO chose for rare species, Nature those for beauty or Earth’s history. We sorted Architecture and Ancient world ourselves.', 'whc.unesco.org/en/list'],
   ['New7Wonders', 'Modern wonders are the New7Wonders of the World, 2007. Natural wonders are the New7Wonders of Nature, 2011.', 'new7wonders.com'], ['Antarctic Treaty Secretariat', 'The treaty covers everything south of 60° south, one of the Antarctica steps.', 'ats.aq'],
   ['GeoNames', 'Some cities, and corrections to others. CC BY 4.0.', 'geonames.org'], ['Wikidata', 'Positions and details of places. Public domain.', 'wikidata.org'], ['Wikipedia', 'Summaries of places, shortened. CC BY-SA 4.0.', 'en.wikipedia.org'], ['Wikimedia Commons', 'Photos of places. Each one names its photographer and licence.', 'commons.wikimedia.org']];
-const FILMS = [['NASA Blue Marble and GIBS', 'The satellite map in Trips. A small copy comes with the app, and sharper pictures load from NASA’s Global Imagery Browse Services. NASA does not endorse this app. Public domain.', 'earthdata.nasa.gov/gibs'],
-  ['Sentinel-2 cloudless', 'The close-up map in Trips. Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 and 2017). CC BY 4.0.', 's2maps.eu'],
+const FILMS = [['NASA Blue Marble and GIBS', 'The satellite map for pins and trip videos. A small copy comes with the app, and sharper pictures load from NASA’s Global Imagery Browse Services. NASA does not endorse this app. Public domain.', 'earthdata.nasa.gov/gibs'],
+  ['Sentinel-2 cloudless', 'The close-up map for pins and trip videos. Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 and 2017). CC BY 4.0.', 's2maps.eu'],
   ['OpenStreetMap', 'Towns, islands, lakes and peaks you can add to a trip, from the OSMNames file. © OpenStreetMap contributors, ODbL.', 'openstreetmap.org/copyright'],
   ['GeoNames, for trips', 'Towns, beaches, waterfalls, castles and more that you can add to a trip. CC BY 4.0.', 'geonames.org'],
   ['SCAR Composite Gazetteer of Antarctica', 'Place names in Antarctica, from the copy published by Tristan Hotham. CC BY 4.0.', 'data.aad.gov.au/aadc/gaz/scar'],
@@ -78,9 +78,9 @@ const PRIVACY = [
   'What you enter, such as countries, cities, places, years, notes and plans, stays on your device until you delete it. If Android backup is on, your Google account backup may include it, under Google’s privacy policy.',
   'Photos of places are off until you turn them on. When they are on, opening a place loads its photo from Wikimedia over the internet. Wikimedia then sees your IP address and which photo was opened, under its own privacy policy. The Android app also sends its name and version. Your travels are not part of it.',
   'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings. Map pictures for trips are kept too, up to 160 MB, and Android may clear them.',
-  'Trips can use a sharper satellite map from NASA and, close up, from EOX IT Services in Austria. It is on until you turn it off. While it is on, looking at a trip’s map, placing a pin, playing a trip or saving its video loads map pictures of those areas from them over the internet. They then see your IP address and which map pictures were asked for, under their own privacy policies. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under a trip’s stops or its video to use only the map that comes with the app.',
+  'The map for pins and trip videos can use a sharper satellite map from NASA and, close up, from EOX IT Services in Austria. It is on until you turn it off. While it is on, placing a pin, playing a trip or making its video loads map pictures of those areas from them over the internet. They then see your IP address and which map pictures were asked for, under their own privacy policies. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under the pin map or the video to use only the map that comes with the app.',
   'The place search in Trips works on your device. What you type is not sent anywhere.',
-  'Photos you add to a trip are copied into the app, made smaller and without their location. They stay on your device until you remove them. They are not part of a backup, but a trip file you save has that trip’s photos in it.',
+  'Trip videos are only in the Android app, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. Neither is part of a backup, but a trip file you save has that trip’s photos in it.',
   'Backups, trip files, text files, pictures and videos leave the app only when you save or share them.',
   'To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.',
   'In a browser, your travels stay in that browser on that device. To delete them, along with any photos it kept, clear the browser’s data for this site. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.',
@@ -238,7 +238,7 @@ window.onBackup = async text => {
   const now = {places, towns, seen, wish, trips}, lines = [locked ? 'Your current travels could not be opened. They will be set aside, not deleted.' : `You have now: ${sizeOf(now)}.`, `The backup has: ${sizeOf(d)}.`];
   if (!total(d)) lines.push('This backup is empty.'); else if (!locked && total(d) < total(now)) lines.push('The backup has less in it than you have now.');
   if (d.skipped) lines.push(`${pl(d.skipped, 'entry is', 'entries are')} not in this app’s lists, so ${d.skipped === 1 ? 'it is' : 'they are'} left out.`);
-  if (d.trips.some(t => t.stops.some(s => s.pics.length))) lines.push('Trip photos are not part of a backup. They show again only on the device they were added on.');
+  if (d.trips.some(t => t.stops.some(s => s.pics.length))) lines.push('Photos for trip videos are not part of a backup. They show again only on the phone they were added on.');
   if (Object.keys(d.prefs).length) lines.push('Your settings come back too: map view, list order and share picture style.');
   if (/"r":\["/.test(text)) lines.push('States and provinces in it are no longer used, so they are left out.');
   if (!await ask('Replace your travels?', lines, 'Replace')) return;
@@ -679,10 +679,12 @@ $('qP').onclick = e => { const d = e.target.dataset; if (d.pics) setPics(d.pics)
 $('qA').onclick = e => { const u = e.target.closest('[data-url]')?.dataset.url; if (u) web(u) };
 function setPics(v) { pref('pics', v); drawPics(); if (pSel) drawInfo() }
 function drawPics() {
+  $('rnC').hidden = !native; press('rnS', 'v', pref('renders') === 'on' ? 'on' : 'off');
   const on = pics(); $('phC').hidden = !on; if (!on) return; press('phS', 'v', on === 'on' ? 'on' : 'off');
   const mb = native ? native.photoSize() / 1e6 : 0; $('phX').hidden = !mb; $('phX').textContent = `Clear saved photos (${mb < 1 ? 'under 1' : Math.round(mb)} MB)`;
 }
 $('phS').onclick = e => { if (e.target.dataset.v) setPics(e.target.dataset.v) };
+$('rnS').onclick = e => { const v = e.target.dataset.v; if (v) { pref('renders', v); drawPics() } };
 $('phX').onclick = () => { native.clearPhotos(); drawPics(); toast('Saved photos cleared') };
 function openPlace(id) { pSel = id; $('qyI').value = ''; $('psh').hidden = false; $('psh').scrollTop = 0; drawPlace() }
 function closePlace() { pSel = null; $('psh').hidden = true; $('qP').dataset.k = '' }
@@ -1156,8 +1158,9 @@ document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => openOpt(b
 $('txt').onclick = () => {
   flushNote(); const b = beenIn(C), w = C.filter(c => st(c.id) === 'want'), line = c => '  ' + c.name + ((rec(c.id).y || []).length ? ` (${rec(c.id).y.join(', ')})` : '') + (rec(c.id).n ? `: ${rec(c.id).n.replace(/\s+/g, ' ')}` : '');
   const spotLine = p => `  ${spotBy[p][1]}, ${where(spotBy[p])}` + (log[p]?.y?.length ? ` (${log[p].y.join(', ')})` : '');
+  const tripLines = t => [`  ${t.name || 'My trip'}` + (t.y ? ` (${t.y})` : ''), ...t.stops.map((s, i) => { const c = byId[vis(s.c)]?.name; return `    ${i + 1}. ${s.n}${c && c !== s.n ? ', ' + c : ''}${i ? `, ${s.by === 'walk' ? 'on foot' : 'by ' + Film.MODES[s.by].toLowerCase()}` : ''}` })];
   const t = ['My Country Map', '', `Been: ${b.length}`, ...CONTS.flatMap(k => { const cs = b.filter(c => c.cont === k); return cs.length ? ['', `${k} (${cs.length})`, ...cs.map(line)] : [] }),
-    '', `Want to go: ${w.length}`, ...w.map(line), '', `Cities: ${towns.length}`, ...towns.map(t => `  ${cityName(t)}, ${byId[cityBy[t].c].name}`), '', `Places been: ${seen.length}`, ...seen.map(spotLine), '', `Places I want to go: ${wish.length}`, ...wish.map(spotLine), ''].join('\n');
+    '', `Want to go: ${w.length}`, ...w.map(line), '', `Cities: ${towns.length}`, ...towns.map(t => `  ${cityName(t)}, ${byId[cityBy[t].c].name}`), '', `Places been: ${seen.length}`, ...seen.map(spotLine), '', `Places I want to go: ${wish.length}`, ...wish.map(spotLine), ...(trips.length ? ['', `Trips: ${trips.length}`, ...trips.flatMap(tripLines)] : []), ''].join('\n');
   if (native) native.exportText(t); else saveAs(t, 'my-travels.txt')
 };
 $('copy').onclick = async () => {
@@ -1315,7 +1318,7 @@ $('bIn').onclick = () => native ? native.importBackup() : $('bF').click();
 $('bF').onchange = async () => { const f = $('bF').files[0]; if (f) window.onBackup(await f.text()); $('bF').value = '' };
 
 // Focus
-const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'hi', 'trp', 'tst', 'tfd', 'tpn', 'ply', 'ask', 'won'].map($), stack = [];
+const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'hi', 'tnw', 'trp', 'tst', 'tfd', 'tpn', 'rpk', 'rsh', 'ply', 'tph', 'ask', 'won'].map($), stack = [];
 const roomy = matchMedia('(min-width:1100px) and (min-height:521px)');
 const refind = f => f.at?.isConnected ? f.at : f.key && document.querySelector(f.key);
 new MutationObserver(() => {
@@ -1423,7 +1426,7 @@ const TR = Trips({$, esc, app: {
   feats: () => feats, areaAt: ll => feats.find(f => f.id !== '__' && d3.geoContains(f, ll))?.id || '', borders: () => topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && vis(a.id) !== vis(b.id)).coordinates,
   // Every saved text that may name a photo, so none is deleted that a copy still uses
   known: knownLand, locked: () => !!locked || unsaved || shut, kept: () => { try { return native ? native.load() + native.loadCopy() : Object.values(localStorage).join('\n') } catch { return null } }, stampPics: async ids => { await loadFont(); return (await stampPics(ids.map(id => byId[id]).filter(Boolean), 'light')).map(([c, i]) => [c.id, i]) },
-  flagPics: async ids => (await flagPics(ids.map(id => byId[id]).filter(Boolean), 'flags-wide')).map(([c, i]) => [c.id, i]), give: (blob, name) => giveFile(blob, name), keep: (blob, name) => saveBlob(blob, name),
+  flagPics: async ids => (await flagPics(ids.map(id => byId[id]).filter(Boolean), 'flags-wide')).map(([c, i]) => [c.id, i]), keep: (blob, name) => saveBlob(blob, name),
 }});
 $('tTot').onclick = () => show('you');
 

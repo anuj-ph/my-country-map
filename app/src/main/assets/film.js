@@ -330,28 +330,20 @@ function fit(S, legs, W, H, [x0, y0, x1, y1]) {
   }
   return [at, w, y];
 }
-// The trip's own map. Returns the stops to tap: [stop, x, y, reach]
-function overview(x, globe, c, {S, legs, thumbs, line, names, hush, sharp}) {
-  const {W, H} = c, q = Math.min(W, H * 1.1) / 760; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.drawImage(globe.draw(c, [['all', .34, W > 700]], sharp), 0, 0);
-  for (const flat of [false, true]) { x.beginPath(); legs.forEach((l, j) => { if ((S[j + 1].by === 'plane') === flat) trail(x, c, W, H, l, l.km) }); x.lineCap = 'round'; if (flat) x.setLineDash([12 * q, 17 * q]); stroke(x, q, line); x.setLineDash([]) }
-  const hits = marks(x, c, {S, legs, thumbs, line, q, W, H});
-  if (!hush) { x.font = `800 ${30 * q}px Overpass, "Segoe UI", sans-serif`; x.textAlign = 'center'; const had = hits.map(h => [h[1], h[2], h[3]]); for (const id of new Set(S.map(s => names.id(s.c)).filter(Boolean))) { const ll = names.at(id); if (!ll || !seen(c, vec(ll))) continue; const [a, b] = project(c, vec(ll)), t = names.name(id), w = x.measureText(t).width / 2; if (a < w || a > W - w || b < 40 * q || b > H - 20 * q || had.some(h => Math.abs(h[0] - a) < h[2] + w && Math.abs(h[1] - b + 8 * q) < h[2] + 20 * q)) continue; had.push([a, b, w]); x.lineWidth = 7 * q; x.lineJoin = 'round'; x.strokeStyle = 'rgba(4,24,30,.75)'; x.strokeText(t, a, b); x.fillStyle = '#fff'; x.fillText(t, a, b) } }
-  return hits;
-}
 // Turns the globe under a finger or mouse
 function Board(cv, paint) {
-  const x = cv.getContext('2d', {alpha: false}), pts = new Map(); let queued = false, moved = 0, wide = 0; const me = {at: [1, 0, 0], w: 1, fy: .5, hits: [], min: 14 / KM, max: 13000 / KM};
+  const x = cv.getContext('2d', {alpha: false}), pts = new Map(); let queued = false, moved = 0, wide = 0; const me = {at: [1, 0, 0], w: 1, fy: .5, min: 14 / KM, max: 13000 / KM};
   const xy = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.width / b.width, (e.clientY - b.top) * cv.height / b.height] };
-  me.cam = () => camera(me.at, me.w, me.fy, cv.width, cv.height); me.draw = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (cv.isConnected && cv.clientWidth) me.hits = paint(x, me.cam()) || [] }) };
+  me.cam = () => camera(me.at, me.w, me.fy, cv.width, cv.height); me.draw = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (cv.isConnected && cv.clientWidth) paint(x, me.cam()) }) };
   me.size = () => { const k = Math.min(devicePixelRatio || 1, 2.6), w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k); if (w && h && (w !== cv.width || h !== cv.height)) { cv.width = w; cv.height = h; return true } return false };
   me.zoom = f => { me.w = clamp(me.w * f, me.min, me.max); me.moved?.(); me.draw() };
   const turn = (p, q) => { const c = me.cam(), a = pickAt(c, ...p), b = pickAt(c, ...q); if (!a || !b) return; const [l, f] = geo(me.at); let d = a[0] - b[0]; if (d > 180) d -= 360; if (d < -180) d += 360; me.at = vec([l + clamp(d, -40, 40), clamp(f + a[1] - b[1], -84, 84)]); me.moved?.() };
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); if (!pts.size) moved = 0; pts.set(e.pointerId, xy(e)); wide = 0 });
   cv.addEventListener('pointermove', e => { const o = pts.get(e.pointerId); if (!o) return; const q = xy(e); pts.set(e.pointerId, q); moved += Math.hypot(q[0] - o[0], q[1] - o[1]); if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (wide) me.zoom(wide / d); wide = d; moved = 99 } else if (moved > 8) turn(o, q); me.draw() });
   const up = e => { pts.delete(e.pointerId); wide = 0 }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('click', e => { if (moved > 8) return; const [a, b] = xy(e), h = me.hits.find(h => Math.hypot(h[1] - a, h[2] - b) < h[3] + 8); me.tap?.(h ? h[0] : null, pickAt(me.cam(), a, b)) });
+  cv.addEventListener('click', e => { if (moved > 8) return; me.tap?.(pickAt(me.cam(), ...xy(e))) });
   cv.addEventListener('wheel', e => { e.preventDefault(); me.zoom(Math.exp(e.deltaY * .0015)) }, {passive: false});
-  new ResizeObserver(() => { if (me.size()) { me.resized?.(); me.draw() } }).observe(cv);
+  new ResizeObserver(() => { if (me.size()) me.draw() }).observe(cv);
   return me;
 }
 
@@ -507,5 +499,5 @@ async function record(film, config, {put, progress, stopped, canvas, rate = 1}) 
     await enc.flush(); await writes; if (wrong) throw wrong; return await file.end();
   } finally { if (enc.state !== 'closed') enc.close() }
 }
-return {Globe, Board, make, route, fit, overview, recorder, record, camera, pickAt, project, MODES, iconSvg, GAIT, wet, vec, geo, km, FPS, setWorld: f => { world = f; chart = null }};
+return {Globe, Board, make, route, fit, recorder, record, camera, pickAt, project, MODES, iconSvg, GAIT, wet, vec, geo, km, FPS, setWorld: f => { world = f; chart = null }};
 })();

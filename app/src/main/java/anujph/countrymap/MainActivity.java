@@ -29,6 +29,8 @@ import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
@@ -175,6 +177,7 @@ public class MainActivity extends Activity {
                     if (p.startsWith("/sat/")) return map(p.substring(5));
                     if (p.startsWith("/near/")) return near(p.substring(6));
                     if (p.matches("/picked/\\d{1,18}/\\d{1,2}")) return new WebResourceResponse("image/jpeg", null, new FileInputStream(picked(p.substring(8).replace('/', '-'))));
+                    if (p.matches("/render/[a-z0-9]{1,24}")) return new WebResourceResponse("image/jpeg", null, new FileInputStream(PictureProvider.render(MainActivity.this, p.substring(8), ".jpg")));
                     if (p.equals("/trip-in")) return new WebResourceResponse("application/json", "utf-8", new FileInputStream(tripIn()));
                 } catch (IOException | RuntimeException e) { return missing(); }
                 try { return new WebResourceResponse(type(p), "utf-8", getAssets().open(p.substring(1))); }
@@ -266,8 +269,9 @@ public class MainActivity extends Activity {
 
     // Copies left over from last time, such as after the app was closed halfway
     private void tidy() {
-        File[] old = getCacheDir().listFiles(f -> f.getName().matches("picked-.*\\.jpg|trip-in\\.json|trip\\.(mp4|json)") && f.lastModified() < System.currentTimeMillis() - 24 * 60 * 60 * 1000L);
+        File[] old = getCacheDir().listFiles(f -> f.getName().matches("picked-.*\\.jpg|trip-in\\.json|trip\\.json") && f.lastModified() < System.currentTimeMillis() - 24 * 60 * 60 * 1000L);
         if (old != null) for (File f : old) f.delete();
+        PictureProvider.render(this, "new", ".part").delete(); // a video that was never finished
     }
 
     // Smaller, the right way up and without the place it was taken, before the page sees it
@@ -431,11 +435,10 @@ public class MainActivity extends Activity {
             PictureProvider.clean(MainActivity.this);
             String name = "map-" + System.currentTimeMillis() + ".png";
             if (!keep(base64, name)) return;
-            give(name, "image/png");
+            give(PictureProvider.uri(MainActivity.this, name), "image/png");
         }
 
-        private void give(String name, String type) {
-            Uri u = PictureProvider.uri(MainActivity.this, name);
+        private void give(Uri u, String type) {
             Intent i = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             i.setClipData(ClipData.newRawUri(null, u));
@@ -467,10 +470,13 @@ public class MainActivity extends Activity {
         }
 
         // A video or a trip file. The page sends it in pieces, so a long one never sits in memory
-        private File made(boolean video) { return PictureProvider.file(MainActivity.this, video ? PictureProvider.VIDEO : PictureProvider.TRIP); }
+        private File made(boolean video) { return video ? PictureProvider.render(MainActivity.this, "new", ".part") : PictureProvider.file(MainActivity.this, PictureProvider.TRIP); }
 
         @JavascriptInterface
-        public void fileStart(boolean video) { made(video).delete(); }
+        public void fileStart(boolean video) {
+            if (video) PictureProvider.renders(MainActivity.this).mkdirs();
+            made(video).delete();
+        }
 
         // False when there is no room
         @JavascriptInterface
@@ -482,14 +488,68 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void shareFile(boolean video, String name) {
-            if (video) PictureProvider.videoName = name; else PictureProvider.tripName = name;
-            give(video ? PictureProvider.VIDEO : PictureProvider.TRIP, video ? "video/mp4" : "application/json");
+        public void saveTrip(String name) { pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), TRIP); }
+
+        // Renders: a video, a small picture of it and a line about it, all under one id. The line is written last, so a half-kept video is never listed
+        private File render(String id, String end) {
+            if (!id.matches("[a-z0-9]{1,24}")) throw new IllegalArgumentException("id");
+            return PictureProvider.render(MainActivity.this, id, end);
         }
 
         @JavascriptInterface
-        public void saveFile(boolean video, String name) {
-            pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(video ? "video/mp4" : "application/json").putExtra(Intent.EXTRA_TITLE, name), video ? VIDEO : TRIP);
+        public boolean keepRender(String id, String about, String picture) {
+            try (OutputStream out = new FileOutputStream(render(id, ".jpg")); OutputStream line = new FileOutputStream(render(id, ".json"))) {
+                out.write(Base64.decode(picture, Base64.DEFAULT));
+                if (!made(true).renameTo(render(id, ".mp4"))) throw new IOException("move");
+                line.write(about.getBytes(StandardCharsets.UTF_8));
+                return true;
+            } catch (IOException e) {
+                dropRender(id);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String renders() {
+            JSONArray all = new JSONArray();
+            File[] lines = PictureProvider.renders(MainActivity.this).listFiles(f -> f.getName().endsWith(".json"));
+            if (lines != null) for (File f : lines) {
+                try { all.put(about(f.getName().replace(".json", ""))); }
+                catch (IOException | JSONException | RuntimeException e) { /* left out */ }
+            }
+            return all.toString();
+        }
+
+        private JSONObject about(String id) throws IOException, JSONException {
+            if (!render(id, ".mp4").isFile()) throw new FileNotFoundException();
+            try (InputStream in = new FileInputStream(render(id, ".json"))) { return new JSONObject(new String(MainActivity.read(in, 100_000), StandardCharsets.UTF_8)); }
+        }
+
+        private String title(String id) {
+            try { return about(id).optString("n", "My trip"); }
+            catch (IOException | JSONException e) { return "My trip"; }
+        }
+
+        @JavascriptInterface
+        public void dropRender(String id) { for (String end : new String[]{".json", ".mp4", ".jpg"}) render(id, end).delete(); }
+
+        @JavascriptInterface
+        public void watchRender(String id) {
+            Uri u = PictureProvider.video(MainActivity.this, id, title(id));
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(u, "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
+                catch (ActivityNotFoundException e) { note("No video player was found on this phone. Save or share the video instead."); }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareRender(String id) { give(PictureProvider.video(MainActivity.this, id, title(id)), "video/mp4"); }
+
+        // Written down, as Android can restart the app behind its file picker
+        @JavascriptInterface
+        public void saveRender(String id) {
+            getPreferences(MODE_PRIVATE).edit().putString("saving", render(id, "").getName()).commit();
+            pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("video/mp4").putExtra(Intent.EXTRA_TITLE, title(id) + ".mp4"), VIDEO);
         }
 
         @JavascriptInterface
@@ -561,7 +621,7 @@ public class MainActivity extends Activity {
                 send("window.onTripFile()");
                 return;
             }
-            File from = code == PICTURE ? PictureProvider.file(this, PictureProvider.SAVED) : code == VIDEO ? PictureProvider.file(this, PictureProvider.VIDEO) : code == TRIP ? PictureProvider.file(this, PictureProvider.TRIP) : export();
+            File from = code == PICTURE ? PictureProvider.file(this, PictureProvider.SAVED) : code == VIDEO ? PictureProvider.render(this, getPreferences(MODE_PRIVATE).getString("saving", ""), ".mp4") : code == TRIP ? PictureProvider.file(this, PictureProvider.TRIP) : export();
             try (InputStream in = new FileInputStream(from); OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
                 if (out == null) throw new IOException();
                 byte[] b = new byte[65536];

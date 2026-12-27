@@ -18,7 +18,8 @@ See everywhere you have been on one map.
 - Badges, stamps and a travel goal
 - Choose how disputed areas and the UK appear
 - An A to Z to fill, with a country for each letter
-- Turn a trip into a video: your stops, photos and route on a satellite globe, by plane, train, car, bus, boat, bike or on foot
+- Keep your trips: name, year, stops from 700,000 places and how you got to each
+- Turn a trip into a video if you like: your route and photos on a satellite globe, by plane, train, car, bus, boat, bike or on foot
 - Share your map or your A to Z as a picture
 - Save and restore your data
 
@@ -34,6 +35,6 @@ Not connected with UNESCO.
 - **Privacy policy:** a public link to `PRIVACY.md`, for example its GitHub page if the repository is public
 - **App access:** all functions available without special access
 - **Ads:** no
-- **Data safety:** the app sends none of the user's travels anywhere. With photos on, a photo request reaches Wikimedia and carries the IP address, like opening a web page. Playing a trip with the sharper map on asks NASA and EOX for map pictures along the route, also with the IP address. Photos added to a trip stay on the phone. Check Google's current wording before answering "no data collected"; the privacy policy describes it
+- **Data safety:** the app sends none of the user's travels anywhere. With photos on, a photo request reaches Wikimedia and carries the IP address, like opening a web page. Playing or making a trip video, or placing a pin, with the sharper map on asks NASA and EOX for map pictures of that area, also with the IP address. Photos added to a trip video, and the videos, stay on the phone. Check Google's current wording before answering "no data collected"; the privacy policy describes it
 - **Content rating:** no violence, sexual content, gambling, user interaction or location sharing
 - **Target audience:** 18 and over is simplest; including children brings extra rules
