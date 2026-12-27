@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.1
+
+- A to Z has its own tab, beside Badges: your letters, what is left and which countries start with each
+- Share or save your A to Z as a picture, with the flags that earned each letter
+- Fixed: saving and sharing pictures works in the web app
+- Fixed: on computers the share picture no longer covers its own settings
+
 ## 5.0-rc1
 
 - Fixed: opening the app from the installer and then from its icon could start a second copy, and the older one could save over newer travels

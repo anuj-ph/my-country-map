@@ -17,7 +17,8 @@ See everywhere you have been on one map.
 - A passport booklet with a stamp for every country
 - Badges, stamps and a travel goal
 - Choose how disputed areas and the UK appear
-- Share your map as a picture
+- An A to Z to fill, with a country for each letter
+- Share your map or your A to Z as a picture
 - Save and restore your data
 
 Works offline, apart from photos. No ads, no account, and we never receive your travels.

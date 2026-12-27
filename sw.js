@@ -1,8 +1,8 @@
 // Keeps the website's home page and web app working offline. Newest files come first whenever there is internet.
 // The links and the name below are filled in by tests/hash.mjs
-const CACHE = 'country-map-c5402e02', APP = 'app/src/main/assets/';
+const CACHE = 'country-map-91602ebe', APP = 'app/src/main/assets/';
 const HOME = ['./', 'site/home.css?69837906', 'site/home.js?40d6fd2a', 'site/desktop.webp', 'site/phone.webp', 'site/desktop-dark.webp', 'site/phone-dark.webp', 'site/google-play.png', 'map/', 'map/icon-192.png'];
-const FILES = [...HOME, ...['index.html', 'app.css?dbe8c476', 'web.js?a03d0dec', 'app.js?03b3da76', 'old.js?4a5ea614', 'names.js?a666f56b', 'sights.js?9f36c50a', 'stamps.js?e406693d', 'lib/d3-array.min.js', 'lib/d3-geo.min.js', 'lib/topojson-client.min.js', 'lib/overpass-latin-400-normal.woff2', 'lib/overpass-latin-600-normal.woff2', 'lib/overpass-latin-800-normal.woff2', 'lib/flags.woff2', 'data/countries.json', 'data/world.json', 'data/cities.json', 'data/places.json', 'data/info.json', 'data/flags.json', 'data/flags-wide.json', 'LICENSES.txt'].map(f => APP + f)];
+const FILES = [...HOME, ...['index.html', 'app.css?423fba04', 'web.js?a03d0dec', 'app.js?95657709', 'old.js?4a5ea614', 'names.js?a666f56b', 'sights.js?9f36c50a', 'stamps.js?e406693d', 'lib/d3-array.min.js', 'lib/d3-geo.min.js', 'lib/topojson-client.min.js', 'lib/overpass-latin-400-normal.woff2', 'lib/overpass-latin-600-normal.woff2', 'lib/overpass-latin-800-normal.woff2', 'lib/flags.woff2', 'data/countries.json', 'data/world.json', 'data/cities.json', 'data/places.json', 'data/info.json', 'data/flags.json', 'data/flags-wide.json', 'LICENSES.txt'].map(f => APP + f)];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'no-cache'}))))) });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('country-map-') && k !== CACHE).map(k => caches.delete(k)))).then(() => clients.claim())));
 let slow = 0; // after a wait with no answer, saved files come first for a while

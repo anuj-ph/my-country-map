@@ -121,7 +121,7 @@ const press = (box, key, val) => $(box).querySelectorAll('button').forEach(b => 
 // Saving
 const LS = 'country-map', native = window.Android;
 // Display settings kept in backups
-const PREFS = {mode: ['flat', 'globe'], sort: ['cont', 'az'], look: ['dark', 'light', 'coral', 'sand'], proj: ['ee', 'merc'], below: ['flags', 'all', 'stamps', 'none']};
+const PREFS = {mode: ['flat', 'globe'], sort: ['cont', 'az'], look: ['dark', 'light', 'coral', 'sand'], proj: ['ee', 'merc'], below: ['flags', 'all', 'stamps', 'az', 'none']};
 const prefs = () => Object.fromEntries(Object.keys(PREFS).map(k => [k, pref(k)]).filter(([k, v]) => PREFS[k].includes(v)));
 const pack = () => JSON.stringify({app: 'country-map', v: 5, places, towns, seen, wish, log, goal, opts, prefs: prefs(), ...(old.seen.length || old.wish.length ? {old} : {})});
 // locked: saved file unreadable, so never write. unsaved: last write failed
@@ -260,7 +260,7 @@ const giveFile = (blob, name) => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
 const saveAs = (text, name) => giveFile(new Blob([text], {type: name.endsWith('.json') ? 'application/json' : 'text/plain'}), name);
-const givePicture = (url, name) => fetch(url).then(r => r.blob()).then(b => giveFile(b, name));
+const givePicture = (url, name) => giveFile(new Blob([Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0))], {type: 'image/png'}), name);
 
 // Changes
 const thisYear = () => new Date().getFullYear();
@@ -894,11 +894,11 @@ const badge = (b, l = level(b)) => medalArt(ART[b[0]], metalOf(b, l), b[3][Math.
 const RANKS = [[1, 'Day tripper', 1], [5, 'Holidaymaker', 1], [10, 'Explorer', 2], [20, 'Wanderer', 2], [25, 'Adventurer', 3], [35, 'Pathfinder', 3], [50, 'Globetrotter', 4], [75, 'Voyager', 4], [100, 'Trailblazer', 5], [150, 'World citizen', 6]];
 const nameAt = (b, l) => l ? b.names[l - 1] : 'Not earned yet', lowAt = (b, l) => b[0] === 'Countries' ? nameAt(b, l) : nameAt(b, l).toLowerCase();
 // Where each badge leads
-const GOTO = {Countries: 'c', Continents: 'c', 'Small wonders': 'c', 'Both halves': 'c', 'A to Z': 'c', Cities: 't', 'UNESCO World Heritage': 'unesco', 'Heritage trail': 'unesco', 'Modern wonders': 'modern', 'Natural wonders': 'natural', 'Ancient wonders': 'ancient', Antarctica: 'south', 'The Arctic': 'north',
+const GOTO = {Countries: 'c', Continents: 'c', 'Small wonders': 'c', 'Both halves': 'c', 'A to Z': 'az', Cities: 't', 'UNESCO World Heritage': 'unesco', 'Heritage trail': 'unesco', 'Modern wonders': 'modern', 'Natural wonders': 'natural', 'Ancient wonders': 'ancient', Antarctica: 'south', 'The Arctic': 'north',
   ...Object.fromEntries(CATS.map(([name], i) => [name, 'cat' + i]))};
 function goBadge(name) {
   const to = GOTO[name]; if (!to) return; mark(); page = ''; $('opt').hidden = true;
-  if (to === 'c' || to === 't') openAdd(to, '', '', name === 'Small wonders' ? SMALL : null); else { show('home'); setTab('collections'); openCol(to) }
+  if (to === 'az') show('az'); else if (to === 'c' || to === 't') openAdd(to, '', '', name === 'Small wonders' ? SMALL : null); else { show('home'); setTab('collections'); openCol(to) }
 }
 const findBadge = name => Object.values(ladders).flat().find(b => b[0] === name);
 const one = u => u.replace(/ies\b/, 'y').replace(/(?<!u)s\b/, ''), some1 = (n, u) => `${n} ${n === 1 ? one(u) : u}`;
@@ -936,12 +936,11 @@ function levelPage(b) {
   const list = (title, ps) => ps.length ? `<div class="card"><h2>${title}</h2>${ps.map(([d, pic, name, more]) => `<${d ? 'button' : 'div'} class="part" ${d}>${pic}<span>${esc(name)}${more ? `<small>${esc(more)}</small>` : ''}</span>${d ? '<span class="chev" aria-hidden="true">›</span>' : ''}</${d ? 'button' : 'div'}>`).join('')}</div>` : '';
   return `<div class="hero">${medalArt(ART[b[0]], got ? metalOf(b, step + 1) : 0, x)}<h2>${t}</h2><p class="sub">${need(b, x)}. ${got ? 'Earned' + (earned(b, x) ? ` in ${earned(b, x)}` : '') : `${(x - b[2]).toLocaleString('en')} to go`}</p></div>${list(`Your ${some1(b[2], b[1])}`, all.filter(p => p[4]))}${got || left.length > 40 ? '' : list('Still to go', left)}${got || b[0] !== 'Cities' && left.length <= 40 ? '' : `<button class="btn alt" data-b="${b[0]}">${b[0] === 'Cities' ? 'Add a city' : 'Find more'}</button>`}`;
 }
-const seeText = b => { const to = GOTO[b[0]]; return POLAR[b[0]] ? 'Open the collection' : b[0] === 'Heritage trail' ? 'See the UNESCO sites' : b.pool === 1 ? 'See the place' : to === 't' ? 'See the cities' : to === 'c' ? 'See the countries' : `See the ${b.pool.toLocaleString('en')} places` };
+const seeText = b => { const to = GOTO[b[0]]; return POLAR[b[0]] ? 'Open the collection' : b[0] === 'A to Z' ? 'See the letters' : b[0] === 'Heritage trail' ? 'See the UNESCO sites' : b.pool === 1 ? 'See the place' : to === 't' ? 'See the cities' : to === 'c' ? 'See the countries' : `See the ${b.pool.toLocaleString('en')} places` };
 function badgePage(b) {
   const l = level(b), n = ahead(b), t = tier(b);
   const steps = POLAR[b[0]]; return `<div class="hero">${badge(b)}<h2>${nameAt(b, l)}</h2><p class="sub">${n ? `${n - b[2]} more for ${lowAt(b, l + 1)}` : 'Every level earned'}</p></div>${steps ? `<div class="card spots"><h2>Steps</h2>${HEAD}${steps.map(stepRow).join('')}</div>` : ''}
     <div class="card">${b[3].map((x, i) => { const got = b[2] >= x, y = got && earned(b, x); return `<button class="lvl ${got ? '' : 'off'}" data-step="${i}">${medalArt(ART[b[0]], got ? metalOf(b, i + 1) : 0)}<span><strong>${nameAt(b, i + 1)}</strong><small>${need(b, x)}</small>${x === n ? bar(b[2], x) : ''}</span><span>${got ? y ? `Earned ${y}` : 'Earned' : `${(x - b[2]).toLocaleString('en')} to go`}<span class="chev" aria-hidden="true">›</span></span></button>` }).join('')}</div>
-    ${b[0] === 'A to Z' ? `<div class="card"><h2>Alphabet</h2><p class="sub">Tap a letter to see its countries.</p><div id="abc">${letters(azSet()).map(([l, n, s]) => `<button class="${s}" data-l="${l}" ${n ? '' : 'disabled'} aria-label="${l}, ${s === 'been' ? 'been' : s === 'want' ? 'want to go' : 'not yet'}">${l}</button>`).join('')}</div></div>` : ''}
     <div class="acts"><button class="btn alt" data-b="${b[0]}">${seeText(b)}</button>${t ? '<button class="btn" data-share>Share</button>' : ''}</div>`;
 }
 // Newly earned badges, shown once the person has stopped tapping
@@ -971,6 +970,18 @@ async function shareBadge(b) {
   const url = k.toDataURL('image/png'); if (native) native.sharePicture(url.split(',')[1]); else givePicture(url, 'my-badge.png')
 }
 const letters = set => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => { const cs = set.filter(c => c.p[0] === l.toLowerCase()); return [l, cs.length, cs.some(c => st(c.id) === 'been') ? 'been' : cs.some(c => st(c.id) === 'want') ? 'want' : ''] });
+// Its own tab: how far along, the alphabet, then what is left
+const LETTER = {been: 'been', want: 'want to go', '': 'not yet'};
+function drawAz() {
+  const b = findBadge('A to Z'), az = azSet(), all = letters(az), none = all.filter(l => !l[1]).map(l => l[0]), left = all.filter(l => l[1] && l[2] !== 'been'), n = ahead(b);
+  const names = l => { const cs = az.filter(c => c.p[0] === l.toLowerCase()).sort((p, q) => (st(q.id) === 'want') - (st(p.id) === 'want') || inOrder(p.name, q.name)); return cs.slice(0, 3).map(c => esc(c.name)).join(', ') + (cs.length > 3 ? ` and ${cs.length - 3} more` : '') };
+  $('az').innerHTML = `<button class="card rank" data-b="A to Z">${badge(b)}<span><strong>${b[2]} of ${b.pool} letters</strong>${bar(b[2], n || b.pool)}<small>${n ? `${n - b[2]} more for ${lowAt(b, level(b) + 1)}` : 'Every letter found'}</small></span><span class="chev" aria-hidden="true">›</span></button>
+    <div class="card"><h2>One country for each letter</h2><p class="sub">Tap a letter to see its countries. ${none.length ? `None start with ${none.join(' or ')}.` : ''}</p>
+    <div id="abc">${all.map(([l, some, s]) => `<button class="${s}" data-l="${l}" ${some ? '' : 'disabled'} aria-label="${l}, ${some ? LETTER[s] : 'no countries'}">${l}</button>`).join('')}</div>
+    <button class="btn wide" data-share><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share my A to Z</button></div>
+    ${left.length ? `<div class="card"><div class="ch"><h2>Letters to go</h2><span>${left.length}</span></div>${left.map(([l, , s]) => `<button class="part" data-l="${l}"><b class="ltr ${s}">${l}</b><span>${names(l)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` : ''}`;
+}
+$('az').onclick = e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.l) openAdd('c', '', d.l); else if (d.b) { group = d.b; openOpt('badge') } else openShare('az') };
 $('bb').onclick = e => { const b = e.target.closest('[data-b]')?.dataset.b; if (b) { group = b; openOpt('badge') } };
 
 // You
@@ -1076,7 +1087,6 @@ $('oB').onclick = e => {
   const bd = e.target.closest('[data-b]')?.dataset.b; if (bd) return goBadge(bd);
   if (e.target.closest('[data-share]')) return shareBadge(findBadge(group));
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, y = $('opt').scrollTop;
-  if (d.l) { mark(); page = ''; $('opt').hidden = true; return openAdd('c', '', d.l) }
   if (d.at) return showArea(d.at);
   if (d.step) { mark(); step = +d.step; page = 'level'; drawOpt(); $('opt').scrollTop = 0; return }
   if (d.sp) return openPlace(d.sp);
@@ -1127,7 +1137,7 @@ $('copy').onclick = async () => {
 const LOOK = {
   light: {dim: 0.3, ring: '#0c2b3022', bg: '#eef3f2', card: '#fff', ink: '#0c2b30', soft: '#4b666a', sea: '#0e7c86', land: '#e3f0ec', been: '#ff5436'},
   dark: {dim: 0.4, ring: '#eef7f533', bg: '#08191d', card: '#11292f', ink: '#eef7f5', soft: '#a5bfc1', sea: '#0a3f47', land: '#3b6d72', been: '#ff6a4b', inks: {k: '#eef7f5', n: '#a9bdff', b: '#7cc4ff', a: '#8fe0ff', t: '#7fd3d8', g: '#7fcf9a', v: '#c3a8ff', m: '#ff9be0', r: '#ff8d74', d: '#ff9aa8', o: '#ffb26b', w: '#e0bd8f', s: '#b5c6cc'}},
-  coral: {dim: 0.4, ring: '#2a0a0433', bg: '#ff5436', card: '#ff806a', ink: '#2a0a04', soft: '#4a150b', sea: '#0a5f68', land: '#e3f0ec', been: '#ff5436', inks: {all: '#2a0a04', r: '#0a4a52', d: '#0a4a52', o: '#0a4a52', b: '#0a4a52', t: '#0a4a52', g: '#0a4a52'}},
+  coral: {tile: '#2a0a04', onTile: '#fff', dim: 0.4, ring: '#2a0a0433', bg: '#ff5436', card: '#ff806a', ink: '#2a0a04', soft: '#4a150b', sea: '#0a5f68', land: '#e3f0ec', been: '#ff5436', inks: {all: '#2a0a04', r: '#0a4a52', d: '#0a4a52', o: '#0a4a52', b: '#0a4a52', t: '#0a4a52', g: '#0a4a52'}},
 };
 let look = 'light';
 if (LOOK[pref('look')]) look = pref('look');
@@ -1150,9 +1160,9 @@ async function picture() {
   const run = ++drawing, latest = beenIn(countSet()).sort((a, b) => firstYear(a) - firstYear(b) || inOrder(a.name, b.name));
   hold(true);
   try {
-    const pics = below === 'stamps' ? (await loadFont(), await stampPics(latest)) : below === 'none' ? [] : await flagPics([...(below === 'all' ? gridSet() : latest)].sort((a, b) => inOrder(a.name, b.name)), below === 'all' ? 'flags-wide' : 'flags');
+    const pics = below === 'az' ? await flagPics(letters(azSet()).flatMap(l => beenAt(l[0]).slice(0, 3)), 'flags') : below === 'stamps' ? (await loadFont(), await stampPics(latest)) : below === 'none' ? [] : await flagPics([...(below === 'all' ? gridSet() : latest)].sort((a, b) => inOrder(a.name, b.name)), below === 'all' ? 'flags-wide' : 'flags');
     if (run !== drawing) return;
-    drawCard(pics); hold(false);
+    (below === 'az' ? drawLetters : drawCard)(pics); hold(false);
   } catch { if (run === drawing) toast('The picture could not be made. Try another style.') }
 }
 // Flat Mercator: straight edges, so long borders like Russia's don't bow
@@ -1175,6 +1185,34 @@ function flatMerc([[x0, y0], [x1, y1]]) {
   };
   return p;
 }
+const pen = (x, w, m, L) => {
+  const text = (t, X, Y, z, col = L.ink, b = 800, al = 'left') => { x.font = `${b} ${z}px Overpass, "Segoe UI", sans-serif`; x.fillStyle = col; x.textAlign = al; const room = w - m - X; if (al === 'left' && x.measureText(t).width > room) x.font = `${b} ${Math.floor(z * room / x.measureText(t).width)}px Overpass, "Segoe UI", sans-serif`; x.fillText(t, X, Y); return x.measureText(t).width };
+  const box = (X, Y, W, H, r, col) => { x.beginPath(); x.roundRect(X, Y, W, H, r); x.fillStyle = col; x.fill() };
+  return {text, box};
+};
+function showCard(k) {
+  $('pimg').src = k.toDataURL('image/png'); press('sw', 'w', look); press('pP', 'p', proj); press('pB', 'b', below); press('pU', 'u', gridBy || goal.c); $('pU').firstElementChild.textContent = `${countSet('un').length} countries`;
+  $('pT').textContent = below === 'az' ? 'Share my A to Z' : 'Share my map'; $('pimg').alt = below === 'az' ? 'Your A to Z card' : 'Your map card';
+  const map = !['all', 'az'].includes(below); $('shr').querySelectorAll('.onmap').forEach(e => e.hidden = !map); $('pW').parentElement.hidden = below === 'all'; $('pU').parentElement.hidden = below !== 'all';
+}
+const beenAt = l => azSet().filter(c => c.p[0] === l.toLowerCase() && st(c.id) === 'been').sort((a, b) => firstYear(a) - firstYear(b) || inOrder(a.name, b.name));
+// The alphabet, with the flags that earned each letter
+function drawLetters(pics) {
+  const w = 1080, m = 72, L = LOOK[look], k = document.createElement('canvas'), x = k.getContext('2d'), {text, box} = pen(x, w, m, L), all = letters(azSet()), pool = all.filter(l => l[1]).length, n = all.filter(l => l[2] === 'been').length;
+  const cols = 6, gap = 16, z = (w - 2 * m - (cols - 1) * gap) / cols, tall = 172, top = 490, rows = Math.ceil(all.length / cols), flags = new Map(pics.map(([c, i]) => [c.id, i]));
+  k.width = w; k.height = top + rows * (tall + gap) + 116; x.fillStyle = L.bg; x.fillRect(0, 0, w, k.height);
+  text('My Country Map', m, 142, 40); const nw = text(n, m - 8, 420, 260);
+  text(n === 1 ? 'letter' : 'letters', m + nw + 18, 326, 88); text(n === pool ? 'the whole alphabet of countries' : `of ${pool} in the A to Z of countries`, m + nw + 20, 408, 46, L.soft, 600);
+  all.forEach(([l, some, s], i) => {
+    const r = i / cols | 0, inRow = r === rows - 1 ? all.length - r * cols : cols, X = w / 2 + (i % cols - inRow / 2) * (z + gap) + gap / 2, Y = top + r * (tall + gap), been = s === 'been', want = s === 'want' && $('pW').checked;
+    x.globalAlpha = some ? 1 : .4; box(X, Y, z, tall, 30, been ? L.tile || L.been : want ? '#ffc93c' : L.card);
+    text(l, X + z / 2, Y + (been ? 92 : 112), been ? 78 : 72, been ? L.onTile || '#2a0a04' : want ? '#2c2000' : L.soft, 800, 'center'); x.globalAlpha = 1;
+    const fs = been ? beenAt(l).slice(0, 3).filter(c => flags.has(c.id)) : [], d = 38;
+    fs.forEach((c, j) => { const cx = X + z / 2 + (j - (fs.length - 1) / 2) * (d + 4), cy = Y + 134; x.drawImage(flags.get(c.id), cx - d / 2, cy - d / 2, d, d); x.beginPath(); x.arc(cx, cy, d / 2, 0, 7); x.lineWidth = 2; x.strokeStyle = '#2a0a0455'; x.stroke() });
+  });
+  text('Where have you been?', w / 2, k.height - 52, 36, L.soft, 600, 'center');
+  showCard(k);
+}
 function drawCard(pics) {
   const w = 1080, m = 72, W = w - 2 * m, L = LOOK[look], full = below === 'all', k = document.createElement('canvas'), x = k.getContext('2d'), my = 500, mh = proj === 'merc' ? 640 : 540, sy = full ? 490 : my + mh + 24, by = sy + 210 + 24;
   // Biggest stamps or flags that fit them all, then a card just big enough
@@ -1183,8 +1221,7 @@ function drawCard(pics) {
   const rows = Math.ceil(N / cols), sw = Math.min((W - 48) / cols, cell * 1.3), sh = cell * tall, bh = N ? rows * sh + 56 : 0, h = Math.round(by + (N ? bh + 24 : 0) + 110);
   k.width = w; k.height = h;
   const set = full ? gridSet() : countSet(), been = beenIn(set), n = been.length;
-  const text = (t, X, Y, z, col = L.ink, b = 800, al = 'left') => { x.font = `${b} ${z}px Overpass, "Segoe UI", sans-serif`; x.fillStyle = col; x.textAlign = al; const room = w - m - X; if (al === 'left' && x.measureText(t).width > room) x.font = `${b} ${Math.floor(z * room / x.measureText(t).width)}px Overpass, "Segoe UI", sans-serif`; x.fillText(t, X, Y); return x.measureText(t).width };
-  const box = (X, Y, W, H, r, col) => { x.beginPath(); x.roundRect(X, Y, W, H, r); x.fillStyle = col; x.fill() };
+  const {text, box} = pen(x, w, m, L);
   x.fillStyle = L.bg; x.fillRect(0, 0, w, h);
   text('My Country Map', m, 142, 40);
   const word = n === 1 ? 'country' : 'countries', nw = text(n, m - 8, 420, 260);
@@ -1219,15 +1256,15 @@ function drawCard(pics) {
     });
   }
   text('Where have you been?', w / 2, h - 52, 36, L.soft, 600, 'center');
-  $('pimg').src = k.toDataURL('image/png'); press('sw', 'w', look); press('pP', 'p', proj); press('pB', 'b', below); $('shr').querySelectorAll('.onmap').forEach(e => e.hidden = full); $('pU').parentElement.hidden = !full; press('pU', 'u', gridBy || goal.c); $('pU').firstElementChild.textContent = `${countSet('un').length} countries`;
+  showCard(k);
 }
 function setPrefs(p) {
   for (const k in p) pref(k, p[k]);
   if (p.look) look = p.look; if (p.proj) proj = p.proj; if (p.below) below = p.below; if (p.sort) sort = p.sort; if (p.mode && p.mode !== mode) setMode(p.mode);
 }
 const png = () => $('pimg').src.split(',')[1];
-async function openShare() { hold(true); gridBy = ''; close(); $('shr').hidden = false; $('shr').scrollTop = 0; await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); picture() }
-$('pic').onclick = $('pic2').onclick = openShare;
+async function openShare(what) { hold(true); gridBy = ''; below = PREFS.below.includes(what) ? what : PREFS.below.includes(pref('below')) ? pref('below') : 'flags'; close(); $('shr').hidden = false; $('shr').scrollTop = 0; await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); picture() }
+$('pic').onclick = () => openShare(view === 'az' && 'az'); $('pic2').onclick = openShare;
 $('pC').onchange = $('pW').onchange = picture; $('pX').onclick = () => $('shr').hidden = true;
 $('sw').onclick = e => { const v = e.target.dataset.w; if (v) { look = v; pref('look', v); picture() } };
 $('pP').onclick = e => { const v = e.target.dataset.p; if (v) { proj = v; pref('proj', v); picture() } };
@@ -1263,7 +1300,7 @@ window.xyOf = ll => { const b = cv.getBoundingClientRect(), q = mode === 'globe'
 window.areaAt = ll => feats.filter(f => d3.geoContains(f, ll)).map(f => f.id); // for the tests
 
 // Views
-const TITLES = {home: 'My Country Map', badges: 'Badges', you: 'Journey', settings: 'Settings'};
+const TITLES = {home: 'My Country Map', badges: 'Badges', az: 'A to Z', you: 'Journey', settings: 'Settings'};
 function show(v) {
   if (v === 'settings') drawPics();
   if (v !== view) mark(); view = v; for (const k in TITLES) $(k).hidden = k !== v;
@@ -1282,7 +1319,7 @@ $('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { close
 wide.addEventListener('change', () => { setBig(false); show(view) });
 function render() {
   const was = document.activeElement, box = was?.closest('[id]:not(button)'), key = was !== document.body && was?.tagName === 'BUTTON' && !was.id && Object.entries(was.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
-  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); checkWon(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); draw();
+  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawAz(); checkWon(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); draw();
   if (key && !was.isConnected) (box.querySelector('button' + (was.classList.contains('tick') ? '.tick' : '') + key) || WINDOWS.filter(w => !w.hidden).pop())?.focus({preventScroll: true}); // keep the keyboard's place
 }
 

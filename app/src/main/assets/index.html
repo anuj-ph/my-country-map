@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Country Map</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="app.css?dbe8c476">
+<link rel="stylesheet" href="app.css?423fba04">
 <script src="web.js?a03d0dec"></script>
 </head>
 <body>
@@ -32,6 +32,8 @@
 </main>
 
 <main id="badges" class="page" hidden><button class="card next" id="stb"><svg viewBox="0 0 24 24"><path d="M9 13c1-3-1-4-1-6a4 4 0 0 1 8 0c0 2-2 3-1 6M5 13h14v4H5zM5 21h14"/></svg><span><strong>My passport</strong><span class="sub">Turn the pages of your stamps</span></span></button><div id="bb"></div></main>
+
+<main id="az" class="page" hidden></main>
 
 <main id="you" class="page" hidden>
   <button class="btn wide" id="pic2"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share my map</button>
@@ -72,6 +74,7 @@
 <nav id="nav" aria-label="Main">
   <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Map</button>
   <button data-v="badges"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.500 14L7 21l5-2.500L17 21l-1.500-7"/></svg>Badges</button>
+  <button data-v="az"><svg viewBox="0 0 24 24"><path d="M2.5 17l4-10 4 10M4 13.5h5M14 7.5h7l-7 9.5h7"/></svg>A to Z</button>
   <button data-v="you"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.500"/></svg>Journey</button>
   <button data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</button>
 </nav>
@@ -126,10 +129,10 @@
   <button id="pZ" aria-label="See the picture larger"><img id="pimg" alt="Your map card"></button>
   <div class="opt"><span>Colour</span><div id="sw" role="group" aria-label="Card colour"><button data-w="light" aria-label="Light"></button><button data-w="dark" aria-label="Dark"></button><button data-w="coral" aria-label="Coral"></button></div></div>
   <div class="opt onmap"><span>Map</span><div class="seg" id="pP" role="group" aria-label="Map shape"><button data-p="ee">Equal Earth</button><button data-p="merc">Mercator</button></div></div>
-  <div class="opt"><span>Show</span><div class="seg" id="pB" role="group" aria-label="What to show"><button data-b="flags">My flags</button><button data-b="all">All flags</button><button data-b="stamps">Stamps</button><button data-b="none">Map only</button></div></div>
+  <div class="opt"><span>Show</span><div class="seg" id="pB" role="group" aria-label="What to show"><button data-b="flags">My flags</button><button data-b="all">All flags</button><button data-b="stamps">Stamps</button><button data-b="az">A to Z</button><button data-b="none">Map only</button></div></div>
   <div class="opt" hidden><span>Flags to include</span><div class="seg" id="pU" role="group" aria-label="Flags to include"><button data-u="un">195 countries</button><button data-u="all">All territories</button></div></div>
   <label class="opt onmap"><span>Show my cities</span><input type="checkbox" id="pC" role="switch"></label>
-  <label class="opt onmap"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
+  <label class="opt"><span>Show places I want to go</span><input type="checkbox" id="pW" role="switch"></label>
   <div class="send"><button class="rnd" id="pD" aria-label="Save picture"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="pS"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share</button></div></div></div>
 <div class="full over" id="hi" role="dialog" tabindex="-1" aria-labelledby="hiT" hidden><div>
   <div class="line"><p class="sub" id="hiN"></p><button class="btn alt" id="hiX">Skip</button></div>
@@ -147,7 +150,7 @@
 <script src="names.js?a666f56b"></script>
 <script src="stamps.js?e406693d"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="app.js?03b3da76"></script>
+<script src="app.js?95657709"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

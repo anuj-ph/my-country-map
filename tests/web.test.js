@@ -88,3 +88,8 @@ for (const [name, width, height] of [['phone', 360, 740], ['tablet', 820, 1180],
   const wide = () => g.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(await wide() <= 0);
   await g.goto(url + 'docs/'); assert.ok(await wide() <= 0);
 });
+
+test('the share picture can be saved from the web app', async t => {
+  const g = await visit(t); await g.goto(url + 'map/'); await ready(g); await g.evaluate(() => { document.querySelector('#hi').hidden = true }); await g.click('#nav [data-v=az]'); await g.click('#az [data-share]'); await g.waitForFunction(() => !document.querySelector('#pS').disabled);
+  const [d] = await Promise.all([g.waitForEvent('download'), g.locator('#pS').click()]); assert.equal(d.suggestedFilename(), 'my-country-map.png'); assert.equal((await readFile(await d.path())).subarray(1, 4).toString(), 'PNG');
+});

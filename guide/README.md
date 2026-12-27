@@ -4,7 +4,7 @@ The numbers in each list match the purple numbers in the picture below it. The t
 
 **Set up:** [Install](#install-the-app) · [Join the test](#join-the-google-play-test) · [First steps](#1-choose-your-home-country) · [Add countries](#4-add-the-countries-youve-been-to)
 
-**Use it:** [Map](#5-see-your-map) · [Years and cities](#6-add-years-cities-and-notes) · [UNESCO sites](#8-tick-off-unesco-sites-and-wonders) · [Passport](#11-open-your-passport) · [Share](#13-share-your-map) · [Backup](#14-save-a-backup)
+**Use it:** [Map](#5-see-your-map) · [Years and cities](#6-add-years-cities-and-notes) · [UNESCO sites](#8-tick-off-unesco-sites-and-wonders) · [A to Z](#11-fill-your-a-to-z) · [Passport](#12-open-your-passport) · [Share](#14-share-your-map) · [Backup](#15-save-a-backup)
 
 ## Install the app
 
@@ -112,7 +112,17 @@ Photos are optional and need internet. Turn them on or off in **Settings**, unde
 
 <img src="images/11-badges.png" width="280" alt="The Badges screen">
 
-## 11. Open your passport
+## 11. Fill your A to Z
+
+Visit a country for each letter of the alphabet.
+
+1. Tap **A to Z** at the bottom.
+2. Tap a letter to see its countries. Letters you have are orange, and ones you plan are yellow.
+3. Tap **Share my A to Z** to make a picture of it.
+
+<img src="images/16-a-to-z.png" width="280" alt="The A to Z screen with 14 of 24 letters">
+
+## 12. Open your passport
 
 You get a stamp for every country you've been to.
 
@@ -121,23 +131,23 @@ You get a stamp for every country you've been to.
 
 <img src="images/12-passport.png" width="280" alt="A passport page with six stamps">
 
-## 12. Look back at your journey
+## 13. Look back at your journey
 
 1. Tap **Journey** at the bottom to see your totals and your trips year by year.
 2. Tap **Share my map** to make a picture.
 
 <img src="images/13-journey.png" width="280" alt="The Journey screen">
 
-## 13. Share your map
+## 14. Share your map
 
 1. Pick a colour.
-2. Choose what to show under the map.
+2. Choose what to show under the map, or pick **A to Z** for the alphabet.
 3. Tap the arrow to save the picture to your phone.
 4. Tap **Share** to send it to someone.
 
 <img src="images/14-share.png" width="280" alt="The Share my map screen">
 
-## 14. Save a backup
+## 15. Save a backup
 
 Do this before you change phones or uninstall the app.
 
