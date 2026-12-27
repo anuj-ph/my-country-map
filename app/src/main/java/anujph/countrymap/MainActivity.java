@@ -322,7 +322,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openPage(String url) {
             Uri u = Uri.parse(url);
-            if (!"https".equals(u.getScheme()) || !Arrays.asList("en.wikipedia.org", "commons.wikimedia.org").contains(u.getHost())) return;
+            if (!"https".equals(u.getScheme()) || !Arrays.asList("en.wikipedia.org", "commons.wikimedia.org", "mycountrymap.com").contains(u.getHost())) return;
             runOnUiThread(() -> {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
                 catch (ActivityNotFoundException e) { note("No browser was found on this phone."); }

@@ -69,7 +69,7 @@ const LISTS = [['UNESCO World Heritage List', 'All 1,273 sites as of July 2026, 
 const PRIVACY = [
   'My Country Map has no accounts, ads or analytics, and we never receive your travels.',
   'What you enter, such as countries, cities, places, years, notes and plans, stays on your device until you delete it. If Android backup is on, your Google account backup may include it, under Google’s privacy policy.',
-  'Photos of places are off until you turn them on. When they are on, opening a place loads its photo from Wikimedia over the internet. Wikimedia then sees your IP address and which photo was opened, and the app’s name and version, under its own privacy policy. Your travels are not part of it.',
+  'Photos of places are off until you turn them on. When they are on, opening a place loads its photo from Wikimedia over the internet. Wikimedia then sees your IP address and which photo was opened, under its own privacy policy. The Android app also sends its name and version. Your travels are not part of it.',
   'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings.',
   'Backups, text files and pictures leave the app only when you save or share them.',
   'To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.',
@@ -126,7 +126,7 @@ const prefs = () => Object.fromEntries(Object.keys(PREFS).map(k => [k, pref(k)])
 const pack = () => JSON.stringify({app: 'country-map', v: 5, places, towns, seen, wish, log, goal, opts, prefs: prefs(), ...(old.seen.length || old.wish.length ? {old} : {})});
 // locked: saved file unreadable, so never write. unsaved: last write failed
 // stale: another tab has saved since, so this one must not
-let locked = null, unsaved = false, stale = false;
+let locked = null, unsaved = false, stale = false, shut = false, asked = false; // shut: the browser blocks saving
 if (!native) addEventListener('storage', e => {
   if (e.key !== LS) return; stale = true;
   try { const d = JSON.parse(e.newValue), k = noteTimer && noteOn(sel); if (k && d.places[k]) { d.places[k].n = $('nI').value; localStorage.setItem(LS, JSON.stringify(d)) } } catch {} // a note still being typed
@@ -136,12 +136,14 @@ if (!native) addEventListener('pageshow', e => e.persisted && location.reload())
 function save() {
   if (locked || stale) return false;
   try { native ? native.store(pack()) : localStorage.setItem(LS, pack()); unsaved = false } catch { unsaved = true }
+  if (!native && !unsaved && !asked) { asked = true; navigator.storage?.persist?.().catch(() => {}) } // asks the browser to keep them
   warn(); return !unsaved;
 }
+const thing = native ? 'phone' : 'device';
 const blocked = () => { if (!ready) return true; if (locked) toast('Editing is paused until your saved travels open.'); return !!locked };
 function warn() {
   $('warn').hidden = !locked && !unsaved;
-  $('wT').textContent = locked ? 'Your saved travels could not be opened. Editing is paused so nothing is overwritten.' : 'Your latest changes are not saved yet. Free up some space on your phone, then try again.';
+  $('wT').textContent = locked ? 'Your saved travels could not be opened. Editing is paused so nothing is overwritten.' : shut ? 'This browser is blocking saved data, so your travels go when you close this page. Allow site data for mycountrymap.com, then open it again.' : `Your latest changes are not saved yet. Free up some space on your ${thing}, then try again.`;
   $('wD').hidden = !locked?.text; $('wR').hidden = $('wN').hidden = !locked;
   warnRoom();
 }
@@ -174,7 +176,7 @@ function unpack(text) {
   }
   const pr = {}; for (const k in PREFS) if (PREFS[k].includes(d.prefs?.[k])) pr[k] = d.prefs[k];
   const g = d.goal || {}, n = Math.round(+g.n), y = Math.round(+g.y);
-  const ids = (a, fix, known) => [...new Set(arr(a).map(fix))].filter(k => known[k]), left = a => [...new Set(arr(a).map(nowId))].filter(k => !spotBy[k] && !bygone(k)).length;
+  const own = a => arr(a).filter(v => ['string', 'number'].includes(typeof v)), ids = (a, fix, known) => [...new Set(own(a).map(fix))].filter(k => known[k]), left = a => [...new Set(own(a).map(nowId))].filter(k => !spotBy[k] && !bygone(k)).length;
   const tw = ids(d.towns, t => CITY_NOW[t] || Number(t), cityBy), sn = ids([...arr(d.seen), ...was('seen')], nowId, spotBy), ws = ids([...arr(d.wish), ...was('wish')], nowId, spotBy);
   return {old: gone, log: lg, prefs: pr, places: p, towns: tw, seen: sn, wish: ws.filter(k => !sn.includes(k)),
     skipped: Object.keys(d.places).length - Object.keys(p).length + new Set((Array.isArray(d.towns) ? d.towns : []).map(Number)).size - tw.length + left(d.seen) + left(d.wish),
@@ -183,6 +185,7 @@ function unpack(text) {
 function fitGoal() { if (JSON.stringify(opts) !== built) rebuild(); const m = countSet().length; if (goal.n > m) { goal = {...goal, n: m}; return true } }
 function load() {
   let text = null; locked = tiers = null; fresh = [];
+  if (!native) try { localStorage.getItem(LS) } catch { shut = unsaved = true; fitGoal(); document.body.classList.add('ready'); ready = true; warn(); return render() }
   try { text = native ? native.load() : localStorage.getItem(LS); if (text) { const d = unpack(text); ({places, towns, seen, wish, goal, opts, log, old} = d); prune(); setPrefs(Object.fromEntries(Object.entries(d.prefs).filter(([k]) => pref(k) === null))) } } catch { locked = {text} }
   fitGoal(); document.body.classList.add('ready'); ready = true; warn(); render();
 }
@@ -231,7 +234,7 @@ window.onBackup = async text => {
 };
 function swap(d) {
   d = {log: {}, prefs: {}, old: NONE(), ...d};
-  try { if (locked) { if (native) native.setAside(); else localStorage.setItem(LS + '-damaged', localStorage.getItem(LS) || '') } else copy.set(pack()) } catch { return toast('A safety copy could not be made, so nothing was changed. Check your phone’s free space.') }
+  try { if (locked) { if (native) native.setAside(); else localStorage.setItem(LS + '-damaged', localStorage.getItem(LS) || '') } else copy.set(pack()) } catch { return toast(`A safety copy could not be made, so nothing was changed. Check your ${thing}’s free space.`) }
   const kept = !locked; locked = tiers = null; fresh = []; ({places, towns, seen, wish, goal, opts, log, old} = d); prune(); setPrefs(d.prefs); const cut = fitGoal(); save(); render();
   told(`Restored ${pl(tally(), 'country', 'countries')} been` + (towns.length ? ` and ${pl(towns.length, 'city', 'cities')}` : '') + (cut ? `. Goal lowered to ${goal.n}` : ''), kept && (() => swapBack(true)));
 }
@@ -359,6 +362,11 @@ function setupFlat() {
 }
 function homeFlat() { fk = big ? Math.max(1, H * .6 / flat.h) : 1.18; center([20, 18]) }
 function center(ll) { const q = flat.p(ll); fx = W / 2 - q[0] * fk; fy = H * .5 - q[1] * fk; clampFlat() }
+// While dragging, the map stops soon after its edge. A country being shown may sit further out
+function edges(ox, oy) {
+  const lim = (v, was, room, m) => Math.max(Math.min(room, room / 2, was + m) - m, Math.min(Math.max(0, room / 2, was - m) + m, v));
+  fx = lim(fx, ox, W - W * fk, W * .15); fy = lim(fy, oy, H - flat.h * fk, H * .2);
+}
 function clampFlat() {
   const w = W * fk, h = flat.h * fk;
   fx = Math.min(W * .5, Math.max(W * .5 - w, fx)); fy = Math.min(H * .5, Math.max(H * .5 - h, fy));
@@ -416,11 +424,18 @@ function pick(x, y, touch) {
   return f ? f.id : near(() => touch ? 13 : 8); // open sea: the closest small island
 }
 function zoomBy(f, x = W / 2, y = H * .5) {
+  before = null;
   if (mode === 'globe') gz = Math.min(14, Math.max(.8, gz * f));
   else { const k = Math.min(40, Math.max(1, fk * f)); fx = x - (x - fx) * k / fk; fy = y - (y - fy) * k / fk; fk = k; clampFlat() }
   draw();
 }
-let fly;
+let fly, before = null;
+// The middle of the part of the map that the country's page leaves free
+function freeSpot() {
+  const s = $('sheet').getBoundingClientRect(), m = cv.getBoundingClientRect(); if ($('sheet').hidden || !wide.matches) return [0, 0];
+  const right = m.right - Math.max(s.right, m.left), above = s.top - m.top;
+  return right > 300 ? [(m.right + s.right) / 2 - (m.left + m.right) / 2, 0] : [0, (m.top + s.top) / 2 - (m.top + m.bottom) / 2];
+}
 function flyTo(ll) {
   cancelAnimationFrame(fly);
   const up = !big || wide.matches ? 0 : .16; // stay above the sheet
@@ -430,11 +445,11 @@ function flyTo(ll) {
     let dx = ((t[0] - a[0] + 540) % 360 + 360) % 360 - 180;
     const go = now => { const k = Math.min(1, Math.max(0, now - t0) / D), e = 1 - (1 - k) ** 3; rot = [a[0] + dx * e, a[1] + (t[1] - a[1]) * e]; draw(); if (k < 1) fly = requestAnimationFrame(go) };
     fly = requestAnimationFrame(go);
-  } else { center(ll); fy -= up * H * .8; clampFlat(); draw() }
+  } else { if (wide.matches) before ??= [fx, fy, fk]; const [sx, sy] = freeSpot(); center(ll); fx += sx; fy += sy - up * H * .8; if (!sx && !sy) clampFlat(); draw() }
 }
 const pts = new Map(); let moved = 0, pinch = 0, touched = false;
 const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] };
-cv.addEventListener('pointerdown', e => { cancelAnimationFrame(fly); cv.setPointerCapture(e.pointerId); touched = e.pointerType !== 'mouse'; if (!pts.size) moved = 0; pts.set(e.pointerId, at(e)); pinch = 0 });
+cv.addEventListener('pointerdown', e => { cancelAnimationFrame(fly); before = null; cv.setPointerCapture(e.pointerId); touched = e.pointerType !== 'mouse'; if (!pts.size) moved = 0; pts.set(e.pointerId, at(e)); pinch = 0 });
 cv.addEventListener('pointermove', e => {
   const q = at(e), o = pts.get(e.pointerId);
   if (!o) { if (e.pointerType === 'mouse') { const id = pick(...q); $('tip').hidden = !id; if (id) { $('tip').textContent = byId[id].name; $('tip').style.left = q[0] + 'px'; $('tip').style.top = q[1] + 'px' } } return }
@@ -448,7 +463,7 @@ cv.addEventListener('pointermove', e => {
   $('tip').hidden = true;
   const n = pts.size;
   if (mode === 'globe') { const k = 57.3 / gR() / n; rot = [rot[0] + dx * k, Math.max(-88, Math.min(88, rot[1] - dy * k))] }
-  else { fx += dx / n; fy += dy / n; clampFlat() }
+  else { const ox = fx, oy = fy; fx += dx / n; fy += dy / n; edges(ox, oy) }
   draw();
 });
 const up = e => { pts.delete(e.pointerId); pinch = 0 };
@@ -485,7 +500,7 @@ let noteTimer = 0, unfolded = '';
 const fold = (list, key, chip) => { const cut = list.length > 6 && !unfolded.includes(key) ? list.length - 5 : 0; return (cut ? `<button data-all="${key}">Show all ${list.length}</button>` : '') + list.slice(cut).map(chip).join('') };
 const unfold = e => { const k = e.target.dataset.all; if (k) { unfolded += k; drawSheet(); $(k + 'C').querySelector('button').focus({preventScroll: true}) } return k };
 function open(id, go) { flushNote(); unfolded = ''; if (id === 'GB' && opts.uk === 4) return openAdd('c', '', 'united kingdom'); sel = id; $('nI').value = noteFor(id); $('yI').value = ''; $('sheet').hidden = false; $('sheet').scrollTop = 0; drawSheet(); draw(); if (go) flyTo(byId[id].ll) }
-function close() { flushNote(); sel = null; $('sheet').hidden = true; draw() }
+function close() { flushNote(); sel = null; $('sheet').hidden = true; if (before && mode === 'flat') [fx, fy, fk] = before; before = null; draw() }
 function flushNote() { if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; save() } }
 function drawSheet() {
   if (!sel) return;
@@ -537,10 +552,12 @@ window.appBack = () => {
   else if (big && bigOwn && LAYERS.every(k => $(k).hidden)) setBig(false); else if (goBack()); else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
 };
-addEventListener('keydown', e => { if (e.key === 'Escape') window.appBack() });
+addEventListener('keydown', e => { if (e.key === 'Escape' && (big || WINDOWS.some(w => !w.hidden))) window.appBack() });
+// How many times Back would do something here, for the browser's own Back button
+window.backSteps = () => trail.length + (big && !trail.length ? 1 : 0) + (view !== 'home' && !trail.length ? 1 : 0) + (hiAt && !$('hi').hidden ? hiAt : 0) + ['sheet', 'psh', 'shr', 'ask', 'won'].filter(k => !$(k).hidden).length;
 // Tells Android whether Back has anything to close, so it can show the screen behind the app
 let canBack = null;
-function tellBack() { const can = !!trail.length || big || view !== 'home' || WINDOWS.some(w => !w.hidden); if (can !== canBack) { canBack = can; native?.setBack?.(can) } }
+function tellBack() { const can = !!trail.length || big || view !== 'home' || WINDOWS.some(w => !w.hidden); if (can !== canBack) { canBack = can; native?.setBack?.(can) } window.onBackSteps?.() }
 for (const k of ['click', 'pointerup', 'keyup']) addEventListener(k, () => setTimeout(tellBack));
 
 // Collections
@@ -643,7 +660,7 @@ async function drawInfo() {
 function showShot(path, name) {
   const i = new Image(), box = $('qP'); i.alt = name; i.onload = () => i.classList.add('in');
   i.onerror = () => { if (i.parentNode) box.innerHTML = '<p>The photo did not load. Check your internet.</p><button class="btn alt" data-again="1">Try again</button>' };
-  i.src = (native ? 'photo/' : 'https://upload.wikimedia.org/wikipedia/') + path; box.replaceChildren(i);
+  i.referrerPolicy = 'no-referrer'; i.src = (native ? 'photo/' : 'https://upload.wikimedia.org/wikipedia/') + path; box.replaceChildren(i);
 }
 $('qP').onclick = e => { const d = e.target.dataset; if (d.pics) setPics(d.pics); if (d.again) { $('qP').dataset.k = ''; drawInfo() } };
 $('qA').onclick = e => { const u = e.target.closest('[data-url]')?.dataset.url; if (u) web(u) };
@@ -694,7 +711,7 @@ const row = (cls, on, go, tick, fl, name, sub, label = name, want = '') => `<div
 let sort = pref('sort') === 'az' ? 'az' : 'cont';
 let step = 0; // open badge level
 let addOnly = null; // limits the list to one badge's countries
-function openAdd(k, country = '', q = '', only = null) { mark(); front('add'); addOnly = only; cityMax = 60; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
+function openAdd(k, country = '', q = '', only = null) { setTimeout(() => roomy.matches && matchMedia('(pointer:fine)').matches && !$('add').hidden && $('sheet').hidden && $('q').focus()); mark(); front('add'); addOnly = only; cityMax = 60; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
 // Headings pin just below the search box and filters
 new ResizeObserver(([e]) => $('rows').style.setProperty('--h', e.target.offsetHeight - 1 + 'px')).observe($('add').querySelector('.tools'));
 function drawList() {
@@ -1053,6 +1070,7 @@ let page = '';
 const openOpt = p => { mark(); front('opt'); page = p; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
 const pill = (attr, on, fl, name) => `<button ${attr} aria-pressed="${on}">${fl ? `<span aria-hidden="true">${fl}</span> ` : ''}${esc(name)}</button>`;
 function drawOpt() {
+  const deep = !!trail.at(-1)?.opt; $('oX').textContent = deep ? '‹' : '×'; $('oX').setAttribute('aria-label', deep ? 'Back' : 'Close');
   if ($('opt').hidden) return;
   const set = countSet(), n = beenIn(set).length;
   if (page === 'years') {
@@ -1119,6 +1137,7 @@ function showArea(id) {
   requestAnimationFrame(() => requestAnimationFrame(() => { fk = Math.min(30, Math.max(5, 26 - (g.length ? d3.geoBounds(topojson.feature(topo, {type: 'GeometryCollection', geometries: g})).flat() : [0, 0, 1, 1]).reduce((a, v, i) => a + (i < 2 ? -v : v), 0) * 1.4)); center(ll); draw() }));
 }
 $('oX').onclick = goBack;
+document.querySelectorAll('[data-url]').forEach(b => b.onclick = () => web(b.dataset.url));
 document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => openOpt(b.dataset.opt));
 $('txt').onclick = () => {
   flushNote(); const b = beenIn(C), w = C.filter(c => st(c.id) === 'want'), line = c => '  ' + c.name + ((rec(c.id).y || []).length ? ` (${rec(c.id).y.join(', ')})` : '') + (rec(c.id).n ? `: ${rec(c.id).n.replace(/\s+/g, ' ')}` : '');
@@ -1149,7 +1168,7 @@ const asPic = (key, svg) => new Promise(ok => { const i = new Image(); i.onload 
 const stampPics = list => { const L = LOOK[look], ink = Object.fromEntries(Object.entries(INKS).map(([k, v]) => [v, L.inks?.[k] || L.inks?.all || v]));
   return Promise.all(list.map(c => asPic(c, stamp(c).replace('<svg class="stamp" ', '<svg xmlns="http://www.w3.org/2000/svg" width="416" height="296" font-family="Overpass, sans-serif" ').replace('style="', `style="--paper:${L.card};`).replace('<g fill="none"', inkCss() + '<g fill="none"').replace(/#[0-9a-f]{6}/g, h => ink[h] || h)))).then(a => a.filter(Boolean)) };
 const art = {};
-const flagPics = async (list, file) => { const all = art[file] ??= await (await fetch(`data/${file}.json`)).json(); return (await Promise.all(list.map(c => asPic(c, all[c.id])))).filter(Boolean) };
+const flagPics = async (list, file) => { const all = art[file] ??= await (await fetch(`data/${file}.json`)).json(); const sized = s => /^<svg[^>]* width=/.test(s) ? s : s.replace(/^<svg/, () => { const [, , w, h] = s.match(/viewBox="([^"]+)"/)[1].split(/[ ,]+/); return `<svg width="${w}" height="${h}"` }); return (await Promise.all(list.map(c => asPic(c, sized(all[c.id]))))).filter(Boolean) };
 // The flag grid follows the country count in Settings until changed here
 let gridBy = '';
 const gridSet = () => countSet(gridBy || goal.c);
@@ -1249,7 +1268,7 @@ function drawCard(pics) {
       const r = j / cols | 0, inRow = r === rows - 1 ? N - r * cols : cols, cx = w / 2 + (j % cols - (inRow - 1) / 2) * sw, cy = by + (below === 'flags' ? 20 : 28) + (r + .5) * sh; x.save(); x.translate(cx, cy);
       if (full) {
         const fw = cell * .88, fh = fw * 2 / 3, edge = () => { x.beginPath(); x.roundRect(-fw / 2, -fh / 2, fw, fh, cell * .1) }; x.save(); edge(); x.clip();
-        if (st(c.id) !== 'been') { x.filter = 'grayscale(1)'; x.globalAlpha = L.dim } x.drawImage(i, -fw / 2, -fh / 2, fw, fh); x.restore(); edge(); x.lineWidth = 1.5; x.strokeStyle = L.ring; x.stroke();
+        const off = st(c.id) !== 'been'; if (off) x.globalAlpha = L.dim; x.drawImage(i, -fw / 2, -fh / 2, fw, fh); if (off) { x.globalAlpha = 1; x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(-fw / 2, -fh / 2, fw, fh) } x.restore(); edge(); x.lineWidth = 1.5; x.strokeStyle = L.ring; x.stroke();
       } else if (below === 'flags') { const z = cell * .4; x.drawImage(i, -z, -z, 2 * z, 2 * z); x.beginPath(); x.arc(0, 0, z, 0, 7); x.lineWidth = 2; x.strokeStyle = L.ring; x.stroke() }
       else { let hsh = 0; for (const ch of c.id) hsh = hsh * 31 + ch.charCodeAt(0); x.rotate(((hsh % 13) - 6) * Math.PI / 180); x.drawImage(i, -cell * .46, -sh * .46, cell * .92, sh * .92) }
       x.restore();
@@ -1283,19 +1302,23 @@ $('bF').onchange = async () => { const f = $('bF').files[0]; if (f) window.onBac
 
 // Focus
 const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'hi', 'ask', 'won'].map($), stack = [];
+const roomy = matchMedia('(min-width:1100px) and (min-height:521px)');
 const refind = f => f.at?.isConnected ? f.at : f.key && document.querySelector(f.key);
 new MutationObserver(() => {
   let back = null;
   for (let i = stack.length - 1; i >= 0; i--) if (stack[i].el.hidden) { back = stack[i]; stack.splice(i, 1) }
   WINDOWS.filter(el => !el.hidden && !stack.some(w => w.el === el)).forEach(el => { const at = document.activeElement, d = at?.dataset?.id; stack.push({el, at, key: at?.id ? '#' + at.id : d && `[data-id="${d}"]`}); el.inert = false; if (!el.contains(at)) el.focus({preventScroll: true}) });
   const top = stack[stack.length - 1]?.el, modal = top && (top !== $('sheet') || stack.length > 1);
-  [...document.body.children].forEach(e => { if (!['toast', 'warn'].includes(e.id) && e.tagName !== 'SCRIPT') e.inert = !!modal && e !== top });
+  [...document.body.children].forEach(e => { if (!['toast', 'warn'].includes(e.id) && e.tagName !== 'SCRIPT') e.inert = !!modal && e !== top && !(roomy.matches && (e.id === 'nav' && ['add', 'opt', 'col', 'stm', 'shr', 'psh', 'sheet'].includes(top.id) || e.id === 'map' && ['add', 'opt', 'col'].includes(top.id))) });
   if (back) refind(back)?.focus({preventScroll: true});
   tellBack();
 }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['hidden']});
 
-// A tap beside a country sheet closes it
-document.addEventListener('click', e => { if (!$('sheet').hidden && stack.length > 1 && [document.body, document.documentElement].includes(e.target)) close() });
+// A tap beside a country, a place or a new badge closes it
+document.addEventListener('click', e => {
+  if (e.target === $('won')) return closeWon(); if (![document.body, document.documentElement].includes(e.target)) return;
+  if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden && stack.length > 1) close();
+});
 window.xyOf = ll => { const b = cv.getBoundingClientRect(), q = mode === 'globe' ? globe()(ll) : (([a, b]) => [a * fk + fx, b * fk + fy])(flat.p(ll)); return [q[0] + b.left, q[1] + b.top] }; // both for the tests
 window.areaAt = ll => feats.filter(f => d3.geoContains(f, ll)).map(f => f.id); // for the tests
 
@@ -1315,7 +1338,7 @@ function backToPlace() {
   try { const [v, t, h] = JSON.parse(pref('at')); if (v in TITLES) show(v); if (['countries', 'cities', 'collections'].includes(t)) setTab(t); if (h > 0 && !$('hi').hidden) { hiHome = opts.home; hiAt = h; drawHi() } } catch {}
   trail.length = 0;
 }
-$('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { close(); show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
+$('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { if (LAYERS.some(k => !$(k).hidden)) mark(); close(); closePlace(); $('shr').hidden = true; LAYERS.forEach(k => $(k).hidden = true); page = ''; show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
 wide.addEventListener('change', () => { setBig(false); show(view) });
 function render() {
   const was = document.activeElement, box = was?.closest('[id]:not(button)'), key = was !== document.body && was?.tagName === 'BUTTON' && !was.id && Object.entries(was.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
@@ -1381,12 +1404,12 @@ async function start() {
     T.forEach(t => { cityBy[t[0]] = t; t.p = plain(t[1] + ' ' + (CITY_ALSO[t[0]] || '')) }); X.forEach(p => spotBy[p[0]] = p); for (const [id, name] of Object.values(SAME)) if (spotBy[id]) spotBy[id].as = [spotBy[id].as, name].filter(Boolean).join(' ');
     ALL.forEach(c => { byId[c.id] = c; c.p = plain(c.name + ', ' + (ALSO[c.id] || '')) });
     rebuild();
-  } catch { return toast('The map did not load. Close the app and open it again.') }
+  } catch { document.body.classList.add('failed'); $('hb').innerHTML = '<div class="card empty"><h2>The map did not load</h2><p>Check your internet, then try again.</p><button class="btn" id="again">Try again</button></div>'; $('again').onclick = () => location.reload(); return }
   sizeWatch.observe(cv); setMode(mode, true);
   if (W) { setupFlat(); homeFlat() }
   load();
   if (!locked && !pref('hello') && !Object.keys(places).length && !towns.length && !seen.length && !wish.length) hello();
-  if (location.hash === '#again') backToPlace(); else keepPlace();
+  if (location.hash === '#again' || !native && performance.getEntriesByType('navigation')[0]?.type === 'reload') backToPlace(); else keepPlace();
   native?.ready?.();
 }
 start();

@@ -2,22 +2,14 @@
 
 The numbers in each list match the purple numbers in the picture below it. The trips shown are made up.
 
-**Set up:** [Install](#install-the-app) · [Join the test](#join-the-google-play-test) · [First steps](#1-choose-your-home-country) · [Add countries](#4-add-the-countries-youve-been-to)
+**Set up:** [Get the app](#get-the-app) · [First steps](#1-choose-your-home-country) · [Add countries](#4-add-the-countries-youve-been-to)
 
 **Use it:** [Map](#5-see-your-map) · [Years and cities](#6-add-years-cities-and-notes) · [UNESCO sites](#8-tick-off-unesco-sites-and-wonders) · [A to Z](#11-fill-your-a-to-z) · [Passport](#12-open-your-passport) · [Share](#14-share-your-map) · [Backup](#15-save-a-backup)
 
-## Install the app
+## Get the app
 
-You need Android 9 or later.
-
-1. On your phone, open the [latest version](https://github.com/anuj-ph/my-country-map/releases/latest).
-2. Under **Assets**, tap the file ending in `.apk`.
-3. Open the file when it has downloaded. If Android asks, allow your browser to install apps.
-4. Tap **Install**, then **Open**.
-
-## Join the Google Play test
-
-Invited to test the app? Follow [How to test My Country Map](JOIN-THE-TEST.md), with a picture for each step.
+- **On Android:** the app is being tested before it goes on Google Play. Follow [How to join the test](JOIN-THE-TEST.md), with a picture for each step. You need Android 9 or later.
+- **In a browser:** open the [web app](https://mycountrymap.com/map/) on a computer or any phone. There's nothing to install.
 
 When you join the testers group, change **Subscription** from **Each email** to **No email** so it doesn't email you. You can still test the app. Already joined? Change it in the group, under **My membership settings**.
 
@@ -158,6 +150,15 @@ Do this before you change phones or uninstall the app.
 Restoring replaces everything in the app with what's in the file.
 
 <img src="images/15-backup.png" width="280" alt="Save backup and Restore backup in Settings">
+
+## Install it from a file
+
+Most people should use the Google Play test above. This copy is separate, so it won't update itself or share your travels with the Google Play one. You need Android 9 or later.
+
+1. On your phone, open the [latest version](https://github.com/anuj-ph/my-country-map/releases/latest).
+2. Under **Assets**, tap the file ending in `.apk`.
+3. Open the file when it has downloaded. If Android asks, allow your browser to install apps.
+4. Tap **Install**, then **Open**.
 
 ## Common questions
 

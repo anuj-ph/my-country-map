@@ -6,8 +6,24 @@ if (!window.Android) {
   if (location.protocol === 'http:' && location.hostname.endsWith('mycountrymap.com')) location.protocol = 'https:'; // the two would keep separate maps
 
   // The page moves to a short address once loaded, so files are found from here
+  // The codes change with each file's contents, so an update never mixes old and new data. Filled in by tests/hash.mjs
+  const CODES = {'data/countries.json': '5320c263', 'data/world.json': '49f82dcc', 'data/cities.json': '7f779c85', 'data/places.json': 'd0041884', 'data/info.json': '2d4f8cff', 'data/flags.json': '5e779354', 'data/flags-wide.json': 'fcd91fca'};
   const get = window.fetch;
-  window.fetch = (u, o) => get(typeof u === 'string' ? new URL(u, here) : u, {cache: 'no-cache', ...o});
+  window.fetch = (u, o) => get(typeof u === 'string' ? new URL(CODES[u] ? `${u}?${CODES[u]}` : u, here) : u, CODES[u] ? o : {cache: 'no-cache', ...o});
+
+  // The browser's Back button closes what is open before it leaves the app. One history entry for each step back.
+  let steps = 0, skip = 0;
+  const go = n => { skip++; steps = n; history.go(n - (history.state?.steps || 0)) };
+  window.onBackSteps = () => {
+    const want = window.backSteps();
+    if (skip) return;
+    if (want < steps) go(want); else while (steps < want) history.pushState({steps: ++steps}, '');
+  };
+  addEventListener('popstate', e => {
+    const at = e.state?.steps || 0; if (skip) { skip--; return window.onBackSteps() }
+    let n = steps - at; steps = at; while (n-- > 0) window.appBack();
+    if (window.backSteps() < steps) go(window.backSteps());
+  });
 
   // Windows has no flag emoji
   const g = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
@@ -23,12 +39,11 @@ if (!window.Android) {
     add('link', {rel: 'apple-touch-icon', href: new URL('map/icon-180.png', root)});
     add('link', {rel: 'icon', href: new URL('map/icon-192.png', root)});
     addEventListener('load', () => {
-      history.replaceState(null, '', new URL('map/', root));
+      steps = history.state?.steps || 0; history.replaceState(history.state, '', new URL('map/', root));
       const home = Object.assign(document.createElement('a'), {id: 'site', href: root, ariaLabel: 'My Country Map website', title: 'Website'});
       home.append(Object.assign(new Image(48, 48), {src: new URL('map/icon-192.png', root), alt: ''}));
       document.getElementById('nav').prepend(home);
       navigator.serviceWorker?.register(new URL('sw.js', root)).catch(() => {});
-      navigator.storage?.persist?.().catch(() => {});
       // On iPhone, an app on the Home Screen keeps its own data, apart from Safari's
       const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
       let seen; try { seen = localStorage.ios } catch {}
