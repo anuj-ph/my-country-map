@@ -107,7 +107,7 @@ test('the Back button closes what is open before it leaves the web app', async t
 test('on a computer the side menu works while a list or page is open', async t => {
   const g = await visit(t, 'map/', { stored: TRIPS }); await ready(g);
   await g.click('#plus'); assert.equal(await g.evaluate(() => document.activeElement.id), 'q'); await g.click('#nav [data-v=badges]'); assert.equal(await g.isVisible('#add'), false); assert.ok(await g.isVisible('#badges'));
-  await g.click('#stb'); await g.click('#nav [data-v=you]'); assert.equal(await g.isVisible('#stm'), false); assert.ok(await g.isVisible('#you')); await g.goBack(); await g.waitForTimeout(250); assert.ok(await g.isVisible('#stm'));
+  await g.click('#stb'); await g.click('#nav [data-v=trips]'); assert.equal(await g.isVisible('#stm'), false); assert.ok(await g.isVisible('#trips')); await g.goBack(); await g.waitForTimeout(250); assert.ok(await g.isVisible('#stm'));
 });
 
 test('a country’s page does not cover the country', async t => {

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="app.css?d1fee2e8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="app.css?6263fd6f">
 <script src="web.js?91ec05db"></script>
 </head>
 <body>
@@ -36,6 +36,12 @@
 <main id="badges" class="page" hidden><button class="card next" id="stb"><svg viewBox="0 0 24 24"><path d="M9 13c1-3-1-4-1-6a4 4 0 0 1 8 0c0 2-2 3-1 6M5 13h14v4H5zM5 21h14"/></svg><span><strong>My passport</strong><span class="sub">Turn the pages of your stamps</span></span></button><div id="bb"></div></main>
 
 <main id="az" class="page" hidden></main>
+
+<main id="trips" class="page" hidden>
+  <button class="btn wide" id="tNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New trip</button>
+  <div id="tL"></div>
+  <button class="card next" id="tTot"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span><strong>My totals</strong><span class="sub">Your goal, years and continents</span></span></button>
+</main>
 
 <main id="you" class="page" hidden>
   <button class="btn wide" id="pic2"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share my map</button>
@@ -81,7 +87,7 @@
   <button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>Map</button>
   <button data-v="badges"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.500 14L7 21l5-2.500L17 21l-1.500-7"/></svg>Badges</button>
   <button data-v="az"><svg viewBox="0 0 24 24"><path d="M2.5 17l4-10 4 10M4 13.5h5M14 7.5h7l-7 9.5h7"/></svg>A to Z</button>
-  <button data-v="you"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.500"/></svg>Journey</button>
+  <button data-v="trips"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.500"/></svg>Trips</button>
   <button data-v="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</button>
 </nav>
 
@@ -145,6 +151,43 @@
   <div><h1 id="hiT"></h1><p class="sub" id="hiS"></p></div>
   <div id="hiB"></div>
   <div class="acts" id="hiA"><button class="btn alt" id="hiP">Back</button><button class="btn" id="hiF">Next</button></div></div></div>
+<div class="full over" id="trp" role="dialog" tabindex="-1" aria-label="Trip" hidden><div>
+  <div class="line"><input id="tpN" maxlength="60" placeholder="Name this trip" aria-label="Trip name" autocomplete="off"><button class="x" id="tpX" aria-label="Close">×</button></div>
+  <canvas id="tpC" role="img" aria-label="Map of the trip. The stops are listed below." hidden></canvas>
+  <p class="sub" id="tpS"></p>
+  <div id="tpL"></div>
+  <button class="btn alt wide" id="tpA"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add a stop</button>
+  <div class="acts"><button class="btn alt" id="tpM">Mark these as been on my map</button><button class="btn alt" id="tpZ">Delete trip</button></div>
+  <div class="send"><button class="btn" id="tpP"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Play and make video</button></div></div></div>
+
+<div id="tst" role="dialog" tabindex="-1" aria-label="Stop" hidden>
+  <header><span class="fl" id="tsF"></span><div><input id="tsN" maxlength="60" aria-label="Name of this stop" autocomplete="off"><p id="tsS"></p></div><button class="x" id="tsX" aria-label="Close">×</button></header>
+  <div class="fld" id="tsW"><span>How you got here</span><div id="tsM" role="group" aria-label="How you got here"></div></div>
+  <div class="fld"><span>Photos</span><div id="tsP"></div></div><input type="file" id="tsI" accept="image/*" multiple aria-label="Photos" hidden>
+  <div class="acts"><button class="btn alt" id="tsU">Move up</button><button class="btn alt" id="tsD">Move down</button><button class="btn alt" id="tsR">Remove</button></div>
+</div>
+
+<div class="full over" id="tfd" role="dialog" tabindex="-1" aria-label="Add a stop" hidden><div>
+  <div class="tools"><div class="line"><input id="tfQ" type="search" placeholder="City, country or UNESCO site" aria-label="Search for a stop" autocomplete="off"><button class="x" id="tfX" aria-label="Close">×</button></div></div>
+  <div id="tfR"></div></div></div>
+
+<div class="full over" id="tpn" role="dialog" tabindex="-1" aria-label="Put a pin on the map" hidden><div>
+  <div class="line"><h2>Move the map under the pin</h2><button class="x" id="tnX" aria-label="Close">×</button></div>
+  <div id="tnW"><canvas id="tnC" role="img" aria-label="Map. Drag to move it under the pin."></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.500S5 14.500 5 9.500a7 7 0 0 1 14 0c0 5-7 12-7 12z"/><circle cx="12" cy="9.500" r="2.500"/></svg><div><button id="tnI" aria-label="Zoom in">+</button><button id="tnO" aria-label="Zoom out">−</button></div></div>
+  <p class="sub" id="tnS" aria-live="polite"></p>
+  <label class="fld">Name<input id="tnN" maxlength="60" placeholder="Such as Home, or Moraine Lake" autocomplete="off"></label>
+  <div class="send"><button class="btn" id="tnA">Add this stop</button></div></div></div>
+
+<div class="full over" id="ply" role="dialog" tabindex="-1" aria-labelledby="plT" hidden><div>
+  <div class="line"><h2 id="plT"></h2><button class="x" id="plX" aria-label="Close">×</button></div>
+  <div id="plQ"><canvas id="plC" width="720" height="1280" role="img" aria-label="The trip playing on a globe"></canvas><p id="plM" role="status" hidden></p></div>
+  <div id="plB"><button class="rnd" id="plP"></button><input type="range" id="plR" min="0" max="10" value="0" aria-label="Position"><span id="plN"></span></div>
+  <div id="plW" hidden><p id="plK"></p><span class="bar" id="plA"><i></i></span><p class="sub">Keep the app open until it is done.</p><button class="btn alt wide" id="plY">Stop</button></div>
+  <div id="plG" hidden><p class="sub mid" id="plZ"></p><div class="send"><button class="rnd" id="plD" aria-label="Save video"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="plF"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share video</button></div></div>
+  <div id="plO"><div class="opt"><span>Line</span><div id="plL" role="group" aria-label="Line colour"></div></div>
+  <div class="opt"><span>Pace</span><div class="seg" id="plS" role="group" aria-label="Pace"></div></div>
+  <label class="opt"><span>Sharper map<small>Loads satellite pictures from NASA</small></span><input type="checkbox" id="plH" role="switch"></label></div>
+  <div class="send"><button class="btn" id="plV"><svg viewBox="0 0 24 24"><path d="M4 7h11v10H4zM15 11l5-3v8l-5-3"/></svg>Make video</button></div></div></div>
 <div class="veil" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="kT" aria-describedby="kB" tabindex="-1" hidden><div class="card"><h2 id="kT"></h2><div id="kB"></div><div class="acts"><button class="btn alt" id="kN">Cancel</button><button class="btn" id="kY"></button></div></div></div>
 <div class="veil" id="won" role="dialog" aria-modal="true" aria-labelledby="wnT" aria-describedby="wnB" tabindex="-1" hidden><div class="card"><div id="wnM"></div><p class="sub">New badge</p><h2 id="wnT"></h2><p class="sub" id="wnB"></p><div class="acts"><button class="btn alt" id="wnX">Close</button><button class="btn" id="wnS">Share</button></div></div></div>
 <div id="warn" role="alert" hidden><p id="wT"></p><div class="acts"><button id="wA">Try again</button><button id="wR">Restore backup</button><button id="wD">Save the damaged file</button><button id="wN">Start empty</button></div></div>
@@ -156,7 +199,9 @@
 <script src="names.js?a666f56b"></script>
 <script src="stamps.js?e406693d"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="app.js?b0e5e984"></script>
+<script src="film.js?496f03e0"></script>
+<script src="trips.js?d3acc4b0"></script>
+<script src="app.js?0f65b325"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

@@ -249,6 +249,11 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 Shortened from English Wikipedia articles, December 2026. Each summary names its article.
 Licensed CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
 
+== Satellite map in Trips (globe folder) ==
+Colour: NASA Blue Marble Next Generation, NASA Earth Observatory. Public domain.
+Sharper tiles load from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Observing System Data and Information System (EOSDIS).
+Relief, coasts, roads and railways: Natural Earth. Public domain.
+
 == Photos of places ==
 Not part of the app. They load from Wikimedia Commons when photos are turned on.
 Each photo names its author and licence, and links to its page.

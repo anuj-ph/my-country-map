@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.0
+
+- New Trips tab, in place of Journey: add your stops and watch the trip play across a satellite globe
+- Go by plane, train, car, bus, boat, bike or on foot. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
+- Add up to 12 photos to each stop
+- Save or share the trip as an MP4 video, made on your device
+- A map of the whole trip, with your photos and how you travelled
+- Stops can be cities, countries, UNESCO sites or a pin anywhere on the map
+- Mark a trip's countries, cities and sites as been in one tap
+- Sharper satellite pictures load from NASA while a trip plays. Turn this off to use only the map in the app
+- Your totals, goal and years are now under Trips, in My totals
+- Backups include trips, but not their photos
+
 ## 5.1
 
 - A to Z has its own tab, beside Badges: your letters, what is left and which countries start with each

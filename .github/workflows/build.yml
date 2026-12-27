@@ -22,6 +22,7 @@ jobs:
       - name: Install Android 16 SDK
         run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
       - name: Build and check the test app
+        env: { PULL: "${{ github.event.pull_request.number }}" }
         run: bash ./gradlew --no-daemon assembleCandidate lintRelease
       - uses: actions/upload-artifact@v6
         with: { name: test-app-apk, path: app/build/outputs/apk/candidate/*.apk, if-no-files-found: error }

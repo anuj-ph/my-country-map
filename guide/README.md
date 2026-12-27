@@ -4,7 +4,7 @@ The numbers in each list match the purple numbers in the picture below it. The t
 
 **Set up:** [Get the app](#get-the-app) · [First steps](#1-choose-your-home-country) · [Add countries](#4-add-the-countries-youve-been-to)
 
-**Use it:** [Map](#5-see-your-map) · [Years and cities](#6-add-years-cities-and-notes) · [UNESCO sites](#8-tick-off-unesco-sites-and-wonders) · [A to Z](#11-fill-your-a-to-z) · [Passport](#12-open-your-passport) · [Share](#14-share-your-map) · [Backup](#15-save-a-backup)
+**Use it:** [Map](#5-see-your-map) · [Years and cities](#6-add-years-cities-and-notes) · [UNESCO sites](#8-tick-off-unesco-sites-and-wonders) · [A to Z](#11-fill-your-a-to-z) · [Passport](#12-open-your-passport) · [Trips](#13-turn-a-trip-into-a-video) · [Share](#14-share-your-map) · [Backup](#15-save-a-backup)
 
 ## Get the app
 
@@ -123,12 +123,20 @@ You get a stamp for every country you've been to.
 
 <img src="images/12-passport.png" width="280" alt="A passport page with six stamps">
 
-## 13. Look back at your journey
+## 13. Turn a trip into a video
 
-1. Tap **Journey** at the bottom to see your totals and your trips year by year.
-2. Tap **Share my map** to make a picture.
+Tap **Trips** at the bottom, then **Make your first trip**. Search for your first stop, then tap **Add a stop** for each place, in the order you went. If a place isn't on the list, tap **Put a pin on the map**.
 
-<img src="images/13-journey.png" width="280" alt="The Journey screen">
+1. Tap a stop to add photos and choose how you got there: plane, train, car, bus, boat, bike or walk.
+2. Tap **Play and make video**.
+
+<img src="images/13-trips.png" width="280" alt="A trip through Southeast Asia with its stops and photos">
+
+Watch it play, pick a line colour and pace, then tap **Make video**. Keep the app open until it's done, then tap **Share video**, or the arrow to save it. The video has no sound, so you can add music in Instagram or TikTok.
+
+**Sharper map** loads satellite pictures from NASA over the internet. Turn it off to use the map that comes with the app.
+
+To see your goal, years and continents, tap **Trips**, then **My totals**.
 
 ## 14. Share your map
 

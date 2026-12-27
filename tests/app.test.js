@@ -43,7 +43,7 @@ async function app(t, stored = '', { width = 400, height = 860, hello = false } 
     restore: async (text, yes = true) => { await g.evaluate(x => { window.onBackup(x) }, text); await g.waitForTimeout(50); if (await g.isVisible('#ask')) await g.click(yes ? '#kY' : '#kN') },
     toast: async () => await g.isVisible('#toast') ? g.innerText('#tT') : '', add: async () => { if (!await g.isVisible('#add')) await g.click('#plus') },
     tick: async id => { await o.add(); await g.click(`#rows [data-t=${id}]`) }, open: async id => { await o.add(); await g.click(`#rows [data-id=${id}]`) },
-    status: s => g.click(`#st [data-s="${s}"]`), page: v => g.click(`#nav [data-v=${v}]`),
+    status: s => g.click(`#st [data-s="${s}"]`), page: async v => { await g.click(`#nav [data-v=${v === 'you' ? 'trips' : v}]`); if (v === 'you') await g.click('#tTot') },
     city: async q => { await o.add(); await g.click('#kind [data-k=t]'); await g.fill('#q', q); await g.click('#rows .tick >> nth=0'); await g.click('#kind [data-k=c]') },
   };
   return o;
@@ -187,7 +187,7 @@ test('the app comes back to the same screen when Android starts it again', async
 test('Android is told when Back has nothing left to close', async t => {
   const a = await app(t, file({ FR: { s: 'been' } })); await a.g.evaluate(() => { window.said = []; window.Android.setBack = v => window.said.push(v) }); const last = async () => { await a.g.waitForTimeout(60); return a.g.evaluate(() => window.said[window.said.length - 1]) };
   await a.g.click('#plus'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.mouse.click(5, 5); assert.equal(await last(), false);
-  await a.g.click('#hb .item'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); assert.equal(await last(), false); await a.page('you'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.waitForTimeout(50); assert.equal(await a.g.evaluate(() => appBack()), false);
+  await a.g.click('#hb .item'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); assert.equal(await last(), false); await a.page('trips'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.waitForTimeout(50); assert.equal(await a.g.evaluate(() => appBack()), false);
 });
 
 test('Kenya counts for both halves of the world', async t => {

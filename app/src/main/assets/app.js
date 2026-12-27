@@ -18,6 +18,7 @@ const inOrder = new Intl.Collator('en').compare;
 // State
 // places: {IN: {s: 'been'|'want', y: [years], n: note}}
 let log = {}; // places you went: {u1: {y: [years], c: 'EC'}}
+let trips = []; // [{id, name, stops: [{n: name, at: [longitude, latitude], c: country, id: city or place, by: how you got there, pics: [photo ids]}]}]
 const NONE = () => ({seen: [], wish: [], log: {}});
 let old = NONE(); // marks on places no longer listed, kept but not shown
 let C = [], byId = Object.create(null), places = {}, towns = [], seen = [], wish = [], goal = {n: 50, y: new Date().getFullYear() + 4, c: 'un'};
@@ -65,13 +66,16 @@ const SOURCES = [['Natural Earth, disputed areas', 'Shapes for each disputed are
 const LISTS = [['UNESCO World Heritage List', 'All 1,273 sites as of July 2026, with the criteria and year for each. Wildlife holds the sites UNESCO chose for rare species, Nature those for beauty or Earth’s history. We sorted Architecture and Ancient world ourselves.', 'whc.unesco.org/en/list'],
   ['New7Wonders', 'Modern wonders are the New7Wonders of the World, 2007. Natural wonders are the New7Wonders of Nature, 2011.', 'new7wonders.com'], ['Antarctic Treaty Secretariat', 'The treaty covers everything south of 60° south, one of the Antarctica steps.', 'ats.aq'],
   ['GeoNames', 'Some cities, and corrections to others. CC BY 4.0.', 'geonames.org'], ['Wikidata', 'Positions and details of places. Public domain.', 'wikidata.org'], ['Wikipedia', 'Summaries of places, shortened. CC BY-SA 4.0.', 'en.wikipedia.org'], ['Wikimedia Commons', 'Photos of places. Each one names its photographer and licence.', 'commons.wikimedia.org']];
+const FILMS = [['NASA Blue Marble and GIBS', 'The satellite map in Trips. A small copy comes with the app, and sharper pictures load from NASA’s Global Imagery Browse Services. NASA does not endorse this app. Public domain.', 'earthdata.nasa.gov/gibs'], ['Natural Earth, relief, roads and railways', 'Mountains on the packed map, and the routes that cars, buses, bikes and trains follow. Public domain.', 'naturalearthdata.com']];
 // Same words as PRIVACY.md
 const PRIVACY = [
   'My Country Map has no accounts, ads or analytics, and we never receive your travels.',
   'What you enter, such as countries, cities, places, years, notes and plans, stays on your device until you delete it. If Android backup is on, your Google account backup may include it, under Google’s privacy policy.',
   'Photos of places are off until you turn them on. When they are on, opening a place loads its photo from Wikimedia over the internet. Wikimedia then sees your IP address and which photo was opened, under its own privacy policy. The Android app also sends its name and version. Your travels are not part of it.',
-  'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings.',
-  'Backups, text files and pictures leave the app only when you save or share them.',
+  'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings. Map pictures from NASA are kept too, up to 60 MB, and Android may clear them.',
+  'Trips can use a sharper satellite map from NASA. When that is on, playing a trip or saving its video loads map pictures of the areas on your route from NASA over the internet. NASA then sees your IP address and which map pictures were asked for, under its own privacy policy. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under the trip’s video to use only the map that comes with the app.',
+  'Photos you add to a trip are copied into the app, made smaller and without their location. They stay on your device until you remove them, and are not part of a backup.',
+  'Backups, text files, pictures and videos leave the app only when you save or share them.',
   'To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.',
   'In a browser, your travels stay in that browser on that device. To delete them, along with any photos it kept, clear the browser’s data for this site. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.',
   'Questions: write to ortspoon211@gmail.com.',
@@ -123,7 +127,8 @@ const LS = 'country-map', native = window.Android;
 // Display settings kept in backups
 const PREFS = {mode: ['flat', 'globe'], sort: ['cont', 'az'], look: ['dark', 'light', 'coral', 'sand'], proj: ['ee', 'merc'], below: ['flags', 'all', 'stamps', 'az', 'none']};
 const prefs = () => Object.fromEntries(Object.keys(PREFS).map(k => [k, pref(k)]).filter(([k, v]) => PREFS[k].includes(v)));
-const pack = () => JSON.stringify({app: 'country-map', v: 5, places, towns, seen, wish, log, goal, opts, prefs: prefs(), ...(old.seen.length || old.wish.length ? {old} : {})});
+// Older versions would drop trips, so a file with trips asks for version 6
+const pack = () => JSON.stringify({app: 'country-map', v: trips.length ? 6 : 5, places, towns, seen, wish, log, goal, opts, ...(trips.length ? {trips} : {}), prefs: prefs(), ...(old.seen.length || old.wish.length ? {old} : {})});
 // locked: saved file unreadable, so never write. unsaved: last write failed
 // stale: another tab has saved since, so this one must not
 let locked = null, unsaved = false, stale = false, shut = false, asked = false; // shut: the browser blocks saving
@@ -160,7 +165,7 @@ const nowId = id => SAME[id]?.[0] || id;
 const bygone = k => typeof k === 'string' && /^[abgrw][a-z]{2,40}$/.test(k) && !spotBy[nowId(k)];
 function unpack(text) {
   const d = JSON.parse(text); if (d?.app !== 'country-map' || typeof d.places !== 'object' || !d.places || Array.isArray(d.places)) throw new Error('not a backup');
-  if (d.v > 5) throw new Error('newer');
+  if (d.v > 6) throw new Error('newer');
   const p = {};
   for (const [id, v] of Object.entries(d.places)) if (byId[id] && ['been', 'want'].includes(v?.s)) {
     p[id] = {s: v.s};
@@ -178,7 +183,7 @@ function unpack(text) {
   const g = d.goal || {}, n = Math.round(+g.n), y = Math.round(+g.y);
   const own = a => arr(a).filter(v => ['string', 'number'].includes(typeof v)), ids = (a, fix, known) => [...new Set(own(a).map(fix))].filter(k => known[k]), left = a => [...new Set(own(a).map(nowId))].filter(k => !spotBy[k] && !bygone(k)).length;
   const tw = ids(d.towns, t => CITY_NOW[t] || Number(t), cityBy), sn = ids([...arr(d.seen), ...was('seen')], nowId, spotBy), ws = ids([...arr(d.wish), ...was('wish')], nowId, spotBy);
-  return {old: gone, log: lg, prefs: pr, places: p, towns: tw, seen: sn, wish: ws.filter(k => !sn.includes(k)),
+  return {trips: TR.read(d.trips, c => typeof c === 'string' && (!!byId[c] || /^_[A-Z]{2}$/.test(c))), old: gone, log: lg, prefs: pr, places: p, towns: tw, seen: sn, wish: ws.filter(k => !sn.includes(k)),
     skipped: Object.keys(d.places).length - Object.keys(p).length + new Set((Array.isArray(d.towns) ? d.towns : []).map(Number)).size - tw.length + left(d.seen) + left(d.wish),
     goal: {n: n >= 1 && n <= 260 ? n : goal.n, y: y >= 2000 && y <= 2100 ? y : goal.y, c: g.c === 'all' ? 'all' : 'un'}, opts: readOpts(d.opts)};
 }
@@ -186,7 +191,7 @@ function fitGoal() { if (JSON.stringify(opts) !== built) rebuild(); const m = co
 function load() {
   let text = null; locked = tiers = null; fresh = [];
   if (!native) try { localStorage.getItem(LS) } catch { shut = unsaved = true; fitGoal(); document.body.classList.add('ready'); ready = true; warn(); return render() }
-  try { text = native ? native.load() : localStorage.getItem(LS); if (text) { const d = unpack(text); ({places, towns, seen, wish, goal, opts, log, old} = d); prune(); setPrefs(Object.fromEntries(Object.entries(d.prefs).filter(([k]) => pref(k) === null))) } } catch { locked = {text} }
+  try { text = native ? native.load() : localStorage.getItem(LS); if (text) { const d = unpack(text); ({places, towns, seen, wish, goal, opts, log, old, trips} = d); prune(); setPrefs(Object.fromEntries(Object.entries(d.prefs).filter(([k]) => pref(k) === null))) } } catch { locked = {text} }
   fitGoal(); document.body.classList.add('ready'); ready = true; warn(); render();
 }
 // Years belong to a marked place
@@ -219,29 +224,30 @@ const copy = {
   get() { try { return this.text ??= (native ? native.loadCopy() : localStorage.getItem(LS + '-before')) || '' } catch { return '' } },
   set(t) { native ? native.storeCopy(t) : localStorage.setItem(LS + '-before', t); this.text = t },
 };
-const sizeOf = d => { const been = Object.values(d.places).filter(p => p.s === 'been').length, want = Object.keys(d.places).length - been; return `${pl(been, 'country', 'countries')} been, ${want} want to go, ${pl(d.towns.length, 'city', 'cities')}, ${pl(d.seen.length, 'place', 'places')} been and ${pl(d.wish.length, 'place', 'places')} to see` };
-const total = d => Object.keys(d.places).length + d.towns.length + d.seen.length + d.wish.length;
+const sizeOf = d => { const been = Object.values(d.places).filter(p => p.s === 'been').length, want = Object.keys(d.places).length - been; return `${pl(been, 'country', 'countries')} been, ${want} want to go, ${pl(d.towns.length, 'city', 'cities')}, ${pl(d.seen.length, 'place', 'places')} been and ${pl(d.wish.length, 'place', 'places')} to see` + (d.trips?.length ? `, and ${pl(d.trips.length, 'trip', 'trips')}` : '') };
+const total = d => Object.keys(d.places).length + d.towns.length + d.seen.length + d.wish.length + (d.trips?.length || 0);
 window.onBackup = async text => {
   flushNote();
   let d; try { d = unpack(text) } catch (e) { return toast(e.message === 'newer' ? 'That backup is from a newer version. Update the app first.' : 'That file is not a backup from this app.') }
-  const now = {places, towns, seen, wish}, lines = [locked ? 'Your current travels could not be opened. They will be set aside, not deleted.' : `You have now: ${sizeOf(now)}.`, `The backup has: ${sizeOf(d)}.`];
+  const now = {places, towns, seen, wish, trips}, lines = [locked ? 'Your current travels could not be opened. They will be set aside, not deleted.' : `You have now: ${sizeOf(now)}.`, `The backup has: ${sizeOf(d)}.`];
   if (!total(d)) lines.push('This backup is empty.'); else if (!locked && total(d) < total(now)) lines.push('The backup has less in it than you have now.');
   if (d.skipped) lines.push(`${pl(d.skipped, 'entry is', 'entries are')} not in this app’s lists, so ${d.skipped === 1 ? 'it is' : 'they are'} left out.`);
+  if (d.trips.some(t => t.stops.some(s => s.pics.length))) lines.push('Trip photos are not part of a backup. They show again only on the device they were added on.');
   if (Object.keys(d.prefs).length) lines.push('Your settings come back too: map view, list order and share picture style.');
   if (/"r":\["/.test(text)) lines.push('States and provinces in it are no longer used, so they are left out.');
   if (!await ask('Replace your travels?', lines, 'Replace')) return;
   swap(d);
 };
 function swap(d) {
-  d = {log: {}, prefs: {}, old: NONE(), ...d};
+  TR.close(); d = {log: {}, prefs: {}, old: NONE(), trips: [], ...d};
   try { if (locked) { if (native) native.setAside(); else localStorage.setItem(LS + '-damaged', localStorage.getItem(LS) || '') } else copy.set(pack()) } catch { return toast(`A safety copy could not be made, so nothing was changed. Check your ${thing}’s free space.`) }
-  const kept = !locked; locked = tiers = null; fresh = []; ({places, towns, seen, wish, goal, opts, log, old} = d); prune(); setPrefs(d.prefs); const cut = fitGoal(); save(); render();
+  const kept = !locked; locked = tiers = null; fresh = []; ({places, towns, seen, wish, goal, opts, log, old, trips} = d); prune(); setPrefs(d.prefs); const cut = fitGoal(); save(); render();
   told(`Restored ${pl(tally(), 'country', 'countries')} been` + (towns.length ? ` and ${pl(towns.length, 'city', 'cities')}` : '') + (cut ? `. Goal lowered to ${goal.n}` : ''), kept && (() => swapBack(true)));
 }
 async function swapBack(sure) {
   let d; try { d = unpack(copy.get()) } catch { return toast('There is nothing to go back to.') }
   if (blocked()) return;
-  if (sure || await ask('Go back to before the restore?', [`You have now: ${sizeOf({places, towns, seen, wish})}.`, `Before the restore: ${sizeOf(d)}.`, 'You can switch back again.'], 'Go back')) swap(d);
+  if (sure || await ask('Go back to before the restore?', [`You have now: ${sizeOf({places, towns, seen, wish, trips})}.`, `Before the restore: ${sizeOf(d)}.`, 'You can switch back again.'], 'Go back')) swap(d);
 }
 window.onNote = t => toast(t);
 
@@ -260,8 +266,9 @@ const canShare = file => matchMedia('(pointer:coarse)').matches && !!navigator.c
 const giveFile = (blob, name) => {
   const file = new File([blob], name, {type: blob.type});
   if (canShare(file)) return navigator.share({files: [file]}).catch(e => { if (e.name !== 'AbortError') toast('That did not work. Try again.') });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  saveBlob(blob, name);
 };
+const saveBlob = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) };
 const saveAs = (text, name) => giveFile(new Blob([text], {type: name.endsWith('.json') ? 'application/json' : 'text/plain'}), name);
 const givePicture = (url, name) => giveFile(new Blob([Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0))], {type: 'image/png'}), name);
 
@@ -548,13 +555,13 @@ function goBack() {
 }
 // False lets Android close the app
 window.appBack = () => {
-  if (!$('hi').hidden && $('ask').hidden) hiBack(); else if ($('shr').classList.contains('zoomed')) zoomPic(false); else if (!$('won').hidden) closeWon(); else if (!$('ask').hidden) answer(false); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden) close();
+  if (!$('hi').hidden && $('ask').hidden) hiBack(); else if ($('shr').classList.contains('zoomed')) zoomPic(false); else if (!$('won').hidden) closeWon(); else if (!$('ask').hidden) answer(false); else if (TR.back()); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden) close();
   else if (big && bigOwn && LAYERS.every(k => $(k).hidden)) setBig(false); else if (goBack()); else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
 };
 addEventListener('keydown', e => { if (e.key === 'Escape' && (big || WINDOWS.some(w => !w.hidden))) window.appBack() });
 // How many times Back would do something here, for the browser's own Back button
-window.backSteps = () => trail.length + (big && !trail.length ? 1 : 0) + (view !== 'home' && !trail.length ? 1 : 0) + (hiAt && !$('hi').hidden ? hiAt : 0) + ['sheet', 'psh', 'shr', 'ask', 'won'].filter(k => !$(k).hidden).length;
+window.backSteps = () => trail.length + (big && !trail.length ? 1 : 0) + (view !== 'home' && !trail.length ? 1 : 0) + (hiAt && !$('hi').hidden ? hiAt : 0) + TR.steps() + ['sheet', 'psh', 'shr', 'ask', 'won'].filter(k => !$(k).hidden).length;
 // Tells Android whether Back has anything to close, so it can show the screen behind the app
 let canBack = null;
 function tellBack() { const can = !!trail.length || big || view !== 'home' || WINDOWS.some(w => !w.hidden); if (can !== canBack) { canBack = can; native?.setBack?.(can) } window.onBackSteps?.() }
@@ -1081,7 +1088,7 @@ function drawOpt() {
     return;
   }
   if (page === 'privacy') { $('oT').textContent = 'Privacy'; $('oS').textContent = 'Last updated 27 December 2026'; $('oB').innerHTML = `<div class="card priv">${PRIVACY.map(t => `<p>${t}</p>`).join('')}</div>`; return }
-  if (page === 'src') { $('oT').textContent = 'Sources'; $('oS').textContent = 'Where the lists, borders, photos and words come from.'; $('oB').innerHTML = [...LISTS, ...SOURCES].map(([t, d, u]) => `<div class="card"><h2>${t}</h2><p class="sub">${d}</p><p class="url">${u}</p></div>`).join('') + '<p class="sub">This app is not connected with or endorsed by any of these organisations.</p><button class="btn alt wide" data-go="lic">Licences</button>'; return }
+  if (page === 'src') { $('oT').textContent = 'Sources'; $('oS').textContent = 'Where the lists, borders, photos and words come from.'; $('oB').innerHTML = [...LISTS, ...FILMS, ...SOURCES].map(([t, d, u]) => `<div class="card"><h2>${t}</h2><p class="sub">${d}</p><p class="url">${u}</p></div>`).join('') + '<p class="sub">This app is not connected with or endorsed by any of these organisations.</p><button class="btn alt wide" data-go="lic">Licences</button>'; return }
   if (page === 'lic') { $('oT').textContent = 'Licences'; $('oS').textContent = 'For the code, fonts, data and pictures in this app.'; $('oB').innerHTML = '<div class="card"><pre class="lic"></pre></div>'; fetch('LICENSES.txt').then(r => r.text()).then(t => { const p = $('oB').querySelector('.lic'); if (p) p.textContent = t }).catch(() => {}); return }
   if (page === 'level') { const b = findBadge(group); $('oT').textContent = group; $('oS').textContent = `${some1(b[2], b[1])} so far`; $('oB').innerHTML = levelPage(b); return }
   if (page === 'badge') { const b = findBadge(group); $('oT').textContent = group; $('oS').textContent = `${some1(b[2], b[1])} so far`; $('oB').innerHTML = badgePage(b); return }
@@ -1301,7 +1308,7 @@ $('bIn').onclick = () => native ? native.importBackup() : $('bF').click();
 $('bF').onchange = async () => { const f = $('bF').files[0]; if (f) window.onBackup(await f.text()); $('bF').value = '' };
 
 // Focus
-const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'hi', 'ask', 'won'].map($), stack = [];
+const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'hi', 'trp', 'tst', 'tfd', 'tpn', 'ply', 'ask', 'won'].map($), stack = [];
 const roomy = matchMedia('(min-width:1100px) and (min-height:521px)');
 const refind = f => f.at?.isConnected ? f.at : f.key && document.querySelector(f.key);
 new MutationObserver(() => {
@@ -1323,14 +1330,14 @@ window.xyOf = ll => { const b = cv.getBoundingClientRect(), q = mode === 'globe'
 window.areaAt = ll => feats.filter(f => d3.geoContains(f, ll)).map(f => f.id); // for the tests
 
 // Views
-const TITLES = {home: 'My Country Map', badges: 'Badges', az: 'A to Z', you: 'Journey', settings: 'Settings'};
+const TITLES = {home: 'My Country Map', badges: 'Badges', az: 'A to Z', trips: 'Trips', you: 'My totals', settings: 'Settings'};
 function show(v) {
   if (v === 'settings') drawPics();
   if (v !== view) mark(); view = v; for (const k in TITLES) $(k).hidden = k !== v;
   if (wide.matches) $('home').before($('map')); else if ($('map').parentNode !== $('home')) $('home').prepend($('map')); // on phones it scrolls with the list
   $('map').hidden = !wide.matches && v !== 'home'; $('ttl').textContent = TITLES[v];
-  $('nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));
-  if (v === 'you') markDot(); keepPlace();
+  $('nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === (v === 'you' ? 'trips' : v)));
+  if (v === 'you') markDot(); if (v === 'trips') TR.draw(); keepPlace();
 }
 // Android starts the page again when dark mode, text size or language changes, and comes back here
 const keepPlace = () => { if (ready) pref('at', JSON.stringify([view, tab, $('hi').hidden ? -1 : hiAt])) };
@@ -1338,11 +1345,11 @@ function backToPlace() {
   try { const [v, t, h] = JSON.parse(pref('at')); if (v in TITLES) show(v); if (['countries', 'cities', 'collections'].includes(t)) setTab(t); if (h > 0 && !$('hi').hidden) { hiHome = opts.home; hiAt = h; drawHi() } } catch {}
   trail.length = 0;
 }
-$('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { if (LAYERS.some(k => !$(k).hidden)) mark(); close(); closePlace(); $('shr').hidden = true; LAYERS.forEach(k => $(k).hidden = true); page = ''; show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
+$('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { if (LAYERS.some(k => !$(k).hidden)) mark(); close(); closePlace(); $('shr').hidden = true; LAYERS.forEach(k => $(k).hidden = true); page = ''; TR.close(); show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
 wide.addEventListener('change', () => { setBig(false); show(view) });
 function render() {
   const was = document.activeElement, box = was?.closest('[id]:not(button)'), key = was !== document.body && was?.tagName === 'BUTTON' && !was.id && Object.entries(was.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
-  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawAz(); checkWon(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); draw();
+  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawAz(); checkWon(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); TR.draw(); draw();
   if (key && !was.isConnected) (box.querySelector('button' + (was.classList.contains('tick') ? '.tick' : '') + key) || WINDOWS.filter(w => !w.hidden).pop())?.focus({preventScroll: true}); // keep the keyboard's place
 }
 
@@ -1394,6 +1401,21 @@ $('hiB').onclick = e => {
   if (k === 'mode') setMode(d.v); else { goal = {...goal, c: d.v}; fitGoal(); save(); render(); $('hiW').textContent = COUNT.find(c => c[0] === goal.c)[2] + '.'; $('hiG').max = countSet().length }
   b.parentElement.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
 };
+
+// Trips
+function markTrip(stops) {
+  if (blocked()) return; const old = snap(), was = [tally(), towns.length];
+  for (const s of stops) { const c = vis(s.c); if (!byId[c]) continue; if (st(c) !== 'been') places[c] = visited(c); if (cityBy[s.id] && !towns.includes(s.id)) towns = [...towns, s.id]; if (spotBy[s.id] && !seen.includes(s.id)) { seen = [...seen, s.id]; wish = wish.filter(v => v !== s.id) } }
+  save(); render(); told(`Added ${listOf([[tally() - was[0], 'country', 'countries'], [towns.length - was[1], 'city', 'cities']].filter(a => a[0]).map(a => pl(...a))) || 'the places'} to your map`, undoOf(old));
+}
+const TR = Trips({$, esc, app: {
+  trips: () => trips, save: list => { if (blocked()) return; trips = list; save(); TR.draw() }, blocked, pref, toast, ask, plain, flag, vis, pin, where, calm, mark: markTrip,
+  fresh: stops => stops.some(s => byId[vis(s.c)] && st(vis(s.c)) !== 'been' || cityBy[s.id] && !towns.includes(s.id) || spotBy[s.id] && !seen.includes(s.id)),
+  land: id => byId[id], lands: () => C, cities: () => T, spots: () => X.filter(p => !GONE.includes(p[0])), rank: t => T.indexOf(t), home: () => opts.home, mine: () => T.filter(t => towns.includes(t[0])),
+  feats: () => feats, areaAt: ll => feats.find(f => f.id !== '__' && d3.geoContains(f, ll))?.id || '', borders: () => topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && vis(a.id) !== vis(b.id)).coordinates,
+  flagPics: async ids => (await flagPics(ids.map(id => byId[id]).filter(Boolean), 'flags-wide')).map(([c, i]) => [c.id, i]), give: (blob, name) => giveFile(blob, name), keep: (blob, name) => saveBlob(blob, name),
+}});
+$('tTot').onclick = () => show('you');
 
 // Start
 async function start() {
