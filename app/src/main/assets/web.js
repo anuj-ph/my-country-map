@@ -44,6 +44,13 @@ if (!window.Android) {
       home.append(Object.assign(new Image(48, 48), {src: new URL('map/icon-192.png', root), alt: ''}));
       document.getElementById('nav').prepend(home);
       navigator.serviceWorker?.register(new URL('sw.js', root)).catch(() => {});
+      // On a slow connection the saved copy opens first. Once the new one is ready, switch to it, but never while something is open
+      if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', async () => {
+        const mine = document.querySelector('script[src*="app.js"]').getAttribute('src'), next = await get(new URL('index.html', here)).then(r => r.text()).catch(() => mine);
+        if (next.includes(mine)) return;
+        const swap = () => { if (document.hidden || !window.backSteps?.() && !document.activeElement?.matches('input,textarea')) location.reload(); else setTimeout(swap, 5000) };
+        swap();
+      });
       // On iPhone, an app on the Home Screen keeps its own data, apart from Safari's
       const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
       let seen; try { seen = localStorage.ios } catch {}
