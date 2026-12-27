@@ -45,7 +45,7 @@ Keep the Pages folder set to `/ (root)`, or these links stop working.
 
 The address is `mycountrymap.com`, set by the `CNAME` file and the domain's DNS records at Porkbun. The old `anuj-ph.github.io/my-country-map/` links lead to it, but travels saved in the web app at the old address stay there. `mycountrymap.net` forwards there too.
 
-After changing the website or the app's files, run `node tests/hash.mjs`. It updates the codes in the links, so nobody gets a mix of old and new files.
+After changing the website or the app's files, run `node tests/hash.mjs`. It updates the codes in the links, so nobody gets a mix of old and new files. It also remakes the globe on the home page and the guide, privacy and licences pages, so change `guide/README.md`, `PRIVACY.md` or `LICENSES.txt`, not those pages.
 
 To try it on a computer: `python3 -m http.server` in the folder above the repo, then open `http://localhost:8000/my-country-map/`.
 

@@ -17,5 +17,11 @@
 <style>body{background:#eef3f2}@media(prefers-color-scheme:dark){body{background:#08191d}}</style>
 </head>
 <body><noscript><a href="../">My Country Map needs JavaScript. Back to the home page</a></noscript>
-<script>location.replace('../app/src/main/assets/index.html')</script></body>
+<script>
+// A reload comes back to the same screen, without the history left by the page before it
+{
+  const open = again => location.replace('../app/src/main/assets/index.html' + (again ? '#again' : '')), back = history.state?.steps;
+  if (back) { addEventListener('popstate', () => open(true)); history.go(-back) } else open(performance.getEntriesByType('navigation')[0]?.type === 'reload');
+}
+</script></body>
 </html>

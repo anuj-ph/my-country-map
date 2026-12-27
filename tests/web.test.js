@@ -119,7 +119,7 @@ test('a country’s page does not cover the country', async t => {
 
 test('a reload comes back to the same tab, and settings lead to help', async t => {
   const g = await visit(t, 'map/', { width: 390, height: 844, stored: TRIPS }); await ready(g); await g.click('#nav [data-v=settings]');
-  assert.deepEqual(await g.$$eval('#settings [data-url]', e => e.map(b => new URL(b.dataset.url).pathname)), ['/guide/', '/docs/', '/']); await g.reload(); await ready(g); assert.ok(await g.isVisible('#settings'));
+  assert.deepEqual(await g.$$eval('#settings [data-url]', e => e.map(b => new URL(b.dataset.url).pathname)), ['/guide/', '/docs/', '/']); await g.waitForTimeout(250); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.ok(await g.isVisible('#settings')); assert.ok(g.url().endsWith('/map/'));
 });
 
 test('the app still works when the browser blocks saved data, and says so', async t => {

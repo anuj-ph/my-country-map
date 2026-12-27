@@ -1409,7 +1409,7 @@ async function start() {
   if (W) { setupFlat(); homeFlat() }
   load();
   if (!locked && !pref('hello') && !Object.keys(places).length && !towns.length && !seen.length && !wish.length) hello();
-  if (location.hash === '#again' || !native && performance.getEntriesByType('navigation')[0]?.type === 'reload') backToPlace(); else keepPlace();
+  if (location.hash === '#again') backToPlace(); else keepPlace();
   native?.ready?.();
 }
 start();
