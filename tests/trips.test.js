@@ -20,6 +20,7 @@ async function app(t, stored = '') {
   const cx = await browser.newContext({ viewport: { width: 400, height: 860 }, hasTouch: true, isMobile: true }), g = await cx.newPage(), errors = [], asked = []; g.setDefaultTimeout(9000); g.on('pageerror', e => errors.push(e.message));
   await g.route(u => !u.href.startsWith(url) && !u.href.startsWith('blob:'), r => { asked.push(r.request().url()); return r.abort() });
   await g.addInitScript(s => { if (!sessionStorage.on) { sessionStorage.on = 1; localStorage.hello = '1'; localStorage.sharp = 'off'; if (s) localStorage['country-map'] = s } }, stored);
+  await g.addLocatorHandler(g.locator('#wnX'), () => g.click('#wnX')); // a new badge can appear at any moment
   await g.goto(url); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); t.after(async () => { await cx.close(); assert.deepEqual(errors, [], 'no script errors') });
   return { g, asked, saved: () => g.evaluate(() => JSON.parse(localStorage['country-map'] || '{}')), tab: () => g.click('#nav [data-v=trips]'), add: async q => { if (!await g.isVisible('#tfd')) await g.click('#tpA'); await g.fill('#tfQ', q); await g.click('#tfR [data-f="0"]') } };
 }
