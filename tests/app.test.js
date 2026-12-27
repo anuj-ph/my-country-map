@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
 const ASSETS = new URL('../app/src/main/assets/', import.meta.url);
@@ -807,4 +807,18 @@ test('the UNESCO list filters by the four categories, in one country too', async
   assert.doesNotMatch(await g.innerText('#col'), /Cultural,|Natural,|Mixed/); await g.click('#co');
   await a.page('home'); await g.click('#tabs [data-t=countries]'); await a.open('IN'); await g.click('#rB'); assert.equal(await g.getAttribute('#ck [data-k=all]', 'aria-pressed'), 'true');
   await g.click('#ck [data-k=Architecture]'); assert.match(await g.innerText('#cr'), /Taj Mahal\s+Architecture, India/); assert.doesNotMatch(await g.innerText('#cr'), /Ajanta/); await g.click('#cr [data-sp=u252]'); assert.equal(await g.innerText('#qS'), 'Architecture, India');
+});
+
+// The iPhone app's tests compare themselves with this file. RECORD=1 writes it again
+test('the results the iPhone app is checked against are up to date', async t => {
+  const ios = new URL('../ios/', import.meta.url), at = new URL('Tests/android-results.json', ios), now = {};
+  for (const [name, f] of [['demo', 'App/Demo/demo.json'], ['other', 'Tests/other.json']]) {
+    const a = await app(t, await readFile(new URL(f, ios), 'utf8')), g = a.g; await a.page('badges');
+    const badges = await g.$$eval('#bb .mdls button', e => e.map(x => x.getAttribute('aria-label')));
+    await a.page('settings'); await g.click('[data-opt=count]'); const [count, of] = await g.$$eval('#oB .tot p:first-child :is(b, i)', e => e.map(x => +x.textContent.match(/\d+/)[0])); await g.click('#oX');
+    now[name] = { badges, count, of };
+    await a.page('you'); now[name].continents = await g.$$eval('#mine .card:has(.cont) >> nth=0 >> .cont', e => e.map(x => [...x.children].map(y => y.textContent).filter(Boolean).join(' ')));
+  }
+  if (process.env.RECORD) await writeFile(at, JSON.stringify(now, null, 1));
+  assert.deepEqual(now, JSON.parse(await readFile(at, 'utf8')));
 });

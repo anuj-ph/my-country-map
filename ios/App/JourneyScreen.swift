@@ -53,7 +53,7 @@ struct JourneyScreen: View {
                 } header: { Text("Year by year") } footer: { if !years.isEmpty { Text("New countries each year and the running total. Faded flags are plans.") } }
                 Section("Continents") {
                     ForEach(store.atlas.rules.continents, id: \.self) { k in
-                        let all = k == "Antarctica" ? store.borders.shown.filter { $0.id == "AQ" } : r.counted.filter { store.borders.continent($0) == k }, n = all.filter { r.status($0.id) == .been }.count
+                        let all = r.counted(in: k), n = all.filter { r.status($0.id) == .been }.count
                         HStack { Text(k).frame(width: 120, alignment: .leading); ProgressLine(value: Double(n) / Double(max(1, all.count))); Text("\(n)/\(all.count)").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary).frame(width: 58, alignment: .trailing) }
                             .accessibilityElement(children: .combine)
                     }
