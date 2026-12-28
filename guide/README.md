@@ -61,9 +61,18 @@ Countries you've been to are orange. Ones you want to visit are yellow.
 Tap a country on the map or in a list to open its page.
 
 1. Choose **Been**, **Want to go** or **Not yet**.
-2. Type the year you went, then tap **Add**.
-3. Tap **Add a city** to pick the cities you saw.
-4. Write a note if you like. It saves by itself.
+2. Use **+** beside the badge to set how many times you have been.
+3. Type the year you went, then tap **Add**. Each year counts as one visit.
+4. Tap **Add a city** to pick the cities you saw.
+5. Write a note if you like. It saves by itself.
+
+Each country has a badge with its flag, and it changes with your visits:
+
+- **Visitor**, bronze: 1 visit
+- **Regular**, silver: 3 visits
+- **Go-to guide**, gold: 5 visits
+- **Expert**, platinum: 10 visits
+- **Like a local**, diamond: 15 visits or more
 
 <img src="images/06-country-page.png" width="280" alt="The page for Japan">
 
@@ -100,7 +109,8 @@ Photos are optional and need internet. Turn them on or off in **Settings**, unde
 ## 10. Check your badges
 
 1. Tap **Badges** at the bottom.
-2. Tap **My passport** to open your passport.
+2. **Countries you know best** shows the countries you have been to three times or more.
+3. Tap **My passport** to open your passport.
 
 <img src="images/11-badges.png" width="280" alt="The Badges screen">
 

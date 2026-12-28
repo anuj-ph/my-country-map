@@ -23,7 +23,7 @@ struct Record {
         guard own?.status != .been, let kids = borders.children[id] else { return own }
         let all = kids.compactMap { travels.places[$0] }, been = all.filter { $0.status == .been }
         guard !been.isEmpty else { return own ?? all.first }
-        return Visit(status: .been, years: Array(Set(been.flatMap(\.years))).sorted(), note: own?.note ?? "")
+        return Visit(status: .been, years: Array(Set(been.flatMap(\.years))).sorted(), note: own?.note ?? "", visits: been.map(\.visits).max() ?? 0)
     }
     func status(_ id: String) -> Status? { visit(id)?.status }
     func siteStatus(_ id: String) -> Status? { seen.contains(id) ? .been : wish.contains(id) ? .want : nil }

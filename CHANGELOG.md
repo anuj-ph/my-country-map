@@ -1,5 +1,17 @@
 # Changelog
 
+## 5.3-rc1
+
+- A badge for every country: its flag in a medal that grows from bronze to diamond the more often you go
+- Set how many times you have been on a country's page. Each year you add counts as one visit
+- Levels: Visitor at 1 visit, Regular at 3, Go-to guide at 5, Expert at 10 and Like a local at 15
+- The countries on the front page show their badges, and the Badges tab lists the countries you know best
+- Every badge is redrawn in one style, with a laurel that grows, a star for each level and borders that stand out on light screens
+- Fixed: links to Wikipedia and other websites open again in the web app
+- Fixed: after a reload, a country opens from any tab
+- Fixed: on small phones, the map comes back to where it was when a country closes
+- Fixed: in the Android app, nothing hides behind the status bar, the system buttons or the keyboard
+
 ## 5.2-rc2
 
 - Adding cities and places is easier: pick a country first, then its cities, largest first, or its places, most famous first

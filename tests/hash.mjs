@@ -28,7 +28,7 @@ export async function linked() {
   const lib = ['lib/d3-array.min.js', 'lib/d3-geo.min.js', 'lib/topojson-client.min.js'], data = ['countries', 'world', 'cities', 'places', 'info', 'flags', 'flags-wide'].map(f => `data/${f}.json`);
   out[APP + 'web.js'] = String(await read(APP + 'web.js')).replace(/const CODES = \{.*?\}/s, `const CODES = {${(await Promise.all(data.map(async f => `'${f}': '${await sum(APP + f)}'`))).join(', ')}}`);
   await relink('site/home.js', '', ['site/globe.json']);
-  const site = ['site/home.css', 'site/home.js', 'site/globe.json'], app = ['app.css', 'web.js', 'names.js', 'stamps.js', 'sights.js', 'app.js', 'old.js', ...lib, ...data];
+  const site = ['site/home.css', 'site/home.js', 'site/globe.json'], app = ['app.css', 'web.js', 'names.js', 'stamps.js', 'medals.js', 'sights.js', 'app.js', 'old.js', ...lib, ...data];
   await relink('index.html', '', [...site, APP + 'stamps.js', ...lib.map(f => APP + f)]);
   Object.assign(out, pages({ guide: String(await read('guide/README.md')), privacy: String(await read('PRIVACY.md')), licences: String(await read(APP + 'LICENSES.txt')) }));
   for (const f of ['guide/index.html', 'privacy/index.html', 'licences/index.html', 'docs/index.html']) await relink(f, '', ['site/home.css'], '../');

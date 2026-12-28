@@ -52,8 +52,8 @@ public class MainActivity extends Activity {
     private static final long PHOTO_SPACE = 100_000_000L;
 
     private WebView web;
-    private int top, bottom;
-    private boolean loaded, ready, backOn;
+    private volatile int top, bottom;
+    private boolean ready, backOn;
     private OnBackInvokedCallback back;
     // Shared, so a file picked just before a restart still reaches the page
     private static final List<String> waiting = new ArrayList<>();
@@ -128,7 +128,6 @@ public class MainActivity extends Activity {
     }
 
     private void sendInsets() {
-        if (!loaded) return;
         float d = getResources().getDisplayMetrics().density;
         js("document.documentElement.style.setProperty('--t','" + Math.round(top / d) + "px');"
                 + "document.documentElement.style.setProperty('--b','" + Math.round(bottom / d) + "px')");
@@ -197,7 +196,7 @@ public class MainActivity extends Activity {
         }
 
         @Override
-        public void onPageFinished(WebView v, String url) { loaded = true; sendInsets(); }
+        public void onPageFinished(WebView v, String url) { sendInsets(); }
 
         private String type(String p) {
             if (p.endsWith(".html")) return "text/html";
@@ -299,6 +298,18 @@ public class MainActivity extends Activity {
                 throw e;
             }
             if (!Arrays.equals(f.readFully(), b)) throw new IOException("incomplete"); // finishWrite hides failures
+        }
+
+        // Space for the system bars, read before the page first draws. Later changes come from sendInsets
+        @JavascriptInterface
+        public String room() {
+            int t = top, b = bottom;
+            if (t == 0 && b == 0 && Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = getWindowManager().getCurrentWindowMetrics().getWindowInsets().getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                t = i.top; b = i.bottom;
+            }
+            float d = getResources().getDisplayMetrics().density;
+            return Math.round(t / d) + " " + Math.round(b / d);
         }
 
         @JavascriptInterface

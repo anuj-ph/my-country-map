@@ -6,6 +6,7 @@ struct Visit: Equatable {
     var status: Status
     var years: [Int] = []
     var note = ""
+    var visits = 0 // set by the person, when more than one a year
 }
 
 struct SiteVisit: Equatable {
@@ -71,6 +72,7 @@ extension Travels {
                 var o: [String: Any] = ["s": v.status.rawValue]
                 if !v.years.isEmpty { o["y"] = v.years }
                 if !v.note.isEmpty { o["n"] = v.note }
+                if v.status == .been, v.visits > max(1, v.years.count) { o["t"] = v.visits }
                 return o
             },
             "towns": cities, "seen": seen, "wish": wish, "log": logs(log),
@@ -98,7 +100,7 @@ extension Travels {
         var t = Travels(), skipped = 0
         for (id, raw) in rawPlaces {
             guard atlas.countryByID[id] != nil, let v = raw as? [String: Any], let s = (v["s"] as? String).flatMap(Status.init) else { skipped += 1; continue }
-            t.places[id] = Visit(status: s, years: years(v["y"]), note: String((v["n"] as? String ?? "").prefix(20000)))
+            t.places[id] = Visit(status: s, years: years(v["y"]), note: String((v["n"] as? String ?? "").prefix(20000)), visits: min(999, max(0, (v["t"] as? NSNumber)?.intValue ?? 0)))
         }
         let towns = unique((d["towns"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue })
         t.cities = towns.filter { atlas.cityByID[$0] != nil }
