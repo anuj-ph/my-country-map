@@ -241,7 +241,7 @@ public class MainActivity extends Activity {
 
     // Close up: level/row/column on the grid of EOX's Sentinel-2 map
     private WebResourceResponse near(String path) throws IOException {
-        if (!path.matches("(8|9|1[0-2])/\\d{1,4}/\\d{1,4}")) throw new IOException("path");
+        if (!path.matches("(8|9|1[0-3])/\\d{1,4}/\\d{1,5}")) throw new IOException("path");
         return new WebResourceResponse("image/jpeg", null, new FileInputStream(kept(new File(getCacheDir(), "near"), NEAR_SPACE, path,
                 "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84/" + path + ".jpg")));
     }

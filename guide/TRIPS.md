@@ -94,7 +94,9 @@ You need a trip with at least two stops. Tap **+** on the **Renders** tab and pi
 
 <img src="images/trips-8-render.png" width="280" alt="A trip ready to render">
 
-The app first downloads a high-resolution map of your route, then renders the video. It shows how far it is. On slow internet the download can take a while: wait, or tap **Use the standard map**. The map is kept on your phone for a while, so another video of that trip starts sooner.
+There are two steps: the app downloads a high-resolution map of your route, then renders the video. It shows how far it is. On slow internet the download can take a while: wait, or tap **Use the standard map**. The map is kept on your phone for a while, so another video of that trip starts sooner.
+
+The zoom fits the trip by itself. A small area, such as a day of island hopping, is shown from much closer than a trip across countries.
 
 Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop, with the total at the end. The first time you reach a new country, its passport stamp appears.
 

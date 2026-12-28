@@ -6,7 +6,7 @@
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="app.css?fbfae26b">
+<link rel="stylesheet" href="app.css?e00692a6">
 <script src="web.js?91ec05db"></script>
 </head>
 <body>
@@ -107,7 +107,7 @@
 <div class="full" id="add" role="dialog" tabindex="-1" aria-label="Add places" hidden><div>
   <div class="tools"><div class="line"><input id="q" type="search" aria-label="Search" autocomplete="off"><button class="x fb" aria-label="Filters" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button><button class="x" id="aX" aria-label="Close">×</button></div>
   <div class="seg" id="kind"><button data-k="c">Countries</button><button data-k="t">Cities</button><button data-k="p">Places</button></div>
-  <div id="landW" hidden><select id="landS" aria-label="Country"></select></div>
+  <button id="landB" aria-expanded="false" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div class="chips" id="filt"><button data-f="all">All</button><button data-f="been">Been</button><button data-f="want">Want to go</button><button data-f="not">Not yet</button></div></div>
   <div class="chips" id="sort" role="group" aria-label="Sort by"><span>Sort</span><button data-o="cont">By continent</button><button data-o="az">All A to Z</button></div>
   <div id="rows"></div></div></div>
@@ -206,7 +206,7 @@
   <div class="line"><h2 id="plT"></h2><button class="x" id="plX" aria-label="Close">×</button></div>
   <div id="plQ"><div id="plU"><canvas id="plC" width="720" height="1280" role="img" aria-label="The trip playing on a globe"></canvas></div><p id="plM" role="status" hidden></p></div>
   <div id="plB"><button class="rnd" id="plP"></button><input type="range" id="plR" min="0" max="10" value="0" aria-label="Position"><span id="plN"></span></div>
-  <div id="plW" hidden><p id="plK" role="status"></p><span class="bar" id="plA"><i></i></span><p class="sub" id="plI">Please keep the app open.</p><button class="btn alt wide" id="plKs" hidden>Use the standard map</button><button class="btn alt wide" id="plY">Stop</button></div>
+  <div id="plW" hidden><p id="plE" class="sub"></p><p id="plK" role="status"></p><span class="bar" id="plA"><i></i></span><p class="sub" id="plI">Please keep the app open.</p><button class="btn alt wide" id="plKs" hidden>Use the standard map</button><button class="btn alt wide" id="plY">Stop</button></div>
   <div id="plG" hidden><p class="sub mid" id="plZ"></p><div class="send"><button class="rnd" id="plD" aria-label="Save video"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="plF"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share video</button></div></div>
   <div id="plO"><div class="opt"><span>Speed</span><div class="seg" id="plS" role="group" aria-label="Speed"></div></div>
   <div class="opt"><span>Line</span><div id="plL" role="group" aria-label="Line colour"></div></div>
@@ -241,10 +241,10 @@
 <script src="names.js?a666f56b"></script>
 <script src="stamps.js?e406693d"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="film.js?d72e39ab"></script>
+<script src="film.js?5bba2a72"></script>
 <script src="atlas.js?44d8dc4d"></script>
-<script src="trips.js?589a4e05"></script>
-<script src="app.js?c8d0ee73"></script>
+<script src="trips.js?85fb3460"></script>
+<script src="app.js?f788d66a"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

@@ -39,13 +39,13 @@ vec3 tone(vec3 c){float s=wet(c),d=smoothstep(.03,.46,c.b);vec3 sea=mix(vec3(.04
 land=mix(land,c*.97,smoothstep(.55,.9,dot(c,vec3(.333))));return mix(land,sea,s);}
 vec3 air(vec3 c){float h=1.-dot(normalize(C-p),p);return mix(c,vec3(.48,.78,.86),h*h*h*.62);}`;
 const LAND = TONE + 'void main(){if(dot(p,C)<1.)discard;gl_FragColor=vec4(air(tone(texture2D(t,uv,-.5).rgb)),1.)*o2;}';
-// Close up, Sentinel-2 over land and along the coast. Its open sea has cloud smears, so NASA's sea stays there
+// Sentinel-2 over land and along the coast. Its open sea has cloud smears, so NASA's sea stays there until the ground is very close
 const NEAR = TONE + `uniform sampler2D n;uniform vec4 m;uniform float f;
 void main(){vec2 w=m.xy+uv*m.zw;if(dot(p,C)<1.||min(w.x,w.y)<0.||max(w.x,w.y)>=1.)discard;vec3 a=texture2D(n,w).rgb,b=tone(a),c=texture2D(t,uv,-.4).rgb;
 float l=dot(c,vec3(.3,.59,.11)),dry=smoothstep(-.01,.05,max(c.r,c.g)-c.b),reef=smoothstep(.09,.2,min(c.g,c.b)-c.r),blue=smoothstep(.0,.07,c.b-c.r)*(1.-dry);
 vec3 s=pow(c,vec3(.74))*1.12;s=mix(vec3(dot(s,vec3(.3,.59,.11))),s,1.1);s=mix(s,s*vec3(.93,.95,1.)*.94,smoothstep(.55,.95,l));
-s=mix(s,mix(vec3(.040,.205,.300),vec3(.09,.45,.54),clamp(l*2.6,0.,1.)),blue*(1.-reef)*.75);
-float k=max(1.-wet(a),max(dry*smoothstep(.02,.08,l),reef))*step(.004,l)*(1.-smoothstep(4.1e-5,5.6e-5,far*f));gl_FragColor=vec4(air(mix(b,s,k)),1.)*o2*min(1.,k*8.);}`;
+s=mix(s,mix(vec3(.040,.205,.300),vec3(.09,.45,.54),clamp(l*2.6,0.,1.)),blue*(1.-reef)*mix(.88,.75,smoothstep(2.6e-6,6.e-6,far*f)));
+float k=max(1.-wet(a),max(max(dry*smoothstep(.02,.08,l),reef),1.-smoothstep(2.6e-6,6.e-6,far*f)))*step(.004,l)*(1.-smoothstep(4.1e-5,5.6e-5,far*f));gl_FragColor=vec4(air(mix(b,s,k)),1.)*o2*min(1.,k*8.);}`;
 // Corners are measured from each picture's middle, which keeps them steady close to the ground
 const TILE = `attribute vec3 a;attribute vec2 b;uniform vec3 O,D,E,V,F;uniform vec4 k;varying vec3 p;varying vec2 uv;varying float far;
 void main(){p=a+O;uv=b;vec3 q=a+D;far=length(q);float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x,dot(q,V)*k.y+k.z*z,-.0001,z);}`;
@@ -54,7 +54,7 @@ void main(){p=a;vec3 q=a-C;float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x+o.x*z,
 const INK = 'precision highp float;varying vec3 p;uniform vec3 C;uniform float o2;void main(){if(dot(p,C)<1.)discard;gl_FragColor=vec4(vec3(1.)*o2,o2);}';
 const QUAD = 'attribute vec2 a;varying vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}';
 const TOP = 7, HELD = 4; // NASA: sharpest level, and the sharpest one packed with the app
-const FINE = [8, 12], SEE = 5.6e-5, NORTH = 75; // Sentinel-2: levels used, the ground size of a pixel (in earth radii) where it starts to show, and where cloud spoils it
+const FINE = [8, 13], SEE = 5.6e-5, NORTH = 75; // Sentinel-2: levels used, the ground size of a pixel (in earth radii) where it starts to show, and where cloud spoils it
 
 function Globe() {
   const cv = document.createElement('canvas'), gl = cv.getContext('webgl', {antialias: true, alpha: false}); if (!gl) return null;
@@ -112,7 +112,7 @@ function Globe() {
     if (l0 > l1) return []; const [z0, z1] = FINE, s = 180 / 2 ** z0, n = 360 / s, out = [];
     const look = eye(c), visit = (z, r, q) => {
       const [, t, s] = area(z, r, q, true); if (t <= -60 || t - s >= NORTH) return; const foot = look(ball(z, r, q, true)) / c.S; if (!foot || foot > SEE) return;
-      if (z < z1 && s * RAD / 256 > foot * 1.2) for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) visit(z + 1, 2 * r + a, 2 * q + b); else out.push([z, r, q]);
+      if (z < z1 && s * RAD / 256 > foot * 1.5) for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) visit(z + 1, 2 * r + a, 2 * q + b); else out.push([z, r, q]);
     };
     for (let r = Math.floor((90 - b1) / s - .3); r <= (90 - b0) / s + .3; r++) for (let q = Math.floor((L + l0 + 180) / s - .3); q <= (L + l1 + 180) / s + .3; q++) visit(z0, r, (q + n) % n);
     return out;
@@ -341,7 +341,7 @@ function fit(S, legs, W, H, [x0, y0, x1, y1]) {
   }
   const good = w => { const c = camera(at, w, y, W, H); return all.every(v => { if (!seen(c, v)) return false; const [a, b] = project(c, v); return a > x0 * W && a < x1 * W && b > y0 * H && b < y1 * H }) };
   let w = 0; for (let turn = 0; turn < 4; turn++) {
-    let lo = 40 / KM, hi = 11800 / KM; for (let i = 0; i < 18; i++) { const m = Math.sqrt(lo * hi); good(m) ? hi = m : lo = m } w = hi;
+    let lo = 7 / KM, hi = 11800 / KM; for (let i = 0; i < 18; i++) { const m = Math.sqrt(lo * hi); good(m) ? hi = m : lo = m } w = hi;
     const c = camera(at, w, y, W, H), ps = all.filter(v => seen(c, v)).map(v => project(c, v)); if (!ps.length) break; const X = ps.map(p => p[0]), Y = ps.map(p => p[1]), g = pickAt(c, (Math.min(...X) + Math.max(...X)) / 2 + (.5 - (x0 + x1) / 2) * W, (Math.min(...Y) + Math.max(...Y)) / 2); if (g) at = vec(g);
   }
   return [at, w, y];
@@ -384,7 +384,9 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   const S = trip.stops.map(s => ({...s, v: vec(s.ll)})), legs = []; for (let i = 1; i < S.length; i++) { legs.push(await route(S[i - 1].ll, S[i].ll, S[i].by)); await nap() }
   const k = .5, total = legs.reduce((s, l) => s + l.km, 0), pages = S.map(s => { const o = []; for (let i = 0; i < (s.pics || []).length; i += 4) o.push(s.pics.slice(i, i + 4)); return o });
   // How close the camera goes: only as near as the map there stays sharp
-  const floor = i => S[i].ll[1] < -60 || S[i].ll[1] > NORTH || !globe.fine ? 240 : 42, wide = i => clamp(.5 * Math.min(...[legs[i - 1], legs[i]].filter(Boolean).map(l => l.direct), 2400), floor(i), 620), cut = []; let t = 0;
+  // A trip within one area, such as a day of island hopping, is shown from much closer than one across countries
+  const span = Math.max(...S.map(a => Math.max(...S.map(b => km(a.v, b.v))))), tight = clamp(span * .4, 9, 42) / 42;
+  const floor = i => S[i].ll[1] < -60 || S[i].ll[1] > NORTH || !globe.fine ? 240 : 42 * tight, mid = l => Math.max(cruise(l) > 75 ? cruise(l) : 0, clamp(l.direct * 1.3, 75 * tight, 75)), wide = i => clamp(.5 * Math.min(...[legs[i - 1], legs[i]].filter(Boolean).map(l => l.direct), 2400), floor(i), 620), cut = []; let t = 0;
   // The first arrival in each country away from home gets that country's stamp
   const met = new Set([home, names.id(S[0]?.c)]); S.forEach((s, i) => { const id = names.id(s.c); if (i && id && !met.has(id) && stamps.get(id) && !pages[i].length) s.stamp = stamps.get(id); met.add(id) });
   S.forEach((s, i) => {
@@ -398,8 +400,8 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   for (let n = 0, c = 0; n < frames; n++) {
     const now = n / FPS; while (c < cut.length - 1 && now >= cut[c].t1) c++; const e = cut[c]; let v, w, y = .5;
     if (now >= end) { v = slerp(S[S.length - 1].v, outro[0], ease((now - end) / (1.6 * k))); w = outro[1] * KM; y = outro[2] }
-    else if (e.stop !== undefined) { const s = S[e.stop], q = (now - e.t0) / (e.t1 - e.t0); v = s.v; w = wide(e.stop) * mix(1.06, .9, q); if (!e.stop) w *= mix(2.6, 1, ease(now / (1.7 * k))); if (s.pages.some(p => now > p.t0 - 1 && now < p.t1 + .3)) y = .27 }
-    else { const l = legs[e.leg], u = (now - e.t0) / (e.t1 - e.t0), a = Math.log(wide(e.leg) * .9), b = Math.log(wide(e.leg + 1) * 1.06), m = Math.max(a, b, Math.log(Math.max(cruise(l), floor(e.leg), floor(e.leg + 1)))); if (u > .7 && S[e.leg + 1].pages.length) y = .27; v = on(l, l.km * go(u)).v; w = Math.exp(u < .5 ? mix(a, m, ease(u / .4)) : mix(m, b, ease((u - .55) / .45))) }
+    else if (e.stop !== undefined) { const s = S[e.stop], q = (now - e.t0) / (e.t1 - e.t0); v = s.v; w = wide(e.stop) * mix(1.06, .9, q); if (!e.stop) w *= Math.max(2.6, 70 / w) ** (1 - ease(now / (1.7 * k))); if (s.pages.some(p => now > p.t0 - 1 && now < p.t1 + .3)) y = .27 }
+    else { const l = legs[e.leg], u = (now - e.t0) / (e.t1 - e.t0), a = Math.log(wide(e.leg) * .9), b = Math.log(wide(e.leg + 1) * 1.06), m = Math.max(a, b, Math.log(Math.max(mid(l), floor(e.leg), floor(e.leg + 1)))); if (u > .7 && S[e.leg + 1].pages.length) y = .27; v = on(l, l.km * go(u)).v; w = Math.exp(u < .5 ? mix(a, m, ease(u / .4)) : mix(m, b, ease((u - .55) / .45))) }
     for (let i = 0; i < 3; i++) P[i].push(v[i]); Z.push(Math.log(w / KM)); Y.push(y);
   }
   const smooth = (a, r) => { for (let pass = 0; pass < 2; pass++) { const s = [0]; a.forEach((v, i) => s.push(s[i] + v)); a = a.map((_, i) => { const h = Math.min(r, i, a.length - 1 - i); return (s[i + h + 1] - s[i - h]) / (2 * h + 1) }) } return a };
@@ -420,8 +422,8 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   // under: the globe is its own canvas below this one, so only the drawings go here
   function draw(x, now, W, H, under) {
     now = clamp(now, 0, length); const c = view(now, W, H), q = W / 1080, i = cut.findIndex(e => now < e.t1), e = cut[i < 0 ? cut.length - 1 : i], done = now >= end, leg = e.leg, u = leg === undefined ? 1 : (now - e.t0) / (e.t1 - e.t0), here = leg === undefined ? e.stop : u > .5 ? leg + 1 : leg, calm = done ? 0 : 1;
-    const away = clamp((Math.log(c.w * KM) - 6.2) / 2, 0, 1), edge = borders(names.id(S[here].c), globe);
-    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away), W > 700], ...(edge ? [[edge, .85 * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .12, 1), W > 700]] : [])]); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
+    const away = clamp((Math.log(c.w * KM) - 6.2) / 2, 0, 1), edge = borders(names.id(S[here].c), globe), lines = clamp((c.w * KM - 45) / 90, 0, 1); // drawn too roughly to be seen from close
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away) * lines, W > 700], ...(edge ? [[edge, .85 * lines * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .12, 1), W > 700]] : [])]); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
     const reach = leg === undefined ? e.stop : leg, run = leg === undefined ? 0 : legs[leg].km * go(u);
     // The way ahead as small white dots
     if (leg !== undefined) { const f = ease((now - e.t0) / .25) * ease((e.t1 - now) / .25); if (f > .01) { x.save(); x.beginPath(); trail(x, c, W, H, legs[leg], legs[leg].km); x.setLineDash([.1, 19 * q]); x.lineCap = 'round'; x.lineWidth = 7 * q; x.globalAlpha = .85 * f; x.strokeStyle = '#fff'; x.stroke(); x.restore() } }

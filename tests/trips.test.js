@@ -208,8 +208,8 @@ test('making a video first downloads the map and says so, and a slow download ca
   const a = await app(t, file([{ id: 'a', name: 'Trip', stops: [PARIS, LYON] }]), { phone: true }), g = a.g; let slow = true, asked = 0; await g.route(/\/(sat|near)\//, async r => { asked++; if (slow) { await new Promise(go => setTimeout(go, 90000)); return r.abort().catch(() => {}) } return r.fulfill({ body: PIC, contentType: 'image/png' }) });
   await g.evaluate(() => { localStorage.speed = '8'; localStorage.sharp = 'on'; const was = Film.recorder; Film.recorder = async () => { const c = await was(); return c && { ...c, codec: 'avc1.42e01e', width: 180, height: 320, bitrate: 4e5 } } });
   slow = false; await a.render(); if (!await g.evaluate(async () => !!await Film.recorder())) return t.skip('this Chrome has no H.264');
-  slow = true; await g.click('#plV'); await g.waitForFunction(() => /^Downloading high-resolution map, \d+%$/.test(plK.textContent)); await g.waitForFunction(() => /connection is slow/.test(plI.textContent), null, { timeout: 20000 });
-  await g.click('#plKs'); await g.waitForFunction(() => /^Rendering your video/.test(plK.textContent)); assert.equal(await g.isVisible('#plKs'), false); await g.waitForSelector('#plG:not([hidden])', { timeout: 120000 }); assert.ok(asked > 6);
+  slow = true; await g.click('#plV'); await g.waitForFunction(() => /^Downloading high-resolution map, \d+%$/.test(plK.textContent) && plE.textContent === 'Step 1 of 2'); await g.waitForFunction(() => /connection is slow/.test(plI.textContent), null, { timeout: 20000 });
+  await g.click('#plKs'); await g.waitForFunction(() => /^Rendering your video/.test(plK.textContent) && plE.textContent === 'Step 2 of 2'); assert.equal(await g.isVisible('#plKs'), false); await g.waitForSelector('#plG:not([hidden])', { timeout: 120000 }); assert.ok(asked > 6);
   // With everything downloaded, and stopping halfway through a download
   slow = false; await g.click('#plS [data-p="4"]'); await g.click('#plV'); await g.waitForSelector('#plG:not([hidden])', { timeout: 120000 }); slow = true; await g.click('#plS [data-p="8"]'); await g.click('#plV'); await g.click('#plY'); await g.waitForSelector('#plW', { state: 'hidden' }); assert.ok(await g.isVisible('#plV'));
 });
@@ -221,4 +221,12 @@ test('a long route is drawn right up to a stop the camera is close to, without a
       const inside = lines.flat().filter(p => p.every(Number.isFinite)), [x, y] = lines.at(-1)?.at(-1) || [], [X, Y] = Film.project(c, Film.vec(B)); out.push([lines.length, Math.hypot(x - X, y - Y) < 2, inside.length === lines.flat().length, lines.flat().every(p => p[1] > Y - 60 || B[1] < A[1])]);
     } return out });
   assert.ok(got.every(([n, ends, real, side]) => n === 1 && ends && real && side), JSON.stringify(got));
+});
+
+test('the zoom fits the trip: close for one area, further out across countries', async t => {
+  const { g } = await app(t); const got = await g.evaluate(async () => {
+    const G = Film.Globe(); G.sharp = true; const wide = async list => { const widths = [], was = G.draw, cv = document.createElement('canvas'); cv.width = 108; cv.height = 192; G.draw = c => { widths.push(c.w * 6371); return G.cv };
+      const f = await Film.make({ trip: { name: 'T', stops: list.map(([x, y], i) => ({ name: 'S', ll: [x, y], c: 'PH', by: i ? 'plane' : undefined, pics: [] })) }, globe: G, flags: new Map(), borders: () => '', photo: async () => null, names: { id: c => c, name: c => c } }); for (let s = 0; s <= f.length; s += .1) f.draw(cv.getContext('2d'), s, 108, 192); G.draw = was; return Math.round(Math.min(...widths)) };
+    return [await wide([[119.4, 11.19], [119.3167, 11.1556], [119.2833, 11.1667]]), await wide([[119.4, 11.19], [118.74, 9.74]]), await wide([[7.26, 43.71], [7.41, 43.74], [2.35, 48.86]])] });
+  assert.ok(got[0] >= 7 && got[0] <= 11, String(got)); assert.ok(got[1] >= 38 && got[2] >= 36, String(got));
 });

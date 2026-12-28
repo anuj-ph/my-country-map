@@ -14,6 +14,7 @@ See everywhere you have been on one map.
 - Modern, natural and ancient wonders, and polar milestones
 - Optional photos of places, loaded from Wikimedia
 - 7,514 cities to pin
+- Pick a country to find its cities and places quickly
 - A passport booklet with a stamp for every country
 - Badges, stamps and a travel goal
 - Choose how disputed areas and the UK appear
