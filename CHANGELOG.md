@@ -1,6 +1,6 @@
 # Changelog
 
-## 5.2
+## 5.2-rc1
 
 - Adding cities and places is easier: pick a country first, then its cities, largest first, or its places, most famous first
 
