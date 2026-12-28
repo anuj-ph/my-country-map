@@ -55,6 +55,8 @@ void main(){p=a+O;uv=b;vec3 q=a+D;far=length(q);float z=dot(q,F);gl_Position=vec
 const LINE = `attribute vec3 a;uniform vec3 C,E,V,F;uniform vec4 k;uniform vec2 o;varying vec3 p;
 void main(){p=a;vec3 q=a-C;float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x+o.x*z,dot(q,V)*k.y+(k.z+o.y)*z,-.0001,z);}`;
 const INK = 'precision highp float;varying vec3 p;uniform vec3 C;uniform float o2;void main(){if(dot(p,C)<1.)discard;gl_FragColor=vec4(vec3(1.)*o2,o2);}';
+// A country's area in a see-through colour, once per pixel, and not over the sea
+const WASH = TONE + 'uniform sampler2D n;uniform vec4 m;uniform vec3 col;void main(){vec2 w=m.xy+uv*m.zw;if(dot(p,C)<1.||min(w.x,w.y)<0.||max(w.x,w.y)>1.)discard;gl_FragColor=vec4(col,1.)*texture2D(n,w).a*(1.-wet(texture2D(t,uv).rgb))*o2;}';
 const QUAD = 'attribute vec2 a;varying vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}';
 const TOP = 7, HELD = 4; // NASA: sharpest level, and the sharpest one packed with the app
 const CLOSE = [255, 316]; // Sentinel-2 fades in between these widths of the view, in km. No stop is shown from in between, so the picture never changes while the camera rests
@@ -63,10 +65,10 @@ const FAULTS = [[-113.9, 49.95, 57], [-112.64, 49.7, 38]].flatMap(([l, p, r]) =>
 const FINE = [8, 13], SEE = 5.6e-5, NORTH = 75; // Sentinel-2: levels used, the ground size of a pixel (in earth radii) where it starts to show, and where cloud spoils it
 
 function Globe() {
-  const cv = document.createElement('canvas'), gl = cv.getContext('webgl', {antialias: true, alpha: false}); if (!gl) return null;
+  const cv = document.createElement('canvas'), gl = cv.getContext('webgl', {antialias: true, alpha: false, stencil: true}); if (!gl) return null;
   const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h) } gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 'b'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || 'shader');
     const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n) } return {p, u} };
-  const sky = prog(QUAD, SKY), land = prog(TILE, LAND), near = prog(TILE, NEAR), line = prog(LINE, INK), buf = (d, t = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b };
+  const sky = prog(QUAD, SKY), land = prog(TILE, LAND), near = prog(TILE, NEAR), wash = prog(TILE, WASH), line = prog(LINE, INK), buf = (d, t = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b };
   const quad = buf(new Float32Array([-1, -1, 3, -1, -1, 3])), tiles = new Map(), shapes = new Map(), nets = {}, lean = gl.getExtension('EXT_texture_filter_anisotropic'), most = lean ? Math.min(8, gl.getParameter(lean.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
   const mesh = G => nets[G] ??= (() => { const g = [], ix = []; for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { g.push(x / G, y / G); if (x < G && y < G) { const i = y * (G + 1) + x; ix.push(i, i + 1, i + G + 1, i + 1, i + G + 2, i + G + 1) } } return {uv: buf(new Float32Array(g)), ix: buf(new Uint16Array(ix), gl.ELEMENT_ARRAY_BUFFER), n: ix.length} })();
   const sheet = ([w, n, s], G) => { const o = vec([w + s / 2, n - s / 2]), a = new Float32Array((G + 1) ** 2 * 3); let i = 0; for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { const p = vec([w + x / G * s, n - y / G * s]); a[i++] = p[0] - o[0]; a[i++] = p[1] - o[1]; a[i++] = p[2] - o[2] } return {o, G, b: buf(a)} };
@@ -127,11 +129,21 @@ function Globe() {
   // The pictures from the internet this view needs: [name, address]
   me.far = c => [...me.tiles(c).filter(t => t[0] > HELD), ...me.close(c).map(t => [...t, true])].map(t => [name(...t), home(...t)]);
   // Border lines: {id: [[lon, lat], ...] lines}
-  me.shape = (id, lines) => { const a = []; for (const l of lines) for (let i = 1; i < l.length; i++) a.push(...vec(l[i - 1]), ...vec(l[i])); shapes.set(id, {b: buf(new Float32Array(a)), n: a.length / 3}) };
+  me.shape = (id, lines) => { if (id !== 'all') rings.set(id, lines); const a = []; for (const l of lines) for (let i = 1; i < l.length; i++) a.push(...vec(l[i - 1]), ...vec(l[i])); shapes.set(id, {b: buf(new Float32Array(a)), n: a.length / 3}) };
+  const rings = new Map(); let mask = null;
+  // The country as a picture in longitude and latitude. Parts across the date line move next to the rest
+  const maskOf = id => {
+    if (mask?.id === id) return mask; const L = rings.get(id); if (!L) return null; if (mask) gl.deleteTexture(mask.tex);
+    const mid = Math.round(L.reduce((a, l) => l.length > a.length ? l : a, [])[0][0]), R = L.map(l => { const d = l[Math.floor(l.length / 2)][0] - mid, by = d > 180 ? -360 : d < -180 ? 360 : 0; return l.map(([x, y]) => [x + by, y]) }); let w = 1e9, e = -1e9, s = 1e9, n = -1e9;
+    for (const l of R) for (const [x, y] of l) { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y) } const pad = Math.max(e - w, n - s) * .01 + .01; w -= pad; e += pad; s -= pad; n += pad;
+    const f = 2048 / Math.max(e - w, n - s), k = document.createElement('canvas'), x = k.getContext('2d'); k.width = Math.ceil((e - w) * f); k.height = Math.ceil((n - s) * f); x.beginPath(); for (const l of R) { l.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo']((a - w) * f, (n - b) * f)); x.closePath() } x.fill('evenodd');
+    const tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.ALPHA, gl.ALPHA, gl.UNSIGNED_BYTE, k); for (const p of ['WRAP_S', 'WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + p], gl.CLAMP_TO_EDGE); for (const p of ['MIN_FILTER', 'MAG_FILTER']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + p], gl.LINEAR);
+    return mask = {id, tex, w, e, s, n};
+  };
   me.has = id => shapes.has(id);
   // True when the last picture drawn had Sentinel-2 in it
   me.close2 = false;
-  me.draw = (c, borders = [], sharp = me.sharp) => {
+  me.draw = (c, borders = [], sharp = me.sharp, tint) => {
     tick++; for (let i = 0; i < 3 && slots.length; i++) slots.shift()(); if (cv.width !== c.W || cv.height !== c.H) { cv.width = c.W; cv.height = c.H }
     const now = performance.now(), cam = ({p, u}) => { gl.useProgram(p); for (const k of 'CEVF') if (u[k]) gl.uniform3fv(u[k], c[k]) }, K = [2 * c.S / c.W, 2 * c.S / c.H, 1 - 2 * c.cy / c.H, 0];
     const put = (u, t, a) => { const o = t.at.o, m = mesh(t.at.G); gl.uniform1f(u.o2, a); gl.uniform3fv(u.O, o); gl.uniform3f(u.D, o[0] - c.C[0], o[1] - c.C[1], o[2] - c.C[2]); gl.bindBuffer(gl.ARRAY_BUFFER, t.at.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, m.uv); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ix); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0) }, age = t => soft ? clamp((now - t.born) / 260, .02, 1) : 1;
@@ -150,6 +162,13 @@ function Globe() {
           gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, u.tex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform4f(near.u.m, (w - W) / S, (N - n) / S, s / S, s / S); put(near.u, t, age(t)); break;
         }
       }
+    }
+    // tint: {id, col, a}. The sharpest picture of each spot goes first and the stencil keeps the rest out
+    const M = tint?.a > .004 && maskOf(tint.id); if (M) {
+      gl.enable(gl.STENCIL_TEST); gl.clearStencil(0); gl.clear(gl.STENCIL_BUFFER_BIT); gl.stencilFunc(gl.EQUAL, 0, 1); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
+      cam(wash); gl.uniform4fv(wash.u.k, K); gl.uniform1i(wash.u.t, 0); gl.uniform1i(wash.u.n, 1); gl.uniform3fv(wash.u.col, tint.col); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, M.tex); gl.activeTexture(gl.TEXTURE0);
+      for (const [z, r, q] of me.tiles(c, sharp).reverse()) { const t = tiles.get(name(z, r, q)); if (!t?.tex) continue; let [w, n, s] = area(z, r, q); while (w + s / 2 - (M.w + M.e) / 2 > 180) w -= 360; while (w + s / 2 - (M.w + M.e) / 2 < -180) w += 360; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform4f(wash.u.m, (w - M.w) / (M.e - M.w), (M.n - n) / (M.n - M.s), s / (M.e - M.w), s / (M.n - M.s)); put(wash.u, t, tint.a) }
+      gl.disable(gl.STENCIL_TEST);
     }
     gl.disableVertexAttribArray(1); cam(line); gl.uniform4fv(line.u.k, K);
     for (const [id, alpha, wide] of borders) {
@@ -418,6 +437,9 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   for (let n = 0; n < frames; n++) { const lag = km(unit(X3.map(a => a[n])), P.map(a => a[n])); if (lag > 1) Z[n] = Math.max(Z[n], Math.log(Math.min(lag / .14, 9000) / KM)) }
   const Zs = smooth(Z, 9), Ys = smooth(Y, 7);
   // Between two frames the camera is in between too, so every speed is smooth
+  // Landing in another country lights up its area for a moment, in the colour of the route
+  const col = [1, 3, 5].map(i => parseInt(line.slice(i, i + 2), 16) / 255), entered = S.flatMap((s, i) => { const id = names.id(s.c); return i && id && id !== names.id(S[i - 1].c) ? [{id, t: s.t0}] : [] });
+  const tintAt = now => { const e = entered.find(e => now > e.t - .3 && now < e.t + .85); return e && {id: e.id, col, a: .17 * ease((now - e.t + .3) / .3) * (1 - ease((now - e.t - .5) / .35))} };
   const view = (now, W, H) => { const f = clamp(now * FPS, 0, frames - 1), n = Math.floor(f), m = Math.min(n + 1, frames - 1), at = a => mix(a[n], a[m], f - n); return camera(unit(X3.map(at)), Math.exp(at(Zs)), at(Ys), W, H) };
   // Only the photos needed soon are kept open
   const open = new Map(); let near = false;
@@ -431,7 +453,7 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   function draw(x, now, W, H, under) {
     now = clamp(now, 0, length); const c = view(now, W, H), q = W / 1080, i = cut.findIndex(e => now < e.t1), e = cut[i < 0 ? cut.length - 1 : i], done = now >= end, leg = e.leg, u = leg === undefined ? 1 : (now - e.t0) / (e.t1 - e.t0), here = leg === undefined ? e.stop : u > .5 ? leg + 1 : leg, calm = done ? 0 : 1;
     const away = clamp((Math.log(c.w * KM) - 6.2) / 2, 0, 1), edge = borders(names.id(S[here].c), globe), lines = clamp((c.w * KM - 45) / 90, 0, 1); // drawn too roughly to be seen from close
-    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away) * lines, W > 700], ...(edge ? [[edge, .85 * lines * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .12, 1), W > 700]] : [])]); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
+    const tint = tintAt(now); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away) * lines, W > 700], ...(edge ? [[edge, .85 * lines * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .12, 1), W > 700]] : [])], undefined, tint && borders(tint.id, globe) ? tint : null); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
     const reach = leg === undefined ? e.stop : leg, run = leg === undefined ? 0 : legs[leg].km * go(u);
     // The way ahead as small white dots
     if (leg !== undefined) { const f = ease((now - e.t0) / .25) * ease((e.t1 - now) / .25); if (f > .01) { x.save(); x.beginPath(); trail(x, c, W, H, legs[leg], legs[leg].km); x.setLineDash([.1, 19 * q]); x.lineCap = 'round'; x.lineWidth = 7 * q; x.globalAlpha = .85 * f; x.strokeStyle = '#fff'; x.stroke(); x.restore() } }

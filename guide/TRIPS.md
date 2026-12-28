@@ -102,7 +102,7 @@ The first time, Android asks to show notifications. If you allow it, one shows t
 
 The zoom fits the trip by itself. A small area, such as a day of island hopping, is shown from much closer than a trip across countries.
 
-Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop, with the total at the end. The first time you reach a new country, its passport stamp appears.
+Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop, with the total at the end. The first time you reach a new country, its passport stamp appears. The country lights up for a moment each time you land in a different one.
 
 ## 9. Add photos
 
