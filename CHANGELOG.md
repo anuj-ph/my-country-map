@@ -1,6 +1,6 @@
 # Changelog
 
-## 6.0
+## 6.1
 
 - New Trips tab, in place of Journey: name a trip, give it a start and end date and add your stops in order. Missed one? Add it between any two stops
 - Renders, in the Android app: turn a trip into a video that plays across a satellite globe. It asks first, and you can hide it in Settings
