@@ -886,3 +886,10 @@ test('without the flag pictures the country list still works', async t => {
 test('no two parts of the page share an id', async t => {
   const ids = [...(await readFile(new URL('index.html', ASSETS), 'utf8')).matchAll(/ id="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids.filter((v, i) => ids.indexOf(v) !== i), []);
 });
+
+test('A to Z lists the other countries of the letters already found', async t => {
+  const a = await app(t, file({ OM: { s: 'been' }, FR: { s: 'been' }, FJ: { s: 'want' } })), g = a.g; await a.page('az');
+  assert.match(await g.innerText('#azM'), /More in your letters\s+\d+ countr/); const rows = await g.$$eval('#azM .part', e => e.map(x => x.innerText.replace(/\s+/g, ' ')));
+  assert.equal(rows.length, 1); assert.match(rows[0], /^F Fiji, Finland/); assert.doesNotMatch(rows[0], /France/); // Oman is the only O, so O is complete
+  await g.click('#azM [data-l=F]'); assert.match(await g.innerText('#rows'), /Finland/); await g.click('#rows [data-t=FI]'); await g.evaluate(() => appBack()); assert.doesNotMatch(await g.innerText('#azM'), /Finland/);
+});

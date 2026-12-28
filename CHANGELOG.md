@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.3-rc2
+
+- A to Z also lists the countries still to visit in the letters you already have
+- iPhone: badges use the new colours
+
 ## 5.3-rc1
 
 - A badge for every country: its flag in a medal that grows from bronze to diamond the more often you go

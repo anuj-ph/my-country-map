@@ -120,7 +120,8 @@ Visit a country for each letter of the alphabet.
 
 1. Tap **A to Z** at the bottom.
 2. Tap a letter to see its countries. Letters you have are orange, and ones you plan are yellow.
-3. Tap **Share my A to Z** to make a picture of it.
+3. **More in your letters** lists the other countries for the letters you already have.
+4. Tap **Share my A to Z** to make a picture of it.
 
 <img src="images/16-a-to-z.png" width="280" alt="The A to Z screen with 14 of 24 letters">
 

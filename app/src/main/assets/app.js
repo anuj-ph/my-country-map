@@ -1022,12 +1022,15 @@ const letters = set => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(l => { const cs = s
 const LETTER = {been: 'been', want: 'want to go', '': 'not yet'};
 function drawAz() {
   const b = findBadge('A to Z'), az = azSet(), all = letters(az), none = all.filter(l => !l[1]).map(l => l[0]), left = all.filter(l => l[1] && l[2] !== 'been'), n = ahead(b);
-  const names = l => { const cs = az.filter(c => c.p[0] === l.toLowerCase()).sort((p, q) => (st(q.id) === 'want') - (st(p.id) === 'want') || inOrder(p.name, q.name)); return cs.slice(0, 3).map(c => esc(c.name)).join(', ') + (cs.length > 3 ? ` and ${cs.length - 3} more` : '') };
+  const rest = l => az.filter(c => c.p[0] === l.toLowerCase() && st(c.id) !== 'been'), more = all.filter(l => l[2] === 'been' && rest(l[0]).length), count = more.reduce((n, l) => n + rest(l[0]).length, 0);
+  const names = l => { const cs = rest(l).sort((p, q) => (st(q.id) === 'want') - (st(p.id) === 'want') || inOrder(p.name, q.name)); return cs.slice(0, 3).map(c => esc(c.name)).join(', ') + (cs.length > 3 ? ` and ${cs.length - 3} more` : '') };
+  const row = ([l, , s]) => `<button class="part" data-l="${l}"><b class="ltr ${s}">${l}</b><span>${names(l)}</span><span class="chev" aria-hidden="true">›</span></button>`;
   $('az').innerHTML = `<button class="card rank" data-b="A to Z">${badge(b)}<span><strong>${b[2]} of ${b.pool} letters</strong>${bar(b[2], n || b.pool)}<small>${n ? `${n - b[2]} more for ${lowAt(b, level(b) + 1)}` : 'Every letter found'}</small></span><span class="chev" aria-hidden="true">›</span></button>
     <div class="card"><h2>One country for each letter</h2><p class="sub">Tap a letter to see its countries. ${none.length ? `None start with ${none.join(' or ')}.` : ''}</p>
     <div id="abc">${all.map(([l, some, s]) => `<button class="${s}" data-l="${l}" ${some ? '' : 'disabled'} aria-label="${l}, ${some ? LETTER[s] : 'no countries'}">${l}</button>`).join('')}</div>
     <button class="btn wide" data-share><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share my A to Z</button></div>
-    ${left.length ? `<div class="card"><div class="ch"><h2>Letters to go</h2><span>${left.length}</span></div>${left.map(([l, , s]) => `<button class="part" data-l="${l}"><b class="ltr ${s}">${l}</b><span>${names(l)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` : ''}`;
+    ${left.length ? `<div class="card"><div class="ch"><h2>Letters to go</h2><span>${left.length}</span></div>${left.map(row).join('')}</div>` : ''}
+    ${more.length ? `<div class="card" id="azM"><div class="ch"><h2>More in your letters</h2><span>${pl(count, 'country', 'countries')}</span></div>${more.map(row).join('')}</div>` : ''}`;
 }
 $('az').onclick = e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.l) openAdd('c', '', d.l); else if (d.b) { group = d.b; openOpt('badge') } else openShare('az') };
 $('bb').onclick = e => { const c = e.target.closest('[data-cid]')?.dataset.cid; if (c) { mark(); return open(c) } if (e.target.closest('[data-best]')) { allBest = true; return drawBadges() } const b = e.target.closest('[data-b]')?.dataset.b; if (b) { group = b; openOpt('badge') } };
