@@ -85,7 +85,7 @@ Changed your mind? Go to **Settings > Renders** and tap **On** or **Off**. Turni
 
 ## 8. Make a video
 
-You need a trip with at least two stops. Tap **+** on the **Renders** tab and pick a trip, or open a trip and tap **Render**.
+You need a trip with at least two stops. Tap **+** on the **Renders** tab and pick a trip, or open a trip and tap **Make a video**.
 
 1. Tap here to play or pause, and drag the bar to move through the trip.
 2. Pick a speed, from 0.5x to 8x. Higher is faster and makes a shorter video.
@@ -93,6 +93,8 @@ You need a trip with at least two stops. Tap **+** on the **Renders** tab and pi
 4. Tap **Render video**. Keep the app open until it's done.
 
 <img src="images/trips-8-render.png" width="280" alt="A trip ready to render">
+
+The app first downloads a high-resolution map of your route, then renders the video. It shows how far it is. On slow internet the download can take a while: wait, or tap **Use the standard map**. The map is kept on your phone for a while, so another video of that trip starts sooner.
 
 Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop, with the total at the end. The first time you reach a new country, its passport stamp appears.
 
@@ -139,6 +141,8 @@ In the web app the button says **Export trips**. Save the videos you want to kee
 ## Common questions
 
 **I can't see Renders.** It's only in the Android app. If you hid it, go to **Settings > Renders** and tap **On**.
+
+**It takes long to start.** The app is downloading the map, and a long trip can need several hundred pictures. Use Wi-Fi if you can. You can also turn off **Sharper map** and skip the download.
 
 **There are dark or striped patches on the map.** They are faults in the satellite pictures. Turn off **Sharper map** and render again.
 

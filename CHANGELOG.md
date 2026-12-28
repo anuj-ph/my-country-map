@@ -1,12 +1,16 @@
 # Changelog
 
-## 6.2
+## 6.3
 
 - New Trips tab, in place of Journey: name a trip, give it a start and end date and add your stops in order. Missed one? Add it between any two stops
 - Renders, in the Android app: turn a trip into a video that plays across a satellite globe. It asks first, and you can hide it in Settings
 - Go by plane, train, car, bus, boat, bike or on foot. Planes are quickest and boats slowest. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
 - Add up to 12 photos to each stop of a render
 - Play and save at 0.5x, 1x, 2x, 4x or 8x
+- Adding cities and places is easier: pick a country first, then its cities, largest first, or its places, most famous first
+- Fixed: in a video, the line of a long flight could vanish or show twice near a stop
+- Without the high-resolution map, a video stays further out so it still looks sharp. The end of a long trip shows more of the route
+- See what is happening while a video is made: the high-resolution map download, then the render, with the time left. On slow internet, tap Use the standard map to carry on
 - Videos are made on your phone and stay in Renders, to watch, share, save or delete
 - Arrive in a new country and its passport stamp lands on the map
 - Export and import trips with their photos, in Settings

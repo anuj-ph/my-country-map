@@ -221,11 +221,13 @@ function openFilm(id) { if (!world()) return app.toast('This device can’t draw
 function drawOpts() { $('plL').innerHTML = LINES.map(([c, n]) => `<button data-c="${c}" style="background:${c}" aria-label="${n}" aria-pressed="${lineOf() === c}"></button>`).join(''); $('plS').innerHTML = SPEEDS.map(k => `<button data-p="${k}" aria-pressed="${speedOf() === +k}">${k}x</button>`).join(''); $('plH').checked = sharp() }
 const flagsFor = async t => new Map((await app.flagPics([...new Set(t.stops.map(s => names.id(s.c)).filter(Boolean))])));
 const stampsFor = async t => new Map(await app.stampPics([...new Set(t.stops.map(s => names.id(s.c)).filter(Boolean))]));
+const filmOf = async t => Film.make({trip: {name: t.name, y: t.y, stops: cast(t)}, globe: world(), flags: await flagsFor(t), stamps: await stampsFor(t), home: app.home(), borders: edge, photo, names, line: lineOf()});
 async function start(first) {
   fresh = false; const turn = ++build, t = cur, share = film?.length ? now / film.length : 0; $('plM').hidden = false; $('plM').textContent = 'Getting the map ready…';
   try {
     if (!world()) throw 0; stage(true);
-    await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); const f = await Film.make({trip: {name: t.name, y: t.y, stops: cast(t)}, globe: world(), flags: await flagsFor(t), stamps: await stampsFor(t), home: app.home(), borders: edge, photo, names, line: lineOf()}); if (turn !== build || $('ply').hidden) return f.close();
+    await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass'))); const f = await filmOf(t); if (turn !== build || $('ply').hidden) return f.close();
+    setTimeout(() => { if (turn === build && !$('plM').hidden && sharp()) $('plM').textContent = 'Downloading high-resolution map. Please wait…' }, 6000);
     film?.close(); film = f; now = first ? 0 : share * f.length; $('plR').max = Math.round(f.length * 10); await f.ready(now, $('plC').width, $('plC').height); if (turn !== build || $('ply').hidden) return; $('plM').hidden = true; still(); if (first && !app.calm) play();
   } catch { if (turn === build) $('plM').textContent = 'The trip could not be drawn. Close it and try again.' }
 }
@@ -244,16 +246,29 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && pla
 
 const fileName = t => [title(t), t.y && !title(t).includes(t.y) && t.y].filter(Boolean).join(' ').replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'My trip';
 const b64 = b => { let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(t) };
+const soon = s => s > 5 ? `About ${s > 90 ? pl(Math.round(s / 60), 'minute') : pl(Math.ceil(s / 5) * 5, 'second')} left. ` : '';
+// Downloads the map before the video is drawn, and says so: on a slow connection this is most of the wait. Gives the names of the pictures that came
+async function getMaps(want, job) {
+  const all = [...want], have = new Set(), from = performance.now(); let i = 0, failed = 0, row = 0, last = from, skip = null; const off = new Promise(go => { skip = go }), over = () => job.off || job.skip || row > 7;
+  const say = () => { const n = have.size, t = performance.now(), s = (t - from) / 1000; $('plA').firstElementChild.style.width = (n + failed) / all.length * 100 + '%'; $('plK').textContent = `Downloading high-resolution map, ${Math.floor((n + failed) / all.length * 100)}%`; $('plI').textContent = t - last > 8000 ? 'Your connection is slow. Please wait, or continue with the standard map.' : (n > 15 && s > 3 ? soon(s / n * (all.length - n - failed)) : '') + 'Please wait and keep the app open.'; if (job.off) skip() };
+  const one = async () => { while (i < all.length && !over()) { const [k, u] = all[i++]; let ok = false; for (let n = 0; n < 2 && !ok && !over(); n++) { const c = new AbortController(), w = setTimeout(() => c.abort(), 30000); try { const r = await fetch(u, {signal: c.signal, cache: 'force-cache'}); if (r.ok) { await r.arrayBuffer(); ok = true } } catch {} clearTimeout(w) } if (ok) { have.add(k); row = 0; last = performance.now() } else { failed++; row++ } } };
+  $('plKs').hidden = false; $('plKs').onclick = () => { job.skip = true; skip() }; say(); const tick = setInterval(say, 300);
+  await Promise.race([Promise.all(Array.from({length: 6}, one)), off]); clearInterval(tick); $('plKs').hidden = true; $('plI').textContent = KEEP; job.less = have.size < all.length; return new Set(have);
+}
+const KEEP = $('plI').textContent;
 $('plV').onclick = async () => {
   if (!film || making) return; const job = making = {off: false}; pause(); const set = await Film.recorder().catch(() => null); if (job.off || !film || $('ply').hidden) { making = null; return state() } if (!set) { making = null; state(); return app.toast('This phone can’t record video yet. Update Android System WebView in the Play Store, then try again.') }
-  const f = film, rate = speedOf(), from = performance.now(), t = cur; state(); show(0); native.keepOn(true); native.fileStart(true);
-  function show(p) { const s = (performance.now() - from) / 1000, left = p > .04 ? s / p - s : 0; $('plA').firstElementChild.style.width = p * 100 + '%'; $('plK').textContent = `Rendering your video, ${Math.floor(p * 100)}%` + (left > 5 ? `. About ${left > 90 ? pl(Math.round(left / 60), 'minute') : pl(Math.ceil(left / 5) * 5, 'second')} left` : '') }
+  let f = film; const g = globe, rate = speedOf(), t = cur; let from = 0; now = 0; still(); state(); $('plA').firstElementChild.style.width = 0; $('plK').textContent = 'Preparing your video…'; native.keepOn(true); native.fileStart(true);
+  function show(p) { const s = (performance.now() - from) / 1000, left = p > .04 ? s / p - s : 0; $('plA').firstElementChild.style.width = p * 100 + '%'; $('plK').textContent = `Rendering your video, ${Math.floor(p * 100)}%`; $('plI').textContent = soon(left) + KEEP }
   let said = 0; try {
+    g.retry(); const want = await f.wants(set.width, set.height, rate, () => job.off); if (want.size && !job.off) { g.only = await getMaps(want, job); g.retry();
+      // Without the close-up pictures the camera stays further out, where the standard map is still sharp
+      if (job.less && g.only.size < want.size * .9 && !job.off) { g.plain = true; const wide = await filmOf(t); if (job.off || film !== f) wide.close(); else { f.close(); film = f = wide } } } from = performance.now(); show(0);
     const size = await Film.record(f, set, {rate, stopped: () => job.off || globe?.lost, progress: p => { if (performance.now() - said > 250) { said = performance.now(); show(p); now = p * f.length; px.setTransform(1, 0, 0, 1, 0, 0); px.globalAlpha = 1; px.drawImage(job.cv, 0, 0, $('plC').width, $('plC').height) } }, canvas: c => job.cv = c, put: async b => { if (!native.filePart(true, b64(b))) throw Error('space') }});
     if (size) { const v = {id: newId(), trip: t.id, n: fileName(t), t: Date.now(), s: f.length / rate, b: size}; if (!native.keepRender(v.id, JSON.stringify(v), poster(job.cv))) throw Error('space'); made = v } else if (!job.off) app.toast('The phone stopped the drawing. Keep the app open and try again.'); if (globe?.lost) setTimeout(revive, 400);
-    if (made) app.toast(globe.offline && sharp() ? 'Your video is ready. There was no internet, so it uses the simpler map.' : 'Your video is ready, and kept in Renders');
+    if (made) app.toast(job.less ? 'Your video is ready. It uses the standard map.' : 'Your video is ready, and kept in Renders');
   } catch (e) { app.toast(e.message === 'space' ? 'There is not enough free space for the video.' : 'The video could not be made. Try again.') }
-  native.keepOn(false); making = null; if (!made) now = 0; state(); $('plZ').textContent = made ? `${clock(made.s)}, ${mb(made.b)}, no sound. Kept in Renders.` : ''; if (film === f && !$('ply').hidden) { await f.ready(now, $('plC').width, $('plC').height); still() }
+  g.only = null; g.plain = false; native.keepOn(false); making = null; if (!made) now = 0; state(); $('plZ').textContent = made ? `${clock(made.s)}, ${mb(made.b)}, no sound. Kept in Renders.` : ''; if (film === f && !$('ply').hidden) { await f.ready(now, $('plC').width, $('plC').height); still() }
 };
 $('plY').onclick = () => { if (making) making.off = true }; $('plX').onclick = () => back();
 $('plF').onclick = () => native.shareRender(made.id); $('plD').onclick = () => native.saveRender(made.id);

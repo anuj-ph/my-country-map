@@ -203,3 +203,22 @@ test('the plus button adds a trip on Trips, and a country shows the trips that w
   await a.tab(); assert.deepEqual(await g.locator('.trip').evaluateAll(l => l.map(e => e.dataset.trip)), ['b', 'a'], 'newest first'); assert.match((await g.innerText('#tFig')).replace(/\s+/g, ' '), /2 trips 2 countries/); await g.click('#plus'); assert.ok(await g.isVisible('#tnw')); await g.click('#nwX'); await g.click('#nav [data-v=home]'); await g.click('#plus'); assert.ok(await g.isVisible('#add')); await g.click('#aX');
   await g.click('#hb [data-id=IT]'); assert.equal(await g.isVisible('#cT'), false); await g.click('#cX'); await g.click('#hb [data-id=FR]'); assert.equal(await g.locator('#cTr button').count(), 2); await g.click('#cTr [data-trip=b]'); assert.equal(await g.inputValue('#tpN'), 'New'); await g.evaluate(() => appBack()); await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#home')); assert.equal(await g.innerText('#cN'), 'France');
 });
+
+test('making a video first downloads the map and says so, and a slow download can be skipped', async t => {
+  const a = await app(t, file([{ id: 'a', name: 'Trip', stops: [PARIS, LYON] }]), { phone: true }), g = a.g; let slow = true, asked = 0; await g.route(/\/(sat|near)\//, async r => { asked++; if (slow) { await new Promise(go => setTimeout(go, 90000)); return r.abort().catch(() => {}) } return r.fulfill({ body: PIC, contentType: 'image/png' }) });
+  await g.evaluate(() => { localStorage.speed = '8'; localStorage.sharp = 'on'; const was = Film.recorder; Film.recorder = async () => { const c = await was(); return c && { ...c, codec: 'avc1.42e01e', width: 180, height: 320, bitrate: 4e5 } } });
+  slow = false; await a.render(); if (!await g.evaluate(async () => !!await Film.recorder())) return t.skip('this Chrome has no H.264');
+  slow = true; await g.click('#plV'); await g.waitForFunction(() => /^Downloading high-resolution map, \d+%$/.test(plK.textContent)); await g.waitForFunction(() => /connection is slow/.test(plI.textContent), null, { timeout: 20000 });
+  await g.click('#plKs'); await g.waitForFunction(() => /^Rendering your video/.test(plK.textContent)); assert.equal(await g.isVisible('#plKs'), false); await g.waitForSelector('#plG:not([hidden])', { timeout: 120000 }); assert.ok(asked > 6);
+  // With everything downloaded, and stopping halfway through a download
+  slow = false; await g.click('#plS [data-p="4"]'); await g.click('#plV'); await g.waitForSelector('#plG:not([hidden])', { timeout: 120000 }); slow = true; await g.click('#plS [data-p="8"]'); await g.click('#plV'); await g.click('#plY'); await g.waitForSelector('#plW', { state: 'hidden' }); assert.ok(await g.isVisible('#plV'));
+});
+
+test('a long route is drawn right up to a stop the camera is close to, without a second line', async t => {
+  const { g } = await app(t); const got = await g.evaluate(async () => {
+    const out = []; for (const [A, B] of [[[-8, 31.63], [7.26, 43.7]], [[-122.42, 37.77], [-114.07, 51.05]], [[2.35, 48.86], [-122.42, 37.77]]]) for (const w of [38, 42, 60, 200, 900]) {
+      const c = Film.camera(Film.vec(B), w / 6371, .5, 1080, 1920), r = await Film.route(A, B, 'plane'), lines = []; Film.trail({ moveTo: (x, y) => lines.push([[x, y]]), lineTo: (x, y) => lines.at(-1).push([x, y]) }, c, 1080, 1920, r, r.km);
+      const inside = lines.flat().filter(p => p.every(Number.isFinite)), [x, y] = lines.at(-1)?.at(-1) || [], [X, Y] = Film.project(c, Film.vec(B)); out.push([lines.length, Math.hypot(x - X, y - Y) < 2, inside.length === lines.flat().length, lines.flat().every(p => p[1] > Y - 60 || B[1] < A[1])]);
+    } return out });
+  assert.ok(got.every(([n, ends, real, side]) => n === 1 && ends && real && side), JSON.stringify(got));
+});

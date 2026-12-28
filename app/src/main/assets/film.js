@@ -72,16 +72,19 @@ function Globe() {
 
   const me = {cv, sharp: true, get lost() { return gone }, get offline() { return misses.far > 5 }, retry: () => { misses.far = misses.fine = 0; for (const [k, t] of tiles) if (t.bad) tiles.delete(k) },
     // While a film plays, new pictures arrive a few per frame and fade in, so the motion never stops for them
-    get soft() { return soft }, set soft(v) { soft = v; if (!v) while (slots.length) slots.shift()() }, get fine() { return me.sharp && misses.far <= 5 && misses.fine <= 5 }, bare: false};
+    get soft() { return soft }, set soft(v) { soft = v; if (!v) while (slots.length) slots.shift()() }, plain: false, get fine() { return me.sharp && !me.plain && misses.far <= 5 && misses.fine <= 5 }, bare: false,
+    // While a video is made: the names of the pictures already on the phone, so no frame waits for the internet
+    only: null};
   const limit = sharp => sharp && misses.far <= 5 ? TOP : HELD, small = navigator.deviceMemory <= 4 ? 1.3 : .95; // a phone with little memory gets fewer, larger pictures
+  const home = (z, r, c, fine) => z <= HELD && !fine ? `globe/${z}/${r}-${c}.webp` : native ? `${fine ? 'near' : 'sat'}/${z}/${r}/${c}` : fine ? `${EOX}${z}/${r}/${c}.jpg` : `${NASA}${z}/${r}/${c}.jpeg`;
   async function load(z, r, c, fine) {
-    const k = name(z, r, c, fine); let t = tiles.get(k); if (t && (t.tex || t.wait || t.bad > Date.now())) return t.wait;
+    const k = name(z, r, c, fine); if (me.only && (fine || z > HELD) && !me.only.has(k) && !tiles.get(k)?.tex) return; let t = tiles.get(k); if (t && (t.tex || t.wait || t.bad > Date.now())) return t.wait;
     tiles.set(k, t = {used: tick, fine});
     return t.wait = (async () => {
       const far = fine || z > HELD, m = fine ? 'fine' : 'far'; if (far) await turn(); const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
       try {
         if (far && misses[m] > 5) throw 0;
-        const a = await fetch(!far ? `globe/${z}/${r}-${c}.webp` : native ? `${fine ? 'near' : 'sat'}/${z}/${r}/${c}` : fine ? `${EOX}${z}/${r}/${c}.jpg` : `${NASA}${z}/${r}/${c}.jpeg`, {signal: stop.signal, cache: 'force-cache'}); if (!a.ok) throw 0;
+        const a = await fetch(home(z, r, c, fine), {signal: stop.signal, cache: 'force-cache'}); if (!a.ok) throw 0;
         const pic = await createImageBitmap(await a.blob()); if (soft) await new Promise(go => slots.push(go)); if (gone) return;
         t.tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, pic); pic.close(); gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (lean) gl.texParameterf(gl.TEXTURE_2D, lean.TEXTURE_MAX_ANISOTROPY_EXT, most);
@@ -115,6 +118,8 @@ function Globe() {
     return out;
   };
   me.need = (c, sharp) => Promise.all([...me.tiles(c, sharp).map(t => load(...t)), ...me.close(c, sharp).map(t => load(...t, true))]);
+  // The pictures from the internet this view needs: [name, address]
+  me.far = c => [...me.tiles(c).filter(t => t[0] > HELD), ...me.close(c).map(t => [...t, true])].map(t => [name(...t), home(...t)]);
   // Border lines: {id: [[lon, lat], ...] lines}
   me.shape = (id, lines) => { const a = []; for (const l of lines) for (let i = 1; i < l.length; i++) a.push(...vec(l[i - 1]), ...vec(l[i])); shapes.set(id, {b: buf(new Float32Array(a)), n: a.length / 3}) };
   me.has = id => shapes.has(id);
@@ -301,7 +306,18 @@ function vehicle(x, c, mode, v, ahead, show, lift = 1) {
 const tint = (h, l) => `rgb(${[1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * l)).join()})`;
 
 // The whole trip at once: photos as circles, how you travelled along the way
-const trail = (x, c, W, H, r, to) => { const o = on(r, to); let pen = false; const step = p => { if (!seen(c, p)) { pen = false; return } const [a, b] = project(c, p); if (Math.abs(a) > 6 * W || Math.abs(b) > 6 * H) { pen = false; return } pen ? x.lineTo(a, b) : x.moveTo(a, b); pen = true }; for (let j = 0; j <= o.i; j++) step(r.p[j]); step(o.v) };
+// A long line next to a camera close to the ground has points behind the camera, or very far outside the picture. Each piece is cut to the part in front and nearby
+function trail(x, c, W, H, r, to) {
+  const o = on(r, to), near = c.d * .05, w0 = -6 * W, w1 = 7 * W, h0 = -6 * W, h1 = H + 6 * W; let a = null, pen = false;
+  const step = v => {
+    const b = seen(c, v) ? v : null, was = a; a = b; if (!b || !was) { pen = false; return } let p = was, q = b; const depth = v => dot([v[0] - c.C[0], v[1] - c.C[1], v[2] - c.C[2]], c.F), zp = depth(p), zq = depth(q); if (zp < near && zq < near) { pen = false; return }
+    const at = t => [0, 1, 2].map(i => mix(was[i], b[i], t)); let whole = true; if (zp < near) { p = at((near - zp) / (zq - zp)); pen = false } else if (zq < near) { q = at((near - zp) / (zq - zp)); whole = false }
+    const [X0, Y0] = project(c, p), [X1, Y1] = project(c, q), dx = X1 - X0, dy = Y1 - Y0; let t0 = 0, t1 = 1;
+    for (const [d, s] of [[-dx, X0 - w0], [dx, w1 - X0], [-dy, Y0 - h0], [dy, h1 - Y0]]) { if (!d) { if (s < 0) t1 = -1 } else if (d < 0) t0 = Math.max(t0, s / d); else t1 = Math.min(t1, s / d) }
+    if (t0 >= t1) { pen = false; return } if (!pen || t0 > 0) x.moveTo(X0 + dx * t0, Y0 + dy * t0); x.lineTo(X0 + dx * t1, Y0 + dy * t1); pen = whole && t1 === 1;
+  };
+  for (let i = 0; i <= o.i; i++) step(r.p[i]); step(o.v);
+}
 // The route is drawn like one on a printed map: a colour with a white edge
 const rim = line => line.toLowerCase() === '#ffffff' ? '#0a5f68' : '#fff';
 function stroke(x, q, line) { x.lineJoin = x.lineCap = 'round'; x.strokeStyle = 'rgba(0,16,20,.28)'; x.lineWidth = 19 * q; x.stroke(); x.strokeStyle = rim(line); x.lineWidth = 14 * q; x.stroke(); x.strokeStyle = line; x.lineWidth = 7.5 * q; x.stroke() }
@@ -321,7 +337,7 @@ function print(x, pic, w, h, edge, blur) { x.shadowColor = 'rgba(0,16,20,.5)'; x
 function fit(S, legs, W, H, [x0, y0, x1, y1]) {
   const all = [...S.map(s => s.v), ...legs.flatMap(l => l.p.filter((_, i) => i % 8 === 0))], y = (y0 + y1) / 2; let at = unit(all.reduce((a, v) => add(a, v, 1), [0, 0, 0]));
   if (Math.min(...all.map(v => dot(at, v))) < .4) { // too far apart, so the side of the world with the most stops
-    let best = -1; for (let l = -180; l < 180; l += 10) for (const p of [-18, 0, 15, 28]) { const v = vec([l, p]), n = S.reduce((t, s) => t + clamp(dot(v, s.v) * 1.5 - .15, 0, 1), 0); if (n > best + .001) { best = n; at = v } } return [at, 11800 / KM, y];
+    let best = -1; for (let l = -180; l < 180; l += 10) for (const p of [-35, -18, 0, 15, 28, 38]) { const v = vec([l, p]), n = S.reduce((t, s) => t + Math.max(0, dot(v, s.v)) ** .7, 0); if (n > best + .001) { best = n; at = v } } return [at, 11800 / KM, y];
   }
   const good = w => { const c = camera(at, w, y, W, H); return all.every(v => { if (!seen(c, v)) return false; const [a, b] = project(c, v); return a > x0 * W && a < x1 * W && b > y0 * H && b < y1 * H }) };
   let w = 0; for (let turn = 0; turn < 4; turn++) {
@@ -455,7 +471,9 @@ const plate = (j, alpha) => {
   const ready = async (now, W, H) => { await Promise.all([globe.need(view(now, W, H)), shots(now)]) };
   // Fetches what the next moments need, without waiting
   const ahead = (now, W, H, rate = 1) => { shots(now); for (const d of [.4, .9, 1.5, 2.2].map(d => d * Math.max(1, rate * .7))) if (now + d < length) globe.need(view(now + d, W, H)) };
-  return {length, total, legs, stops: S, draw, ready, ahead, close: () => { for (const p of open.values()) p.then(b => b?.close?.()); open.clear(); for (const b of thumbs.values()) b.close?.() }};
+  // Every picture from the internet the video needs, NASA's first: a video can do without the rest
+  const wants = async (W, H, rate, stopped) => { const all = new Map(), n = Math.ceil(length / rate * FPS); if (globe.sharp) for (let i = 0; i < n; i++) { if (i % 12 === 0) { await nap(); if (stopped()) break } for (const [k, u] of globe.far(view(Math.min(length, i / FPS * rate), W, H))) all.set(k, u) } return new Map([...all].sort((a, b) => (a[0][0] === 'n') - (b[0][0] === 'n'))) };
+  return {length, total, legs, stops: S, draw, ready, ahead, wants, close: () => { for (const p of open.values()) p.then(b => b?.close?.()); open.clear(); for (const b of thumbs.values()) b.close?.() }};
 }
 const go = u => mix(u, ease(u), .85);
 
@@ -502,5 +520,5 @@ async function record(film, config, {put, progress, stopped, canvas, rate = 1}) 
     await enc.flush(); await writes; if (wrong) throw wrong; return await file.end();
   } finally { if (enc.state !== 'closed') enc.close() }
 }
-return {Globe, Board, make, route, fit, recorder, record, camera, pickAt, project, MODES, iconSvg, GAIT, wet, vec, geo, km, FPS, setWorld: f => { world = f; chart = null }};
+return {Globe, Board, make, route, fit, recorder, record, camera, trail, pickAt, project, MODES, iconSvg, GAIT, wet, vec, geo, km, FPS, setWorld: f => { world = f; chart = null }};
 })();
