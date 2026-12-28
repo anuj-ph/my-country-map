@@ -2,6 +2,7 @@
 
 ## 6.8
 
+- In videos, the plane and other vehicles take the colour of your route
 - In videos, landing in another country lights up its area for a moment, in the colour of your route
 - Delete a trip from the list: swipe it to the left, with Undo, or press and hold it
 - Videos end with the app's logo next to its name
