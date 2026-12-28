@@ -58,6 +58,7 @@ const INK = 'precision highp float;varying vec3 p;uniform vec3 C;uniform float o
 // A country's area in a see-through colour, once per pixel, and not over the sea
 const WASH = TONE + 'uniform sampler2D n;uniform vec4 m;uniform vec3 col;void main(){vec2 w=m.xy+uv*m.zw;if(dot(p,C)<1.||min(w.x,w.y)<0.||max(w.x,w.y)>1.)discard;gl_FragColor=vec4(col,1.)*texture2D(n,w).a*(1.-wet(texture2D(t,uv).rgb))*o2;}';
 const QUAD = 'attribute vec2 a;varying vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}';
+const CORAL = '#ff5436'; // the second colour of the vehicles, before a route colour is chosen
 const TOP = 7, HELD = 4; // NASA: sharpest level, and the sharpest one packed with the app
 const CLOSE = [255, 316]; // Sentinel-2 fades in between these widths of the view, in km. No stop is shown from in between, so the picture never changes while the camera rests
 // Broken pictures in Sentinel-2 cloudless itself: [longitude, latitude, km]
@@ -271,7 +272,7 @@ function on(r, at) {
 // Vehicles, as coloured faces. x forward, y right, z up. on: details painted on a face, two: seen from both sides
 const MODEL = (() => {
   const face = (c, p, on = []) => ({p, c, on}), flip = f => ({...f, p: f.p.map(([x, y, z]) => [x, -y, z]).reverse(), on: f.on.map(flip)}), both = f => ({...f, two: 1});
-  const W = '#ffffff', C = '#ff5436', T = '#0a5f68', D = '#12353b', M = '#cfe6e2', Y = '#ffd666';
+  const W = '#ffffff', C = CORAL, T = '#0a5f68', D = '#12353b', M = '#cfe6e2', Y = '#ffd666';
   const box = (x0, x1, y, z0, z1, side, top = side, {nose = 0, tail = 0, inset = 0, on = [], front = []} = {}) => { const l = face(side, [[x0, -y, z0], [x1, -y, z0], [x1 - nose, -y + inset, z1], [x0 + tail, -y + inset, z1]], on);
     return [l, flip(l), face(side, [[x1, -y, z0], [x1, y, z0], [x1 - nose, y - inset, z1], [x1 - nose, -y + inset, z1]], front), face(side, [[x0, y, z0], [x0, -y, z0], [x0 + tail, -y + inset, z1], [x0 + tail, y - inset, z1]]), face(top, [[x0 + tail, -y + inset, z1], [x1 - nose, -y + inset, z1], [x1 - nose, y - inset, z1], [x0 + tail, y - inset, z1]])] };
   const panes = (n, x0, x1, y, z0, z1, c = D) => Array.from({length: n}, (_, i) => { const w = (x1 - x0) / n, a = x0 + i * w + w * .1, b = x0 + (i + 1) * w - w * .1; return face(c, [[a, -y, z0], [b, -y, z0], [b, -y, z1], [a, -y, z1]]) });
@@ -308,12 +309,14 @@ function drawIcon(x, w, X, Y, size, a, b) { const i = ICONS[w], z = size / 24; x
 function seal(x, X, Y, r, col, edge) { x.beginPath(); const n = 16; for (let i = 0; i < n * 8; i++) { const t = i / n / 4 * Math.PI, k = r * (1 + .055 * Math.cos(t * n)); i ? x.lineTo(X + Math.cos(t) * k, Y + Math.sin(t) * k) : x.moveTo(X + k, Y) } x.closePath(); if (edge) { x.lineWidth = r * .2; x.lineJoin = 'round'; x.strokeStyle = edge; x.stroke() } x.fillStyle = col; x.fill() }
 const LIGHT = unit([.35, -.45, .85]);
 let pad = null;
+// The vehicles and small details take the colour of the route. White would not show on their white, so there it is grey. [details, words on white]
+const TONES = {'#ff5436': ['#ff5436', '#c93a1f'], '#ffc93c': ['#ffc93c', '#8a6400'], '#5fe0c8': ['#3fc9b0', '#0a7a68'], '#ffffff': ['#93b0b3', '#3f5c60']}; let accent = '#ff5436';
 // show: 0 to 1, fades and grows the whole vehicle as one piece. lift: 0 on the ground, 1 at full height
 function vehicle(x, c, mode, v, ahead, show, lift = 1) {
   if (!seen(c, v) || show < .01) return; const px = c.W / 1080, [X, Y, z] = project(c, v); if (X < -200 || Y < -200 || X > c.W + 200 || Y > c.H + 200) return;
   if (show < .995) { const R = Math.ceil(170 * px); pad ??= document.createElement('canvas'); if (pad.width !== 2 * R) pad.width = pad.height = 2 * R; const p = pad.getContext('2d'); p.setTransform(1, 0, 0, 1, 0, 0); p.clearRect(0, 0, 2 * R, 2 * R); p.translate(R - X, R - Y); vehicle(p, c, mode, v, ahead, 1, lift); const k = mix(.72, 1, show); x.save(); x.globalAlpha = show; x.drawImage(pad, X - R * k, Y - R * k, 2 * R * k, 2 * R * k); return x.restore() }
   const m = MODEL[mode];
-  if (!m) { const r = 31 * px; x.save(); x.shadowColor = 'rgba(0,16,20,.4)'; x.shadowBlur = 12 * px; seal(x, X, Y, r, '#fff', '#fff'); x.shadowColor = 'transparent'; drawIcon(x, mode, X, Y, 42 * px, '#0a5f68', '#ff5436'); return x.restore() }
+  if (!m) { const r = 31 * px; x.save(); x.shadowColor = 'rgba(0,16,20,.4)'; x.shadowBlur = 12 * px; seal(x, X, Y, r, '#fff', '#fff'); x.shadowColor = 'transparent'; drawIcon(x, mode, X, Y, 42 * px, '#0a5f68', accent); return x.restore() }
   const s = m.size * px * z / c.S, up = v, f0 = add(ahead, up, -dot(ahead, up)); if (!(Math.hypot(...f0) > 1e-9)) return; const f = unit(f0), r = [f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0]], high = m.up * lift;
   const spot = p => add(add(add(v, f, p[0] * s), r, p[1] * s), up, (high + p[2]) * s), flat = p => project(c, add(add(add(v, f, p[0] * s), r, p[1] * s), up, .001 * s)), path = (g, ps) => { ps.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath() };
   x.save(); x.lineJoin = 'round'; x.fillStyle = 'rgba(0,16,20,.3)'; x.beginPath();
@@ -326,7 +329,7 @@ function vehicle(x, c, mode, v, ahead, show, lift = 1) {
   }).filter(g => g.on).sort((a, b) => b.z - a.z);
   // The white edge of a sticker, then the vehicle on it
   x.beginPath(); for (const g of shown) path(x, g.q); x.strokeStyle = '#fff'; x.lineWidth = 7 * px; x.stroke(); x.lineWidth = .6 * px;
-  const paint = (g, l, q) => { x.fillStyle = x.strokeStyle = tint(g.c, l); x.beginPath(); path(x, q); x.fill(); x.stroke(); g.on.forEach(o => paint(o, l, o.p.map(p => project(c, spot(p))))) };
+  const paint = (g, l, q) => { x.fillStyle = x.strokeStyle = tint(g.c === CORAL ? accent : g.c, l); x.beginPath(); path(x, q); x.fill(); x.stroke(); g.on.forEach(o => paint(o, l, o.p.map(p => project(c, spot(p))))) };
   shown.forEach(({g, l, q}) => paint(g, l, q)); x.restore();
 }
 const tint = (h, l) => `rgb(${[1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * l)).join()})`;
@@ -353,7 +356,7 @@ function marks(x, c, {S, legs, thumbs, line, q, W, H}) {
   S.forEach((s, j) => { const p = at[j], t = s.pics?.length && thumbs.get(s.pics[0]); if (p && t && big.every(o => Math.hypot(o.p[0] - p[0], o.p[1] - p[1]) > 58 * q)) big.push({j, p, t}) });
   at.forEach((p, j) => { if (p) { dotAt(x, ...p, 11 * q, 4 * q, line); hits.push([j, ...p, 24 * q]) } });
   legs.forEach((l, j) => { const m = on(l, l.km / 2).v; if (!at[j] || !at[j + 1] || !seen(c, m)) return; const [a, b] = project(c, m), far = Math.hypot(at[j][0] - at[j + 1][0], at[j][1] - at[j + 1][1]); if (far < 120 * q || big.some(o => Math.hypot(o.p[0] - a, o.p[1] - b) < 72 * q)) return;
-    x.save(); x.shadowColor = 'rgba(0,16,20,.4)'; x.shadowBlur = 10 * q; seal(x, a, b, 29 * q, '#fff'); x.restore(); drawIcon(x, S[j + 1].by, a, b, 37 * q, '#0a5f68', '#ff5436') });
+    x.save(); x.shadowColor = 'rgba(0,16,20,.4)'; x.shadowBlur = 10 * q; seal(x, a, b, 29 * q, '#fff'); x.restore(); drawIcon(x, S[j + 1].by, a, b, 37 * q, '#0a5f68', accent) });
   for (const {j, p: [a, b], t} of big.reverse()) { const r = 43 * q; x.save(); x.translate(a, b); x.rotate((j % 2 ? 1 : -1) * .06); print(x, t, 2 * r, 2 * r, 6 * q, 14 * q); x.restore(); hits.unshift([j, a, b, r]) }
   return hits;
 }
@@ -453,7 +456,7 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   function draw(x, now, W, H, under) {
     now = clamp(now, 0, length); const c = view(now, W, H), q = W / 1080, i = cut.findIndex(e => now < e.t1), e = cut[i < 0 ? cut.length - 1 : i], done = now >= end, leg = e.leg, u = leg === undefined ? 1 : (now - e.t0) / (e.t1 - e.t0), here = leg === undefined ? e.stop : u > .5 ? leg + 1 : leg, calm = done ? 0 : 1;
     const away = clamp((Math.log(c.w * KM) - 6.2) / 2, 0, 1), edge = borders(names.id(S[here].c), globe), lines = clamp((c.w * KM - 45) / 90, 0, 1); // drawn too roughly to be seen from close
-    const tint = tintAt(now); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away) * lines, W > 700], ...(edge ? [[edge, .85 * lines * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .12, 1), W > 700]] : [])], undefined, tint && borders(tint.id, globe) ? tint : null); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
+    accent = TONES[line]?.[0] || line; const tint = tintAt(now); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away) * lines, W > 700], ...(edge ? [[edge, .85 * lines * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .12, 1), W > 700]] : [])], undefined, tint && borders(tint.id, globe) ? tint : null); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
     const reach = leg === undefined ? e.stop : leg, run = leg === undefined ? 0 : legs[leg].km * go(u);
     // The way ahead as small white dots
     if (leg !== undefined) { const f = ease((now - e.t0) / .25) * ease((e.t1 - now) / .25); if (f > .01) { x.save(); x.beginPath(); trail(x, c, W, H, legs[leg], legs[leg].km); x.setLineDash([.1, 19 * q]); x.lineCap = 'round'; x.lineWidth = 7 * q; x.globalAlpha = .85 * f; x.strokeStyle = '#fff'; x.stroke(); x.restore() } }
@@ -479,7 +482,7 @@ const plate = (j, alpha) => {
       if (row.length) {
         x.beginPath(); x.setLineDash([7 * q, 8 * q]); x.lineWidth = 2.5 * q; x.strokeStyle = '#c3d6d5'; x.moveTo(bx + 22 * q, by + top); x.lineTo(bx + bw - 22 * q, by + top); x.stroke(); x.setLineDash([]); let X = bx + (bw - low) / 2; const Y = by + 119 * q; F(32 * q, 600);
         if (pic) { x.save(); x.beginPath(); x.roundRect(X, by + 92 * q, fw, 32 * q, 5 * q); x.clip(); x.drawImage(pic, X, by + 92 * q, fw, 32 * q); x.restore(); x.lineWidth = 1.5 * q; x.strokeStyle = 'rgba(12,43,48,.18)'; x.stroke(); X += fw + g }
-        if (cw) { x.fillStyle = '#3f5c60'; x.fillText(land, X, Y); X += cw + g } if (kw) { if (fw || cw) { x.beginPath(); x.arc(X + 2 * q, by + 108 * q, 4 * q, 0, 7); x.fillStyle = '#ff5436'; x.fill(); X += 18 * q } F(32 * q, 800); x.fillStyle = '#c93a1f'; x.fillText(got, X, Y) }
+        if (cw) { x.fillStyle = '#3f5c60'; x.fillText(land, X, Y); X += cw + g } if (kw) { if (fw || cw) { x.beginPath(); x.arc(X + 2 * q, by + 108 * q, 4 * q, 0, 7); x.fillStyle = accent; x.fill(); X += 18 * q } F(32 * q, 800); x.fillStyle = TONES[line]?.[1] || '#c93a1f'; x.fillText(got, X, Y) }
       }
       x.restore();
     };

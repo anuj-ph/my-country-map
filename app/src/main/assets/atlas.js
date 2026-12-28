@@ -40,5 +40,11 @@ function search(A, text, where, near, sure) {
   // Zion National Park is filed as Zion
   const bare = fold(text).trim().replace(/^(mount|lake|the) | (national park|park|islands?|beach|falls|valley|lake|tso|castle|city|temple)$/g, ''); return bare !== fold(text).trim() && bare.length > 2 ? seek(A, bare, {near}).filter(p => p.whole || p.base >= 100) : all;
 }
-return {open, seek, search, fold, km};
+// The place that best says where a spot is: near, or well known and not much further
+function nearest(A, at, reach = 25) {
+  const dy = reach / 111, dx = dy / Math.max(.05, Math.cos(at[1] * RAD)); let best = -1, top = -1e9, far = 0;
+  for (let i = 0; i < A.n; i++) { const [x, y] = A.at(i); if (Math.abs(y - at[1]) > dy) continue; const g = Math.abs(x - at[0]); if (g > dx && g < 360 - dx) continue; const d = km(at, [x, y]); if (d > reach) continue; const s = A.w(i) * .5 - d * 9; if (s > top) { top = s; best = i; far = d } }
+  return best < 0 ? null : {...A.place(best), km: far};
+}
+return {open, seek, search, nearest, fold, km};
 })();
