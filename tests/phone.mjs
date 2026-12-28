@@ -50,10 +50,17 @@ await step('40-add', () => tap('#plus')); await step('41-add-back', async () => 
   await step('84-trips', async () => { await g.waitForSelector('#snR:not([hidden])', { timeout: 60000 }); const t = (await g.innerText('#snR')).replace(/\s+/g, ' '); console.log('TRIPS', t); say(/2 trips found/.test(t) && /Tokyo and Kyoto/.test(t) && /Sydney/.test(t), 'photos picked on the phone become trips, with their places') });
   await step('85-back', async () => { await back(); say(!await g.isVisible('#snp') && front(), 'Back closes the photos page') });
 }
-sh('cmd', 'uimode', 'night', 'yes'); await wait(2500); await again();
-await step('50-dark-badges', async () => { await tap('#nav [data-v=badges]') }); await step('51-dark-country', async () => { await tap('#nav [data-v=home]'); await g.evaluate(() => open('IN', true)) });
-sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '1'); await wait(3500); await again(); await step('60-sideways', async () => {});
-sh('settings', 'put', 'system', 'user_rotation', '0'); await wait(3000); await again();
-await step('70-leave', async () => { for (let i = 0; i < 8 && front(); i++) await back(); say(!front(), 'Back leaves the app from the map') });
+// Dark mode while the app is open, with no test tool attached, as it would be on a phone
+await g.evaluate(() => { localStorage.hello = '1' }); sh('am', 'force-stop', PKG); await wait(1500);
+{
+  const pic = n => writeFileSync(`shots/${n}.png`, adb('exec-out', 'screencap', '-p')), open = () => sh('am', 'start', '-W', '-n', PKG + '/anujph.countrymap.MainActivity');
+  const ui = () => { for (let k = 0; k < 4; k++) try { sh('uiautomator', 'dump', '/sdcard/u.xml'); return [...String(sh('cat', '/sdcard/u.xml')).matchAll(/<node [^>]*>/g)].map(([n]) => { const f = k => n.match(new RegExp(` ${k}="([^"]*)"`))?.[1] || '', b = f('bounds').match(/\d+/g).map(Number); return { t: f('text') || f('content-desc'), x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2 } }) } catch {} return [] };
+  const hit = async t => { const l = ui().filter(n => n.t === t), n = l[l.length - 1]; if (!n) return say(false, `${t} is on the screen`); sh('input', 'tap', String(Math.round(n.x)), String(Math.round(n.y))); await wait(1500) };
+  for (const [i, tab] of ['Badges', 'Trips'].entries()) {
+    sh('cmd', 'uimode', 'night', 'no'); await wait(1500); sh('am', 'force-stop', PKG); open(); await wait(6000); await hit(tab); pic(`5${i}a-light`); sh('cmd', 'uimode', 'night', 'yes'); await wait(6000); pic(`5${i}b-dark`); console.log('SEEN', tab, ui().map(n => n.t).filter(Boolean).slice(0, 8).join(' | ')); say(front(), `${tab}: still open after dark mode`);
+    await hit('Settings'); pic(`5${i}c-settings`); await back(); await wait(800); pic(`5${i}d-back`); let k = 0; while (front() && k++ < 5) await back(); say(!front(), `${tab}: Back leaves the app after dark mode, ${k} more`);
+  }
+  open(); await wait(5000); sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '1'); await wait(4000); pic('60-sideways'); sh('settings', 'put', 'system', 'user_rotation', '0'); await wait(3000); pic('61-upright');
+}
 sh('am', 'force-stop', PKG); sh('am', 'start', '-W', '-n', PKG + '/anujph.countrymap.MainActivity'); await wait(3500); await again(); say(await g.evaluate(() => JSON.parse(Android.load()).places.FR.t === 8), 'visits are kept after a restart');
 say(!errors.length, 'no script errors ' + errors.join(' | ')); console.log(bad, 'problems'); await device.close(); process.exit(bad ? 1 : 0);
