@@ -16,6 +16,7 @@ See everywhere you have been on one map.
 - 7,514 cities to pin
 - Pick a country to find its cities and places quickly
 - A passport booklet with a stamp for every country
+- A badge for every country, from bronze to diamond as you go back
 - Badges, stamps and a travel goal
 - Choose how disputed areas and the UK appear
 - An A to Z to fill, with a country for each letter

@@ -94,7 +94,7 @@ const vis = id => { let o; while ((o = owner(id))) id = o; return id };
 function rec(id) {
   const p = places[id], ks = kidsOf[id]; if (p?.s === 'been' || !ks) return p;
   const k = ks.map(x => places[x]).filter(Boolean), b = k.filter(x => x.s === 'been');
-  return b.length ? {...p, s: 'been', y: [...new Set(b.flatMap(x => x.y || []))].sort()} : p || k[0];
+  const y = [...new Set(b.flatMap(x => x.y || []))].sort(), t = Math.max(0, ...b.map(x => x.t || 0)); return b.length ? {...p, s: 'been', y, ...(t > Math.max(1, y.length) ? {t} : {})} : p || k[0];
 }
 function readOpts(o) {
   const d = {}, cont = {};
@@ -155,7 +155,7 @@ const SAME = {gokavangodelta: ['u1432', 'Okavango Delta'], glakebaikal: ['u754',
   bhagiasophia: ['u356', 'Hagia Sophia'], bneuschwansteincastle: ['u1726', 'Neuschwanstein Castle'], bstpetersbasilica: ['u286', 'St. Peter’s Basilica'], bparthenon: ['u404', 'Parthenon'], bsaintbasilscathedral: ['u545', 'Saint Basil’s Cathedral'], bforbiddencity: ['u439', 'Forbidden City'], bhawamahal: ['u1605', 'Hawa Mahal'],
   bedinburghcastle: ['u728', 'Edinburgh Castle'], bflorencecathedral: ['u174', 'Florence Cathedral'], btrevifountain: ['u91', 'Trevi Fountain'], bhungarianparliamentbuilding: ['u400', 'Hungarian Parliament'], gangelfalls: ['u701', 'Angel Falls'], gperitomorenoglacier: ['u145', 'Perito Moreno Glacier'], gmilfordsound: ['u551', 'Milford Sound'],
   ggeirangerfjord: ['u1195', 'Geirangerfjord'], gmorainelake: ['u304', 'Moraine Lake'], glakelouisealberta: ['u304', 'Lake Louise'], goldfaithful: ['u28', 'Old Faithful'], gzhangjiajienationalforestpark: ['u640', 'Zhangjiajie'], gwhitehavenbeach: ['u154', 'Whitehaven Beach'], gjkulsrln: ['u1604', 'Jökulsárlón'], ggreatbluehole: ['u764', 'Great Blue Hole'], gpamukkale: ['u485', 'Pamukkale']};
-const NOTE = 20000, yearsOf = a => [...new Set(a.map(Number).filter(y => Number.isInteger(y) && y >= 1900 && y <= 2100))].sort();
+const MOST = 999, NOTE = 20000, yearsOf = a => [...new Set(a.map(Number).filter(y => Number.isInteger(y) && y >= 1900 && y <= 2100))].sort();
 const nowId = id => SAME[id]?.[0] || id;
 const bygone = k => typeof k === 'string' && /^[abgrw][a-z]{2,40}$/.test(k) && !spotBy[nowId(k)];
 function unpack(text) {
@@ -165,6 +165,7 @@ function unpack(text) {
   for (const [id, v] of Object.entries(d.places)) if (byId[id] && ['been', 'want'].includes(v?.s)) {
     p[id] = {s: v.s};
     if (Array.isArray(v.y)) p[id].y = yearsOf(v.y);
+    if (v.s === 'been' && Number.isInteger(v.t) && v.t > Math.max(1, p[id].y?.length || 0)) p[id].t = Math.min(v.t, MOST);
     if (typeof v.n === 'string') p[id].n = v.n.slice(0, NOTE);
   }
   const arr = a => Array.isArray(a) ? a : [], was = k => arr(d.old?.[k]), past = k => [...new Set([...arr(d[k]), ...was(k)].filter(bygone))].slice(0, 300);
@@ -271,7 +272,7 @@ const thisYear = () => new Date().getFullYear();
 function visited(id) {
   const p = {...rec(id), s: 'been'}; if (rec(id)?.s === 'want' && p.y) p.y = p.y.filter(y => y === thisYear());
   if (PARTS.includes(id) && places.GB?.s === 'been') { // move the UK visit to this nation
-    p.y = [...new Set([...(p.y || []), ...(places.GB.y || [])])].sort(); if (places.GB.n && places.GB.n !== p.n) p.n = [places.GB.n, p.n].filter(Boolean).join('\n\n'); delete places.GB;
+    p.y = [...new Set([...(p.y || []), ...(places.GB.y || [])])].sort(); if (places.GB.t > Math.max(p.t || 0, p.y.length)) p.t = places.GB.t; if (places.GB.n && places.GB.n !== p.n) p.n = [places.GB.n, p.n].filter(Boolean).join('\n\n'); delete places.GB;
   }
   return p;
 }
@@ -296,7 +297,7 @@ const listOf = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.len
 const planLost = p => p?.s === 'want' ? (p.y || []).filter(y => y !== thisYear()) : [];
 function setStatus(id, s) {
   if (st(id) === s || blocked()) return;
-  const n = byId[id].name, p = rec(id) || {}, go = () => { $('yI').value = ''; change(id, s ? {...p, s, ...(s === 'want' ? {y: []} : {})} : {}, s === 'been' ? `${n} marked as been` : s === 'want' ? `${n} is on your list` : `${n} cleared`) };
+  const n = byId[id].name, p = rec(id) || {}, go = () => { $('yI').value = ''; change(id, s ? {...p, s, ...(s === 'want' ? {y: [], t: undefined} : {})} : {}, s === 'been' ? `${n} marked as been` : s === 'want' ? `${n} is on your list` : `${n} cleared`) };
   const been = p.s === 'been', c = been && citiesIn(id).length, v = been && spotsIn(id).length, plan = s === 'been' ? planLost(p) : p.y || [], shared = s === 'been' ? [] : seenIn(id);
   // Areas shown as part of this entry are cleared with it
   const kept = s === 'been' ? [] : (kidsOf[id] || []).filter(k => places[k]).map(k => { const q = places[k], y = (q.y || []).some(y => !plan.includes(y)), n = q.n && (s || q.n !== p.n); return (y || n) && `your ${[y && 'years', n && 'note'].filter(Boolean).join(' and ')} for ${byId[k].name}` });
@@ -507,7 +508,7 @@ function drawSheet() {
   const c = byId[sel], p = rec(sel), s = st(sel);
   $('cF').textContent = flag(c.id); $('cN').textContent = c.name;
   $('cS').textContent = [c.cont === c.name ? '' : c.cont, c.un || c.id === 'AQ' ? '' : c.id === 'VA' || c.id === 'PS' ? 'UN observer' : PARTS.includes(c.id) ? 'United Kingdom' : 'not a UN member', c.cap && c.cap !== c.name ? 'capital ' + c.cap : ''].filter(Boolean).join(', ');
-  press('st', 's', s);
+  press('st', 's', s); drawVisits(c, s);
   $('yW').hidden = $('nW').hidden = !s; $('tW').hidden = s !== 'been';
   $('yL').textContent = s === 'want' ? 'Planned for' : 'Years';
   $('yC').innerHTML = fold(p?.y || [], 'y', y => `<button data-y="${+y}" aria-label="Remove ${+y}">${+y} ×</button>`);
@@ -517,11 +518,26 @@ function drawSheet() {
   $('rB').textContent = ice ? 'Antarctica steps: ' + progress(SETS.find(v => v.id === 'south')).join(' of ') : `UNESCO World Heritage sites: ${here.filter(p => seen.includes(p[0])).length} of ${here.length}`;
 }
 $('cX').onclick = close;
+// Visits. A country counts once, then once for each year, until the person sets more
+const KNOW = [[1, 'Visitor'], [3, 'Regular'], [5, 'Go-to guide'], [10, 'Expert'], [15, 'Like a local']];
+const fewest = p => Math.max(1, p?.y?.length || 0), visits = id => st(id) === 'been' ? Math.max(fewest(rec(id)), rec(id).t || 0) : 0;
+const knows = id => KNOW.filter(k => visits(id) >= k[0]).length - 1;
+const medalOf = id => Medals.has(id) ? Medals.small(id, knows(id)) : flag(id);
+function drawVisits(c, s) {
+  $('viW').hidden = s !== 'been'; if (s !== 'been') return; const n = visits(c.id), l = knows(c.id), next = KNOW[l + 1];
+  $('viM').hidden = !Medals.has(c.id); $('viM').innerHTML = Medals.has(c.id) ? Medals.full(c.id, l, KNOW[l][1]) : ''; $('viL').textContent = KNOW[l][1]; $('viN').textContent = n; $('viP').textContent = n === 1 ? 'visit' : 'visits';
+  $('viT').textContent = next ? `${pl(next[0] - n, 'more visit', 'more visits')} to ${next[1]}` : 'The highest level'; $('viD').disabled = n <= fewest(rec(c.id)); $('viU').disabled = n >= MOST;
+}
+function setVisits(n) {
+  const id = sel, p = rec(id), was = knows(id); if (n < fewest(p) || n > MOST) return; const {t, ...q} = p; change(id, {...q, ...(n > fewest(p) ? {t: n} : {})}); const l = knows(id); if (l > was) toast(`${byId[id].name}: ${KNOW[l][1]}`);
+}
+$('viU').onclick = () => setVisits(visits(sel) + 1); $('viD').onclick = () => setVisits(visits(sel) - 1);
 $('st').onclick = e => { const s = e.target.dataset.s; if (s !== undefined) setStatus(sel, s) };
+const fit = p => { const {t, ...q} = p; return t > fewest(p) ? p : q };
 $('yF').onsubmit = e => { e.preventDefault(); const y = +$('yI').value; if (!(y >= 1900 && y <= 2100)) return toast('Enter a year between 1900 and 2100.');
   const plan = st(sel) === 'want'; if (plan ? y < thisYear() : y > thisYear()) return toast(plan ? 'That year has passed. Pick this year or later.' : 'That year has not come yet. Mark the country as Want to go to plan it.');
-  change(sel, {...rec(sel), y: [...new Set([...(rec(sel).y || []), y])].sort()}); $('yI').value = '' };
-$('yC').onclick = e => { if (unfold(e)) return; const y = +e.target.dataset.y; if (y) change(sel, {...rec(sel), y: rec(sel).y.filter(v => v !== y)}, `${y} removed`) };
+  change(sel, fit({...rec(sel), y: [...new Set([...(rec(sel).y || []), y])].sort()})); $('yI').value = '' };
+$('yC').onclick = e => { if (unfold(e)) return; const y = +e.target.dataset.y; if (y) change(sel, fit({...rec(sel), y: rec(sel).y.filter(v => v !== y)}), `${y} removed`) };
 $('tC').onclick = e => { if (unfold(e)) return; const t = +e.target.dataset.c; if (t) flipCity(t) };
 $('tA').onclick = () => { const id = sel; mark(); close(); openAdd('t', id) };
 // A note goes on the area visited, when only an area inside this country was
@@ -777,7 +793,7 @@ $('aX').onclick = goBack;
 // Home
 const pl = (n, w, ws) => `${n} ${n === 1 ? w : ws}`;
 const bar = (v, of, plan = 0) => `<span class="bar"><i style="width:${Math.min(100, v / of * 100)}%"></i><u style="width:${Math.max(0, Math.min(100 - v / of * 100, plan / of * 100))}%"></u></span>`;
-const item = (attr, fl, name, sub, end = '') => `<button class="item" ${attr}><span class="fl">${fl}</span><span>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span>${end}</span></button>`;
+const item = (attr, fl, name, sub, end = '', more = '') => `<button class="item${more}" ${attr}><span class="fl">${fl}</span><span>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span>${end}</span></button>`;
 const medal = (v, of, text) => `<span class="md" style="--p:${Math.min(100, v / of * 100)};width:52px;height:52px"><i style="width:40px;height:40px;font-size:15px;color:var(--ink)">${text}</i></span>`;
 function drawHome() {
   press('tabs', 't', tab);
@@ -791,8 +807,8 @@ function drawHome() {
     const groups = CONTS.map(k => [k, all.filter(c => c.cont === k)]).filter(g => g[1].length);
     if (all.length) h += `<div id="jump">${groups.map(([k, cs]) => `<button data-j="${k}">${k}<b>${cs.length}</b></button>`).join('')}${want.length ? `<button data-j="want">Want to go<b>${want.length}</b></button>` : ''}</div>`;
     if (ukOnly()) h += `<div class="card empty"><h2>Which UK nations have you been to?</h2><p>Your UK visit still counts. Pick the nations and it moves to them, with its years and note.</p><button class="btn" data-go="uk">Choose nations</button></div>`;
-    h += groups.map(([k, cs]) => `<div class="card" data-g="${k}"><div class="ch"><h2>${k}</h2><span>${pl(cs.length, 'country', 'countries')}</span></div>${cs.map(c => item(`data-id="${c.id}"`, flag(c.id), c.name, '', (rec(c.id).y || []).slice(-1)[0] || '')).join('')}</div>`).join('');
-    if (want.length) h += `<div class="card" data-g="want"><div class="ch"><h2>Want to go</h2><span>${pl(want.length, 'country', 'countries')}</span></div>${want.map(c => item(`data-id="${c.id}"`, flag(c.id), c.name, '', planYear(c) < Infinity ? planYear(c) : '')).join('')}</div>`;
+    h += groups.map(([k, cs]) => `<div class="card" data-g="${k}"><div class="ch"><h2>${k}</h2><span>${pl(cs.length, 'country', 'countries')}</span></div>${cs.map(c => item(`data-id="${c.id}"`, medalOf(c.id), c.name, '', (rec(c.id).y || []).slice(-1)[0] || '', ' medals')).join('')}</div>`).join('');
+    if (want.length) h += `<div class="card" data-g="want"><div class="ch"><h2>Want to go</h2><span>${pl(want.length, 'country', 'countries')}</span></div>${want.map(c => item(`data-id="${c.id}"`, flag(c.id), c.name, '', planYear(c) < Infinity ? planYear(c) : '', ' medals')).join('')}</div>`;
   } else if (tab === 'collections') h = colHome();
   else {
     const cs = all.map(c => [c, towns.filter(t => cityBy[t].c === c.id)]).filter(g => g[1].length);
@@ -938,12 +954,15 @@ const need = (b, x) => { const p = b.pool; return !p ? some1(x.toLocaleString('e
 const toGo = b => { const n = ahead(b); return `${b[2]} so far` + (n ? `, ${lowAt(b, level(b) + 1)} at ${n}` : '') };
 const said = b => `${b[0]}, ${level(b) ? nameAt(b, level(b)) : 'not earned yet'}, ${toGo(b)}`;
 const rung = b => `<button class="rung" data-b="${b[0]}">${badge(b, level(b) + 1)}<span><strong>${b[0]}, ${lowAt(b, level(b) + 1)}</strong><small>${toGo(b)}</small>${bar(b[2], ahead(b))}</span><span class="chev" aria-hidden="true">›</span></button>`;
+let allBest = false; // every country badge is shown
 function drawBadges() {
   countBadges();
   const all = Object.values(ladders).flat(), me = findBadge('Countries'), l = level(me), up = ahead(me);
   const next = all.filter(b => ahead(b) && b[2]).sort((a, b) => b[2] / ahead(b) - a[2] / ahead(a)).slice(0, 2);
+  const best = beenIn(C).filter(c => knows(c.id) > 0).sort((a, b) => knows(b.id) - knows(a.id) || visits(b.id) - visits(a.id) || inOrder(a.name, b.name)), lands = Medals.has('FR') ? `<div class="card"><div class="ch"><h2>Countries you know best</h2><span>${best.length || ''}</span></div>${best.length ? `<div class="mdls">${best.slice(0, allBest ? 300 : 6).map(c => `<button data-cid="${c.id}" aria-label="${esc(c.name)}, ${KNOW[knows(c.id)][1]}">${Medals.full(c.id, knows(c.id), KNOW[knows(c.id)][1])}<span>${esc(c.name)}</span></button>`).join('')}</div>${best.length > 6 && !allBest ? `<button class="btn alt wide" data-best>Show all ${best.length}</button>` : ''}` : '<p class="sub">Go to a country three times to become a Regular. Open a country to set how many times you have been.</p>'}</div>` : '';
   $('bb').innerHTML = `<button class="card rank" data-b="Countries">${badge(me)}<span><small>Your level</small><strong>${l ? nameAt(me, l) : 'Not started'}</strong>${bar(me[2], up || me[2])}<small>${up ? `${pl(up - me[2], 'more country', 'more countries')} to ${nameAt(me, l + 1)}` : `All ${me[2]} countries`}</small></span><span class="chev" aria-hidden="true">›</span></button>`
     + (next.length ? `<div class="card"><h2>Up next</h2>${next.map(rung).join('')}</div>` : '')
+    + lands
     + Object.entries(ladders).map(([k, list]) => `<div class="card"><div class="ch"><h2>${k}</h2><span>${list.filter(tier).length} of ${list.length}</span></div><div class="mdls">${list.map(b => `<button class="${tier(b) ? '' : 'off'}" data-b="${b[0]}" aria-label="${said(b)}">${badge(b)}<span>${b[0]}</span></button>`).join('')}</div></div>`).join('');
 }
 // What a badge counts: [button data, picture, name, detail, been]
@@ -1013,7 +1032,7 @@ function drawAz() {
     ${left.length ? `<div class="card"><div class="ch"><h2>Letters to go</h2><span>${left.length}</span></div>${left.map(([l, , s]) => `<button class="part" data-l="${l}"><b class="ltr ${s}">${l}</b><span>${names(l)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` : ''}`;
 }
 $('az').onclick = e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.l) openAdd('c', '', d.l); else if (d.b) { group = d.b; openOpt('badge') } else openShare('az') };
-$('bb').onclick = e => { const b = e.target.closest('[data-b]')?.dataset.b; if (b) { group = b; openOpt('badge') } };
+$('bb').onclick = e => { const c = e.target.closest('[data-cid]')?.dataset.cid; if (c) { mark(); return open(c) } if (e.target.closest('[data-best]')) { allBest = true; return drawBadges() } const b = e.target.closest('[data-b]')?.dataset.b; if (b) { group = b; openOpt('badge') } };
 
 // You
 // The next year still ahead, or the first when all have passed
@@ -1154,7 +1173,7 @@ $('oX').onclick = goBack;
 document.querySelectorAll('[data-url]').forEach(b => b.onclick = () => web(b.dataset.url));
 document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => openOpt(b.dataset.opt));
 $('txt').onclick = () => {
-  flushNote(); const b = beenIn(C), w = C.filter(c => st(c.id) === 'want'), line = c => '  ' + c.name + ((rec(c.id).y || []).length ? ` (${rec(c.id).y.join(', ')})` : '') + (rec(c.id).n ? `: ${rec(c.id).n.replace(/\s+/g, ' ')}` : '');
+  flushNote(); const b = beenIn(C), w = C.filter(c => st(c.id) === 'want'), line = c => '  ' + c.name + ((rec(c.id).y || []).length ? ` (${rec(c.id).y.join(', ')})` : '') + (rec(c.id).t ? `, ${rec(c.id).t} visits` : '') + (rec(c.id).n ? `: ${rec(c.id).n.replace(/\s+/g, ' ')}` : '');
   const spotLine = p => `  ${spotBy[p][1]}, ${where(spotBy[p])}` + (log[p]?.y?.length ? ` (${log[p].y.join(', ')})` : '');
   const t = ['My Country Map', '', `Been: ${b.length}`, ...CONTS.flatMap(k => { const cs = b.filter(c => c.cont === k); return cs.length ? ['', `${k} (${cs.length})`, ...cs.map(line)] : [] }),
     '', `Want to go: ${w.length}`, ...w.map(line), '', `Cities: ${towns.length}`, ...towns.map(t => `  ${cityName(t)}, ${byId[cityBy[t].c].name}`), '', `Places been: ${seen.length}`, ...seen.map(spotLine), '', `Places I want to go: ${wish.length}`, ...wish.map(spotLine), ''].join('\n');
@@ -1424,7 +1443,7 @@ async function start() {
   load();
   if (!locked && !pref('hello') && !Object.keys(places).length && !towns.length && !seen.length && !wish.length) hello();
   if (location.hash === '#again') backToPlace(); else keepPlace();
-  native?.ready?.();
+  native?.ready?.(); if (await Medals.open()) render();
 }
 start();
 }
