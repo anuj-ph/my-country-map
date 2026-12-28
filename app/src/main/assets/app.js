@@ -80,6 +80,7 @@ const PRIVACY = [
   'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings. Map pictures for trips are kept too, up to 160 MB, and Android may clear them.',
   'The map for pins and trip videos can use a sharper satellite map from NASA and, close up, from EOX IT Services in Austria. It is on until you turn it off. While it is on, placing a pin, playing a trip or making its video loads map pictures of those areas from them over the internet. They then see your IP address and which map pictures were asked for, under their own privacy policies. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under the pin map or the video to use only the map that comes with the app.',
   'The place search in Trips works on your device. What you type is not sent anywhere.',
+  'Trips from your photos reads when and where each photo you pick was taken, on your device, to work out your trips. The photos are not copied, kept or uploaded. Android asks for access to photo locations for this.',
   'Trip videos are only in the Android app, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. Making a video shows a notification with its progress, and one when it is ready, if you allow notifications. Nothing in them leaves your phone. Neither is part of a backup, but trips you export have their photos with them.',
   'Backups, exported trips, text files, pictures and videos leave the app only when you save or share them.',
   'To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.',
@@ -1133,7 +1134,7 @@ function drawOpt() {
     $('oB').innerHTML = [['Been', by('been')], ['Want to go', by('want')]].filter(([, cs]) => cs.length).map(([t, cs]) => `<div class="card"><h2>${t}</h2>${cs.map(row).join('')}</div>`).join('') || '<p class="none">Mark a country as Been or Want to go first.</p>';
     return;
   }
-  if (page === 'privacy') { $('oT').textContent = 'Privacy'; $('oS').textContent = 'Last updated 27 December 2026'; $('oB').innerHTML = `<div class="card priv">${PRIVACY.map(t => `<p>${t}</p>`).join('')}</div>`; return }
+  if (page === 'privacy') { $('oT').textContent = 'Privacy'; $('oS').textContent = 'Last updated 29 December 2026'; $('oB').innerHTML = `<div class="card priv">${PRIVACY.map(t => `<p>${t}</p>`).join('')}</div>`; return }
   if (page === 'src') { $('oT').textContent = 'Sources'; $('oS').textContent = 'Where the lists, borders, photos and words come from.'; $('oB').innerHTML = [...LISTS, ...FILMS, ...SOURCES].map(([t, d, u]) => `<div class="card"><h2>${t}</h2><p class="sub">${d}</p><p class="url">${u}</p></div>`).join('') + '<p class="sub">This app is not connected with or endorsed by any of these organisations.</p><button class="btn alt wide" data-go="lic">Licences</button>'; return }
   if (page === 'lic') { $('oT').textContent = 'Licences'; $('oS').textContent = 'For the code, fonts, data and pictures in this app.'; $('oB').innerHTML = '<div class="card"><pre class="lic"></pre></div>'; fetch('LICENSES.txt').then(r => r.text()).then(t => { const p = $('oB').querySelector('.lic'); if (p) p.textContent = t }).catch(() => {}); return }
   if (page === 'level') { const b = findBadge(group); $('oT').textContent = group; $('oS').textContent = `${some1(b[2], b[1])} so far`; $('oB').innerHTML = levelPage(b); return }
@@ -1355,7 +1356,7 @@ $('bIn').onclick = () => native ? native.importBackup() : $('bF').click();
 $('bF').onchange = async () => { const f = $('bF').files[0]; if (f) window.onBackup(await f.text()); $('bF').value = '' };
 
 // Focus
-const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'hi', 'tnw', 'trp', 'tst', 'tfd', 'tpn', 'rpk', 'rsh', 'ply', 'tph', 'ask', 'won'].map($), stack = [];
+const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'hi', 'tnw', 'snp', 'trp', 'tst', 'tfd', 'tpn', 'rpk', 'rsh', 'ply', 'tph', 'ask', 'won'].map($), stack = [];
 const roomy = matchMedia('(min-width:1100px) and (min-height:521px)');
 const refind = f => f.at?.isConnected ? f.at : f.key && document.querySelector(f.key);
 new MutationObserver(() => {

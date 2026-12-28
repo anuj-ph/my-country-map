@@ -4,7 +4,7 @@
 
 The numbers in each list match the purple numbers in the picture below it. The trips shown are made up. This is part of [How to use My Country Map](README.md).
 
-**Trips:** [Add a trip](#1-add-a-trip) · [Find a stop](#2-find-a-stop) · [Your stops](#3-check-your-stops) · [Change a stop](#4-change-a-stop) · [Drop a pin](#5-put-a-pin-on-the-map) · [Your countries](#6-see-trips-on-your-countries)
+**Trips:** [Add a trip](#1-add-a-trip) · [From your photos](#trips-from-your-photos) · [Find a stop](#2-find-a-stop) · [Your stops](#3-check-your-stops) · [Change a stop](#4-change-a-stop) · [Drop a pin](#5-put-a-pin-on-the-map) · [Your countries](#6-see-trips-on-your-countries)
 
 **Renders:** [Turn it on](#7-turn-on-renders) · [Make a video](#8-make-a-video) · [Add photos](#9-add-photos) · [Your videos](#10-find-your-videos)
 
@@ -21,6 +21,20 @@ Tap **Trips** at the bottom. For your first one, tap **Add your first trip**. Af
 <img src="images/trips-1-new.png" width="280" alt="The New trip sheet with a name and dates">
 
 Your newest trip is at the top of the list.
+
+## Trips from your photos
+
+The app can work out your trips from when and where your photos were taken. **No photo is ever uploaded to the internet.** Everything happens on your device.
+
+1. In **Trips**, tap **Trips from your photos**.
+2. Tap **Choose photos** and pick your photos. One a day is enough, and you can pick years of them at once.
+3. Untick any trip you don't want, then tap **Add**.
+
+<img src="images/trips-14-photos.png" width="280" alt="Trips found from photos, with a banner that says photos never leave the device">
+
+- On Android, allow access to photo locations when asked. Without it, photos don't say where they were taken. In the file list, press and hold one photo, then tap the others.
+- Pictures from chat apps and screenshots have no place saved, so they are left out. So are photos near your home.
+- Nearby photos become one stop, and more than five days without a photo starts another trip.
 
 ## 2. Find a stop
 

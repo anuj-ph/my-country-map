@@ -1,6 +1,6 @@
 # Privacy policy for My Country Map
 
-Last updated: 27 December 2026
+Last updated: 29 December 2026
 
 My Country Map has no accounts, ads or analytics, and we never receive your travels.
 
@@ -13,6 +13,8 @@ Photos you have opened stay on your device, up to 100 MB, until you clear them i
 The map for pins and trip videos can use a sharper satellite map from NASA and, close up, from EOX IT Services in Austria. It is on until you turn it off. While it is on, placing a pin, playing a trip or making its video loads map pictures of those areas from them over the internet. They then see your IP address and which map pictures were asked for, under their own privacy policies. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under the pin map or the video to use only the map that comes with the app.
 
 The place search in Trips works on your device. What you type is not sent anywhere.
+
+Trips from your photos reads when and where each photo you pick was taken, on your device, to work out your trips. The photos are not copied, kept or uploaded. Android asks for access to photo locations for this.
 
 Trip videos are only in the Android app, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. Making a video shows a notification with its progress, and one when it is ready, if you allow notifications. Nothing in them leaves your phone. Neither is part of a backup, but trips you export have their photos with them.
 

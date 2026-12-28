@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.9
+
+- Trips from your photos: pick photos, one a day is enough, and the app works out your trips from when and where they were taken
+- It all happens on your device. No photo is ever uploaded to the internet
+
 ## 6.8
 
 - In videos, the plane and other vehicles take the colour of your route

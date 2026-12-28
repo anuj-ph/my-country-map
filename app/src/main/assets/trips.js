@@ -89,7 +89,7 @@ function remove(id) {
 
 // One trip
 function openTrip(id) { cur = find(id); $('trp').hidden = false; $('trp').scrollTop = 0; drawTrip() }
-const LAYERS = ['tnw', 'trp', 'tst', 'tfd', 'tpn', 'rpk', 'rsh', 'ply', 'tph'];
+const LAYERS = ['tnw', 'snp', 'trp', 'tst', 'tfd', 'tpn', 'rpk', 'rsh', 'ply', 'tph'];
 function shut() { cur = null; at = -1; LAYERS.forEach(k => $(k).hidden = true); draw() }
 async function drawTrip() {
   const t = cur; if (document.activeElement !== $('tpN')) $('tpN').value = t.name; for (const [k, v] of [['tpF', t.from], ['tpT', t.to]]) if (document.activeElement !== $(k)) $(k).value = v || ''; $('tpT').min = t.from || ''; const S = t.stops, none = !S.length;
@@ -142,7 +142,7 @@ function findStop(i = cur.stops.length) {
   $('tfd').hidden = false; $('tfd').scrollTop = 0; $('tfQ').value = ''; drawFind(); setTimeout(() => $('tfQ').focus()); openBook();
 }
 let failed = false; // the big list did not open
-function openBook() { if (book) return; failed = false; Atlas.open().then(b => { book = b; failed = !b; if (!$('tfd').hidden) drawFind() }) }
+function openBook() { if (book) return; failed = false; return Atlas.open().then(b => { book = b; failed = !b; if (!$('tfd').hidden) drawFind() }) }
 // Where a country is as a stop. For a city state that is the city, as the middle of the country is only roughly known
 const heart = c => app.cities().find(t => t[1] === c.name && names.id(t[2]) === c.id)?.slice(3, 5) || c.ll;
 const asCity = t => ({n: t[1], sub: [t[5], names.name(t[2])].filter(Boolean).join(', '), at: [t[3], t[4]], c: t[2], id: t[0], ic: app.flag(names.id(t[2]))}), asSpot = p => ({n: p[10] && p[10].length < p[1].length ? p[10] : p[1], sub: app.where(p), at: [p[3], p[4]], c: p[2][0], id: p[0], ic: app.pin(p), raw: 1}), asLand = c => ({n: c.name, sub: 'Country', at: heart(c), c: c.id, id: '', ic: app.flag(c.id)});
@@ -331,11 +331,58 @@ async function readTrips(get) {
 $('tIn').onclick = () => { if (!app.blocked()) native ? native.openTrip() : $('tF').click() }; $('tF').onchange = () => { const f = $('tF').files[0]; $('tF').value = ''; if (f) readTrips(async () => f) };
 window.onTripFile = async () => { await readTrips(() => fetch('trip-in?' + Date.now())); native?.doneTrip() }; $('tOut').onclick = saveTrips;
 
+// Trips from photos. Only the date and place of each photo is read, on the device
+let snaps = 0, drafts = [], off = new Set();
+const stopSnaps = () => { snaps++ }, openSnaps = $('tSn').onclick = () => { if (app.blocked()) return; stopSnaps(); drafts = []; $('snp').hidden = false; $('snp').scrollTop = 0; snapsAt('') };
+$('snX').onclick = () => back();
+// '' before photos are picked, 'busy' while they are read, 'done' with the trips found
+function snapsAt(now) { $('snG').hidden = now !== ''; $('snW').hidden = now !== 'busy'; $('snR').hidden = now !== 'done'; $('snP').hidden = now === 'busy'; $('snP').textContent = now === 'done' && drafts.length ? keepText() : now === 'done' ? 'Choose other photos' : 'Choose photos' }
+const keepText = () => { const n = drafts.length - off.size; return n ? `Add ${pl(n, 'trip')}` : 'Choose at least one trip' };
+const step = (head, text, done) => { $('snE').textContent = head; $('snK').textContent = text; $('snA').firstElementChild.style.width = done * 100 + '%' };
+window.onPlaceStep = (i, n) => { if (!$('snp').hidden && !$('snW').hidden) step('Step 1 of 2', `Reading dates and places, ${num(i)} of ${num(n)}`, i / n) };
+// From Android: a list of [when, latitude, longitude]
+window.onPlaces = list => { if ($('snp').hidden) openSnaps(); sortSnaps(list) };
+window.onPlaceStart = n => { if ($('snp').hidden) openSnaps(); snapsAt('busy'); onPlaceStep(0, n) };
+$('snF').onchange = async () => {
+  const files = [...$('snF').files], run = ++snaps, list = []; $('snF').value = ''; if (!files.length) return; onPlaceStart(files.length);
+  for (let i = 0; i < files.length; i++) { list.push(await Snaps.read(files[i])); if (run !== snaps) return; if (i % 5 === 4) onPlaceStep(i + 1, files.length) } sortSnaps(list);
+};
+// The name for a spot: a city there, then a famous place, then the nearest city or anything else on the big list
+function nameOf(at) {
+  const close = (list, spot) => { let best = null, far = 1e9; for (const o of list) { const p = spot(o); if (Math.abs(p[1] - at[1]) > 1) continue; const d = Atlas.km(at, p); if (d < far) { far = d; best = o } } return [best, far] }, city = ([t]) => ({n: t[1], at: [t[3], t[4]], c: t[2], id: t[0]});
+  const near = close(app.cities(), t => [t[3], t[4]]); if (near[1] <= 8) return city(near); const s = close(app.spots(), p => [p[3], p[4]]); if (s[1] <= 6) { const p = s[0]; return {n: (p[10] && p[10].length < p[1].length ? p[10] : p[1]).slice(0, 60), at: [p[3], p[4]], c: p[2].find(c => names.id(c) === app.areaAt(at)) || p[2][0], id: p[0]} }
+  if (near[1] <= 15) return city(near); const p = book && Atlas.nearest(book, at, 25, 4); if (p) return {n: p.n.slice(0, 60), at: p.at.map(v => +v.toFixed(3)), c: p.c, id: ''}; if (near[1] <= 50) return city(near);
+  const c = app.areaAt(at) || ''; return {n: app.land(c)?.name || 'At sea', at: at.map(v => +v.toFixed(3)), c, id: ''};
+}
+const andList = a => a.length > 3 ? `${a.slice(0, 2).join(', ')} and ${a.length - 2} more` : a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '';
+async function sortSnaps(raw) {
+  const run = ++snaps, good = raw.map(Snaps.tidy).filter(Boolean), {trips: found, home} = Snaps.plan(good); snapsAt('busy'); step('Step 2 of 2', 'Naming your stops', 0); await openBook(); if (run !== snaps) return; drafts = []; off = new Set();
+  const all = found.reduce((n, t) => n + t.stops.length, 0); let done = 0;
+  for (const t of found) {
+    const S = []; for (const s of t.stops) { const o = nameOf(s.at), last = S[S.length - 1]; if (!last || last.n !== o.n) S.push({...o, pics: []}); if (++done % 4 === 0) { step('Step 2 of 2', `Naming your stops, ${num(done)} of ${num(all)}`, done / all); await new Promise(go => setTimeout(go)); if (run !== snaps) return } }
+    const lands = [...new Set(S.map(s => names.name(s.c)).filter(Boolean))], spots = [...new Set(S.map(s => s.n))], places = lands.length === 1 && spots.length > 3 && lands[0] !== names.name(app.home()) || lands.length > 1 ? lands : spots; // a short trip is named after its stops
+    drafts.push({id: newId(), name: andList(places).slice(0, 60), ...dated(t.from, t.to), stops: ways(S.slice(0, 200)), photos: t.photos});
+  }
+  drafts.reverse(); drafts.forEach(t => { if (t.stops.length < 2 && (t.from === t.to || !t.stops[0].c) || list().some(o => o.from === t.from && o.to === t.to)) off.add(t.id) });
+  const lost = raw.length - good.length, note = [lost && `${pl(lost, 'photo')} had no date or place saved, so ${lost === 1 ? 'it was' : 'they were'} left out.`, home && `${pl(home, 'photo')} near home ${home === 1 ? 'was' : 'were'} left out.`].filter(Boolean).join(' ');
+  $('snR').innerHTML = drafts.length ? `<div class="card"><h2>${pl(drafts.length, 'trip')} found</h2>${note && `<p class="sub">${note}</p>`}${drafts.map(row1).join('')}</div>`
+    : `<div class="card"><h2>No trips found</h2><p class="sub">${good.length ? 'All of these photos were taken near home. ' + note : raw.length ? `None of the ${pl(raw.length, 'photo')} had both a date and a place. Pick photos taken with a phone that had location turned on. Pictures sent through chat apps lose their place.` : 'No photo was picked.'}</p></div>`;
+  $('snp').scrollTop = 0; snapsAt('done');
+}
+const row1 = t => `<button class="tk ${off.has(t.id) ? '' : 'been'}" data-id="${t.id}" aria-pressed="${!off.has(t.id)}"><span class="fl">${app.flag(names.id(t.stops.find(s => s.c)?.c || '')) || ''}</span><span>${esc(t.name)}<small>${when(t)}, ${pl(t.stops.length, 'stop')}, ${pl(t.photos, 'photo')}</small>${andList([...new Set(t.stops.map(s => s.n))]) === t.name ? '' : `<small>${esc(andList([...new Set(t.stops.map(s => s.n))]))}</small>`}</span><span class="tick"><i></i></span></button>`;
+$('snR').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; const id = b.dataset.id; if (!off.delete(id)) off.add(id); b.classList.toggle('been', !off.has(id)); b.setAttribute('aria-pressed', !off.has(id)); $('snP').textContent = keepText() };
+$('snP').onclick = () => {
+  if (app.blocked()) return; if (!drafts.length) return native ? native.pickPlaces() : $('snF').click();
+  const use = drafts.filter(t => !off.has(t.id)), room = 200 - list().length; if (!use.length) return app.toast('Choose at least one trip.'); if (use.length > room) return app.toast(`You can keep up to 200 trips. There is room for ${room}.`);
+  app.save([...use.map(({photos, ...t}) => t), ...list()]); $('snp').hidden = true; stopSnaps(); drafts = []; pane = 'trips'; draw(); app.toast(use.length === 1 ? `${title(use[0])} added` : `${pl(use.length, 'trip')} added`); if (use.length === 1) openTrip(use[0].id);
+};
+
 // Closes the top window. False when none is open
 function back() {
   const open = k => !$(k).hidden, close = k => { document.activeElement?.blur?.(); $(k).hidden = true; return true };
   if (open('tph')) { close('tph'); if (fresh) redo(); return true }
   if (open('ply')) { if (making) app.ask('Stop rendering the video?', ['What is done so far is thrown away.'], 'Stop').then(y => { if (y && making) { making.off = true; leave() } }); else leave(); return true }
+  if (open('snp') && !open('trp')) { stopSnaps(); return close('snp') }
   for (const k of ['rsh', 'rpk', 'tnw']) if (open(k)) return close(k);
   for (const k of ['tpn', 'tfd', 'tst']) if (open(k)) { close(k); if (k === 'tfd' && !cur.stops.length && !cur.name) { app.save(list().filter(t => t.id !== cur.id)); shut() } return true }
   if (open('trp')) { close('trp'); shut(); return true } return false;

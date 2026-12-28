@@ -53,7 +53,7 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
-    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7, NOTIFY = 8,
+    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7, NOTIFY = 8, PLACES = 9,
             MAX_PHOTOS = 12, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024, MAX_TRIP = 250 * 1024 * 1024;
     private static final long PHOTO_SPACE = 100_000_000L, MAP_SPACE = 60_000_000L, NEAR_SPACE = 100_000_000L;
 
@@ -467,6 +467,16 @@ public class MainActivity extends Activity {
             pick(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PHOTOS);
         }
 
+        // Photos to work out trips from. Only their dates and places are read. Files, not the photo picker, as that hides where photos were taken
+        @JavascriptInterface
+        public void pickPlaces() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 29 && checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{android.Manifest.permission.ACCESS_MEDIA_LOCATION}, PLACES);
+                else choosePlaces();
+            });
+        }
+
         // The page has its own copies now
         @JavascriptInterface
         public void donePhotos(String batch) {
@@ -621,6 +631,39 @@ public class MainActivity extends Activity {
         protected void onWindowVisibilityChanged(int v) { seen = v; super.onWindowVisibilityChanged(busy ? View.VISIBLE : v); }
     }
 
+    private void choosePlaces() {
+        try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PLACES); }
+        catch (ActivityNotFoundException e) { note("No file app was found on this phone."); }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        super.onRequestPermissionsResult(code, names, results);
+        if (code == PLACES) choosePlaces(); // without it, photos open but their places are missing, and the page says so
+    }
+
+    // When and where each photo was taken. The photos themselves are not kept, copied or sent
+    private void readPlaces(List<Uri> from) {
+        send("window.onPlaceStart(" + from.size() + ")");
+        org.json.JSONArray all = new org.json.JSONArray();
+        int done = 0;
+        for (Uri u : from) {
+            org.json.JSONArray one = new org.json.JSONArray();
+            try (InputStream in = getContentResolver().openInputStream(u)) {
+                if (in != null) {
+                    android.media.ExifInterface e = new android.media.ExifInterface(in);
+                    String when = e.getAttribute(android.media.ExifInterface.TAG_DATETIME_ORIGINAL);
+                    if (when == null) when = e.getAttribute(android.media.ExifInterface.TAG_DATETIME);
+                    float[] at = new float[2];
+                    if (when != null && e.getLatLong(at)) one.put(when).put(Float.toString(at[0])).put(Float.toString(at[1]));
+                }
+            } catch (IOException | RuntimeException e) { /* counted as a photo without a place */ }
+            all.put(one);
+            if (++done % 10 == 0) { String step = "window.onPlaceStep(" + done + "," + from.size() + ")"; runOnUiThread(() -> { if (now != null) now.js(step); }); }
+        }
+        send("window.onPlaces(" + all + ")");
+    }
+
     static void stopRender() { if (now != null) now.js("window.onStopRender&&onStopRender()"); }
 
     @Override
@@ -649,12 +692,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
-        if (result == RESULT_OK && data != null && code == PHOTOS) {
+        if (result == RESULT_OK && data != null && (code == PHOTOS || code == PLACES)) {
             List<Uri> all = new ArrayList<>();
             ClipData many = data.getClipData();
             if (many != null) for (int i = 0; i < many.getItemCount(); i++) all.add(many.getItemAt(i).getUri());
             else if (data.getData() != null) all.add(data.getData());
-            if (!all.isEmpty()) new Thread(() -> take(all)).start();
+            if (!all.isEmpty()) new Thread(() -> { if (code == PLACES) readPlaces(all); else take(all); }).start();
             return;
         }
         if (result != RESULT_OK || data == null || data.getData() == null) return;
