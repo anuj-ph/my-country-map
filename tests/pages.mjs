@@ -12,13 +12,13 @@ function body(md) {
     return `<p>${inline(lines.join(' '))}</p>`;
   }).join('\n');
 }
-const FOOT = `<footer>
-  <a href="../guide/">How to use the app</a>
-  <a href="../docs/#report">Report a problem</a>
-  <a href="../privacy/">Privacy policy</a>
-  <a href="../licences/">Licences</a>
+const foot = up => `<footer>
+  <a href="${up}guide/">How to use the app</a>
+  <a href="${up}docs/#report">Report a problem</a>
+  <a href="${up}privacy/">Privacy policy</a>
+  <a href="${up}licences/">Licences</a>
 </footer>`;
-const page = (path, title, about, inner) => `<!DOCTYPE html>
+const page = (path, title, about, inner, up = '../') => `<!DOCTYPE html>
 <!-- Made by tests/pages.mjs. Change the source file, then run node tests/hash.mjs -->
 <html lang="en">
 <head>
@@ -29,24 +29,27 @@ const page = (path, title, about, inner) => `<!DOCTYPE html>
 <link rel="canonical" href="https://mycountrymap.com/${path}/">
 <meta name="theme-color" content="#eef3f2" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#08191d" media="(prefers-color-scheme:dark)">
-<link rel="icon" href="../map/icon-192.png">
-<link rel="stylesheet" href="../site/home.css">
+<link rel="icon" href="${up}map/icon-192.png">
+<link rel="stylesheet" href="${up}site/home.css">
 </head>
 <body class="doc">
 <header id="bar">
-  <a class="name" href="../"><img src="../map/icon-192.png" width="40" height="40" alt="">My Country Map</a>
-  <a class="open" href="../map/">Open web app</a>
+  <a class="name" href="${up}"><img src="${up}map/icon-192.png" width="40" height="40" alt="">My Country Map</a>
+  <a class="open" href="${up}map/">Open web app</a>
 </header>
-<main id="${path}">
+<main id="${path.split('/')[0]}">
 ${inner}
 </main>
-${FOOT}
+${foot(up)}
 </body>
 </html>
 `;
-export function pages({guide, privacy, licences}) {
+// Links between the guide's files, from the page they end up on
+const links = (md, up) => md.replaceAll('(JOIN-THE-TEST.md)', `(${up}docs/)`).replaceAll('(https://mycountrymap.com/', `(${up}`).replaceAll('(../PRIVACY.md)', `(${up}privacy/)`);
+export function pages({guide, trips, privacy, licences}) {
   return {
-    'guide/index.html': page('guide', 'How to use the app', 'Pictures and steps for every part of My Country Map.', body(guide.replaceAll('(JOIN-THE-TEST.md)', '(../docs/)').replaceAll('(https://mycountrymap.com/', '(../').replaceAll('(../PRIVACY.md)', '(../privacy/)'))),
+    'guide/index.html': page('guide', 'How to use the app', 'Pictures and steps for every part of My Country Map.', body(links(guide, '../').replaceAll('(TRIPS.md', '(trips/'))),
+    'guide/trips/index.html': page('guide/trips', 'Trips and Renders', 'How to add your trips to My Country Map and turn them into videos.', body(links(trips, '../../').replaceAll('(README.md', '(../').replaceAll('src="images/', 'src="../images/')), '../../'),
     'privacy/index.html': page('privacy', 'Privacy policy', 'My Country Map has no accounts, ads or analytics, and never receives your travels.', body(privacy.replace('# Privacy policy for My Country Map', '# Privacy policy'))),
     'licences/index.html': page('licences', 'Licences', 'The software, fonts and data used in My Country Map.', `<h1>Licences</h1>\n<pre>${xml(licences.trim())}</pre>`),
   };

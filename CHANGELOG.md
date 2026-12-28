@@ -1,6 +1,6 @@
 # Changelog
 
-## 6.1
+## 6.2
 
 - New Trips tab, in place of Journey: name a trip, give it a start and end date and add your stops in order. Missed one? Add it between any two stops
 - Renders, in the Android app: turn a trip into a video that plays across a satellite globe. It asks first, and you can hide it in Settings
@@ -15,6 +15,7 @@
 - Mark a trip's countries, cities and sites as been in one tap, with the year
 - Sharper satellite pictures load from NASA and, close up, from Sentinel-2. Turn this off under a render or the pin map to use only the map in the app
 - Your totals, goal and years are now on the Map screen, in My totals
+- New instructions for Trips and Renders, with pictures. Open them from Settings, under How to use Trips
 - Trips are part of your backup and your Google backup, and of the text file. Photos and videos are not
 - Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open
 

@@ -4,7 +4,9 @@ The numbers in each list match the purple numbers in the picture below it. The t
 
 **Set up:** [Get the app](#get-the-app) · [First steps](#1-choose-your-home-country) · [Add countries](#4-add-the-countries-youve-been-to)
 
-**Use it:** [Map](#5-see-your-map) · [Years and cities](#6-add-years-cities-and-notes) · [UNESCO sites](#8-tick-off-unesco-sites-and-wonders) · [A to Z](#11-fill-your-a-to-z) · [Passport](#12-open-your-passport) · [Trips](#13-keep-your-trips) · [Renders](#14-turn-a-trip-into-a-video) · [Share](#15-share-your-map) · [Backup](#16-save-a-backup)
+**Use it:** [Map](#5-see-your-map) · [Years and cities](#6-add-years-cities-and-notes) · [UNESCO sites](#8-tick-off-unesco-sites-and-wonders) · [A to Z](#11-fill-your-a-to-z) · [Passport](#12-open-your-passport) · [Trips and videos](#13-keep-your-trips-and-make-videos) · [Share](#14-share-your-map) · [Backup](#15-save-a-backup) · [Settings](#16-change-your-settings)
+
+**All about trips:** [Trips and Renders](TRIPS.md)
 
 ## Get the app
 
@@ -69,6 +71,8 @@ Tap a country on the map or in a list to open its page.
 
 <img src="images/06-country-page.png" width="280" alt="The page for Japan">
 
+Trips that went to this country are listed here too.
+
 ## 7. See your cities
 
 1. On the map screen, tap **Cities**.
@@ -125,36 +129,20 @@ You get a stamp for every country you've been to.
 
 <img src="images/12-passport.png" width="280" alt="A passport page with six stamps">
 
-## 13. Keep your trips
+## 13. Keep your trips and make videos
 
-Tap **Trips** at the bottom, then **Add your first trip**. Type its name, pick the start and end date, then search for your first stop. Tap **Add a stop** for each place, in the order you went. Missed one? Tap **+** between two stops to add it there.
+Tap **Trips** at the bottom to list your trips, with dates, stops and how you travelled. In the Android app, **Renders** turns a trip into a video.
 
-The search has 700,000 towns, islands, beaches and sights, and works offline. Add the town if a name is common, such as “papaya beach el nido”. If a place isn't there, tap **Put a pin on the map**.
+1. Tap **+** to add a trip.
+2. Tap a trip to open it.
 
-1. Tap a stop to choose how you got there: plane, train, car, bus, boat, bike or walk.
-2. Tap **Save trip** to go back to your trips. Tap **+** there to add another.
-3. Tap **Render** to turn the trip into a video. This is only in the Android app.
+<img src="images/13-trips.png" width="280" alt="The Trips screen with two trips">
 
-<img src="images/13-trips.png" width="280" alt="A trip through Southeast Asia with its stops">
+**[See all the steps for Trips and Renders](TRIPS.md)**: adding stops, making a video, photos, and moving trips to another phone.
 
-Your trips are part of your backup. To keep them with the photos you added, tap **Settings**, then **Export trips with photos**. **Import trips** brings them back, also on another phone.
+## 14. Share your map
 
-In a browser, add a stop once with internet, so the place list is kept for later.
-
-## 14. Turn a trip into a video
-
-This is only in the Android app. Tap **Trips**, then **Renders**, then **Turn on renders**. If you don't want it, tap **No thanks** and the tab goes away. You can bring it back in **Settings**, under **Renders**.
-
-1. Tap **+** and pick a trip. Watch it play, then pick a speed from 0.5x to 8x and a line colour. Tap a stop to add photos. Then tap **Render video**, and keep the app open until it's done.
-2. Your videos stay here. Tap one to watch, share, save or delete it.
-
-<img src="images/17-renders.png" width="280" alt="The Renders tab with two trip videos">
-
-The video has no sound, so you can add music in Instagram or TikTok. Videos aren't part of a backup, so save the ones you want to keep.
-
-**Sharper map** loads satellite pictures from NASA and, close up, from Sentinel-2 over the internet. It's on until you turn it off. Without it, videos use the map that comes with the app.
-
-## 15. Share your map
+Tap the arrow at the top of the map screen.
 
 1. Pick a colour.
 2. Choose what to show under the map, or pick **A to Z** for the alphabet.
@@ -163,7 +151,7 @@ The video has no sound, so you can add music in Instagram or TikTok. Videos aren
 
 <img src="images/14-share.png" width="280" alt="The Share my map screen">
 
-## 16. Save a backup
+## 15. Save a backup
 
 Do this before you change phones or uninstall the app.
 
@@ -171,9 +159,21 @@ Do this before you change phones or uninstall the app.
 2. Tap **Save backup** and choose where to keep the file, such as Google Drive.
 3. On your new phone, tap **Restore backup** and pick that file.
 
-Restoring replaces everything in the app with what's in the file.
+Your trips are in the backup, but not the photos and videos you made with them. For those, see [Export and import trips](TRIPS.md#11-export-and-import-trips).
+
+Restoring replaces everything in the app with what's in the file. To undo it, tap **Go back to before the restore** in **Settings**.
 
 <img src="images/15-backup.png" width="280" alt="Save backup and Restore backup in Settings">
+
+## 16. Change your settings
+
+Tap **Settings** at the bottom. You can change:
+
+- **Your goal**, **Home country** and **Country count**.
+- **United Kingdom**, to count it as one country or as England, Scotland, Wales and Northern Ireland.
+- **Countries on two continents** and **Disputed territories**, to choose how they show.
+- **Photos of places** and **Renders**, to turn them on or off. Renders is only in the Android app.
+- **Save travels and notes as text**, to keep a copy you can read or print.
 
 ## Install it from a file
 

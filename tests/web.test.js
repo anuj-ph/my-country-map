@@ -120,7 +120,7 @@ test('a country’s page does not cover the country', async t => {
 
 test('a reload comes back to the same tab, and settings lead to help', async t => {
   const g = await visit(t, 'map/', { width: 390, height: 844, stored: TRIPS }); await ready(g); await g.click('#nav [data-v=settings]');
-  assert.deepEqual(await g.$$eval('#settings [data-url]', e => e.map(b => new URL(b.dataset.url).pathname)), ['/guide/', '/docs/', '/']); await g.waitForTimeout(250); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.ok(await g.isVisible('#settings')); await g.waitForURL('**/map/');
+  assert.deepEqual(await g.$$eval('#settings [data-url]', e => e.map(b => new URL(b.dataset.url).pathname)), ['/guide/', '/guide/trips/', '/docs/', '/']); await g.waitForTimeout(250); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.ok(await g.isVisible('#settings')); await g.waitForURL('**/map/');
 });
 
 test('a reload comes back to the same tab when the map arrives late', async t => {
@@ -138,7 +138,7 @@ test('a map that does not load offers to try again', async t => {
 });
 
 test('the guide, privacy and licences are pages of the website with every link working', async t => {
-  for (const p of ['guide/', 'privacy/', 'licences/', 'docs/', '']) {
+  for (const p of ['guide/', 'guide/trips/', 'privacy/', 'licences/', 'docs/', '']) {
     const g = await visit(t, p), links = await g.$$eval('a[href]', e => e.map(a => a.href).filter(h => h.startsWith(location.origin)));
     for (const l of new Set(links)) { const [to, id] = l.split('#'), r = await g.request.get(to); assert.ok(r.ok(), `${p}: ${l}`); if (id && !['report'].includes(id)) assert.match(await r.text(), new RegExp(`id="${decodeURIComponent(id)}"`), l) }
   }
@@ -157,4 +157,11 @@ test('the iPhone tip covers nothing, closes with its cross and stays closed', as
   assert.equal(await g.evaluate(() => { const r = document.querySelector('#hi .btn:not(.alt)').getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('#ios') }), false);
   await g.click('#hi button:has-text("Skip")'); assert.equal(await g.evaluate(() => getComputedStyle(document.querySelector('#ios')).position), 'static');
   await g.click('#ios button'); assert.equal(await g.locator('#ios').count(), 0); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.equal(await g.locator('#ios').count(), 0);
+});
+
+test('every button named in the instructions is in the app', async () => {
+  const at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), plain = s => s.replace(/<[^>]+>/g, '\n').replaceAll('’', "'"), app = plain(await at('app/src/main/assets/index.html')) + (await Promise.all(['app', 'trips', 'film', 'web'].map(f => at(`app/src/main/assets/${f}.js`)))).join('\n').replaceAll('’', "'");
+  const other = new Set(['Next', 'Each email', 'No email', 'My membership settings', 'Assets', 'Install', 'Open', 'Subscription']), missing = [];
+  for (const f of ['README', 'TRIPS']) for (const line of (await at(`guide/${f}.md`)).split('\n')) { if (/^\*\*/.test(line)) continue; for (const [, b] of line.matchAll(/\*\*([^*]+)\*\*/g)) for (const part of b.replace(/:$/, '').split(' > ')) if (!other.has(part) && !/^\[|^(On Android|In a browser|Without it)$/.test(part) && !app.includes(part)) missing.push(`${f}: ${part}`) }
+  assert.deepEqual(missing, []);
 });

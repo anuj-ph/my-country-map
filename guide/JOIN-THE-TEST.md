@@ -62,7 +62,7 @@ Please keep the app for 14 days and open it now and then. Here are some things t
 
 <img src="../play-store/screenshot-6-passport.png" width="240" alt="A passport page with six stamps">
 
-**Make a trip video:** tap **Trips**, then **Add your first trip**. Add two or more stops, then tap **Render**.
+**Make a trip video:** tap **Trips**, then **Add your first trip**. Add two or more stops, then tap **Render**. There are [steps with pictures](TRIPS.md).
 
 **Share your map:** tap the arrow at the top of the map screen.
 

@@ -30,8 +30,9 @@ export async function linked() {
   await relink('site/home.js', '', ['site/globe.json']);
   const site = ['site/home.css', 'site/home.js', 'site/globe.json'], app = ['app.css', 'web.js', 'names.js', 'stamps.js', 'sights.js', 'film.js', 'atlas.js', 'trips.js', 'app.js', 'old.js', ...lib, ...data];
   await relink('index.html', '', [...site, APP + 'stamps.js', ...lib.map(f => APP + f)]);
-  Object.assign(out, pages({ guide: String(await read('guide/README.md')), privacy: String(await read('PRIVACY.md')), licences: String(await read(APP + 'LICENSES.txt')) }));
+  Object.assign(out, pages({ guide: String(await read('guide/README.md')), trips: String(await read('guide/TRIPS.md')), privacy: String(await read('PRIVACY.md')), licences: String(await read(APP + 'LICENSES.txt')) }));
   for (const f of ['guide/index.html', 'privacy/index.html', 'licences/index.html', 'docs/index.html']) await relink(f, '', ['site/home.css'], '../');
+  await relink('guide/trips/index.html', '', ['site/home.css'], '../../');
   await relink('404.html', '', ['site/home.css'], '/');
   await relink(APP + 'index.html', APP, app);
   await relink('sw.js', '', site); await relink('sw.js', APP, app);

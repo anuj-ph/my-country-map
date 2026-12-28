@@ -34,7 +34,7 @@ Open it now and then. Google needs 12 people to stay in the test for 14 days bef
   <img src="play-store/screenshot-4-badges.png" width="30%" alt="Badges">
 </p>
 
-New to the app? See the [guide with pictures](guide/README.md).
+New to the app? See the [guide with pictures](guide/README.md), and the one for [Trips and Renders](guide/TRIPS.md).
 
 ## If something doesn't work
 

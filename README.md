@@ -10,6 +10,8 @@ An app for tracking where you've been, for Android and the web. No ads, no accou
 
 **[How to use the app](guide/README.md)**: a step by step guide with pictures.
 
+**[Trips and Renders](guide/TRIPS.md)**: adding trips and making videos of them.
+
 <p align="center">
   <img src="play-store/screenshot-1-map.png" width="24%" alt="Map">
   <img src="play-store/screenshot-2-country.png" width="24%" alt="Country page">
