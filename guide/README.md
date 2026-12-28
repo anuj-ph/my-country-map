@@ -145,7 +145,7 @@ In a browser, add a stop once with internet, so the place list is kept for later
 
 This is only in the Android app. Tap **Trips**, then **Renders**, then **Turn on renders**. If you don't want it, tap **No thanks** and the tab goes away. You can bring it back in **Settings**, under **Renders**.
 
-1. Tap **+** and pick a trip. Watch it play, then pick a speed from 0.5x to 8x and a line colour. Tap a stop to add photos. Then tap **Make video**, and keep the app open until it's done.
+1. Tap **+** and pick a trip. Watch it play, then pick a speed from 0.5x to 8x and a line colour. Tap a stop to add photos. Then tap **Render video**, and keep the app open until it's done.
 2. Your videos stay here. Tap one to watch, share, save or delete it.
 
 <img src="images/17-renders.png" width="280" alt="The Renders tab with two trip videos">

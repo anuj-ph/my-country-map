@@ -247,7 +247,7 @@ const b64 = b => { let t = ''; for (let i = 0; i < b.length; i += 8192) t += Str
 $('plV').onclick = async () => {
   if (!film || making) return; const job = making = {off: false}; pause(); const set = await Film.recorder().catch(() => null); if (job.off || !film || $('ply').hidden) { making = null; return state() } if (!set) { making = null; state(); return app.toast('This phone can’t record video yet. Update Android System WebView in the Play Store, then try again.') }
   const f = film, rate = speedOf(), from = performance.now(), t = cur; state(); show(0); native.keepOn(true); native.fileStart(true);
-  function show(p) { const s = (performance.now() - from) / 1000, left = p > .04 ? s / p - s : 0; $('plA').firstElementChild.style.width = p * 100 + '%'; $('plK').textContent = `Making your video, ${Math.floor(p * 100)}%` + (left > 5 ? `. About ${left > 90 ? pl(Math.round(left / 60), 'minute') : pl(Math.ceil(left / 5) * 5, 'second')} left` : '') }
+  function show(p) { const s = (performance.now() - from) / 1000, left = p > .04 ? s / p - s : 0; $('plA').firstElementChild.style.width = p * 100 + '%'; $('plK').textContent = `Rendering your video, ${Math.floor(p * 100)}%` + (left > 5 ? `. About ${left > 90 ? pl(Math.round(left / 60), 'minute') : pl(Math.ceil(left / 5) * 5, 'second')} left` : '') }
   let said = 0; try {
     const size = await Film.record(f, set, {rate, stopped: () => job.off || globe?.lost, progress: p => { if (performance.now() - said > 250) { said = performance.now(); show(p); now = p * f.length; px.setTransform(1, 0, 0, 1, 0, 0); px.globalAlpha = 1; px.drawImage(job.cv, 0, 0, $('plC').width, $('plC').height) } }, canvas: c => job.cv = c, put: async b => { if (!native.filePart(true, b64(b))) throw Error('space') }});
     if (size) { const v = {id: newId(), trip: t.id, n: fileName(t), t: Date.now(), s: f.length / rate, b: size}; if (!native.keepRender(v.id, JSON.stringify(v), poster(job.cv))) throw Error('space'); made = v } else if (!job.off) app.toast('The phone stopped the drawing. Keep the app open and try again.'); if (globe?.lost) setTimeout(revive, 400);
@@ -287,7 +287,7 @@ window.onTripFile = async () => { await readTrips(() => fetch('trip-in?' + Date.
 function back() {
   const open = k => !$(k).hidden, close = k => { document.activeElement?.blur?.(); $(k).hidden = true; return true };
   if (open('tph')) { close('tph'); if (fresh) redo(); return true }
-  if (open('ply')) { if (making) app.ask('Stop making the video?', ['What is done so far is thrown away.'], 'Stop').then(y => { if (y && making) { making.off = true; leave() } }); else leave(); return true }
+  if (open('ply')) { if (making) app.ask('Stop rendering the video?', ['What is done so far is thrown away.'], 'Stop').then(y => { if (y && making) { making.off = true; leave() } }); else leave(); return true }
   for (const k of ['rsh', 'rpk', 'tnw']) if (open(k)) return close(k);
   for (const k of ['tpn', 'tfd', 'tst']) if (open(k)) { close(k); if (k === 'tfd' && !cur.stops.length && !cur.name) { app.save(list().filter(t => t.id !== cur.id)); shut() } return true }
   if (open('trp')) { close('trp'); shut(); return true } return false;
