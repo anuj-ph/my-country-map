@@ -61,8 +61,8 @@ Countries you've been to are orange. Ones you want to visit are yellow.
 Tap a country on the map or in a list to open its page.
 
 1. Choose **Been**, **Want to go** or **Not yet**.
-2. Type the year you went, then tap **Add**.
-3. Tap **+** beside the badge if you have been more often. Each year counts as one visit.
+2. Use **+** beside the badge to set how many times you have been.
+3. Type the year you went, then tap **Add**. Each year counts as one visit.
 4. Tap **Add a city** to pick the cities you saw.
 5. Write a note if you like. It saves by itself.
 
