@@ -341,7 +341,11 @@ const keepText = () => { const n = drafts.length - off.size; return n ? `Add ${p
 const step = (head, text, done) => { $('snE').textContent = head; $('snK').textContent = text; $('snA').firstElementChild.style.width = done * 100 + '%' };
 window.onPlaceStep = (i, n) => { if (!$('snp').hidden && !$('snW').hidden) step('Step 1 of 2', `Reading dates and places, ${num(i)} of ${num(n)}`, i / n) };
 // From Android: a list of [when, latitude, longitude]
-window.onPlaces = list => { if ($('snp').hidden) openSnaps(); sortSnaps(list) };
+// hidden: Android keeps their places back until it is allowed
+window.onPlaces = async (list, hidden) => {
+  if ($('snp').hidden) openSnaps(); const run = snaps;
+  if (hidden && await app.ask('Let the app see where they were taken?', ['Android hides the place saved in a photo until you allow it. It asks about photos and videos, but the app only looks at the ones you pick.', 'It reads their dates and places on this phone. No photo is ever uploaded.'], 'Continue')) return native.allowPlaces(); if (run === snaps) sortSnaps(list);
+};
 window.onPlaceStart = n => { if ($('snp').hidden) openSnaps(); snapsAt('busy'); onPlaceStep(0, n) };
 $('snF').onchange = async () => {
   const files = [...$('snF').files], run = ++snaps, list = []; $('snF').value = ''; if (!files.length) return; onPlaceStart(files.length);

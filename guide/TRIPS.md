@@ -32,7 +32,7 @@ The app can work out your trips from when and where your photos were taken. **No
 
 <img src="images/trips-14-photos.png" width="280" alt="Trips found from photos, with a banner that says photos never leave the device">
 
-- On Android, allow access to photo locations when asked. Without it, photos don't say where they were taken. In the file list, press and hold one photo, then tap the others.
+- On Android, press and hold one photo in the file list, then tap the others. If the app asks to see where they were taken, tap **Continue**, then allow it.
 - Pictures from chat apps and screenshots have no place saved, so they are left out. So are photos near your home.
 - Nearby photos become one stop, and more than five days without a photo starts another trip.
 

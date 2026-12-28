@@ -469,12 +469,12 @@ public class MainActivity extends Activity {
 
         // Photos to work out trips from. Only their dates and places are read. Files, not the photo picker, as that hides where photos were taken
         @JavascriptInterface
-        public void pickPlaces() {
-            runOnUiThread(() -> {
-                if (Build.VERSION.SDK_INT >= 29 && checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED)
-                    requestPermissions(new String[]{android.Manifest.permission.ACCESS_MEDIA_LOCATION}, PLACES);
-                else choosePlaces();
-            });
+        public void pickPlaces() { runOnUiThread(MainActivity.this::choosePlaces); }
+
+        // Some phones hide where photos were taken until this is allowed. The page explains it first
+        @JavascriptInterface
+        public void allowPlaces() {
+            runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 29) requestPermissions(new String[]{android.Manifest.permission.ACCESS_MEDIA_LOCATION}, PLACES); });
         }
 
         // The page has its own copies now
@@ -631,6 +631,8 @@ public class MainActivity extends Activity {
         protected void onWindowVisibilityChanged(int v) { seen = v; super.onWindowVisibilityChanged(busy ? View.VISIBLE : v); }
     }
 
+    private volatile List<Uri> places; // the photos picked last, to read again once their places may be seen
+
     private void choosePlaces() {
         try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PLACES); }
         catch (ActivityNotFoundException e) { note("No file app was found on this phone."); }
@@ -639,14 +641,17 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         super.onRequestPermissionsResult(code, names, results);
-        if (code == PLACES) choosePlaces(); // without it, photos open but their places are missing, and the page says so
+        List<Uri> again = places;
+        if (code == PLACES && again != null) new Thread(() -> readPlaces(again)).start();
     }
 
     // When and where each photo was taken. The photos themselves are not kept, copied or sent
     private void readPlaces(List<Uri> from) {
         send("window.onPlaceStart(" + from.size() + ")");
         org.json.JSONArray all = new org.json.JSONArray();
-        int done = 0;
+        int done = 0, found = 0;
+        boolean asked = places == from;
+        places = from;
         for (Uri u : from) {
             org.json.JSONArray one = new org.json.JSONArray();
             try (InputStream in = getContentResolver().openInputStream(u)) {
@@ -655,13 +660,14 @@ public class MainActivity extends Activity {
                     String when = e.getAttribute(android.media.ExifInterface.TAG_DATETIME_ORIGINAL);
                     if (when == null) when = e.getAttribute(android.media.ExifInterface.TAG_DATETIME);
                     float[] at = new float[2];
-                    if (when != null && e.getLatLong(at)) one.put(when).put(Float.toString(at[0])).put(Float.toString(at[1]));
+                    if (when != null && e.getLatLong(at) && (at[0] != 0 || at[1] != 0) && ++found > 0) one.put(when).put(Float.toString(at[0])).put(Float.toString(at[1]));
                 }
             } catch (IOException | RuntimeException e) { /* counted as a photo without a place */ }
             all.put(one);
             if (++done % 10 == 0) { String step = "window.onPlaceStep(" + done + "," + from.size() + ")"; runOnUiThread(() -> { if (now != null) now.js(step); }); }
         }
-        send("window.onPlaces(" + all + ")");
+        boolean hidden = found == 0 && !asked && Build.VERSION.SDK_INT >= 29 && checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED;
+        send("window.onPlaces(" + all + "," + hidden + ")");
     }
 
     static void stopRender() { if (now != null) now.js("window.onStopRender&&onStopRender()"); }

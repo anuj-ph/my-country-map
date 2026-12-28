@@ -308,3 +308,8 @@ test('photo trips can be closed, and photos without a place say why', async t =>
   const a = await app(t), g = a.g; await a.tab(); await g.click('#tSn'); await g.evaluate(() => onPlaces([['2025:03:01 09:00:00'], []])); await g.waitForSelector('#snR:not([hidden])'); assert.match(await g.innerText('#snR'), /No trips found[\s\S]*None of the 2 photos/); assert.equal(await g.innerText('#snP'), 'Choose other photos');
   await g.evaluate(() => appBack()); assert.equal(await g.isVisible('#snp'), false); assert.ok(await g.isVisible('#tSn')); assert.deepEqual((await a.saved()).trips || [], []);
 });
+
+test('when the phone hides where photos were taken, the app explains before asking', async t => {
+  const a = await app(t), g = a.g; await a.tab(); await g.click('#tSn'); await g.evaluate(() => { window.onPlaces([[], []], true) }); await g.waitForSelector('#ask:not([hidden])'); assert.match(await g.innerText('#ask'), /only looks at the ones you pick[\s\S]*No photo is ever uploaded/);
+  await g.click('#kN'); await g.waitForSelector('#snR:not([hidden])'); assert.match(await g.innerText('#snR'), /No trips found/);
+});
