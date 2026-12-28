@@ -37,5 +37,6 @@ Not connected with UNESCO.
 - **App access:** all functions available without special access
 - **Ads:** no
 - **Data safety:** the app sends none of the user's travels anywhere. With photos on, a photo request reaches Wikimedia and carries the IP address, like opening a web page. Playing or making a trip video, or placing a pin, with the sharper map on asks NASA and EOX for map pictures of that area, also with the IP address. Photos added to a trip video, and the videos, stay on the phone. Check Google's current wording before answering "no data collected"; the privacy policy describes it
+- **Foreground service (from version 6):** data sync. It keeps making a trip video, which the user starts by tapping Render video, while they use other apps. A notification shows the progress and has a Stop button. Google asks for a short screen recording of this
 - **Content rating:** no violence, sexual content, gambling, user interaction or location sharing
 - **Target audience:** 18 and over is simplest; including children brings extra rules

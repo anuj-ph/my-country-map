@@ -1,7 +1,8 @@
 # Changelog
 
-## 6.5
+## 6.6
 
+- Use other apps or lock the phone while a video is made. A notification shows the progress, and another tells you when it is ready
 - Fixed: Stop could sit under the phone's own buttons while a video was made
 - Videos zoom to fit the trip: a day of island hopping is shown from about 9 km across, not 42
 - New Trips tab, in place of Journey: name a trip, give it a start and end date and add your stops in order. Missed one? Add it between any two stops

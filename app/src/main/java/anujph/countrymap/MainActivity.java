@@ -53,13 +53,14 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
-    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7,
+    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7, NOTIFY = 8,
             MAX_PHOTOS = 12, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024, MAX_TRIP = 250 * 1024 * 1024;
     private static final long PHOTO_SPACE = 100_000_000L, MAP_SPACE = 60_000_000L, NEAR_SPACE = 100_000_000L;
 
-    private WebView web;
+    private Page web;
     private int top, bottom;
-    private boolean loaded, ready, backOn;
+    private boolean loaded, ready, backOn, rendering;
+    private volatile boolean front;
     private OnBackInvokedCallback back;
     // Shared, so a file picked just before a restart still reaches the page
     private static final List<String> waiting = new ArrayList<>();
@@ -78,7 +79,7 @@ public class MainActivity extends Activity {
         started = SystemClock.elapsedRealtime();
         final FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bg));
-        web = new WebView(this);
+        web = new Page(this);
         web.setBackgroundColor(Color.TRANSPARENT);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -162,6 +163,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (now == this) now = null;
+        if (rendering) RenderService.end(this, null, null);
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -464,10 +466,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void keepOn(boolean on) {
             runOnUiThread(() -> {
+                rendering = on;
+                if (web != null) web.busy(on);
+                if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIFY);
                 if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
         }
+
+        @JavascriptInterface
+        public void renderNote(String text, int percent) { RenderService.show(MainActivity.this, text, percent); }
+
+        // The page itself says how it went when it can be seen
+        @JavascriptInterface
+        public void renderEnd(String title, String text) { RenderService.end(MainActivity.this, front || title.isEmpty() ? null : title, text); }
 
         // A video or exported trips. The page sends it in pieces, so a long one never sits in memory
         private File made(boolean video) { return video ? PictureProvider.render(MainActivity.this, "new", ".part") : PictureProvider.file(MainActivity.this, PictureProvider.TRIP); }
@@ -577,6 +590,27 @@ public class MainActivity extends Activity {
             });
         }
     }
+
+    // Android slows or stops a page nobody can see. While a video is made, the page is told it can still be seen
+    private static class Page extends WebView {
+        private boolean busy;
+        private int seen = View.VISIBLE;
+
+        Page(android.content.Context c) { super(c); }
+
+        void busy(boolean on) { busy = on; super.onWindowVisibilityChanged(on ? View.VISIBLE : seen); }
+
+        @Override
+        protected void onWindowVisibilityChanged(int v) { seen = v; super.onWindowVisibilityChanged(busy ? View.VISIBLE : v); }
+    }
+
+    static void stopRender() { if (now != null) now.js("window.onStopRender&&onStopRender()"); }
+
+    @Override
+    protected void onStart() { super.onStart(); front = true; }
+
+    @Override
+    protected void onStop() { front = false; super.onStop(); }
 
     private void note(String t) { send("window.onNote(" + JSONObject.quote(t) + ")"); }
 

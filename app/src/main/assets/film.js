@@ -517,7 +517,7 @@ async function record(film, config, {put, progress, stopped, canvas, rate = 1}) 
     const frames = Math.ceil(film.length / rate * FPS); for (let n = 0; n < frames; n++) {
       if (stopped()) return 0; const now = Math.min(film.length, n / FPS * rate); if (n % 10 === 0) film.ahead(now, W, H, rate); await film.ready(now, W, H); film.draw(x, now, W, H);
       const f = new VideoFrame(cv, {timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS)}); enc.encode(f, {keyFrame: n % 60 === 0}); f.close();
-      while (enc.encodeQueueSize > 5 && !wrong) await new Promise(r => setTimeout(r, 4)); if (n % 3 === 0) await nap(); if (wrong) throw wrong; progress((n + 1) / frames);
+      while (enc.encodeQueueSize > 5 && !wrong) await new Promise(r => { enc.addEventListener('dequeue', r, {once: true}); setTimeout(r, 4) }); if (n % 3 === 0) await nap(); if (wrong) throw wrong; progress((n + 1) / frames);
     }
     await enc.flush(); await writes; if (wrong) throw wrong; return await file.end();
   } finally { if (enc.state !== 'closed') enc.close() }

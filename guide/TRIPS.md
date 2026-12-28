@@ -90,11 +90,13 @@ You need a trip with at least two stops. Tap **+** on the **Renders** tab and pi
 1. Tap here to play or pause, and drag the bar to move through the trip.
 2. Pick a speed, from 0.5x to 8x. Higher is faster and makes a shorter video.
 3. Pick a colour for the line.
-4. Tap **Render video**. Keep the app open until it's done.
+4. Tap **Render video**. You can use other apps while you wait.
 
 <img src="images/trips-8-render.png" width="280" alt="A trip ready to render">
 
 There are two steps: the app downloads a high-resolution map of your route, then renders the video. It shows how far it is. On slow internet the download can take a while: wait, or tap **Use the standard map**. The map is kept on your phone for a while, so another video of that trip starts sooner.
+
+The first time, Android asks to show notifications. If you allow it, one shows the progress, with **Stop**, and another tells you when the video is ready. Don't swipe the app away from recent apps, because that stops the video.
 
 The zoom fits the trip by itself. A small area, such as a day of island hopping, is shown from much closer than a trip across countries.
 
