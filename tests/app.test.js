@@ -835,10 +835,12 @@ test('the results the iPhone app is checked against are up to date', async t => 
 });
 
 test('cities and places to add start with a country', async t => {
-  const a = await app(t), g = a.g, heads = () => g.$$eval('#rows .land', l => l.map(e => e.dataset.g)), ticks = () => g.locator('#rows .tick').count(); await a.add(); assert.equal(await g.isVisible('#landS'), false);
-  await g.evaluate(() => { for (const c of ['US', 'JP', 'CA']) setStatus(c, 'been') }); await g.click('#kind [data-k=t]'); assert.deepEqual(await heads(), ['CA', 'JP', 'US']); assert.equal(await ticks(), 0);
-  await g.click('#rows [data-g=CA]'); assert.equal(await g.inputValue('#landS'), 'CA'); assert.ok(await ticks() > 50); assert.match(await g.textContent('#rows'), /Vancouver/); await g.click('#rows .tick >> nth=0'); await g.evaluate(() => { appBack() }); assert.match(await g.textContent('#rows [data-g=CA]'), /1 of \d+ cities/);
-  await g.selectOption('#landS', 'FR'); assert.match(await g.textContent('#rows'), /Paris/); await g.fill('#q', 'vancouver'); assert.equal(await ticks(), 0); await g.fill('#q', '');
-  await g.click('#kind [data-k=p]'); assert.equal(await g.inputValue('#landS'), 'FR'); assert.match(await g.textContent('#rows'), /Eiffel/); await g.selectOption('#landS', ''); assert.deepEqual(await heads(), ['CA', 'JP', 'US']);
-  await g.click('#rows [data-g=JP]'); assert.match(await g.textContent('#rows'), /Mount Fuji/); assert.doesNotMatch(await g.textContent('#rows'), /Eiffel/); await g.click('#kind [data-k=c]'); assert.equal(await g.isVisible('#landS'), false);
+  const a = await app(t), g = a.g, heads = () => g.$$eval('#rows .land', l => l.map(e => e.dataset.g)), ticks = () => g.locator('#rows .row .tick').count(), now = async () => (await g.textContent('#landB')).trim(), pick = async (c, q) => { await g.click('#landB'); if (q) await g.fill('#q', q); await g.click(`#rows [data-g=${c}]`) };
+  await a.add(); assert.equal(await g.isVisible('#landB'), false); await g.evaluate(() => { for (const c of ['US', 'JP', 'CA']) setStatus(c, 'been') }); await g.click('#kind [data-k=t]'); assert.deepEqual(await heads(), ['CA', 'JP', 'US']); assert.equal(await ticks(), 0);
+  await g.click('#rows [data-g=CA]'); assert.match(await now(), /Canada/); assert.ok(await ticks() > 50); assert.match(await g.textContent('#rows'), /Vancouver/); await g.click('#rows .row .tick >> nth=0'); await g.evaluate(() => { appBack() }); assert.match(await g.textContent('#rows [data-g=CA]'), /1 of \d+ cities/);
+  // The list of every country: a tick only on the ones you have been to, nothing that looks like an empty switch
+  await g.click('#landB'); assert.deepEqual((await heads()).slice(0, 3), ['CA', 'JP', 'US']); assert.ok((await heads()).length > 200); assert.equal(await g.locator('#rows .land.been .tick i').count(), 3); assert.equal(await g.locator('#rows .tick i').count(), 3); await g.evaluate(() => { appBack() }); assert.equal((await heads()).length, 3);
+  await pick('JP'); assert.match(await g.textContent('#rows'), /Tokyo/); await pick('FR', 'fran'); assert.match(await now(), /France/); assert.match(await g.textContent('#rows'), /Paris/); await g.fill('#q', 'vancouver'); assert.equal(await ticks(), 0); await g.fill('#q', '');
+  await g.click('#kind [data-k=p]'); assert.match(await now(), /France/); assert.match(await g.textContent('#rows'), /Eiffel/); await pick('JP'); assert.match(await g.textContent('#rows'), /Mount Fuji/); assert.doesNotMatch(await g.textContent('#rows'), /Eiffel/);
+  for (let i = 0; i < 8 && (await heads()).length !== 3; i++) await g.evaluate(() => { appBack() }); assert.equal((await heads()).length, 3); await g.click('#kind [data-k=c]'); assert.equal(await g.isVisible('#landB'), false);
 });

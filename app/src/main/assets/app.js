@@ -711,39 +711,39 @@ const row = (cls, on, go, tick, fl, name, sub, label = name, want = '') => `<div
 let sort = pref('sort') === 'az' ? 'az' : 'cont';
 let step = 0; // open badge level
 let addOnly = null; // limits the list to one badge's countries
-function openAdd(k, country = '', q = '', only = null) { setTimeout(() => roomy.matches && matchMedia('(pointer:fine)').matches && !$('add').hidden && $('sheet').hidden && $('q').focus()); mark(); front('add'); addOnly = only; cityMax = 60; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
+function openAdd(k, country = '', q = '', only = null) { setTimeout(() => roomy.matches && matchMedia('(pointer:fine)').matches && !$('add').hidden && $('sheet').hidden && $('q').focus()); mark(); front('add'); addOnly = only; cityMax = 60; landPick = false; kind = k; cityIn = country; filt = 'all'; $('q').value = q; $('add').hidden = false; $('add').scrollTop = 0; drawList() }
 // Headings pin just below the search box and filters
 new ResizeObserver(([e]) => $('rows').style.setProperty('--h', e.target.offsetHeight - 1 + 'px')).observe($('add').querySelector('.tools'));
 // Cities and places start with a country: the ones you have been to as a list, every other in the box at the top
 const POOL = {t: () => T, p: () => X.filter(p => !GONE.includes(p[0]))};
-function landRows(all, of, has, one, many) {
-  const n = {}, got = {}; for (const t of all) for (const c of of(t)) { n[c] = (n[c] || 0) + 1; if (has(t)) got[c] = (got[c] || 0) + 1 }
-  const lands = Object.keys(n).filter(c => st(c) === 'been' || got[c]).sort((a, b) => inOrder(byId[a].name, byId[b].name)); if (!lands.length) return false;
-  $('rows').innerHTML = '<h3><span>Countries you’ve been to</span></h3>' + lands.map(c => `<button class="item land" data-g="${c}">${flag(c)}<span>${esc(byId[c].name)}<small>${got[c] ? got[c] + ' of ' : ''}${pl(n[c], one, many)}</small></span><span aria-hidden="true">›</span></button>`).join('') + `<p class="none">For another country, pick it at the top.</p>`; return true;
+let landPick = false; // the list of every country is open
+const landCount = () => { const n = {}, got = {}; for (const t of POOL[kind]()) for (const c of kind === 't' ? [t.c] : t.c) { n[c] = (n[c] || 0) + 1; if ((kind === 't' ? towns : seen).includes(t[0])) got[c] = (got[c] || 0) + 1 } return [n, got] };
+function landRows(q = '') {
+  const [n, got] = landCount(), say = kind === 't' ? ['city', 'cities'] : ['place', 'places'], ids = Object.keys(n).filter(c => !q || byId[c].p.includes(q)).sort((a, b) => inOrder(byId[a].name, byId[b].name)), mine = c => st(c) === 'been' || got[c];
+  const part = (name, l) => l.length ? `<h3><span>${name}</span></h3>` + l.map(c => `<button class="tk land ${st(c) === 'been' ? 'been' : ''}" data-g="${c}"><span class="fl">${flag(c)}</span><span>${esc(byId[c].name)}<small>${got[c] ? got[c] + ' of ' : ''}${pl(n[c], ...say)}</small></span>${landPick && st(c) === 'been' ? '<span class="tick" role="img" aria-label="Been"><i></i></span>' : '<span class="tick" aria-hidden="true">›</span>'}</button>`).join('') : '';
+  const been = part('Countries you’ve been to', ids.filter(mine)); if (!landPick && !been) return false;
+  $('rows').innerHTML = landPick ? been + part('Other countries', ids.filter(c => !mine(c))) || '<p class="none">No country matches.</p>' : been + '<p class="none">For another country, pick it at the top.</p>'; return true;
 }
-function drawLands() {
-  $('landW').hidden = kind === 'c'; if (kind === 'c') return; const ids = [...new Set(POOL[kind]().flatMap(t => kind === 't' ? [t.c] : t.c))].sort((a, b) => inOrder(byId[a].name, byId[b].name)), part = (name, l) => l.length ? `<optgroup label="${name}">${l.map(c => `<option value="${c}">${esc(byId[c].name)}</option>`).join('')}</optgroup>` : '';
-  $('landS').innerHTML = '<option value="">Pick a country</option>' + part('Countries you’ve been to', ids.filter(c => st(c) === 'been')) + part('Other countries', ids.filter(c => st(c) !== 'been')); $('landS').value = cityIn; if ($('landS').selectedIndex < 0) $('landS').value = '';
-}
-$('landS').onchange = () => { const c = $('landS').value; if (c && !cityIn) return openAdd(kind, c); cityIn = c; $('q').value = ''; cityMax = 60; drawList(); $('add').scrollTop = 0 };
+$('landB').onclick = () => { if (landPick) return goBack(); mark(); landPick = true; $('q').value = ''; drawList(); $('add').scrollTop = 0 };
 function drawList() {
   if ($('add').hidden) return;
   press('kind', 'k', kind); press('filt', 'f', filt); press('sort', 'o', sort); $('filt').hidden = $('sort').hidden = kind !== 'c'; $('filt').classList.toggle('used', filt !== 'all'); $('add').querySelector('.fb').hidden = kind !== 'c';
-  drawLands(); const q = plain($('q').value.trim());
+  $('landB').hidden = kind === 'c'; $('landB').setAttribute('aria-expanded', landPick); $('landB').firstElementChild.innerHTML = cityIn ? `${flag(cityIn)} ${esc(byId[cityIn].name)}` : 'Pick a country';
+  const q = plain($('q').value.trim()); if (landPick) { $('q').placeholder = 'Search countries'; return void landRows(q) }
   if (kind === 't') {
     $('q').placeholder = cityIn ? `Search cities in ${byId[cityIn].name}` : `Search ${T.length.toLocaleString('en')} cities`;
     const pool = T.filter(t => (!cityIn || t.c === cityIn) && (!q || t.p.includes(q)));
     if (q) pool.sort((a, b) => b.p.startsWith(q) - a.p.startsWith(q));
     const mine = q ? [] : pool.filter(t => towns.includes(t[0])), rest = q ? pool : pool.filter(t => !towns.includes(t[0]) && (cityIn || st(t.c) === 'been'));
     const line = t => row(towns.includes(t[0]) ? 'been' : '', towns.includes(t[0]), `data-c="${t[0]}"`, `data-c="${t[0]}"`, flag(t.c), t[1], [t[5], !cityIn && byId[t.c].name].filter(Boolean).join(', '), cityName(t[0]));
-    if (!q && !cityIn && landRows(T, t => [t.c], t => towns.includes(t[0]), 'city', 'cities')) return;
+    if (!q && !cityIn && landRows()) return;
     $('rows').innerHTML = (mine.length ? `<h3><span>Your cities</span><span>${mine.length}</span></h3>` + mine.map(line).join('') : '')
       + (rest.length ? `<h3><span>${q ? 'Matches' : cityIn ? 'Largest cities' : 'Largest cities in countries you’ve been to'}</span></h3>` + rest.slice(0, cityMax).map(line).join('') + (rest.length > cityMax ? `<button class="btn alt more" data-more="1">Show more (${(rest.length - cityMax).toLocaleString('en')} left)</button>` : '') : '')
-      || `<p class="none">${q ? 'No city matches. Smaller towns are not on the list, so try the nearest larger one.' : 'Search for a city you have been to.'}</p>`;
+      || `<p class="none">${q ? 'No city matches. Smaller towns are not on the list, so try the nearest larger one.' : 'Pick a country, or search for a city.'}</p>`;
     return;
   }
   if (kind === 'p') {
-    $('q').placeholder = cityIn ? `Search places in ${byId[cityIn].name}` : `Search ${X.length.toLocaleString('en')} places`; if (!q && !cityIn && landRows(POOL.p(), p => p.c, p => seen.includes(p[0]), 'place', 'places')) return;
+    $('q').placeholder = cityIn ? `Search places in ${byId[cityIn].name}` : `Search ${X.length.toLocaleString('en')} places`; if (!q && !cityIn && landRows()) return;
     const list = POOL.p().filter(p => (!cityIn || p.c.includes(cityIn)) && (q ? p.p.includes(q) : cityIn || !seen.includes(p[0]))).sort((a, b) => b[6] - a[6]), ps = list.slice(0, cityMax);
     $('rows').innerHTML = ps.length ? `<h3 class="duo2"><span>${q ? 'Matches' : 'Most famous'}</span><span>Been</span><span>Want</span></h3>` + ps.map(p => spotRow(p, where(p), pin(p))).join('') + (list.length > cityMax ? `<button class="btn alt more" data-more="1">Show more (${(list.length - cityMax).toLocaleString('en')} left)</button>` : '') : `<p class="none">${cityIn ? `No place in ${esc(byId[cityIn].name)} matches.` : 'No place matches. Try its country instead.'}</p>`;
     return;
@@ -760,7 +760,7 @@ function drawList() {
   }).join('') || '<p class="none">No countries match. Clear the search or pick another filter.</p>';
 }
 $('rows').onclick = e => {
-  const land = e.target.closest('[data-g]')?.dataset.g; if (land) { openAdd(kind, land); return $('landS').focus({preventScroll: true}) }
+  const land = e.target.closest('[data-g]')?.dataset.g; if (land) { if (landPick) trail.pop(); openAdd(kind, land); return $('landB').focus({preventScroll: true}) }
   if (e.target.dataset.more) { const y = $('add').scrollTop; cityMax += 200; drawList(); $('add').scrollTop = y; return }
   const c = e.target.closest('[data-c]'), g = e.target.closest('[data-id]'), t = e.target.closest('[data-t]'), w = e.target.closest('[data-want]')?.dataset.want, y = $('add').scrollTop;
   const d = e.target.closest('button')?.dataset || {}; if (d.sp) openPlace(d.sp); if (d.p) flipSpot(d.p); if (d.pw) flipSpot(d.pw, 'want');
@@ -770,7 +770,7 @@ $('rows').onclick = e => {
 $('q').oninput = () => { cityMax = 60; drawList(); $('add').scrollTop = 0 };
 $('filt').onclick = e => { if (e.target.dataset.f) { filt = e.target.dataset.f; drawList(); $('add').scrollTop = 0 } };
 $('sort').onclick = e => { const o = e.target.dataset.o; if (o) { sort = o; pref('sort', o); drawList(); $('add').scrollTop = 0 } };
-$('kind').onclick = e => { if (e.target.dataset.k) { kind = e.target.dataset.k; if (kind === 'c') cityIn = ''; $('q').value = ''; cityMax = 60; drawList(); $('add').scrollTop = 0 } };
+$('kind').onclick = e => { if (e.target.dataset.k) { kind = e.target.dataset.k; if (kind === 'c') cityIn = ''; if (landPick) { landPick = false; trail.pop() } $('q').value = ''; cityMax = 60; drawList(); $('add').scrollTop = 0 } };
 $('plus').onclick = () => { close(); openAdd(view !== 'home' ? 'c' : {cities: 't', collections: 'p'}[tab] || 'c') };
 $('aX').onclick = goBack;
 
