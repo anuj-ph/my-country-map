@@ -2,6 +2,7 @@
 
 ## 6.6
 
+- Fixed: after a slow connection, a video could be shown from far away, with a small trip as a dot. The zoom now fits the trip on the standard map too
 - Use other apps or lock the phone while a video is made. A notification shows the progress, and another tells you when it is ready
 - Fixed: Stop could sit under the phone's own buttons while a video was made
 - Videos zoom to fit the trip: a day of island hopping is shown from about 9 km across, not 42

@@ -59,7 +59,8 @@ public class MainActivity extends Activity {
 
     private Page web;
     private int top, bottom;
-    private boolean loaded, ready, backOn, rendering;
+    private boolean loaded, ready, backOn, rendering, stale;
+    private android.content.res.Configuration config;
     private volatile boolean front;
     private OnBackInvokedCallback back;
     // Shared, so a file picked just before a restart still reaches the page
@@ -75,6 +76,7 @@ public class MainActivity extends Activity {
         // Opened from the installer, then from the icon: go back to the first copy, so two never save over each other
         if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())) { finish(); return; }
         now = this;
+        config = new android.content.res.Configuration(getResources().getConfiguration());
         if (state == null) new Thread(this::tidy).start();
         started = SystemClock.elapsedRealtime();
         final FrameLayout root = new FrameLayout(this);
@@ -201,6 +203,7 @@ public class MainActivity extends Activity {
         @Override
         public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
             if (v != web) return true;
+            if (rendering) { rendering = false; RenderService.end(MainActivity.this, front ? null : "The video was not made", "Android needed the memory. Open the app to try again."); }
             ((ViewGroup) v.getParent()).removeView(v);
             v.destroy();
             web = null;
@@ -478,6 +481,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void renderNote(String text, int percent) { RenderService.show(MainActivity.this, text, percent); }
 
+        @JavascriptInterface
+        public boolean canNote() { return getSystemService(android.app.NotificationManager.class).areNotificationsEnabled(); }
+
         // The page itself says how it went when it can be seen
         @JavascriptInterface
         public void renderEnd(String title, String text) { RenderService.end(MainActivity.this, front || title.isEmpty() ? null : title, text); }
@@ -607,7 +613,22 @@ public class MainActivity extends Activity {
     static void stopRender() { if (now != null) now.js("window.onStopRender&&onStopRender()"); }
 
     @Override
-    protected void onStart() { super.onStart(); front = true; }
+    protected void onStart() {
+        super.onStart();
+        front = true;
+        if (stale && !rendering) recreate();
+    }
+
+    // Dark mode, language or text size: start again to use it, but never in the middle of a video
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        int all = android.content.pm.ActivityInfo.CONFIG_UI_MODE | android.content.pm.ActivityInfo.CONFIG_LOCALE | android.content.pm.ActivityInfo.CONFIG_FONT_SCALE;
+        boolean other = config != null && (config.diff(c) & all) != 0;
+        config = new android.content.res.Configuration(c);
+        if (!other) return;
+        if (rendering) stale = true; else recreate();
+    }
 
     @Override
     protected void onStop() { front = false; super.onStop(); }

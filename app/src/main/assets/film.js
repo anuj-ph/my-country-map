@@ -383,10 +383,10 @@ const fmt = n => Math.round(n).toLocaleString('en');
 async function make({trip, globe, flags, borders, photo, names, stamps = new Map(), home = '', line = '#ff5436'}) {
   const S = trip.stops.map(s => ({...s, v: vec(s.ll)})), legs = []; for (let i = 1; i < S.length; i++) { legs.push(await route(S[i - 1].ll, S[i].ll, S[i].by)); await nap() }
   const k = .5, total = legs.reduce((s, l) => s + l.km, 0), pages = S.map(s => { const o = []; for (let i = 0; i < (s.pics || []).length; i += 4) o.push(s.pics.slice(i, i + 4)); return o });
-  // How close the camera goes: only as near as the map there stays sharp
+  // How close the camera goes. Decided by the map that was asked for, never by how the connection is doing right now
   // A trip within one area, such as a day of island hopping, is shown from much closer than one across countries
-  const span = Math.max(...S.map(a => Math.max(...S.map(b => km(a.v, b.v))))), tight = clamp(span * .4, 9, 42) / 42;
-  const floor = i => S[i].ll[1] < -60 || S[i].ll[1] > NORTH || !globe.fine ? 240 : 42 * tight, mid = l => Math.max(cruise(l) > 75 ? cruise(l) : 0, clamp(l.direct * 1.3, 75 * tight, 75)), wide = i => clamp(.5 * Math.min(...[legs[i - 1], legs[i]].filter(Boolean).map(l => l.direct), 2400), floor(i), 620), cut = []; let t = 0;
+  const span = Math.max(...S.map(a => Math.max(...S.map(b => km(a.v, b.v))))), plain = !globe.sharp || globe.plain, far = clamp(span * 1.7, 16, 240), tight = (plain ? Math.min(42, far) : clamp(span * .4, 9, 42)) / 42; // the standard map is soft up close, but a small trip still has to fill the picture
+  const floor = i => S[i].ll[1] < -60 || S[i].ll[1] > NORTH || plain ? far : 42 * tight, mid = l => Math.max(cruise(l) > 75 ? cruise(l) : 0, clamp(l.direct * 1.3, 75 * tight, 75)), wide = i => clamp(.5 * Math.min(...[legs[i - 1], legs[i]].filter(Boolean).map(l => l.direct), 2400), floor(i), 620), cut = []; let t = 0;
   // The first arrival in each country away from home gets that country's stamp
   const met = new Set([home, names.id(S[0]?.c)]); S.forEach((s, i) => { const id = names.id(s.c); if (i && id && !met.has(id) && stamps.get(id) && !pages[i].length) s.stamp = stamps.get(id); met.add(id) });
   S.forEach((s, i) => {
@@ -475,7 +475,7 @@ const plate = (j, alpha) => {
   const ahead = (now, W, H, rate = 1) => { shots(now); for (const d of [.4, .9, 1.5, 2.2].map(d => d * Math.max(1, rate * .7))) if (now + d < length) globe.need(view(now + d, W, H)) };
   // Every picture from the internet the video needs, NASA's first: a video can do without the rest
   const wants = async (W, H, rate, stopped) => { const all = new Map(), n = Math.ceil(length / rate * FPS); if (globe.sharp) for (let i = 0; i < n; i++) { if (i % 12 === 0) { await nap(); if (stopped()) break } for (const [k, u] of globe.far(view(Math.min(length, i / FPS * rate), W, H))) all.set(k, u) } return new Map([...all].sort((a, b) => (a[0][0] === 'n') - (b[0][0] === 'n'))) };
-  return {length, total, legs, stops: S, draw, ready, ahead, wants, close: () => { for (const p of open.values()) p.then(b => b?.close?.()); open.clear(); for (const b of thumbs.values()) b.close?.() }};
+  return {length, total, legs, stops: S, draw, ready, ahead, wants, plain: globe.plain, small: span < 100, close: () => { for (const p of open.values()) p.then(b => b?.close?.()); open.clear(); for (const b of thumbs.values()) b.close?.() }};
 }
 const go = u => mix(u, ease(u), .85);
 
