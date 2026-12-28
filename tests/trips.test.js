@@ -248,3 +248,11 @@ test('a phone whose video recorder fails or stops answering still gets its video
   // Nothing works: it says so once, and the button is back
   await g.evaluate(() => { window.broken = true }); await g.click('#plS [data-p="4"]'); await g.click('#plV'); await g.waitForFunction(() => did.at(-1)[0] === 'keepOn' && did.at(-1)[1] === false && did.filter(d => d[0] === 'renderEnd').length === 2, null, { timeout: 60000 }); assert.equal(await g.evaluate(() => did.filter(d => d[0] === 'renderEnd').at(-1)[1]), 'The video was not made'); assert.ok(await g.isVisible('#plV'));
 });
+
+test('a city state is where the city is, also in trips made before, and no stop rests where the close-up map fades', async t => {
+  const a = await app(t, file([{ id: 'a', name: 'Trip', stops: [PARIS, stop('Monaco', [7.4, 43.7], 'MC', 'train'), stop('My pin', [7.4, 43.7], 'MC', 'walk'), stop('Italy', [12.8, 42.8], 'IT', 'train')] }])), g = a.g; await a.tab(); await g.waitForFunction(() => JSON.parse(localStorage['country-map']).trips[0].stops[1].at[0] === 7.41);
+  const S = (await a.saved()).trips[0].stops; assert.deepEqual(S.map(s => s.at), [[2.35, 48.86], [7.41, 43.74], [7.4, 43.7], [12.8, 42.8]]);
+  const at = await g.evaluate(async () => { const G = Film.Globe(), out = []; G.sharp = true; for (const d of [3.2, 4.2, 5, 5.8, 6.6, 7.6, 9]) { const was = G.draw, cv = document.createElement('canvas'); let w = 0; cv.width = 108; cv.height = 192; G.draw = c => { w = c.w * 6371; return G.cv };
+    const f = await Film.make({ trip: { name: 'T', stops: [0, 1, 2].map(i => ({ name: 'S', ll: [10 + i * d, 0], c: 'GA', by: i ? 'plane' : undefined, pics: [] })) }, globe: G, flags: new Map(), borders: () => '', photo: async () => null, names: { id: c => c, name: c => c } }); let last = 0, still = []; for (let s = 1.5; s < f.length - 2.6; s += 1 / 30) { f.draw(cv.getContext('2d'), s, 108, 192); if (last && Math.abs(w / last - 1) < .003) still.push(w); last = w } G.draw = was; out.push(still.filter(w => w > 262 && w < 310).length) } return out });
+  assert.ok(at.every(n => n < 8), String(at));
+});

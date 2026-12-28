@@ -109,7 +109,11 @@ $('tsR').onclick = () => { if (app.blocked()) return; const old = cur, i = at, s
 // Deletes photos that no trip uses any more
 function sweep(ids) { const used = new Set(list().flatMap(t => t.stops.flatMap(s => s.pics || []))); return dropPics(ids.filter(id => !used.has(id))) }
 let swept = false;
-async function tidy() { if (swept || !list().length || app.locked()) return; swept = true; try { const all = await store('readonly', s => s.getAllKeys()), kept = app.kept(); if (kept === null) return; await sweep(all.filter(id => !kept.includes(id))) } catch {} }
+// Monaco and other city states added before 6.7 were a few km off, sometimes out at sea
+function mend() {
+  let n = 0; const T = list().map(t => ({...t, stops: t.stops.map(s => { const c = !s.id && app.land(names.id(s.c)); if (!c || s.n !== c.name || s.at[0] !== c.ll[0] || s.at[1] !== c.ll[1]) return s; const at = heart(c); if (at === c.ll) return s; n++; return {...s, at} })})); if (n) app.save(T);
+}
+async function tidy() { if (swept || !list().length || app.locked()) return; swept = true; mend(); try { const all = await store('readonly', s => s.getAllKeys()), kept = app.kept(); if (kept === null) return; await sweep(all.filter(id => !kept.includes(id))) } catch {} }
 // Finding a place. The big list opens with the search and stays on the device
 let found = [], book = null;
 let gap = 0; // where the new stop goes
@@ -119,7 +123,9 @@ function findStop(i = cur.stops.length) {
 }
 let failed = false; // the big list did not open
 function openBook() { if (book) return; failed = false; Atlas.open().then(b => { book = b; failed = !b; if (!$('tfd').hidden) drawFind() }) }
-const asCity = t => ({n: t[1], sub: [t[5], names.name(t[2])].filter(Boolean).join(', '), at: [t[3], t[4]], c: t[2], id: t[0], ic: app.flag(names.id(t[2]))}), asSpot = p => ({n: p[10] && p[10].length < p[1].length ? p[10] : p[1], sub: app.where(p), at: [p[3], p[4]], c: p[2][0], id: p[0], ic: app.pin(p), raw: 1}), asLand = c => ({n: c.name, sub: 'Country', at: c.ll, c: c.id, id: '', ic: app.flag(c.id)});
+// Where a country is as a stop. For a city state that is the city, as the middle of the country is only roughly known
+const heart = c => app.cities().find(t => t[1] === c.name && names.id(t[2]) === c.id)?.slice(3, 5) || c.ll;
+const asCity = t => ({n: t[1], sub: [t[5], names.name(t[2])].filter(Boolean).join(', '), at: [t[3], t[4]], c: t[2], id: t[0], ic: app.flag(names.id(t[2]))}), asSpot = p => ({n: p[10] && p[10].length < p[1].length ? p[10] : p[1], sub: app.where(p), at: [p[3], p[4]], c: p[2][0], id: p[0], ic: app.pin(p), raw: 1}), asLand = c => ({n: c.name, sub: 'Country', at: heart(c), c: c.id, id: '', ic: app.flag(c.id)});
 const asPlace = p => ({n: p.n, sub: [p.k, p.r !== names.name(p.c) && p.r !== p.n && p.r, names.name(p.c)].filter(Boolean).join(', '), at: p.at.map(v => +v.toFixed(3)), c: p.c, id: '', ic: app.flag(names.id(p.c))});
 const near = () => (cur?.stops[gap - 1] || cur?.stops[gap])?.at;
 // The place that the last words of a search name, such as El Nido in "papaya beach el nido"

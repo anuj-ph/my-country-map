@@ -39,13 +39,16 @@ vec3 tone(vec3 c){float s=wet(c),d=smoothstep(.03,.46,c.b);vec3 sea=mix(vec3(.04
 land=mix(land,c*.97,smoothstep(.55,.9,dot(c,vec3(.333))));return mix(land,sea,s);}
 vec3 air(vec3 c){float h=1.-dot(normalize(C-p),p);return mix(c,vec3(.48,.78,.86),h*h*h*.62);}`;
 const LAND = TONE + 'void main(){if(dot(p,C)<1.)discard;gl_FragColor=vec4(air(tone(texture2D(t,uv,-.5).rgb)),1.)*o2;}';
-// Sentinel-2 over land and along the coast. Its open sea has cloud smears, so NASA's sea stays there until the ground is very close
-const NEAR = TONE + `uniform sampler2D n;uniform vec4 m;uniform float f;
+// Sentinel-2 over land and along the coast. Its open sea has cloud smears, so NASA's sea stays there until the ground is very close.
+// Its forests are nearly as dark and blue as water, which has clearly more blue than green. Land is warmed to match NASA's. bad: spoilt areas to leave out, g: how much of it shows
+const NEAR = TONE + `uniform sampler2D n;uniform vec4 m,bad[2];uniform float f,g;
 void main(){vec2 w=m.xy+uv*m.zw;if(dot(p,C)<1.||min(w.x,w.y)<0.||max(w.x,w.y)>=1.)discard;vec3 a=texture2D(n,w).rgb,b=tone(a),c=texture2D(t,uv,-.4).rgb;
 float l=dot(c,vec3(.3,.59,.11)),dry=smoothstep(-.01,.05,max(c.r,c.g)-c.b),reef=smoothstep(.09,.2,min(c.g,c.b)-c.r),blue=smoothstep(.0,.07,c.b-c.r)*(1.-dry);
-vec3 s=pow(c,vec3(.74))*1.12;s=mix(vec3(dot(s,vec3(.3,.59,.11))),s,1.1);s=mix(s,s*vec3(.93,.95,1.)*.94,smoothstep(.55,.95,l));
+float lake=smoothstep(.06,.1,c.b-c.r),sea=wet(a);blue*=smoothstep(mix(1.15,.85,sea),mix(1.4,1.1,sea),c.b/max(c.g,.01));
+vec3 s=pow(c,vec3(.74))*1.12;s=mix(vec3(dot(s,vec3(.3,.59,.11))),s,1.1);s=mix(s,s*vec3(.93,.95,1.)*.94,smoothstep(.55,.95,l));s*=mix(vec3(1.),vec3(1.07,1.,.8),(1.-blue)*(1.-lake)*(1.-smoothstep(.3,.6,l)));
 s=mix(s,mix(vec3(.040,.205,.300),vec3(.09,.45,.54),clamp(l*2.6,0.,1.)),blue*(1.-reef)*mix(.88,.75,smoothstep(2.6e-6,6.e-6,far*f)));
-float k=max(1.-wet(a),max(max(dry*smoothstep(.02,.08,l),reef),1.-smoothstep(2.6e-6,6.e-6,far*f)))*step(.004,l)*(1.-smoothstep(4.1e-5,5.6e-5,far*f));gl_FragColor=vec4(air(mix(b,s,k)),1.)*o2*min(1.,k*8.);}`;
+float ok=smoothstep(bad[0].w*.8,bad[0].w,distance(p,bad[0].xyz))*smoothstep(bad[1].w*.8,bad[1].w,distance(p,bad[1].xyz));
+float k=g*ok*max(1.-wet(a),max(max(dry*smoothstep(.02,.08,l),reef),1.-smoothstep(2.6e-6,6.e-6,far*f)))*step(.004,l)*(1.-smoothstep(4.1e-5,5.6e-5,far*f));gl_FragColor=vec4(air(mix(b,s,k)),1.)*o2*min(1.,k*8.);}`;
 // Corners are measured from each picture's middle, which keeps them steady close to the ground
 const TILE = `attribute vec3 a;attribute vec2 b;uniform vec3 O,D,E,V,F;uniform vec4 k;varying vec3 p;varying vec2 uv;varying float far;
 void main(){p=a+O;uv=b;vec3 q=a+D;far=length(q);float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x,dot(q,V)*k.y+k.z*z,-.0001,z);}`;
@@ -54,6 +57,9 @@ void main(){p=a;vec3 q=a-C;float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x+o.x*z,
 const INK = 'precision highp float;varying vec3 p;uniform vec3 C;uniform float o2;void main(){if(dot(p,C)<1.)discard;gl_FragColor=vec4(vec3(1.)*o2,o2);}';
 const QUAD = 'attribute vec2 a;varying vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}';
 const TOP = 7, HELD = 4; // NASA: sharpest level, and the sharpest one packed with the app
+const CLOSE = [255, 316]; // Sentinel-2 fades in between these widths of the view, in km. No stop is shown from in between, so the picture never changes while the camera rests
+// Broken pictures in Sentinel-2 cloudless itself: [longitude, latitude, km]
+const FAULTS = [[-113.9, 49.95, 57], [-112.64, 49.7, 38]].flatMap(([l, p, r]) => [...vec([l, p]), r / KM]);
 const FINE = [8, 13], SEE = 5.6e-5, NORTH = 75; // Sentinel-2: levels used, the ground size of a pixel (in earth radii) where it starts to show, and where cloud spoils it
 
 function Globe() {
@@ -107,7 +113,7 @@ function Globe() {
   };
   // The same for Sentinel-2, only where the ground is close enough. It has no pictures south of 60 degrees
   me.close = (c, sharp = me.sharp) => {
-    if (!sharp || !me.fine || c.d / c.S > SEE) return []; const [L] = geo(c.at); let l0 = 1e9, l1 = -1e9, b0 = 1e9, b1 = -1e9;
+    if (!sharp || !me.fine || c.d / c.S > SEE || c.w * KM > CLOSE[1]) return []; const [L] = geo(c.at); let l0 = 1e9, l1 = -1e9, b0 = 1e9, b1 = -1e9;
     for (let i = 0; i <= 6; i++) for (let j = 0; j <= 12; j++) { const g = pickAt(c, i / 6 * c.W, j / 12 * c.H); if (!g) continue; const p = vec(g); if (Math.hypot(p[0] - c.C[0], p[1] - c.C[1], p[2] - c.C[2]) / c.S > SEE * 1.15) continue; const l = ((g[0] - L + 540) % 360 + 360) % 360 - 180; l0 = Math.min(l0, l); l1 = Math.max(l1, l); b0 = Math.min(b0, g[1]); b1 = Math.max(b1, g[1]) }
     if (l0 > l1) return []; const [z0, z1] = FINE, s = 180 / 2 ** z0, n = 360 / s, out = [];
     const look = eye(c), visit = (z, r, q) => {
@@ -136,7 +142,7 @@ function Globe() {
     for (const [z, r, q] of me.tiles(c, sharp)) { const t = tiles.get(name(z, r, q)); if (!t?.tex) { load(z, r, q); continue } t.used = tick; gl.bindTexture(gl.TEXTURE_2D, t.tex); put(land.u, t, z < 4 ? 1 : age(t)) }
     const fine = new Map(); for (const [z, r, q] of me.close(c, sharp)) { const k = name(z, r, q, true), t = tiles.get(k); if (t?.tex) fine.set(k, [z, r, q, t]); else { load(z, r, q, true); for (let i = 1; z - i >= FINE[0]; i++) { const a = [z - i, r >> i, q >> i], up = tiles.get(name(...a, true)); if (up?.tex) { fine.set(name(...a, true), [...a, up]); break } } } if (t?.tex && soft && now - t.born < 260 && z > FINE[0]) { const a = [z - 1, r >> 1, q >> 1], up = tiles.get(name(...a, true)); if (up?.tex) fine.set(name(...a, true), [...a, up]) } }
     if (me.close2 = fine.size > 0) {
-      cam(near); gl.uniform4fv(near.u.k, K); gl.uniform1i(near.u.t, 0); gl.uniform1i(near.u.n, 1); gl.uniform1f(near.u.f, 1 / c.S);
+      cam(near); gl.uniform4fv(near.u.k, K); gl.uniform1i(near.u.t, 0); gl.uniform1i(near.u.n, 1); gl.uniform1f(near.u.f, 1 / c.S); gl.uniform4fv(near.u['bad[0]'], FAULTS); gl.uniform1f(near.u.g, 1 - ease((c.w * KM - CLOSE[0]) / (CLOSE[1] - CLOSE[0])));
       for (const [z, r, q, t] of [...fine.values()].sort((a, b) => a[0] - b[0])) {
         const [w, n, s] = area(z, r, q, true), G = 288 / 2 ** TOP, had = new Set(); t.used = tick;
         for (let y = Math.floor((90 - n) / G + 1e-6); y <= (90 - n + s) / G - 1e-6; y++) for (let x = Math.floor((w + 180) / G + 1e-6); x <= (w + s + 180) / G - 1e-6; x++) for (let i = 0; TOP - i >= 3; i++) {
@@ -158,6 +164,7 @@ function Globe() {
   return me;
 }
 
+let icon; // the app's icon, for the end of a video
 // Roads and railways
 const nets = {};
 const net = name => nets[name] ??= fetch(`globe/${name}.bin`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(lines).catch(() => { delete nets[name]; return null });
@@ -386,13 +393,14 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   // How close the camera goes. Decided by the map that was asked for, never by how the connection is doing right now
   // A trip within one area, such as a day of island hopping, is shown from much closer than one across countries
   const span = Math.max(...S.map(a => Math.max(...S.map(b => km(a.v, b.v))))), plain = !globe.sharp || globe.plain, far = clamp(span * 1.7, 16, 240), tight = (plain ? Math.min(42, far) : clamp(span * .4, 6, 42)) / 42; // the standard map is soft up close, but a small trip still has to fill the picture
-  const floor = i => S[i].ll[1] < -60 || S[i].ll[1] > NORTH || plain ? far : 42 * tight, mid = l => Math.max(cruise(l) > 75 ? cruise(l) : 0, clamp(l.direct * 1.3, 75 * tight, 75)), wide = i => clamp(.5 * Math.min(...[legs[i - 1], legs[i]].filter(Boolean).map(l => l.direct), 2400), floor(i), 620), cut = []; let t = 0;
+  const floor = i => S[i].ll[1] < -60 || S[i].ll[1] > NORTH || plain ? far : 42 * tight, mid = l => Math.max(cruise(l) > 75 ? cruise(l) : 0, clamp(l.direct * 1.3, 75 * tight, 75)), rest = w => plain || w < 235 || w > 355 ? w : w < 290 ? 235 : 355, wide = i => rest(clamp(.5 * Math.min(...[legs[i - 1], legs[i]].filter(Boolean).map(l => l.direct), 2400), floor(i), 620)), cut = []; let t = 0;
   // The first arrival in each country away from home gets that country's stamp
   const met = new Set([home, names.id(S[0]?.c)]); S.forEach((s, i) => { const id = names.id(s.c); if (i && id && !met.has(id) && stamps.get(id) && !pages[i].length) s.stamp = stamps.get(id); met.add(id) });
   S.forEach((s, i) => {
     const show = pages[i].map(p => (1.25 + .5 * p.length) * k); s.t0 = t; t += (i ? .35 : 1.9) * k; s.pages = show.map((d, j) => { const p = {t0: t, t1: t += d, ids: pages[i][j]}; return p }); t += (show.length ? .25 : i ? s.stamp ? 1.9 : 1.15 : .5) * k; s.t1 = t;
     cut.push({stop: i, t0: s.t0, t1: t}); if (legs[i]) { cut.push({leg: i, t0: t, t1: t += seconds(legs[i], S[i + 1].by)}) }
   });
+  const logo = await (icon ??= fetch('globe/logo.webp').then(async r => r.ok ? createImageBitmap(await r.blob()) : null).catch(() => icon = null));
   const end = t, length = t + 5 * k, frames = Math.ceil(length * FPS), outro = fit(S, legs, 1080, 1920, [.1, .15, .9, .72]), thumbs = new Map();
   for (const s of S) if (s.pics?.length) { const b = await photo(s.pics[0], true).catch(() => null); if (b) thumbs.set(s.pics[0], b) }
   // Where the camera is at each frame, then smoothed so nothing jerks
@@ -465,10 +473,12 @@ const plate = (j, alpha) => {
     // Opening and closing words, on a soft shade so they can be read over snow
     const shade = (y0, y1, k) => { if (k < .01) return; const g = x.createLinearGradient(0, y0 * H, 0, y1 * H); g.addColorStop(0, 'rgba(3,24,30,.86)'); g.addColorStop(.45, 'rgba(3,24,30,.62)'); g.addColorStop(1, 'rgba(3,24,30,0)'); x.globalAlpha = k; x.fillStyle = g; x.fillRect(0, Math.min(y0, y1) * H, W, Math.abs(y1 - y0) * H); x.globalAlpha = 1 };
     const big = (t, y, z, w = 800, col = '#fff') => { x.textAlign = 'center'; x.font = `${w} ${z * q}px Overpass, "Segoe UI", sans-serif`; const wide = x.measureText(t).width, f = Math.min(1, 960 * q / wide); if (f < 1) x.font = `${w} ${z * q * f}px Overpass, "Segoe UI", sans-serif`; x.shadowColor = 'rgba(0,16,20,.75)'; x.shadowBlur = 22 * q; x.fillStyle = col; x.fillText(t, W / 2, y * H); x.shadowBlur = 0; x.shadowColor = 'transparent' };
+    // The app's icon and name side by side, centred together
+    const brand = y => { const side = 60 * q, gap = 16 * q; x.font = `800 ${40 * q}px Overpass, "Segoe UI", sans-serif`; const w = x.measureText('My Country Map').width, L = W / 2 - (w + (logo ? side + gap : 0)) / 2; x.shadowColor = 'rgba(0,16,20,.75)'; x.shadowBlur = 22 * q; if (logo) { x.imageSmoothingQuality = 'high'; x.drawImage(logo, L, y * H - 14 * q - side / 2, side, side) } x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText('My Country Map', L + (logo ? side + gap : 0), y * H); x.textAlign = 'center'; x.shadowBlur = 0; x.shadowColor = 'transparent' };
     // The trip's name with its year on a small coral tag above
     const heads = (y, z) => { if (trip.name) big(trip.name, y, z); if (!trip.y) return; const t = String(trip.y), Z = (trip.name ? 34 : 60) * q, Y = trip.name ? y * H - z * q - 22 * q : y * H; x.font = `800 ${Z}px Overpass, "Segoe UI", sans-serif`; const w = x.measureText(t).width + Z; x.beginPath(); x.roundRect(W / 2 - w / 2, Y - Z * .98, w, Z * 1.36, Z * .3); x.fillStyle = '#ff5436'; x.fill(); x.textAlign = 'center'; x.fillStyle = '#2a0a04'; x.fillText(t, W / 2, Y + Z * .06) };
     const title = Math.min(ease(now / .4 + .35), 1 - ease((now - 1.5 * k) / .4)); if ((trip.name || trip.y) && title > .01) { shade(0, .24, title); x.globalAlpha = title; heads(.135, 84); x.globalAlpha = 1 }
-    if (done) { const f = ease((now - end - .7 * k) / .5); shade(0, .2, f); shade(1, .66, f); x.globalAlpha = f; heads(.1, 72); big(`${fmt(total)} km`, .82, 118); const lands = new Set(S.map(s => names.id(s.c)).filter(Boolean)).size; big(`${S.length} stops` + (lands > 1 ? `, ${lands} countries` : ''), .862, 46, 600, '#d5e6e6'); big('My Country Map', .925, 36, 800, '#fff'); if (near) { big('Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH', .952, 21, 600, '#d5e6e6'); big('(Contains modified Copernicus Sentinel data 2016 & 2017). NASA Blue Marble.', .965, 21, 600, '#d5e6e6') } x.globalAlpha = 1 }
+    if (done) { const f = ease((now - end - .7 * k) / .5); shade(0, .2, f); shade(1, .66, f); x.globalAlpha = f; heads(.1, 72); big(`${fmt(total)} km`, .82, 118); const lands = new Set(S.map(s => names.id(s.c)).filter(Boolean)).size; big(`${S.length} stops` + (lands > 1 ? `, ${lands} countries` : ''), .862, 46, 600, '#d5e6e6'); brand(.925); if (near) { big('Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH', .952, 21, 600, '#d5e6e6'); big('(Contains modified Copernicus Sentinel data 2016 & 2017). NASA Blue Marble.', .965, 21, 600, '#d5e6e6') } x.globalAlpha = 1 }
   }
   const ready = async (now, W, H) => { await Promise.all([globe.need(view(now, W, H)), shots(now)]) };
   // Fetches what the next moments need, without waiting

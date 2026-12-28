@@ -1,7 +1,12 @@
 # Changelog
 
-## 6.6
+## 6.7
 
+- Videos end with the app's logo next to its name
+- Fixed: in videos, forests seen close up looked blue, like lakes. The close-up map now matches the colours of the wider one
+- Fixed: a sharper patch of map could appear and vanish while the camera stood still at a stop
+- Fixed: Monaco and other city states sat a few km off, sometimes out at sea. Trips you already made are corrected
+- Fixed: dark, striped squares south of Calgary, from a fault in the satellite pictures. The standard map is shown there instead
 - Fixed: after a slow connection, a video could be shown from far away, with a small trip as a dot. The zoom now fits the trip on the standard map too
 - Use other apps or lock the phone while a video is made. A notification shows the progress, and another tells you when it is ready
 - If a phone can’t record the video at full size, it is made at a smaller size instead of stopping
