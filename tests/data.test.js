@@ -47,3 +47,8 @@ test('the four categories hold the places people expect', () => {
   assert.deepEqual(['u1', 'u156', 'u337', 'u672', 'u403', 'u252', 'u83', 'u166', 'u404', 'u326', 'u483', 'u274', 'u174'].map(is), ['WN', 'WN', 'W', 'N', 'N', 'A', 'A', 'A', 'H', 'H', 'H', 'NH', '']);
   for (const p of places) if (p[9]) assert.ok(p[0][0] === 'u' && 'AH'.includes(p[9]) && p[5] !== 'N', p[1]);
 });
+
+test('the iPhone app can still make its lists from the app’s files', async () => {
+  const { execFileSync } = await import('node:child_process'), { readFile } = await import('node:fs/promises'); execFileSync('node', [new URL('../ios/shared-data.mjs', import.meta.url).pathname]);
+  const r = JSON.parse(await readFile(new URL('../ios/Generated/rules.json', import.meta.url))); assert.equal(r.metals.length, 7); for (const c of r.metals.flat()) assert.match(c, /^#[0-9a-f]{6}$/);
+});

@@ -65,9 +65,18 @@ To see your goal, years and continents, tap **My totals** under the map.
 Tap a country on the map or in a list to open its page.
 
 1. Choose **Been**, **Want to go** or **Not yet**.
-2. Type the year you went, then tap **Add**.
-3. Tap **Add a city** to pick the cities you saw.
-4. Write a note if you like. It saves by itself.
+2. Use **+** beside the badge to set how many times you have been.
+3. Type the year you went, then tap **Add**. Each year counts as one visit.
+4. Tap **Add a city** to pick the cities you saw.
+5. Write a note if you like. It saves by itself.
+
+Each country has a badge with its flag, and it changes with your visits:
+
+- **Visitor**, bronze: 1 visit
+- **Regular**, silver: 3 visits
+- **Go-to guide**, gold: 5 visits
+- **Expert**, platinum: 10 visits
+- **Like a local**, diamond: 15 visits or more
 
 <img src="images/06-country-page.png" width="280" alt="The page for Japan">
 
@@ -106,7 +115,8 @@ Photos are optional and need internet. Turn them on or off in **Settings**, unde
 ## 10. Check your badges
 
 1. Tap **Badges** at the bottom.
-2. Tap **My passport** to open your passport.
+2. **Countries you know best** shows the countries you have been to three times or more.
+3. Tap **My passport** to open your passport.
 
 <img src="images/11-badges.png" width="280" alt="The Badges screen">
 
@@ -116,7 +126,8 @@ Visit a country for each letter of the alphabet.
 
 1. Tap **A to Z** at the bottom.
 2. Tap a letter to see its countries. Letters you have are orange, and ones you plan are yellow.
-3. Tap **Share my A to Z** to make a picture of it.
+3. **More in your letters** lists the other countries for the letters you already have.
+4. Tap **Share my A to Z** to make a picture of it.
 
 <img src="images/16-a-to-z.png" width="280" alt="The A to Z screen with 14 of 24 letters">
 

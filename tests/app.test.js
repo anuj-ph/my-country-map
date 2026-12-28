@@ -853,3 +853,52 @@ test('cities and places to add start with a country', async t => {
   await g.click('#kind [data-k=p]'); assert.match(await now(), /France/); assert.match(await g.textContent('#rows'), /Eiffel/); await pick('JP'); assert.match(await g.textContent('#rows'), /Mount Fuji/); assert.doesNotMatch(await g.textContent('#rows'), /Eiffel/);
   for (let i = 0; i < 8 && (await heads()).length !== 3; i++) await g.evaluate(() => { appBack() }); assert.equal((await heads()).length, 3); await g.click('#kind [data-k=c]'); assert.equal(await g.isVisible('#landB'), false);
 });
+
+const visited = (y, t) => file({ JP: { s: 'been', y, ...(t ? { t } : {}) } }), look = a => a.g.evaluate(() => [viL.textContent, viN.textContent, viT.textContent]);
+test('each year counts as a visit, and more can be added', async t => {
+  const a = await app(t, visited([2019, 2023])); await a.open('JP'); assert.deepEqual(await look(a), ['Visitor', '2', '1 more visit to Regular']); assert.equal(await a.g.isDisabled('#viD'), true);
+  await a.g.click('#viU'); assert.deepEqual(await look(a), ['Regular', '3', '2 more visits to Go-to guide']); assert.match(await a.toast(), /Japan: Regular/); assert.equal((await a.saved()).places.JP.t, 3);
+  await a.g.fill('#yI', '2024'); await a.g.click('#yF button'); assert.deepEqual([(await look(a))[1], (await a.saved()).places.JP.t], ['3', undefined]);
+  await a.g.click('#viU'); await a.g.click('#viU'); await a.g.click('#yC [data-y="2019"]'); assert.equal((await look(a))[1], '5'); await a.g.click('#viD'); assert.equal((await a.saved()).places.JP.t, 4);
+});
+
+test('country levels start at 1, 3, 5, 10 and 15 visits', async t => {
+  const a = await app(t), got = [];
+  for (const n of [1, 2, 3, 4, 5, 9, 10, 14, 15, 40]) { await a.restore(visited([], n)); await a.open('JP'); got.push((await look(a))[0]); await a.g.click('#cX') }
+  assert.deepEqual(got, ['Visitor', 'Visitor', 'Regular', 'Regular', 'Go-to guide', 'Go-to guide', 'Expert', 'Expert', 'Like a local', 'Like a local']);
+});
+
+test('visits come back from a backup, and odd ones are ignored', async t => {
+  const a = await app(t); await a.restore(file({ JP: { s: 'been', y: [2019], t: 12 }, FR: { s: 'been', t: -3 }, DE: { s: 'been', t: 'x' }, IT: { s: 'want', t: 9 }, ES: { s: 'been', y: [2001, 2002], t: 2 }, TH: { s: 'been', t: 1e6 } }));
+  const p = (await a.saved()).places; assert.deepEqual(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v.t])), { JP: 12, FR: undefined, DE: undefined, IT: undefined, ES: undefined, TH: 999 });
+});
+
+test('a country moved to Want to go loses its visits, and undo returns them', async t => {
+  const a = await app(t, visited([2019], 6)); await a.open('JP'); await a.status('want'); if (await a.g.isVisible('#ask')) await a.g.click('#kY');
+  assert.equal((await a.saved()).places.JP.t, undefined); assert.equal(await a.g.isVisible('#viW'), false); await a.g.click('#tU'); assert.equal((await a.saved()).places.JP.t, 6);
+});
+
+test('the front page shows badges for visited countries and flags for wishes', async t => {
+  const a = await app(t, file({ JP: { s: 'been', t: 15 }, FR: { s: 'want' } })); await a.g.waitForSelector('#hb [data-id=JP] .msm'); assert.equal(await a.g.locator('#hb [data-id=FR] .msm').count(), 0);
+  await a.page('badges'); assert.equal(await a.g.locator('#bb [data-cid=JP] .mbig').count(), 1); await a.g.click('#bb [data-cid=JP]'); assert.equal((await look(a))[0], 'Like a local');
+});
+
+test('every country and territory has a badge', async t => {
+  const a = await app(t); await a.g.waitForFunction(() => Medals.has('FR')); assert.deepEqual(await a.g.evaluate(async () => (await (await fetch('data/countries.json')).json()).filter(c => !Medals.has(c.id)).map(c => c.id)), []);
+});
+
+test('without the flag pictures the country list still works', async t => {
+  const a = await app(t, visited([2019])); await a.g.route('**/data/flags.json*', r => r.abort()); await a.g.reload(); await a.g.waitForSelector('#hb [data-id=JP]'); await a.open('JP');
+  assert.equal(await a.g.isVisible('#viM'), false); assert.equal((await look(a))[0], 'Visitor');
+});
+
+test('no two parts of the page share an id', async t => {
+  const ids = [...(await readFile(new URL('index.html', ASSETS), 'utf8')).matchAll(/ id="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids.filter((v, i) => ids.indexOf(v) !== i), []);
+});
+
+test('A to Z lists the other countries of the letters already found', async t => {
+  const a = await app(t, file({ OM: { s: 'been' }, FR: { s: 'been' }, FJ: { s: 'want' } })), g = a.g; await a.page('az');
+  assert.match(await g.innerText('#azM'), /More in your letters\s+\d+ countr/); const rows = await g.$$eval('#azM .part', e => e.map(x => x.innerText.replace(/\s+/g, ' ')));
+  assert.equal(rows.length, 1); assert.match(rows[0], /^F Fiji, Finland/); assert.doesNotMatch(rows[0], /France/); // Oman is the only O, so O is complete
+  await g.click('#azM [data-l=F]'); assert.match(await g.innerText('#rows'), /Finland/); await g.click('#rows [data-t=FI]'); await g.evaluate(() => appBack()); assert.doesNotMatch(await g.innerText('#azM'), /Finland/);
+});

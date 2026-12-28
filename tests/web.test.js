@@ -165,3 +165,15 @@ test('every button named in the instructions is in the app', async () => {
   for (const f of ['README', 'TRIPS']) for (const line of (await at(`guide/${f}.md`)).split('\n')) { if (/^\*\*/.test(line)) continue; for (const [, b] of line.matchAll(/\*\*([^*]+)\*\*/g)) for (const part of b.replace(/:$/, '').split(' > ')) if (!other.has(part) && !/^\[|^(On Android|In a browser|Without it)$/.test(part) && !app.includes(part)) missing.push(`${f}: ${part}`) }
   assert.deepEqual(missing, []);
 });
+
+test('links to other websites open in a new tab, and the app stays as it was', async t => {
+  const g = await visit(t, 'map/', { width: 390, height: 844, stored: SOME }); await g.waitForSelector('#hb .msm'); await g.context().route(u => u.hostname.endsWith('wikipedia.org'), r => r.fulfill({ body: 'ok' }));
+  await g.click('#nav [data-v=home]'); await g.evaluate(() => openCol('unesco')); await g.click('#col [data-sp] >> nth=0').catch(() => g.click('#cr .go >> nth=0')); await g.waitForSelector('#qA [data-url]');
+  const [p] = await Promise.all([g.context().waitForEvent('page'), g.click('#qA [data-url]')]); await p.waitForLoadState(); assert.match(p.url(), /wikipedia\.org/); assert.equal(await g.isVisible('#sheet'), false); assert.equal(await g.isVisible('#psh'), true);
+});
+
+test('a country opens from another tab after a reload there', async t => {
+  const g = await visit(t, 'map/', { width: 390, height: 844, stored: SOME }); await g.waitForSelector('#hb .msm'); await g.click('#nav [data-v=badges]'); await g.reload(); await g.waitForSelector('#nav [data-v=badges][aria-current], #nav [data-v=badges]');
+  await g.waitForFunction(() => document.body.classList.contains('ready')); await g.evaluate(() => open('FR', true)); assert.equal(await g.innerText('#viL'), 'Go-to guide');
+});
+const SOME = JSON.stringify({ app: 'country-map', v: 5, places: { FR: { s: 'been', t: 5 } }, towns: [], seen: [], wish: [], log: {}, goal: { n: 50, y: 2030, c: 'un' } });
