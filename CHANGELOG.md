@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.2
+
+- Adding cities and places is easier: pick a country first, then its cities, largest first, or its places, most famous first
+
 ## 5.1
 
 - A to Z has its own tab, beside Badges: your letters, what is left and which countries start with each

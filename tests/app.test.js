@@ -350,7 +350,7 @@ test('the A to Z picture opens from its tab and leaves the usual picture alone',
 
 test('pinned headings never cover the first row', async t => {
   const a = await app(t, big), g = a.g; await a.add();
-  for (const k of ['c', 'p', 'c']) { await g.click(`#kind [data-k=${k}]`); await g.waitForTimeout(60); assert.ok(await g.evaluate(() => { const h = document.querySelector('#rows h3').getBoundingClientRect(), r = document.querySelector('#rows .row').getBoundingClientRect(); return r.top >= h.bottom - 1 }), k) }
+  for (const k of ['c', 'p', 'c']) { await g.click(`#kind [data-k=${k}]`); if (k === 'p') await g.click('#rows .land'); await g.waitForTimeout(60); assert.ok(await g.evaluate(() => { const h = document.querySelector('#rows h3').getBoundingClientRect(), r = document.querySelector('#rows .row').getBoundingClientRect(); return r.top >= h.bottom - 1 }), k) }
   await g.evaluate(() => document.querySelector('#rows [data-t=ZW]').scrollIntoView()); const y = await g.evaluate(() => [document.querySelector('.tools').getBoundingClientRect().bottom, ...[...document.querySelectorAll('#rows h3')].map(h => h.getBoundingClientRect().top)]);
   assert.ok(y.slice(1).some(v => Math.abs(v - y[0]) < 3), String(y));
 });
@@ -832,4 +832,13 @@ test('the results the iPhone app is checked against are up to date', async t => 
   }
   if (process.env.RECORD) await writeFile(at, JSON.stringify(now, null, 1));
   assert.deepEqual(now, JSON.parse(await readFile(at, 'utf8')));
+});
+
+test('cities and places to add start with a country', async t => {
+  const a = await app(t), g = a.g, heads = () => g.$$eval('#rows .land', l => l.map(e => e.dataset.g)), ticks = () => g.locator('#rows .tick').count(); await a.add(); assert.equal(await g.isVisible('#landS'), false);
+  await g.evaluate(() => { for (const c of ['US', 'JP', 'CA']) setStatus(c, 'been') }); await g.click('#kind [data-k=t]'); assert.deepEqual(await heads(), ['CA', 'JP', 'US']); assert.equal(await ticks(), 0);
+  await g.click('#rows [data-g=CA]'); assert.equal(await g.inputValue('#landS'), 'CA'); assert.ok(await ticks() > 50); assert.match(await g.textContent('#rows'), /Vancouver/); await g.click('#rows .tick >> nth=0'); await g.evaluate(() => { appBack() }); assert.match(await g.textContent('#rows [data-g=CA]'), /1 of \d+ cities/);
+  await g.selectOption('#landS', 'FR'); assert.match(await g.textContent('#rows'), /Paris/); await g.fill('#q', 'vancouver'); assert.equal(await ticks(), 0); await g.fill('#q', '');
+  await g.click('#kind [data-k=p]'); assert.equal(await g.inputValue('#landS'), 'FR'); assert.match(await g.textContent('#rows'), /Eiffel/); await g.selectOption('#landS', ''); assert.deepEqual(await heads(), ['CA', 'JP', 'US']);
+  await g.click('#rows [data-g=JP]'); assert.match(await g.textContent('#rows'), /Mount Fuji/); assert.doesNotMatch(await g.textContent('#rows'), /Eiffel/); await g.click('#kind [data-k=c]'); assert.equal(await g.isVisible('#landS'), false);
 });
