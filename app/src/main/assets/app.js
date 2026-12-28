@@ -438,6 +438,7 @@ function freeSpot() {
   return right > 300 ? [(m.right + s.right) / 2 - (m.left + m.right) / 2, 0] : [0, (m.top + s.top) / 2 - (m.top + m.bottom) / 2];
 }
 function flyTo(ll) {
+  if (!flat) return; // the map has not been shown yet, as after a reload on another tab
   cancelAnimationFrame(fly);
   const up = !big || wide.matches ? 0 : .16; // stay above the sheet
   const t0 = performance.now(), D = calm ? 1 : 500;
@@ -446,7 +447,7 @@ function flyTo(ll) {
     let dx = ((t[0] - a[0] + 540) % 360 + 360) % 360 - 180;
     const go = now => { const k = Math.min(1, Math.max(0, now - t0) / D), e = 1 - (1 - k) ** 3; rot = [a[0] + dx * e, a[1] + (t[1] - a[1]) * e]; draw(); if (k < 1) fly = requestAnimationFrame(go) };
     fly = requestAnimationFrame(go);
-  } else { if (wide.matches) before ??= [fx, fy, fk]; const [sx, sy] = freeSpot(); center(ll); fx += sx; fy += sy - up * H * .8; if (!sx && !sy) clampFlat(); draw() }
+  } else { if (wide.matches || !big) before ??= [fx, fy, fk]; const [sx, sy] = freeSpot(); center(ll); fx += sx; fy += sy - up * H * .8; if (!sx && !sy) clampFlat(); draw() }
 }
 const pts = new Map(); let moved = 0, pinch = 0, touched = false;
 const at = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] };
@@ -659,7 +660,8 @@ const WHY = {1: 'A masterpiece of human creativity', 2: 'Shows how ideas passed 
 const ROMAN = {1: 'i', 2: 'ii', 3: 'iii', 4: 'iv', 5: 'v', 6: 'vi', 7: 'vii', 8: 'viii', 9: 'ix', 0: 'x'};
 const pics = () => !native || native.photoSize ? pref('pics') || 'ask' : '';
 const readInfo = () => info ??= fetch('data/info.json').then(r => r.json()).catch(() => { info = null; return {} });
-const web = url => native?.openPage ? native.openPage(url) : window.open(url, '_blank', 'noopener');
+// A link, since the app's own open() takes the place of the browser's
+const web = url => native?.openPage ? native.openPage(url) : Object.assign(document.createElement('a'), {href: url, target: '_blank', rel: 'noopener'}).click();
 async function drawInfo() {
   const p = spotBy[pSel], all = await readInfo(); if (!p || p !== spotBy[pSel]) return;
   const [text = '', title, shot] = all[pSel] || [], on = pics(), key = [pSel, on].join();
@@ -927,16 +929,9 @@ function countBadges() {
   Object.values(ladders).flat().forEach(b => { b.years = b[2].sort((x, y) => x - y); b[2] = b.years.length; b.pool = poolOf(b); climb(b) });
 }
 const TIER = ['', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Titanium', 'Diamond', 'Astronaut'];
-// rim, dark, light, face
-const METAL = [, ['#c98554', '#6b3a1b', '#ffe3cf', '#0a5f68'], ['#b9c9cc', '#46595d', '#fff', '#0a5f68'], ['#ffc93c', '#7a5600', '#fff3c9', '#0a5f68'], ['#e9e4f5', '#54487a', '#fff', '#54487a'], ['#7e8b9c', '#2b323d', '#e6edf5', '#2b323d'], ['#8fe6ff', '#0b5a86', '#e6faff', '#0b5a86'], ['#ff6a4b', '#1a1446', '#fff', '#1a1446']];
-const STARS = [[27, 34, 1.6], [70, 28, 1.3], [76, 44, 1.7], [23, 54, 1.2], [38, 22, 1.2], [73, 63, 1.2], [58, 19, 1.6], [30, 68, 1.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:#ffd05a"/>`).join('');
 const level = b => b[3].filter(n => b[2] >= n).length, ahead = b => b[3].find(n => b[2] < n), metalOf = (b, l) => l && b.t[l - 1], tier = b => metalOf(b, level(b));
 const earned = (b, n) => { const y = b.years[n - 1]; return b.years.includes(Infinity) || !y ? '' : y };
-const EDGE = 'M' + [...Array(121)].map((_, i) => { const a = i * Math.PI / 60, r = 44 + 2.2 * Math.cos(a * 20); return (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1) }).join('L') + 'Z';
-// t: 0 locked, 1 to 6 bronze to diamond, 7 astronaut
-const medalArt = (art, t, n = '') => { const [rim, dark, light, face] = METAL[t] || ['var(--rule)', 'var(--fill)', 'var(--soft)', 'var(--card)'], y = n === '' ? 28.4 : 23;
-  return `<svg class="mdl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 106" font-family="Overpass, sans-serif" aria-hidden="true"><path d="${EDGE}" style="fill:${rim}"/><circle cx="50" cy="50" r="36" style="fill:${face};stroke:${dark}" stroke-width="2"/>${t === ASTRO ? STARS : ''}<g transform="translate(28.400 ${y}) scale(1.800)" style="fill:none;stroke:${t ? '#eef7f5' : light}" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="${art}"/></g>${n === '' ? '' : `<rect x="27" y="81" width="46" height="23" rx="11.500" style="fill:${dark}"/><text x="50" y="98" text-anchor="middle" font-size="${n > 999 ? 14 : 16}" font-weight="800" style="fill:${t ? light : 'var(--ink)'}">${n}</text>`}</svg>` };
-const badge = (b, l = level(b)) => medalArt(ART[b[0]], metalOf(b, l), b[3][Math.max(0, l - 1)]);
+const badge = (b, l = level(b)) => Medals.medal(ART[b[0]], metalOf(b, l), b[3][Math.max(0, l - 1)]);
 // Countries have a name for each level: [from, name, metal]
 const RANKS = [[1, 'Day tripper', 1], [5, 'Holidaymaker', 1], [10, 'Explorer', 2], [20, 'Wanderer', 2], [25, 'Adventurer', 3], [35, 'Pathfinder', 3], [50, 'Globetrotter', 4], [75, 'Voyager', 4], [100, 'Trailblazer', 5], [150, 'World citizen', 6]];
 const nameAt = (b, l) => l ? b.names[l - 1] : 'Not earned yet', lowAt = (b, l) => b[0] === 'Countries' ? nameAt(b, l) : nameAt(b, l).toLowerCase();
@@ -953,7 +948,7 @@ const poolOf = ([k]) => ({Countries: countSet().length, Continents: 7, 'Small wo
 const need = (b, x) => { const p = b.pool; return !p ? some1(x.toLocaleString('en'), b[1]) : p === 1 ? 'The Great Pyramid, the last one standing' : x === p ? p === 2 ? `Both ${b[1]}` : `All ${p.toLocaleString('en')} ${b[1]}` : `Any ${x} of ${p.toLocaleString('en')} ${b[1]}` };
 const toGo = b => { const n = ahead(b); return `${b[2]} so far` + (n ? `, ${lowAt(b, level(b) + 1)} at ${n}` : '') };
 const said = b => `${b[0]}, ${level(b) ? nameAt(b, level(b)) : 'not earned yet'}, ${toGo(b)}`;
-const rung = b => `<button class="rung" data-b="${b[0]}">${badge(b, level(b) + 1)}<span><strong>${b[0]}, ${lowAt(b, level(b) + 1)}</strong><small>${toGo(b)}</small>${bar(b[2], ahead(b))}</span><span class="chev" aria-hidden="true">›</span></button>`;
+const rung = b => `<button class="rung" data-b="${b[0]}">${Medals.mini(ART[b[0]], metalOf(b, level(b) + 1))}<span><strong>${b[0]}, ${lowAt(b, level(b) + 1)}</strong><small>${toGo(b)}</small>${bar(b[2], ahead(b))}</span><span class="chev" aria-hidden="true">›</span></button>`;
 let allBest = false; // every country badge is shown
 function drawBadges() {
   countBadges();
@@ -984,13 +979,13 @@ function partsOf(name) {
 function levelPage(b) {
   const x = b[3][step], got = b[2] >= x, all = POLAR[b[0]] ? partsOf(b[0]) : partsOf(b[0]).sort((p, q) => inOrder(p[2], q[2])), left = all.filter(p => !p[4]), t = nameAt(b, step + 1);
   const list = (title, ps) => ps.length ? `<div class="card"><h2>${title}</h2>${ps.map(([d, pic, name, more]) => `<${d ? 'button' : 'div'} class="part" ${d}>${pic}<span>${esc(name)}${more ? `<small>${esc(more)}</small>` : ''}</span>${d ? '<span class="chev" aria-hidden="true">›</span>' : ''}</${d ? 'button' : 'div'}>`).join('')}</div>` : '';
-  return `<div class="hero">${medalArt(ART[b[0]], got ? metalOf(b, step + 1) : 0, x)}<h2>${t}</h2><p class="sub">${need(b, x)}. ${got ? 'Earned' + (earned(b, x) ? ` in ${earned(b, x)}` : '') : `${(x - b[2]).toLocaleString('en')} to go`}</p></div>${list(`Your ${some1(b[2], b[1])}`, all.filter(p => p[4]))}${got || left.length > 40 ? '' : list('Still to go', left)}${got || b[0] !== 'Cities' && left.length <= 40 ? '' : `<button class="btn alt" data-b="${b[0]}">${b[0] === 'Cities' ? 'Add a city' : 'Find more'}</button>`}`;
+  return `<div class="hero">${Medals.medal(ART[b[0]], got ? metalOf(b, step + 1) : 0, x)}<h2>${t}</h2><p class="sub">${need(b, x)}. ${got ? 'Earned' + (earned(b, x) ? ` in ${earned(b, x)}` : '') : `${(x - b[2]).toLocaleString('en')} to go`}</p></div>${list(`Your ${some1(b[2], b[1])}`, all.filter(p => p[4]))}${got || left.length > 40 ? '' : list('Still to go', left)}${got || b[0] !== 'Cities' && left.length <= 40 ? '' : `<button class="btn alt" data-b="${b[0]}">${b[0] === 'Cities' ? 'Add a city' : 'Find more'}</button>`}`;
 }
 const seeText = b => { const to = GOTO[b[0]]; return POLAR[b[0]] ? 'Open the collection' : b[0] === 'A to Z' ? 'See the letters' : b[0] === 'Heritage trail' ? 'See the UNESCO sites' : b.pool === 1 ? 'See the place' : to === 't' ? 'See the cities' : to === 'c' ? 'See the countries' : `See the ${b.pool.toLocaleString('en')} places` };
 function badgePage(b) {
   const l = level(b), n = ahead(b), t = tier(b);
   const steps = POLAR[b[0]]; return `<div class="hero">${badge(b)}<h2>${nameAt(b, l)}</h2><p class="sub">${n ? `${n - b[2]} more for ${lowAt(b, l + 1)}` : 'Every level earned'}</p></div>${steps ? `<div class="card spots"><h2>Steps</h2>${HEAD}${steps.map(stepRow).join('')}</div>` : ''}
-    <div class="card">${b[3].map((x, i) => { const got = b[2] >= x, y = got && earned(b, x); return `<button class="lvl ${got ? '' : 'off'}" data-step="${i}">${medalArt(ART[b[0]], got ? metalOf(b, i + 1) : 0)}<span><strong>${nameAt(b, i + 1)}</strong><small>${need(b, x)}</small>${x === n ? bar(b[2], x) : ''}</span><span>${got ? y ? `Earned ${y}` : 'Earned' : `${(x - b[2]).toLocaleString('en')} to go`}<span class="chev" aria-hidden="true">›</span></span></button>` }).join('')}</div>
+    <div class="card">${b[3].map((x, i) => { const got = b[2] >= x, y = got && earned(b, x); return `<button class="lvl ${got ? '' : 'off'}" data-step="${i}">${Medals.mini(ART[b[0]], got ? metalOf(b, i + 1) : 0)}<span><strong>${nameAt(b, i + 1)}</strong><small>${need(b, x)}</small>${x === n ? bar(b[2], x) : ''}</span><span>${got ? y ? `Earned ${y}` : 'Earned' : `${(x - b[2]).toLocaleString('en')} to go`}<span class="chev" aria-hidden="true">›</span></span></button>` }).join('')}</div>
     <div class="acts"><button class="btn alt" data-b="${b[0]}">${seeText(b)}</button>${t ? '<button class="btn" data-share>Share</button>' : ''}</div>`;
 }
 // Newly earned badges, shown once the person has stopped tapping
@@ -1011,11 +1006,11 @@ const closeWon = () => $('won').hidden = true;
 $('wnX').onclick = closeWon; $('wnS').onclick = () => { closeWon(); shareBadge(wonNow) };
 async function shareBadge(b) {
   await loadFont(); await Promise.all(['600', '800'].map(w => document.fonts.load(w + ' 40px Overpass')));
-  const i = new Image(), svg = badge(b).replace('<svg class="mdl"', '<svg width="1000" height="1060"').replace('><path', '>' + inkCss() + '<path');
+  const i = new Image(), svg = Medals.alone(badge(b), inkCss());
   await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) });
   const k = document.createElement('canvas'), x = k.getContext('2d'); k.width = k.height = 1080;
   const text = (t, y, z, w, c) => { x.font = `${w} ${z}px Overpass, sans-serif`; x.fillStyle = c; x.textAlign = 'center'; x.fillText(t, 540, y) };
-  x.fillStyle = '#08191d'; x.fillRect(0, 0, 1080, 1080); x.drawImage(i, 240, 90, 600, 636);
+  x.fillStyle = '#08191d'; x.fillRect(0, 0, 1080, 1080); x.drawImage(i, 225, 90, 630, 630);
   text(b[0], 840, 88, 800, '#eef7f5'); text(`${nameAt(b, level(b))}, ${some1(b[2], b[1])}`, 915, 46, 600, '#a5bfc1'); text('My Country Map', 1020, 34, 800, '#7fd3d8');
   const url = k.toDataURL('image/png'); if (native) native.sharePicture(url.split(',')[1]); else givePicture(url, 'my-badge.png')
 }

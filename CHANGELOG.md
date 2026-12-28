@@ -6,6 +6,10 @@
 - Set how many times you have been on a country's page. Each year you add counts as one visit
 - Levels: Visitor at 1 visit, Regular at 3, Go-to guide at 5, Expert at 10 and Like a local at 15
 - The countries on the front page show their badges, and the Badges tab lists the countries you know best
+- Every badge is redrawn in one style, with a laurel that grows, a star for each level and borders that stand out on light screens
+- Fixed: links to Wikipedia and other websites open again in the web app
+- Fixed: after a reload, a country opens from any tab
+- Fixed: on small phones, the map comes back to where it was when a country closes
 
 ## 5.2-rc2
 

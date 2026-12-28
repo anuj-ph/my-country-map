@@ -152,3 +152,15 @@ test('the iPhone tip covers nothing, closes with its cross and stays closed', as
   await g.click('#hi button:has-text("Skip")'); assert.equal(await g.evaluate(() => getComputedStyle(document.querySelector('#ios')).position), 'static');
   await g.click('#ios button'); assert.equal(await g.locator('#ios').count(), 0); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.equal(await g.locator('#ios').count(), 0);
 });
+
+test('links to other websites open in a new tab, and the app stays as it was', async t => {
+  const g = await visit(t, 'map/', { width: 390, height: 844, stored: SOME }); await g.waitForSelector('#hb .msm'); await g.context().route(u => u.hostname.endsWith('wikipedia.org'), r => r.fulfill({ body: 'ok' }));
+  await g.click('#nav [data-v=home]'); await g.evaluate(() => openCol('unesco')); await g.click('#col [data-sp] >> nth=0').catch(() => g.click('#cr .go >> nth=0')); await g.waitForSelector('#qA [data-url]');
+  const [p] = await Promise.all([g.context().waitForEvent('page'), g.click('#qA [data-url]')]); await p.waitForLoadState(); assert.match(p.url(), /wikipedia\.org/); assert.equal(await g.isVisible('#sheet'), false); assert.equal(await g.isVisible('#psh'), true);
+});
+
+test('a country opens from Journey after a reload there', async t => {
+  const g = await visit(t, 'map/', { width: 390, height: 844, stored: SOME }); await g.waitForSelector('#hb .msm'); await g.click('#nav [data-v=you]'); await g.reload(); await g.waitForSelector('#nav [data-v=you][aria-current], #nav [data-v=you]');
+  await g.waitForFunction(() => document.body.classList.contains('ready')); await g.evaluate(() => open('FR', true)); assert.equal(await g.innerText('#viL'), 'Go-to guide');
+});
+const SOME = JSON.stringify({ app: 'country-map', v: 5, places: { FR: { s: 'been', t: 5 } }, towns: [], seen: [], wish: [], log: {}, goal: { n: 50, y: 2030, c: 'un' } });
