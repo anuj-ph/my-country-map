@@ -47,6 +47,8 @@ Every change is kept as you make it, so nothing is lost if you close the app.
 
 **Mark these as been on my map** ticks the countries and cities of this trip. **Delete trip** removes the trip, and its photos from the app.
 
+You can also delete from the list of trips. Swipe a trip to the left, then tap **Undo** if you change your mind. Or press and hold it, then tap **Delete**.
+
 ## 4. Change a stop
 
 1. Tap the name to change it.

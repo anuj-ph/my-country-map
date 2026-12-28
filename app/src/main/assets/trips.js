@@ -52,7 +52,7 @@ function draw() {
   const ts = list(); if (!canRender()) pane = 'trips'; $('tSeg').hidden = !canRender(); $('tSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === pane)); $('tPa').hidden = pane !== 'trips'; $('tPb').hidden = pane === 'trips';
   const S = ts.flatMap(t => t.stops), lands = new Set(S.map(s => names.id(s.c)).filter(Boolean)).size, fig = (n, w) => `<div class="card"><b class="fig">${n}</b><span>${w}</span></div>`; $('tFig').hidden = !ts.length; $('tFig').innerHTML = fig(ts.length, ts.length === 1 ? 'trip' : 'trips') + fig(lands, lands === 1 ? 'country' : 'countries');
   // Newest first, by date
-  $('tL').innerHTML = [...ts].sort((a, b) => (b.from || b.to || String(b.y || '')).localeCompare(a.from || a.to || String(a.y || ''))).map(t => `<button class="card my trip" data-trip="${esc(t.id)}"><span class="ch"><h2>${esc(title(t))}</h2></span>${when(t) && `<strong>${when(t)}</strong>`}<span class="sub">${esc(line1(t))}${t.stops.length ? `, ${pl(t.stops.length, 'stop')}` : ''}</span>${flags(t) && `<span class="flags" aria-hidden="true">${flags(t)}</span>`}</button>`).join('')
+  $('tL').innerHTML = [...ts].sort((a, b) => (b.from || b.to || String(b.y || '')).localeCompare(a.from || a.to || String(a.y || ''))).map(t => `<div class="swipe"><span aria-hidden="true">Delete</span><button class="card my trip" data-trip="${esc(t.id)}"><span class="ch"><h2>${esc(title(t))}</h2></span>${when(t) && `<strong>${when(t)}</strong>`}<span class="sub">${esc(line1(t))}${t.stops.length ? `, ${pl(t.stops.length, 'stop')}` : ''}</span>${flags(t) && `<span class="flags" aria-hidden="true">${flags(t)}</span>`}</button></div>`).join('')
     || `<div class="card empty"><h2>Keep your trips</h2><p>Name a trip, add its dates and your stops in order. Your trips are part of your backup.</p></div>`;
   $('tNew').lastChild.textContent = 'Add your first trip'; $('tNew').hidden = !!ts.length; $('tWeb').hidden = !!native;
   if (!$('trips').hidden) { if (pane === 'renders') drawRenders(); setTimeout(tidy, 3000) } if (cur) { if (find(cur.id)) { cur = find(cur.id); if (!$('trp').hidden) drawTrip(); if (!$('ply').hidden) drawShots() } else shut() }
@@ -65,7 +65,26 @@ $('nwX').onclick = () => back(); $('tnw').onclick = e => { if (e.target === $('t
 function order(from, to, moved) { const a = $(from).value, b = $(to).value; if (a && b && b < a) { $(to).value = ''; if (moved === to) app.toast('The end date is before the start date.') } $(to).min = a }
 $('nwS').onchange = $('nwE').onchange = e => order('nwS', 'nwE', e.target.id);
 $('nwG').onclick = () => { if (app.blocked()) return; const t = {id: newId(), name: $('nwN').value.trim().slice(0, 60), ...dated($('nwS').value, $('nwE').value), stops: []}; document.activeElement?.blur?.(); $('tnw').hidden = true; app.save([t, ...list()]); openTrip(t.id); findStop() };
-$('tL').onclick = e => { const id = e.target.closest('[data-trip]')?.dataset.trip; if (id) openTrip(id) };
+$('tL').onclick = e => { const id = e.target.closest('[data-trip]')?.dataset.trip; if (id && !slid) openTrip(id) };
+// A trip pushed to the left with a finger is deleted, and can be brought back for a few seconds. One held down asks first
+let slid = false, held = 0;
+{
+  let card = null, hold = 0, x = 0, y = 0, dx = 0, t0 = 0; const place = v => { dx = Math.min(0, v); card.style.transform = dx ? `translateX(${dx}px)` : ''; card.parentElement.classList.toggle('on', dx < 0); card.parentElement.classList.toggle('far', far()) };
+  const far = () => -dx > card.offsetWidth * .4 || -dx > 60 && -dx / (performance.now() - t0) > .7;
+  const drop = async (c, home) => { const w = c.parentElement, id = c.dataset.trip, ms = app.calm ? 1 : 170, go = home ? 'none' : 'translateX(-105%)'; await c.animate([{transform: c.style.transform || 'none'}, {transform: go}], {duration: ms, easing: 'ease-out'}).finished.catch(() => {}); c.style.transform = home ? '' : go;
+    if (home) return w.classList.remove('on', 'far'); await w.animate([{height: w.offsetHeight + 'px'}, {height: 0}], {duration: ms, easing: 'ease-in-out'}).finished.catch(() => {}); if (!remove(id)) { c.style.transform = ''; w.classList.remove('on', 'far') } };
+  $('tL').addEventListener('pointerdown', e => { slid = false; if (card || e.pointerType === 'mouse' || !e.isPrimary) return; const c = e.target.closest('.trip'); if (!c) return; card = c; x = e.clientX; y = e.clientY; dx = 0; t0 = performance.now(); clearTimeout(hold); hold = setTimeout(() => { if (card !== c || slid) return; card = null; slid = true; const t = find(c.dataset.trip); if (t) askDelete(t) }, 550) });
+  $('tL').addEventListener('pointermove', e => { if (!card || !e.isPrimary) return; const a = e.clientX - x, b = Math.abs(e.clientY - y); if (!slid) { if (b > 12 && b > -a || a > 12) { card = null; clearTimeout(hold); return } if (a > -12 || -a < b * 1.3) return; slid = true; card.setPointerCapture?.(e.pointerId) } place(a + 12) });
+  const end = go => e => { if (!card || !e.isPrimary) return; clearTimeout(hold); const c = card, yes = go && slid && far(); card = null; if (slid) drop(c, !yes || app.blocked()) }; $('tL').addEventListener('pointerup', end(true)); $('tL').addEventListener('pointercancel', end(false)); $('tL').addEventListener('contextmenu', e => { if (e.target.closest('.trip')) e.preventDefault() });
+}
+async function askDelete(t) {
+  const pics = t.stops.flatMap(s => s.pics || []); if (app.blocked() || !await app.ask(`Delete ${title(t)}?`, ['The trip and its stops are removed.', ...(pics.length ? ['Its photos are removed from this app. Your own copies are not touched.'] : []), ...(native && rendersOf(t.id).length ? ['Videos you made of it stay in Renders.'] : [])], 'Delete')) return;
+  app.save(list().filter(o => o.id !== t.id)); shut(); sweep(pics);
+}
+function remove(id) {
+  const old = list(), i = old.findIndex(t => t.id === id), t = old[i]; if (!t || app.blocked()) return false; const pics = t.stops.flatMap(s => s.pics || []); held = Date.now() + 9000; app.save(old.filter(o => o.id !== id)); if (pics.length) setTimeout(() => sweep(pics), 9000);
+  app.toast(`${title(t)} deleted`, () => { if (!find(id)) app.save([...list().slice(0, i), t, ...list().slice(i)]) }); return true;
+}
 
 // One trip
 function openTrip(id) { cur = find(id); $('trp').hidden = false; $('trp').scrollTop = 0; drawTrip() }
@@ -85,7 +104,7 @@ $('tpN').onchange = () => put({name: $('tpN').value.trim().slice(0, 60)}); $('tp
 $('tpF').onchange = $('tpT').onchange = e => { order('tpF', 'tpT', e.target.id); put(dated($('tpF').value, $('tpT').value, cur.from || cur.to ? 0 : cur.y)) };
 $('tpX').onclick = () => back(); $('tpA').onclick = () => findStop(); $('tpM').onclick = () => app.mark(cur.stops, cur.y); // Every change is kept as it is made, so this only says so and goes back to the list
 $('tpE').onclick = () => { document.activeElement?.blur?.(); if (app.blocked()) return; pane = 'trips'; shut(); if (!app.locked()) app.toast('Trip saved') };
-$('tpZ').onclick = async () => { const t = cur, n = t.stops.flatMap(s => s.pics || []).length; if (app.blocked() || !await app.ask(`Delete ${title(t)}?`, ['The trip and its stops are removed.', ...(n ? ['Its photos are removed from this app. Your own copies are not touched.'] : []), ...(native && rendersOf(t.id).length ? ['Videos you made of it stay in Renders.'] : [])], 'Delete')) return; app.save(list().filter(o => o.id !== t.id)); shut(); sweep(t.stops.flatMap(s => s.pics || [])) };
+$('tpZ').onclick = () => askDelete(cur);
 $('tpL').onclick = e => { const d = e.target.closest('button')?.dataset; if (d) d.gap ? findStop(+d.gap) : openStop(+(d.stop ?? d.way)) };
 $('tpV').onclick = async () => { const t = cur; if (app.pref('renders') !== 'on') { if (!await app.ask('Turn on renders?', ABOUT, 'Turn on')) return; app.pref('renders', 'on') } if (cur === t) openFilm(t.id) };
 
@@ -113,7 +132,7 @@ let swept = false;
 function mend() {
   let n = 0; const T = list().map(t => ({...t, stops: t.stops.map(s => { const c = !s.id && app.land(names.id(s.c)); if (!c || s.n !== c.name || s.at[0] !== c.ll[0] || s.at[1] !== c.ll[1]) return s; const at = heart(c); if (at === c.ll) return s; n++; return {...s, at} })})); if (n) app.save(T);
 }
-async function tidy() { if (swept || !list().length || app.locked()) return; swept = true; mend(); try { const all = await store('readonly', s => s.getAllKeys()), kept = app.kept(); if (kept === null) return; await sweep(all.filter(id => !kept.includes(id))) } catch {} }
+async function tidy() { if (swept || !list().length || app.locked() || Date.now() < held) return; swept = true; mend(); try { const all = await store('readonly', s => s.getAllKeys()), kept = app.kept(); if (kept === null) return; await sweep(all.filter(id => !kept.includes(id))) } catch {} }
 // Finding a place. The big list opens with the search and stays on the device
 let found = [], book = null;
 let gap = 0; // where the new stop goes

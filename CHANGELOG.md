@@ -1,7 +1,8 @@
 # Changelog
 
-## 6.7
+## 6.8
 
+- Delete a trip from the list: swipe it to the left, with Undo, or press and hold it
 - Videos end with the app's logo next to its name
 - Fixed: in videos, forests seen close up looked blue, like lakes. The close-up map now matches the colours of the wider one
 - Fixed: a sharper patch of map could appear and vanish while the camera stood still at a stop
