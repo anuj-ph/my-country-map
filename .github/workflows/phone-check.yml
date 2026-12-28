@@ -28,6 +28,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           script: node tests/phone.mjs ${{ matrix.nav }}
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with: { name: "phone-${{ matrix.nav }}", path: shots }
+      - if: always()
+        run: |
+          command -v montage > /dev/null || sudo apt-get install -y -qq imagemagick > /dev/null
+          ls shots | wc -l; i=0; for set in "0*" "1*" "2*" "[3-7]*"; do montage shots/$set.png -tile 6x -geometry 300x+4+4 -quality 62 s.jpg || continue; echo "PIC$i $(base64 -w 0 s.jpg)" | fold -w 3000 | sed "s/^/P$i:/"; i=$((i+1)); done
