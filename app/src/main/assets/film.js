@@ -502,25 +502,28 @@ function Mp4(W, H, put) {
     },
   };
 }
-// The best H.264 setting this device can record
-async function recorder() {
+// The best H.264 setting this device can record. After a setting that failed: the best smaller one, or the next at the smallest size
+async function recorder(failed) {
   if (!window.VideoEncoder) return null;
-  for (const [W, H, codec, bitrate] of [[1080, 1920, 'avc1.640028', 14e6], [1080, 1920, 'avc1.4d0028', 14e6], [1080, 1920, 'avc1.42e028', 12e6], [720, 1280, 'avc1.4d001f', 7e6], [720, 1280, 'avc1.42e01f', 7e6]]) {
+  const all = [[1080, 1920, 'avc1.640028', 14e6], [1080, 1920, 'avc1.4d0028', 14e6], [1080, 1920, 'avc1.42e028', 12e6], [720, 1280, 'avc1.4d001f', 7e6], [720, 1280, 'avc1.42e01f', 7e6]], was = failed ? all.findIndex(a => a[2] === failed.codec) : -1;
+  for (const [W, H, codec, bitrate] of !failed ? all : failed.width > 720 ? all.slice(3) : was < 0 ? [] : all.slice(was + 1)) {
     const c = {codec, width: W, height: H, bitrate, framerate: FPS, avc: {format: 'avc'}}; try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c } catch {}
   }
   return null;
 }
 async function record(film, config, {put, progress, stopped, canvas, rate = 1}) {
   const {width: W, height: H} = config, cv = document.createElement('canvas'), x = cv.getContext('2d', {alpha: false}), file = Mp4(W, H, put); cv.width = W; cv.height = H; canvas?.(cv); let wrong = null, writes = file.start();
-  const enc = new VideoEncoder({error: e => wrong = e, output(chunk, meta) { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); writes = writes.then(() => file.add(d, chunk.type === 'key', meta)).catch(e => { wrong ??= e }) }}); enc.configure(config);
+  const coder = () => Error('coder'), enc = new VideoEncoder({error: () => wrong ??= coder(), output(chunk, meta) { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); writes = writes.then(() => file.add(d, chunk.type === 'key', meta)).catch(e => { wrong ??= e }) }});
+  const inTime = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => t = setTimeout(() => no(coder()), ms))]).finally(() => clearTimeout(t)) };
   try {
+    try { enc.configure(config) } catch { throw coder() }
     const frames = Math.ceil(film.length / rate * FPS); for (let n = 0; n < frames; n++) {
       if (stopped()) return 0; const now = Math.min(film.length, n / FPS * rate); if (n % 10 === 0) film.ahead(now, W, H, rate); await film.ready(now, W, H); film.draw(x, now, W, H);
-      const f = new VideoFrame(cv, {timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS)}); enc.encode(f, {keyFrame: n % 60 === 0}); f.close();
-      while (enc.encodeQueueSize > 5 && !wrong) await new Promise(r => { enc.addEventListener('dequeue', r, {once: true}); setTimeout(r, 4) }); if (n % 3 === 0) await nap(); if (wrong) throw wrong; progress((n + 1) / frames);
+      const f = new VideoFrame(cv, {timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS)}); try { enc.encode(f, {keyFrame: n % 60 === 0}) } catch { wrong ??= coder() } f.close();
+      for (const t = Date.now(); enc.encodeQueueSize > 5 && !wrong && !stopped();) { if (Date.now() - t > 20000) throw coder(); await new Promise(r => { enc.addEventListener('dequeue', r, {once: true}); setTimeout(r, 4) }) } if (n % 3 === 0) await nap(); if (wrong) throw wrong; progress((n + 1) / frames);
     }
-    await enc.flush(); await writes; if (wrong) throw wrong; return await file.end();
-  } finally { if (enc.state !== 'closed') enc.close() }
+    try { await inTime(enc.flush(), 30000) } catch (e) { throw wrong ?? coder() } await writes; if (wrong) throw wrong; return await file.end();
+  } finally { if (enc.state !== 'closed') enc.close(); await writes.catch(() => {}) } // nothing of this try may land in the next one's file
 }
 return {Globe, Board, make, route, fit, recorder, record, camera, trail, pickAt, project, MODES, iconSvg, GAIT, wet, vec, geo, km, FPS, setWorld: f => { world = f; chart = null }};
 })();

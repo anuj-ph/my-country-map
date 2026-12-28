@@ -236,3 +236,15 @@ test('the zoom fits the trip: close for one area, further out across countries',
     const f = await Film.make({ trip: { name: 'T', stops: [[119.4, 11.19], [119.3167, 11.1556], [119.2833, 11.1667]].map(([x, y], i) => ({ name: 'S', ll: [x, y], c: 'PH', by: i ? 'boat' : undefined, pics: [] })) }, globe: G, flags: new Map(), borders: () => '', photo: async () => null, names: { id: c => c, name: c => c } }); for (let s = 1.2; s <= f.length; s += .1) f.draw(cv.getContext('2d'), s, 108, 192); G.draw = was; out.push(Math.round(Math.max(...at))) } return out });
   assert.ok(soft[0] <= 40 && soft[1] <= 45 && soft[2] <= 45, String(soft));
 });
+
+test('a phone whose video recorder fails or stops answering still gets its video, at a smaller size', async t => {
+  const a = await app(t, file([{ id: 'a', name: 'Trip', stops: [PARIS, LYON] }]), { phone: true }), g = a.g; await g.evaluate(() => { localStorage.speed = '8' }); await a.render(); if (!await g.evaluate(async () => !!await Film.recorder())) return t.skip('this Chrome has no H.264');
+  const next = await g.evaluate(async () => [(await Film.recorder({ codec: 'avc1.640028', width: 1080 }))?.width, (await Film.recorder({ codec: 'avc1.4d001f', width: 720 }))?.codec, await Film.recorder({ codec: 'avc1.42e01f', width: 720 })]); assert.deepEqual(next, [720, 'avc1.42e01f', null]);
+  // The first setting breaks after a few frames, the second one works. Small sizes, to be quick
+  await g.evaluate(() => { const V = VideoEncoder; window.sizes = []; let n = 0; Film.recorder = async was => { sizes.push(was ? was.width : 0); return !was ? { codec: 'avc1.42e01e', width: 270, height: 480, bitrate: 4e5, framerate: 30, avc: { format: 'avc' } } : was.width === 270 ? { codec: 'avc1.42e01e', width: 180, height: 320, bitrate: 4e5, framerate: 30, avc: { format: 'avc' } } : null };
+    window.VideoEncoder = class extends V { configure(c) { this.big = c.width === 270; this.bad = c.width === 270 || window.broken; super.configure(c) } encode(...x) { if (this.bad && ++n > 12) throw new DOMException('gone', 'InvalidStateError'); super.encode(...x) } } });
+  await g.click('#plV'); await g.waitForSelector('#plG:not([hidden])', { timeout: 60000 }); assert.deepEqual(await g.evaluate(() => sizes), [0, 270]);
+  const v = await g.evaluate(() => { const b = atob(window.parts[0]); return [window.parts.length, b.slice(4, 8), did.filter(d => d[0] === 'renderEnd').length] }); assert.equal(v[1], 'ftyp', 'a fresh file, not the rest of the broken one'); assert.equal(v[2], 1);
+  // Nothing works: it says so once, and the button is back
+  await g.evaluate(() => { window.broken = true }); await g.click('#plS [data-p="4"]'); await g.click('#plV'); await g.waitForFunction(() => did.at(-1)[0] === 'keepOn' && did.at(-1)[1] === false && did.filter(d => d[0] === 'renderEnd').length === 2, null, { timeout: 60000 }); assert.equal(await g.evaluate(() => did.filter(d => d[0] === 'renderEnd').at(-1)[1]), 'The video was not made'); assert.ok(await g.isVisible('#plV'));
+});
