@@ -5,7 +5,7 @@
 - Fixed: after a slow connection, a video could be shown from far away, with a small trip as a dot. The zoom now fits the trip on the standard map too
 - Use other apps or lock the phone while a video is made. A notification shows the progress, and another tells you when it is ready
 - Fixed: Stop could sit under the phone's own buttons while a video was made
-- Videos zoom to fit the trip: a day of island hopping is shown from about 9 km across, not 42
+- Videos zoom to fit the trip: a day of island hopping is shown from about 6 km across, not 42
 - New Trips tab, in place of Journey: name a trip, give it a start and end date and add your stops in order. Missed one? Add it between any two stops
 - Renders, in the Android app: turn a trip into a video that plays across a satellite globe. It asks first, and you can hide it in Settings
 - Go by plane, train, car, bus, boat, bike or on foot. Planes are quickest and boats slowest. Cars, buses, bikes and trains follow real roads and railways, and boats go around land

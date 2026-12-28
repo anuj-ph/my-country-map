@@ -385,7 +385,7 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   const k = .5, total = legs.reduce((s, l) => s + l.km, 0), pages = S.map(s => { const o = []; for (let i = 0; i < (s.pics || []).length; i += 4) o.push(s.pics.slice(i, i + 4)); return o });
   // How close the camera goes. Decided by the map that was asked for, never by how the connection is doing right now
   // A trip within one area, such as a day of island hopping, is shown from much closer than one across countries
-  const span = Math.max(...S.map(a => Math.max(...S.map(b => km(a.v, b.v))))), plain = !globe.sharp || globe.plain, far = clamp(span * 1.7, 16, 240), tight = (plain ? Math.min(42, far) : clamp(span * .4, 9, 42)) / 42; // the standard map is soft up close, but a small trip still has to fill the picture
+  const span = Math.max(...S.map(a => Math.max(...S.map(b => km(a.v, b.v))))), plain = !globe.sharp || globe.plain, far = clamp(span * 1.7, 16, 240), tight = (plain ? Math.min(42, far) : clamp(span * .4, 6, 42)) / 42; // the standard map is soft up close, but a small trip still has to fill the picture
   const floor = i => S[i].ll[1] < -60 || S[i].ll[1] > NORTH || plain ? far : 42 * tight, mid = l => Math.max(cruise(l) > 75 ? cruise(l) : 0, clamp(l.direct * 1.3, 75 * tight, 75)), wide = i => clamp(.5 * Math.min(...[legs[i - 1], legs[i]].filter(Boolean).map(l => l.direct), 2400), floor(i), 620), cut = []; let t = 0;
   // The first arrival in each country away from home gets that country's stamp
   const met = new Set([home, names.id(S[0]?.c)]); S.forEach((s, i) => { const id = names.id(s.c); if (i && id && !met.has(id) && stamps.get(id) && !pages[i].length) s.stamp = stamps.get(id); met.add(id) });
