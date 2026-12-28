@@ -10,6 +10,7 @@
 - Fixed: links to Wikipedia and other websites open again in the web app
 - Fixed: after a reload, a country opens from any tab
 - Fixed: on small phones, the map comes back to where it was when a country closes
+- Fixed: in the Android app, nothing hides behind the status bar, the system buttons or the keyboard
 
 ## 5.2-rc2
 

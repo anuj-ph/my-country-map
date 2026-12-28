@@ -120,6 +120,7 @@ const press = (box, key, val) => $(box).querySelectorAll('button').forEach(b => 
 
 // Saving
 const LS = 'country-map', native = window.Android;
+if (native?.room) native.room().split(' ').forEach((v, i) => document.documentElement.style.setProperty(['--t', '--b'][i], v + 'px'));
 // Display settings kept in backups
 const PREFS = {mode: ['flat', 'globe'], sort: ['cont', 'az'], look: ['dark', 'light', 'coral', 'sand'], proj: ['ee', 'merc'], below: ['flags', 'all', 'stamps', 'az', 'none']};
 const prefs = () => Object.fromEntries(Object.keys(PREFS).map(k => [k, pref(k)]).filter(([k, v]) => PREFS[k].includes(v)));
@@ -545,6 +546,8 @@ $('tA').onclick = () => { const id = sel; mark(); close(); openAdd('t', id) };
 const noteOn = id => places[id] ? id : (kidsOf[id] || []).find(k => places[k]?.s === st(id)), noteFor = id => places[noteOn(id)]?.n || '';
 $('nI').oninput = () => { if (!rec(sel) || blocked()) return; const k = noteOn(sel); places[k] = {...places[k], n: $('nI').value}; clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 700) };
 $('nI').onblur = flushNote;
+// The keyboard takes half the screen, so the box being typed in moves to the middle of what is left
+addEventListener('resize', () => { const e = document.activeElement; if (e?.matches('#sheet input,#sheet textarea,#psh input')) requestAnimationFrame(() => e.scrollIntoView({block: 'center'})) });
 addEventListener('pagehide', flushNote);
 let drawnIn = thisYear();
 addEventListener('visibilitychange', () => { if (document.hidden) flushNote(); else if (ready && drawnIn !== thisYear()) { drawnIn = thisYear(); render() } });

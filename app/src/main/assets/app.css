@@ -37,7 +37,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px calc(110px + var(--b,0px))}
 [data-g]{scroll-margin-top:96px}
 .card{background:var(--card);border-radius:26px;padding:20px;margin-top:12px}
-#tabs{display:grid;grid-template-columns:repeat(3,1fr);position:sticky;top:-4px;background:var(--bg);z-index:1;padding-top:4px}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:0 -16px;padding:0 16px;position:sticky;top:-4px;background:var(--bg);z-index:1;padding-top:4px}
 #tabs button{font-weight:600;color:var(--soft);display:grid;justify-items:center;gap:4px;padding:6px 0 10px}
 #tabs svg{width:40px;height:40px;stroke:none;opacity:.5}
 #tabs .a{fill:var(--rule)}#tabs .b{fill:var(--tab)}#tabs .c{fill:var(--been)}#tabs .d{fill:var(--teal)}#tabs .e{fill:#fff}
