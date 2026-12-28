@@ -70,7 +70,7 @@ Tap a country on the map or in a list to open its page.
 ## 7. See your cities
 
 1. On the map screen, tap **Cities**.
-2. Tap **+** to add a city.
+2. Tap **+** to add a city. Pick the country, then the city, or search for it.
 
 <img src="images/07-cities.png" width="280" alt="The Cities tab">
 
