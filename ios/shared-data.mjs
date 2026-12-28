@@ -15,9 +15,9 @@ const names = ['CONTS', 'PARTS', 'AREAS', 'SOURCES', 'LISTS', 'SPECIAL', 'TWO', 
 const code = `${read('sights.js')}\n${read('stamps.js')}\nconst plain = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();\n${names.map(take).join('\n')}\nreturn {SIGHTS, LOOKS, INKS, WORDS, ICONS, ART, ${names.join(', ')}}`;
 const v = new Function(code)();
 const places = JSON.parse(read('data/places.json'));
-// Bronze to astronaut: rim, number plate, number, face. The icon is always white here, so diamond has a deeper face
-const looks = new Function(`return ${read('medals.js').match(/const LOOKS = (\[[\s\S]*?\n?\]);\n/)[1].replace(/'var\([^']*'/g, "''")}`)();
-const metals = [0, 1, 2, 3, 5, 4, 6].map(i => { const m = looks[i]; return i === 4 ? ['#a9d3e6', m.plate, '#ffffff', '#5596b8'] : [m.rim[1], m.ring[1], m.ink, m.disc[0]] });
+// Bronze to astronaut: rim, number plate, number, face
+const looks = new Function(`return ${read('medals.js').match(/const LOOKS = (\[[\s\S]*?\n?\]);\n/)[1]}`)();
+const metals = [0, 1, 2, 3, 5, 4, 6].map(i => [looks[i].rim, looks[i].plate, looks[i].ink, looks[i].face]);
 const only = (o, ...ks) => Object.fromEntries(ks.map(k => [k, o[k]]));
 writeFileSync(new URL('rules.json', out), JSON.stringify({
   continents: v.CONTS, parts: v.PARTS, special: v.SPECIAL, twoContinents: v.TWO, follow: v.FOLLOW, kashmir: v.KASHMIR,
