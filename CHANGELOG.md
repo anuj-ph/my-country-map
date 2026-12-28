@@ -7,7 +7,6 @@
 - Go by plane, train, car, bus, boat, bike or on foot. Planes are quickest and boats slowest. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
 - Add up to 12 photos to each stop of a render
 - Play and save at 0.5x, 1x, 2x, 4x or 8x
-- Adding cities and places is easier: pick a country first, then its cities, largest first, or its places, most famous first
 - Fixed: in a video, the line of a long flight could vanish or show twice near a stop
 - Without the high-resolution map, a video stays further out so it still looks sharp. The end of a long trip shows more of the route
 - See what is happening while a video is made: the high-resolution map download, then the render, with the time left. On slow internet, tap Use the standard map to carry on
@@ -22,6 +21,10 @@
 - New instructions for Trips and Renders, with pictures. Open them from Settings, under How to use Trips
 - Trips are part of your backup and your Google backup, and of the text file. Photos and videos are not
 - Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open
+
+## 5.2
+
+- Adding cities and places is easier: pick a country first, then its cities, largest first, or its places, most famous first
 
 ## 5.1
 
