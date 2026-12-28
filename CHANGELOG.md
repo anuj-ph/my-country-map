@@ -23,7 +23,7 @@
 - Trips are part of your backup and your Google backup, and of the text file. Photos and videos are not
 - Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open
 
-## 5.2
+## 5.2-rc2
 
 - Adding cities and places is easier: pick a country first, then its cities, largest first, or its places, most famous first
 
