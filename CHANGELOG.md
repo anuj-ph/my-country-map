@@ -4,6 +4,9 @@
 
 - Everything in 5.4-rc1: travel pages, phrases, badges in place of flags, and the guide in the app
 - Trips are in the web app and the iPhone app too. Videos are made in the Android app
+- Trips, stops and search results show country badges
+- The guide in the app covers Trips and Renders
+- A new front page on the website
 
 ## 6.10
 

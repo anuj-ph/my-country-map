@@ -36,7 +36,7 @@ const base = (l, inner, [s, leaves] = LEVEL[l]) => { const c = LOOKS[l].ink;
 // Countries: the flag in the middle. l is 0 to 4, or 5 for home
 let flags = null; const urls = {};
 const flag = id => urls[id] ??= URL.createObjectURL(new Blob([flags[id]], {type: 'image/svg+xml'}));
-async function open() { if (flags) return true; try { const r = await fetch('data/flags.json'); if (!r.ok) throw 0; flags = await r.json() } catch { return false } return true }
+async function open(own) { if (own) flags = own; if (flags) return true; try { const r = await fetch('data/flags.json'); if (!r.ok) throw 0; flags = await r.json() } catch { return false } return true }
 const has = id => !!flags?.[id];
 const metal = l => l > 4 ? HOME : l, HOUSE = `<path d="M0-9L10 0H7V8H2.200V2.500H-2.200V8H-7V0H-10Z" transform="translate(120 43) scale(1.150)" ${ink(HOME)}/>`;
 // Want to go: a wavy rim made of dashes, not earned yet. Not yet: a plain grey rim

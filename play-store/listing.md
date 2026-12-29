@@ -18,6 +18,9 @@ See everywhere you have been on one map.
 - A passport booklet with a stamp for every country
 - A badge for every country, from bronze to diamond as you go back
 - Badges, stamps and a travel goal
+- A travel page for every country: capital, currency, best months, sights, animals, local food, plugs and emergency numbers
+- Phrases in over 100 languages, without internet
+- A guide in the app, with an index and search
 - Choose how disputed areas and the UK appear
 - An A to Z to fill, with a country for each letter
 - Keep your trips: name, dates, stops from 700,000 places and how you got to each

@@ -17,8 +17,9 @@ async function globe() {
     for (const q of p.slice(1, -1)) { const l = keep.at(-1); if (Math.hypot((q[0] - l[0]) * Math.cos(q[1] / 57.3), q[1] - l[1]) > .35) keep.push(q) }
     if (p.length > 1) keep.push(p.at(-1)); let u = 0, v = 0; return keep.map(q => { const [X, Y] = [Math.round((q[0] + 180) / UNIT), Math.round((q[1] + 90) / UNIT)], d = [X - u, Y - v]; [u, v] = [X, Y]; return d });
   });
+  const all = JSON.parse(await read(`${APP}data/flags.json`)), flags = Object.fromEntries(home.match(/const TIERS = \[(.+)\];/)[1].match(/\['([A-Z]{2})'/g).map(t => t.slice(2, 4)).map(id => [id, all[id]]));
   const sites = places.filter(p => p[0][0] === 'u').map(p => [+p[3].toFixed(1), +p[4].toFixed(1), p[5]]);
-  return JSON.stringify({ topo: { type: 'Topology', transform: { scale: [UNIT, UNIT], translate: [-180, -90] }, objects: world.objects, arcs }, stamps: sample.map(id => countries.find(c => c.id === id)), sites });
+  return JSON.stringify({ topo: { type: 'Topology', transform: { scale: [UNIT, UNIT], translate: [-180, -90] }, objects: world.objects, arcs }, stamps: sample.map(id => countries.find(c => c.id === id)), flags, sites });
 }
 
 // What each file should contain
@@ -29,7 +30,7 @@ export async function linked() {
   out[APP + 'web.js'] = String(await read(APP + 'web.js')).replace(/const CODES = \{.*?\}/s, `const CODES = {${(await Promise.all(data.map(async f => `'${f}': '${await sum(APP + f)}'`))).join(', ')}}`);
   await relink('site/home.js', '', ['site/globe.json']);
   const site = ['site/home.css', 'site/home.js', 'site/globe.json'], app = ['app.css', 'web.js', 'names.js', 'stamps.js', 'medals.js', 'travel.js', 'sights.js', 'film.js', 'atlas.js', 'snaps.js', 'trips.js', 'app.js', 'old.js', ...lib, ...data];
-  await relink('index.html', '', [...site, APP + 'stamps.js', ...lib.map(f => APP + f)]);
+  await relink('index.html', '', [...site, APP + 'stamps.js', APP + 'medals.js', ...lib.map(f => APP + f)]);
   Object.assign(out, pages({ guide: String(await read('guide/README.md')), trips: String(await read('guide/TRIPS.md')), privacy: String(await read('PRIVACY.md')), licences: String(await read(APP + 'LICENSES.txt')) }));
   for (const f of ['guide/index.html', 'privacy/index.html', 'licences/index.html', 'docs/index.html']) await relink(f, '', ['site/home.css'], '../');
   await relink('guide/trips/index.html', '', ['site/home.css'], '../../');
