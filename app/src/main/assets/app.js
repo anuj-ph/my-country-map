@@ -22,7 +22,8 @@ function layout() {
   lay.name = name; lay.at = [x, gap, f?.y].join(); const is = wide.matches + lay.name + lay.at; if (lay.is !== is) { lay.is = is; lay.on.forEach(go => go()) }
 }
 window.onFold = (x, y, w, h, half) => { lay.fold = w || h ? {x, y, w, h, half} : null; lay.w = 0; layout() };
-addEventListener('resize', layout); wideQ.addEventListener('change', layout); layout();
+addEventListener('resize', layout); new ResizeObserver(() => requestAnimationFrame(layout)).observe(document.documentElement); // a phone being folded can tell its new size a moment after the event
+ wideQ.addEventListener('change', layout); layout();
 
 // Older web viewers lack this
 CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath() };
