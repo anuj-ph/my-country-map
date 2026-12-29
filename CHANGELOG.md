@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.3-rc2
+
+- A to Z also lists the countries still to visit in the letters you already have
+- Badges have true metal edges, their original teal, purple and blue centres, bigger numbers, and a star for each level from bronze to astronaut
+- iPhone: badges use the same colours
+
 ## 5.3-rc1
 
 - A badge for every country: its flag in a medal that grows from bronze to diamond the more often you go
