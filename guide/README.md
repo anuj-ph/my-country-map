@@ -77,6 +77,7 @@ Each country has a badge with its flag, and it changes with your visits:
 - **Go-to guide**, gold: 5 visits
 - **Expert**, platinum: 10 visits
 - **Like a local**, diamond: 15 visits or more
+- **Home**, emerald: the country you choose as **Home country** in Settings
 
 <img src="images/06-country-page.png" width="280" alt="The page for Japan">
 

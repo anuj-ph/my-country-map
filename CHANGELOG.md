@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.10
+
+- Everything in 5.3-rc3: the new badges with true metal edges and a star for each level, and an emerald badge for your home country
+
 ## 6.9
 
 - Trips from your photos: pick photos, one a day is enough, and the app works out your trips from when and where they were taken
@@ -39,11 +43,15 @@
 - New instructions for Trips and Renders, with pictures. Open them from Settings, under How to use Trips
 - Trips are part of your backup and your Google backup, and of the text file. Photos and videos are not
 - Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open
+## 5.3-rc3
+
+- Your home country has its own emerald badge, above every other level. Choose it in Settings, Home country
 
 ## 5.3-rc2
 
 - A to Z also lists the countries still to visit in the letters you already have
-- iPhone: badges use the new colours
+- Badges have true metal edges, their original teal, purple and blue centres, bigger numbers, and a star for each level from bronze to astronaut
+- iPhone: badges use the same colours
 
 ## 5.3-rc1
 
