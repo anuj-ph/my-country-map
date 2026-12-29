@@ -60,10 +60,10 @@ s=mix(s,mix(vec3(.040,.205,.300),vec3(.09,.45,.54),clamp(l*2.6,0.,1.)),blue*(1.-
 float ok=smoothstep(bad[0].w*.8,bad[0].w,distance(p,bad[0].xyz))*smoothstep(bad[1].w*.8,bad[1].w,distance(p,bad[1].xyz));
 float k=g*ok*max(1.-wet(a),max(max(dry*smoothstep(.02,.08,l),reef),1.-smoothstep(2.6e-6,6.e-6,far*f)))*step(.004,l)*(1.-smoothstep(4.1e-5,5.6e-5,far*f));gl_FragColor=vec4(air(mix(b,s,k)),1.)*o2*min(1.,k*8.);}`;
 // Corners are measured from each picture's middle, which keeps them steady close to the ground
-// f: the same corner on the flat map, G: the middle of the picture there
+// flat2: the same corner on the flat map, G: the middle of the picture there
 const FACE = `uniform vec3 N0;uniform float mo,k0;float side(vec3 p,vec3 q){float r=max(.02,length(p.xz));return -dot(cross(mix(vec3(p.z,0.,-p.x),E*k0,mo),mix(vec3(-p.y*p.x,r*r,-p.y*p.z),N0*k0,mo)),q);}`;
-const TILE = `attribute vec3 a;attribute vec2 b,f;uniform vec3 O,D,E,V,F,C,G;uniform vec4 k;varying vec3 p;varying vec2 uv;varying float far,face;${FACE}
-void main(){p=a+O;uv=b;vec3 q=a+D;face=dot(p,C)-1.;if(mo>0.){q=mix(q,G+(E*f.x+N0*f.y)*k0,mo);face=side(p,q);}far=length(q);float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x,dot(q,V)*k.y+k.z*z,-.0001,z);}`;
+const TILE = `attribute vec3 a;attribute vec2 b,flat2;uniform vec3 O,D,E,V,F,C,G;uniform vec4 k;varying vec3 p;varying vec2 uv;varying float far,face;${FACE}
+void main(){p=a+O;uv=b;vec3 q=a+D;face=dot(p,C)-1.;if(mo>0.){q=mix(q,G+(E*flat2.x+N0*flat2.y)*k0,mo);face=side(p,q);}far=length(q);float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x,dot(q,V)*k.y+k.z*z,-.0001,z);}`;
 // A line across the back edge of the flat map would run over the whole picture, so nothing is drawn next to that edge
 const LINE = `attribute vec3 a;uniform vec3 C,E,V,F,U0;uniform vec4 k;uniform vec2 o;uniform float m0,turn;uniform vec2 pole;varying float face;varying vec3 back;${FACE}
 void main(){vec3 q=a-C;face=dot(a,C)-1.;back=vec3(0.,1.,1.);if(mo>0.){back.xy=vec2(dot(a,E),dot(a.xz,normalize(U0.xz)))/max(.001,length(a.xz));float y=clamp(a.y,-.99627,.99627);
@@ -81,7 +81,7 @@ const FINE = [8, 13], SEE = 5.6e-5, NORTH = 75; // Sentinel-2: levels used, the 
 
 function Globe() {
   const cv = document.createElement('canvas'), gl = cv.getContext('webgl', {antialias: true, alpha: false, stencil: true}); if (!gl) return null;
-  const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h) } gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 'b'); gl.bindAttribLocation(p, 2, 'f'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || 'shader');
+  const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h) } gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 'b'); gl.bindAttribLocation(p, 2, 'flat2'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || 'shader');
     const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n) } return {p, u} };
   const sky = prog(QUAD, SKY), land = prog(TILE, LAND), near = prog(TILE, NEAR), wash = prog(TILE, WASH), line = prog(LINE, INK), buf = (d, t = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b };
   const quad = buf(new Float32Array([-1, -1, 3, -1, -1, 3])), tiles = new Map(), shapes = new Map(), nets = {}, lean = gl.getExtension('EXT_texture_filter_anisotropic'), most = lean ? Math.min(8, gl.getParameter(lean.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
