@@ -13,7 +13,7 @@ struct CountryDetail: View {
         List {
             Section {
                 HStack(spacing: 16) {
-                    Text(c.flag).font(.system(size: 60)).accessibilityHidden(true)
+                    CountryBadge(id: id, size: 66)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(c.name).font(.title2.bold())
                         if !c.localName.isEmpty, c.localName != c.name { Text(c.localName).foregroundStyle(.secondary) }
@@ -49,6 +49,7 @@ struct CountryDetail: View {
                     TextField("Anything you want to remember", text: $note, axis: .vertical).lineLimit(3...10)
                 }
             }
+            TravelSections(country: c)
         }
         .contentMargins(.top, 8, for: .scrollContent)
         .navigationTitle(c.name).navigationBarTitleDisplayMode(.inline)

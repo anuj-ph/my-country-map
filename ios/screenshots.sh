@@ -26,7 +26,7 @@ shot 08-antarctica light -screen set -id south
 shot 09-place light -screen site -id u252
 shot 10-passport light -tab passport
 shot 11-badges light -tab badges
-shot 12-journey light -tab journey
+shot 12-trips light -tab trips
 shot 13-share light -screen share
 shot 14-photos light -screen photos
 shot 15-widget light -screen widget
@@ -38,6 +38,12 @@ shot 20-globe-dark dark
 shot 21-badges-dark dark -tab badges
 shot 24-home-country light -screen country -id AU
 shot 25-country-dark dark -screen country -id IN
-shot 22-journey-dark dark -tab journey
+shot 22-trips-dark dark -tab trips
+shot 26-trip light -screen trip
+shot 27-totals light -screen totals
+shot 28-guide light -screen guide
+shot 29-facts light -screen food -id IN
+shot 30-facts-dark dark -screen food -id JP
+WAIT=12 shot 31-find light -screen find -words "papaya beach el nido"
 shot 23-passport-dark dark -tab passport
 for f in shots/*.png; do sips -Z 1400 -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" > /dev/null; rm "$f"; done

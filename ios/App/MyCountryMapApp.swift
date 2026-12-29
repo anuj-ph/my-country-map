@@ -9,7 +9,7 @@ struct MyCountryMapApp: App {
     }
 }
 
-enum AppTab: String, Hashable { case map, places, passport, badges, journey }
+enum AppTab: String, Hashable { case map, places, passport, badges, trips }
 
 struct RootView: View {
     @Environment(Store.self) private var store
@@ -23,7 +23,7 @@ struct RootView: View {
             PlacesScreen().tabItem { Label("Places", systemImage: "list.bullet") }.tag(AppTab.places)
             PassportScreen().tabItem { Label("Passport", systemImage: "book.closed.fill") }.tag(AppTab.passport)
             BadgesScreen().tabItem { Label("Badges", systemImage: "medal.fill") }.tag(AppTab.badges)
-            JourneyScreen(tab: $tab).tabItem { Label("Journey", systemImage: "chart.line.uptrend.xyaxis") }.tag(AppTab.journey)
+            TripsScreen().tabItem { Label("Trips", systemImage: "suitcase.fill") }.tag(AppTab.trips)
         }
         .overlay(alignment: .bottom) { NoticeBar().padding(.bottom, 64) }
         .overlay { if let b = store.newBadge { NewBadge(badge: b) } }

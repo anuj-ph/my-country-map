@@ -224,6 +224,54 @@ final class Store {
         t.log = t.log.filter { marked.contains($0) && $1 != SiteVisit() }
     }
 
+    // MARK: Travel pages and trips
+
+    func toggleTick(_ key: String) {
+        var t = travels
+        if t.ticks.contains(key) { t.ticks.removeAll { $0 == key } } else { t.ticks.append(key) }
+        set(t)
+    }
+
+    func saveTrip(_ trip: Trip) {
+        var t = travels, new = trip
+        new.name = String(new.name.prefix(60))
+        if !new.from.isEmpty || !new.to.isEmpty { new.year = 0 }
+        if let i = t.trips.firstIndex(where: { $0.id == trip.id }) { t.trips[i] = new } else if t.trips.count < 200 { t.trips.append(new) } else { return say("You can keep up to 200 trips.") }
+        set(t)
+    }
+
+    func deleteTrip(_ id: String) {
+        guard let trip = travels.trips.first(where: { $0.id == id }) else { return }
+        var t = travels
+        t.trips.removeAll { $0.id == id }
+        set(t, "\(trip.title) deleted")
+    }
+
+    func addStop(_ stop: Stop, to id: String, at i: Int) {
+        guard var trip = travels.trips.first(where: { $0.id == id }), trip.stops.count < 200 else { return }
+        var s = stop
+        let at = min(i, trip.stops.count)
+        if at > 0 { s.way = s.guess(from: trip.stops[at - 1]) }
+        trip.stops.insert(s, at: at)
+        if at + 1 < trip.stops.count { trip.stops[at + 1].way = trip.stops[at + 1].guess(from: s) }
+        saveTrip(trip)
+    }
+
+    /// Ticks the countries and cities of a trip, with its year
+    func markTrip(_ trip: Trip) {
+        var t = travels
+        let year = Int(trip.order.prefix(4)) ?? 0
+        for s in trip.stops {
+            let c = borders.visible(s.country)
+            guard atlas.countryByID[c] != nil else { continue }
+            if record.status(c) != .been, t.places[c]?.status != .been { visited(c, &t) }
+            if year > 0, year <= Record.thisYear, var v = t.places[c] ?? record.visit(c), !v.years.contains(year) { v.years = (v.years + [year]).sorted(); t.places[c] = v }
+            if let n = s.cityID, atlas.cityByID[n] != nil, !t.cities.contains(n) { t.cities.append(n) }
+            if atlas.siteByID[s.place] != nil, !t.seen.contains(s.place) { t.seen.append(s.place); t.wish.removeAll { $0 == s.place } }
+        }
+        set(t, "\(trip.title) added to your map")
+    }
+
     // MARK: Settings and backups
 
     func setGoal(_ change: (inout Goal) -> Void) { var t = travels; change(&t.goal); set(t) }

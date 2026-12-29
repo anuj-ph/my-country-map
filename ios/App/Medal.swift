@@ -65,6 +65,23 @@ struct CountryMedal: View {
     static func exists(_ id: String) -> Bool { UIImage(named: id) != nil }
 }
 
+/// A country not visited yet. Want to go: a wavy rim made of dashes. Otherwise a plain grey rim.
+struct PlanMedal: View {
+    @Environment(\.colorScheme) private var scheme
+    let id: String
+    let isWanted: Bool
+
+    var body: some View {
+        let isDark = scheme == .dark, flag = UIImage(named: id).map { Image(uiImage: $0) }, wish = Color(light: 0xb51bb8, dark: 0xf050f0)
+        Canvas { g, size in
+            if isWanted { MedalArt.dashed(&g, size, wish) } else { MedalArt.plain(&g, size, isDark ? Color(hex: "#4a6b72") : Color(hex: "#a9bcbc")) }
+            if let flag { g.draw(flag, in: isWanted ? CGRect(x: 15, y: 15, width: 70, height: 70) : CGRect(x: 14, y: 14, width: 72, height: 72)) }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
+}
+
 /// rim: the metal. line: its outline on a light page. face: behind the laurel. ink: laurel, stars and words. plate: behind a number
 private struct MedalLook {
     let rim, line, face, ink, plate: Color
@@ -94,6 +111,25 @@ private enum MedalArt {
     }()
     private static let leaf = SVGPath.path("M0 0C3.1 -2.5 3.5 -7 0 -10.6C-3.5 -7 -3.1 -2.5 0 0Z")
     static let house = SVGPath.path("M0 -9L10 0H7V8H2.2V2.5H-2.2V8H-7V0H-10Z").applying(CGAffineTransform(translationX: 120, y: 43).scaledBy(x: 1.15, y: 1.15))
+
+    private static let waves = edge(16, 44.8, 2.6, 50)
+    static func plain(_ g: inout GraphicsContext, _ size: CGSize, _ rimColor: Color) {
+        let k = min(size.width, size.height) / 100
+        g.scaleBy(x: k, y: k)
+        g.fill(rim, with: .color(rimColor))
+        g.fill(disc(39, 50), with: .color(.card))
+    }
+    static func dashed(_ g: inout GraphicsContext, _ size: CGSize, _ ink: Color) {
+        let k = min(size.width, size.height) / 100
+        g.scaleBy(x: k, y: k)
+        g.fill(waves, with: .color(ink.opacity(0.2)))
+        for i in 0..<16 { // one dash on top of each wave
+            let middle = CGFloat(i) * 2 * .pi / 16, half = 0.27 * 2 * CGFloat.pi / 16
+            var dash = Path()
+            dash.addLines((0...8).map { j in let a = middle - half + 2 * half * CGFloat(j) / 8; return at(44.8 + 2.6 * cos(a * 16), a, 50) })
+            g.stroke(dash, with: .color(ink), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+        }
+    }
 
     static func small(_ g: inout GraphicsContext, _ size: CGSize, _ look: MedalLook, _ isDark: Bool, ring: Bool = true) {
         let k = min(size.width, size.height) / 100

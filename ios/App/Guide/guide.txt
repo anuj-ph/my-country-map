@@ -1,0 +1,97 @@
+# Start here
+## Choose your home country
+Your home country gets its own emerald badge, above every other level, and its cover goes on your passport.
+1. On the **Map** tab, tap the gear at the top.
+1. Tap **Home country** and pick where you live.
+## Add countries you've been to
+1. Tap the **Places** tab.
+1. Search for a country, or scroll to it.
+1. Tap the circle if you've been, or the bookmark if you want to go.
+You can also go to **Settings > Find countries in your photos**. Your photos never leave your iPhone.
+## Find your way around
+- **Map:** your globe or flat map, with your count and goal
+- **Places:** every country, city and collection
+- **Passport:** a stamp for each country
+- **Badges:** your level, the countries you know best and every badge
+- **Trips:** trips with dates and stops, and your totals
+# Your countries
+## Open a country's page
+Tap a country on the map or in a list.
+1. Choose **Been**, **Want to go** or **Not yet**.
+1. Under **Visits**, set how many times you've been.
+1. Add the years you went. Each year counts as one visit.
+1. Tap **Add a city** for the cities you saw.
+1. Write a note if you like. It saves by itself.
+Scroll down for facts, food and phrases.
+## What the badge rims mean
+- **Plain grey rim:** not yet
+- **Magenta rim made of dashes:** want to go
+- **Bronze:** Visitor, 1 visit
+- **Silver:** Regular, 3 visits
+- **Gold:** Go-to guide, 5 visits
+- **Platinum:** Expert, 10 visits
+- **Diamond:** Like a local, 15 visits or more
+- **Emerald:** your home country
+## Undo a mistake
+Tap **Undo** in the message that shows after a change. You can also tap a circle again to clear it. The app asks first if that removes years, cities or places.
+# Travel pages
+## Read the travel pages
+Open any country and scroll below the note. You don't need internet.
+- **Vital facts:** capital, currency and official languages
+- **When to visit:** the best months
+- **Major attractions**, **Native animals** and **Local food:** lists to tick off
+- **Say it:** useful phrases
+- **Good to know:** plugs, tap water, tipping, driving side, calling code and emergency numbers
+- **Bring home:** what's worth buying
+## Pick the best months
+Green is best, yellow is okay and grey is less good. It's worked out from the usual temperature and rain. Big countries differ from place to place, so it says which city it's based on. School holidays and big festivals aren't counted.
+## Tick off sights, animals and food
+Tap the circle beside a dish you've tried, an animal you've spotted or a sight you've seen. Some sights are also in your collections, so ticking one ticks both.
+## Say it in the local language
+1. If a country has several languages, pick one. The app remembers it for that country.
+1. Tap **More** for directions, ordering food and emergencies.
+If a phrase couldn't be checked, it's left out, so some languages have fewer than 40.
+## Where the facts come from
+Go to **Settings > Sources**. Facts can change, so check official travel advice before you go.
+# Trips
+## Add a trip
+1. Tap the **Trips** tab, then **+**.
+1. Type a name and turn on the dates you know.
+1. Tap **Add**, then **Add the first stop**.
+## Find a stop
+Type a city, island, beach or sight. The search has 700,000 places, from big cities to landing sites in Antarctica. If a name is common, add the town, such as "papaya beach el nido". What you type is never sent anywhere.
+## Put a pin on the map
+For a place that isn't in the search, tap **Put a pin on the map**. Drag the map until the place is under the pin, type a name and tap **Add this stop**. This map is from Apple and needs internet.
+## Change your stops
+- Tap a stop to rename it, move it, remove it or pick how you got there.
+- Tap **+** between two stops to add one there.
+- Tap **Mark these as been on my map** to tick the countries and cities of the trip.
+- Swipe a trip to the left in the list to delete it.
+## See your totals
+On the **Trips** tab, tap **My totals** for your goal, your years and your continents.
+## Trip videos
+Videos of trips are only in the Android app for now.
+# Places and badges
+## Collections
+On the **Places** tab, tap **Collections** for UNESCO World Heritage, the wonders and the polar steps. Tap the circle for a place you've been, or the bookmark for one you want to see.
+## Badges
+Each level adds a star: bronze, silver, gold, platinum, titanium, diamond and astronaut. The number is how many you need. Tap a badge to see what's left.
+## A to Z
+On the **Badges** tab, tap **A to Z** to see your letters, the letters to go, and more countries for letters you already have.
+## Share your map
+On the **Map** tab, tap the arrow at the top. Pick a colour and what to show, then share the picture.
+## Put your map on your Home Screen
+Press and hold an empty part of your Home Screen, tap **Edit**, then **Add Widget**, and look for **My Country Map**.
+# Settings
+## Choose how borders are counted
+- **Country count:** 195 UN countries, or all territories too
+- **UK as four nations**
+- **Countries on two continents**
+- **Disputed territories:** choose how each one appears
+Nothing you've added is lost when you change these.
+## Save a backup
+1. Go to **Settings > Save a backup** and choose where to keep the file.
+1. On the new phone, tap **Restore a backup** and pick it.
+Backups also work with the Android app and the web app. Restoring replaces everything in the app.
+## Who can see your travels
+Nobody, unless you share them. They stay on your iPhone, and in its iCloud or computer backup if you use one.
