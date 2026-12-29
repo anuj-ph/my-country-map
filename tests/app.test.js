@@ -75,7 +75,7 @@ test('restoring over an unreadable file sets it aside', async t => {
 });
 
 test('undo takes back only its own change', async t => {
-  const a = await app(t); await a.tick('DE'); await a.tick('FR'); await a.open('DE'); await a.g.fill('#nI', 'Berlin'); await a.g.click('#cX'); await a.g.click('#tU');
+  const a = await app(t); await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => { appBack() })); await a.tick('DE'); await a.tick('FR'); await a.open('DE'); await a.g.fill('#nI', 'Berlin'); await a.g.click('#cX'); await a.g.click('#tU');
   assert.deepEqual((await a.saved()).places, { DE: { s: 'been', n: 'Berlin' } });
 });
 
@@ -336,7 +336,7 @@ test('A to Z has its own tab, and counts the UK nations when they are apart', as
   const a = await app(t, file({ XWA: { s: 'been' }, KE: { s: 'want' } }, { opts: { uk: 4 } })), g = a.g; await a.page('az'); assert.equal(await g.innerText('#ttl'), 'A to Z');
   assert.match(await g.innerText('#az .rank'), /1 of 25 letters\s+4 more for bronze/); assert.equal(await g.getAttribute('#abc [data-l=W]', 'class'), 'been'); assert.equal(await g.isDisabled('#abc [data-l=X]'), true);
   assert.equal(await g.locator('#az .part').count(), 24); assert.match(await g.innerText('#az .part[data-l=K]'), /^K\s+Kenya, /);
-  await g.click('#abc [data-l=W]'); assert.match(await g.innerText('#rows'), /Wales/); await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#abc'));
+  await g.click('#abc [data-l=W]'); assert.match(await g.textContent('#rows'), /Wales/); await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#abc'));
   await g.click('#az .rank'); assert.ok(await g.isVisible('#oB .lvl')); await g.click('#oB .acts [data-b]'); assert.ok(await g.isVisible('#abc')); assert.equal(await g.isVisible('#opt'), false);
 });
 
@@ -836,6 +836,8 @@ test('the results the iPhone app is checked against are up to date', async t => 
 
 test('cities and places to add start with a country', async t => {
   const a = await app(t), g = a.g, heads = () => g.$$eval('#rows .land', l => l.map(e => e.dataset.g)), ticks = () => g.locator('#rows .row .tick').count(), now = async () => (await g.textContent('#landB')).trim(), pick = async (c, q) => { await g.click('#landB'); if (q) await g.fill('#q', q); await g.click(`#rows [data-g=${c}]`) };
+  // A new badge is announced after a moment; close it whenever it comes
+  await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => { appBack() }));
   await a.add(); assert.equal(await g.isVisible('#landB'), false); await g.evaluate(() => { for (const c of ['US', 'JP', 'CA']) setStatus(c, 'been') }); await g.click('#kind [data-k=t]'); assert.deepEqual(await heads(), ['CA', 'JP', 'US']); assert.equal(await ticks(), 0);
   await g.click('#rows [data-g=CA]'); assert.match(await now(), /Canada/); assert.ok(await ticks() > 50); assert.match(await g.textContent('#rows'), /Vancouver/); await g.click('#rows .row .tick >> nth=0'); await g.evaluate(() => { appBack() }); assert.match(await g.textContent('#rows [data-g=CA]'), /1 of \d+ cities/);
   // The list of every country: a tick only on the ones you have been to, nothing that looks like an empty switch
@@ -869,8 +871,8 @@ test('a country moved to Want to go loses its visits, and undo returns them', as
   assert.equal((await a.saved()).places.JP.t, undefined); assert.equal(await a.g.isVisible('#viW'), false); await a.g.click('#tU'); assert.equal((await a.saved()).places.JP.t, 6);
 });
 
-test('the front page shows badges for visited countries and flags for wishes', async t => {
-  const a = await app(t, file({ JP: { s: 'been', t: 15 }, FR: { s: 'want' } })); await a.g.waitForSelector('#hb [data-id=JP] .msm'); assert.equal(await a.g.locator('#hb [data-id=FR] .msm').count(), 0);
+test('the front page shows badges for visited countries and for wishes', async t => {
+  const a = await app(t, file({ JP: { s: 'been', t: 15 }, FR: { s: 'want' } })); await a.g.waitForSelector('#hb [data-id=JP] .msm'); assert.equal(await a.g.locator('#hb [data-id=FR] .msm').count(), 1);
   await a.page('badges'); assert.equal(await a.g.locator('#bb [data-cid=JP] .mbig').count(), 1); await a.g.click('#bb [data-cid=JP]'); assert.equal((await look(a))[0], 'Like a local');
 });
 
@@ -891,7 +893,7 @@ test('A to Z lists the other countries of the letters already found', async t =>
   const a = await app(t, file({ OM: { s: 'been' }, FR: { s: 'been' }, FJ: { s: 'want' } })), g = a.g; await a.page('az');
   assert.match(await g.innerText('#azM'), /More in your letters\s+\d+ countr/); const rows = await g.$$eval('#azM .part', e => e.map(x => x.innerText.replace(/\s+/g, ' ')));
   assert.equal(rows.length, 1); assert.match(rows[0], /^F Fiji, Finland/); assert.doesNotMatch(rows[0], /France/); // Oman is the only O, so O is complete
-  await g.click('#azM [data-l=F]'); assert.match(await g.innerText('#rows'), /Finland/); await g.click('#rows [data-t=FI]'); await g.evaluate(() => appBack()); assert.doesNotMatch(await g.innerText('#azM'), /Finland/);
+  await g.click('#azM [data-l=F]'); assert.match(await g.textContent('#rows'), /Finland/); await g.click('#rows [data-t=FI]'); await g.evaluate(() => appBack()); assert.doesNotMatch(await g.innerText('#azM'), /Finland/);
 });
 
 test('the home country has its own badge above every level, without a number of visits', async t => {
@@ -899,4 +901,37 @@ test('the home country has its own badge above every level, without a number of 
   assert.deepEqual([await a.g.innerText('#viL'), await a.g.innerText('#viT'), await a.g.isVisible('#viS')], ['Home', 'Your home country', false]); assert.match(await a.g.innerHTML('#viM'), />HOME</); await a.g.click('#cX');
   await a.open('JP'); assert.deepEqual([await a.g.innerText('#viL'), await a.g.isVisible('#viS'), await a.g.innerText('#viT')], ['Like a local', true, 'The highest level']); await a.g.click('#cX'); await a.g.evaluate(() => { if (!document.getElementById('add').hidden) appBack() });
   await a.page('badges'); assert.deepEqual(await a.g.$$eval('#bb [data-cid]', e => e.map(x => x.dataset.cid)), ['AU', 'JP']);
+});
+
+test('a country page has facts, months, lists to tick and phrases under the note', async t => {
+  const a = await app(t, file({ IN: { s: 'been' } }, { seen: ['u252'] })); await a.open('IN'); await a.g.waitForSelector('#tvB .tv');
+  const box = () => a.g.innerText('#tvB'); assert.match(await box(), /India, for travellers[\s\S]*New Delhi[\s\S]*INR[\s\S]*When to visit[\s\S]*Major attractions[\s\S]*Native animals[\s\S]*Local food[\s\S]*Say it[\s\S]*Good to know[\s\S]*Bring home/);
+  assert.equal(await a.g.$eval('#nW', e => e.compareDocumentPosition(document.getElementById('tvB')) & 4), 4); // below the note
+  assert.equal(await a.g.getAttribute('#tvB [data-ts=u252]', 'aria-pressed'), 'true'); // the Taj Mahal is already in the collections
+  await a.g.click('#tvB [data-tk="IN.masaladosa"]'); assert.deepEqual((await a.saved()).tick, ['IN.masaladosa']); assert.match(await a.toast(), /Tried: Masala dosa/); await a.g.click('#toast button'); assert.equal((await a.saved()).tick, undefined);
+  await a.g.click('#tvB [data-ts=u252]'); assert.deepEqual((await a.saved()).seen, []);
+  assert.equal(await a.g.$$eval('#tvB [data-tl]', e => e.length), 10); assert.equal(await a.g.$$eval('#tvB .tvq', e => e.length), 4);
+  await a.g.click('#tvB [data-tl=gu]'); assert.match(await box(), /આભાર/); await a.g.click('#tvB [data-tm]'); assert.ok(await a.g.$$eval('#tvB .tvq', e => e.length) > 30); assert.match(await box(), /Emergencies/);
+  await a.g.click('#cX'); await a.open('IN'); assert.equal(await a.g.getAttribute('#tvB [data-tl=gu]', 'aria-pressed'), 'true'); assert.equal(await a.g.$$eval('#tvB .tvq', e => e.length), 4);
+});
+
+test('ticks survive a backup and a restore, and odd ones are dropped', async t => {
+  const a = await app(t, file({ JP: { s: 'been' } }, { tick: ['JP.ramen', 'JP.ramen', 'bad', 7, '<b>'] })); await a.open('JP'); assert.equal(await a.g.getAttribute('#tvB [data-tk="JP.ramen"]', 'aria-pressed'), 'true');
+  await a.g.click('#tvB [data-tk="JP.sushi"]'); assert.deepEqual((await a.saved()).tick, ['JP.ramen', 'JP.sushi']);
+});
+
+test('every country shows a badge: plain, dashed for a plan, or its level', async t => {
+  const a = await app(t, file({ FR: { s: 'been' }, KE: { s: 'want' } })); await a.g.waitForSelector('#hb [data-g=want] .msm path[pathLength]'); assert.equal(await a.g.$$eval('#hb .fl', e => e.filter(x => !x.querySelector('svg')).length), 0);
+  for (const [id, dashed] of [['KE', 1], ['FR', 0], ['BR', 0]]) { await a.open(id); assert.equal(await a.g.$$eval('#cF .msm path[pathLength]', e => e.length), dashed, id); await a.g.click('#cX'); await a.g.evaluate(() => { if (!document.getElementById('add').hidden) appBack() }) }
+});
+
+test('the guide has an index, a search box and pages that lead to each other', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } })); await a.page('settings'); await a.g.click('[data-opt=guide]'); await a.g.waitForSelector('.gl'); const all = await a.g.$$eval('.gl', e => e.length); assert.ok(all >= 30);
+  await a.g.fill('#gq', 'phrases'); assert.ok(await a.g.$$eval('.gl', e => e.length) < 12); await a.g.fill('#gq', 'zzzz'); assert.match(await a.g.innerText('#gi'), /Nothing found/); await a.g.fill('#gq', '');
+  await a.g.click('.gl'); for (let i = 1; i < all; i++) { assert.match(await a.g.innerText('#oS'), new RegExp(`page ${i} of ${all}$`)); assert.ok(await a.g.$eval('.gp', e => e.innerText.trim().length > 40)); assert.deepEqual(await a.g.$$eval('.gp img', e => Promise.all(e.map(i => i.decode().then(() => 1, () => 0)))).then(v => v.filter(x => !x)), []); await a.g.click('.gn button:last-child') }
+  await a.g.evaluate(() => appBack()); assert.match(await a.g.innerText('#oS'), new RegExp(`page ${all - 1} of`)); await a.g.click('[data-gx]'); await a.g.click('[data-gp=check-your-badges]'); await a.g.click('[data-gs]'); assert.equal(await a.g.innerText('#ttl'), 'Badges');
+});
+
+test('the welcome list has badges on the first start too', async t => {
+  const a = await app(t, '', { hello: true }); await a.g.waitForSelector('#hiL .msm'); assert.equal(await a.g.$$eval('#hiL .fl', e => e.filter(x => !x.querySelector('svg')).length), 0);
 });

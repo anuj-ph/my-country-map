@@ -93,7 +93,7 @@ h1{font-size:clamp(42px,12vw,80px)}
 
 /* Guide, privacy and licences */
 .doc main{padding:clamp(120px,12vw,170px) var(--side) 72px;max-width:calc(74ch + var(--side)*2);display:grid;gap:18px;justify-items:start}
-.doc h1{font-size:clamp(38px,5vw,64px);margin-bottom:10px}.doc h2{font-size:clamp(25px,2.6vw,32px);line-height:1.15;margin-top:34px;scroll-margin-top:20px}
+.doc h1{font-size:clamp(38px,5vw,64px);margin-bottom:10px}.doc h2{font-size:clamp(25px,2.6vw,32px);line-height:1.15;margin-top:34px;scroll-margin-top:20px}.doc h3{font-size:clamp(20px,2vw,24px);line-height:1.2;margin-top:28px;scroll-margin-top:20px}
 .doc main p,.doc li{max-width:66ch;overflow-wrap:anywhere}.doc main :is(ol,ul){margin:0;padding-left:1.5em;display:grid;gap:8px}.doc li::marker{color:var(--soft);font-weight:600}
 .doc main img{display:block;height:auto;max-width:100%;border-radius:22px;border:1px solid var(--rule)}
 .doc pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:16px/1.55 Overpass,system-ui,sans-serif;color:var(--soft)}

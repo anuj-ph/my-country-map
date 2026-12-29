@@ -1,0 +1,259 @@
+AF|Afghanistan|Kabul|Afghani (AFN)|+93|right|Police 119|
+AM|Armenia|Yerevan|Dram (AMD)|+374|right|112|
+AZ|Azerbaijan|Baku|Manat (AZN)|+994|right|112|
+BH|Bahrain|Manama|Bahraini dinar (BHD)|+973|right|999|
+BD|Bangladesh|Dhaka|Taka (BDT)|+880|left|999|
+BT|Bhutan|Thimphu|Ngultrum (BTN), Indian rupee (INR)|+975|left|Police 113, ambulance 112|
+BN|Brunei|Bandar Seri Begawan|Brunei dollar (BND), Singapore dollar (SGD)|+673|left|Police 993, ambulance 991|
+KH|Cambodia|Phnom Penh|Riel (KHR), US dollar (USD)|+855|right|Police 117, ambulance 119|
+CN|China|Beijing|Yuan (CNY)|+86|right|Police 110, ambulance 120|
+CY|Cyprus|Nicosia|Euro (EUR)|+357|left|112|
+GE|Georgia|Tbilisi|Lari (GEL)|+995|right|112|
+HK|Hong Kong||Hong Kong dollar (HKD)|+852|left|999|
+IN|India|New Delhi|Indian rupee (INR)|+91|left|112|
+ID|Indonesia|Jakarta|Rupiah (IDR)|+62|left|Police 110, ambulance 118|
+IR|Iran|Tehran|Iranian rial (IRR)|+98|right|Police 110, ambulance 115|
+IQ|Iraq|Baghdad|Iraqi dinar (IQD)|+964|right|911|Kurdistan Region: police 104, ambulance 112
+IL|Israel|Jerusalem|Shekel (ILS)|+972|right|Police 100, ambulance 101|
+JP|Japan|Tokyo|Yen (JPY)|+81|left|Police 110, ambulance 119|
+JO|Jordan|Amman|Jordanian dinar (JOD)|+962|right|911|
+KZ|Kazakhstan|Astana|Tenge (KZT)|+7|right|112|
+KW|Kuwait|Kuwait City|Kuwaiti dinar (KWD)|+965|right|112|
+KG|Kyrgyzstan|Bishkek|Som (KGS)|+996|right|Police 102, ambulance 103|
+LA|Laos|Vientiane|Kip (LAK)|+856|right|Police 1191, ambulance 1195|
+LB|Lebanon|Beirut|Lebanese pound (LBP), US dollar (USD)|+961|right|Police 112, ambulance 140|
+MO|Macau||Pataca (MOP), Hong Kong dollar (HKD)|+853|left|999|
+MY|Malaysia|Kuala Lumpur|Ringgit (MYR)|+60|left|999|
+MV|Maldives|Malé|Rufiyaa (MVR)|+960|left|Police 119, ambulance 102|
+MN|Mongolia|Ulaanbaatar|Tögrög (MNT)|+976|right|Police 102, ambulance 103|
+MM|Myanmar|Naypyidaw|Kyat (MMK)|+95|right|Police 199, ambulance 192|
+NP|Nepal|Kathmandu|Nepalese rupee (NPR)|+977|left|Police 100, ambulance 102|Tourist police 1144
+KP|North Korea|Pyongyang|North Korean won (KPW)|+850|right||
+OM|Oman|Muscat|Omani rial (OMR)|+968|right|9999|
+PK|Pakistan|Islamabad|Pakistani rupee (PKR)|+92|left|Police 15, ambulance 1122|
+PS|Palestine|Ramallah|Shekel (ILS)|+970|right|Police 100, ambulance 101|
+PH|Philippines|Manila|Philippine peso (PHP)|+63|right|911|
+QA|Qatar|Doha|Qatari riyal (QAR)|+974|right|999|
+SA|Saudi Arabia|Riyadh|Saudi riyal (SAR)|+966|right|911|Without a Saudi SIM, call 112
+SG|Singapore|Singapore|Singapore dollar (SGD)|+65|left|Police 999, ambulance 995|
+KR|South Korea|Seoul|South Korean won (KRW)|+82|right|Police 112, ambulance 119|
+LK|Sri Lanka|Colombo (commercial), Sri Jayawardenepura Kotte (legislative)|Sri Lankan rupee (LKR)|+94|left|Police 119, ambulance 110|Tourist police 011 242 1052
+SY|Syria|Damascus|Syrian pound (SYP)|+963|right|Police 112, ambulance 110|
+TW|Taiwan|Taipei|New Taiwan dollar (TWD)|+886|right|Police 110, ambulance 119|
+TJ|Tajikistan|Dushanbe|Somoni (TJS)|+992|right|Police 102, ambulance 103|
+TH|Thailand|Bangkok|Baht (THB)|+66|left|Police 191, ambulance 1669|Tourist police 1155
+TL|Timor-Leste|Dili|US dollar (USD)|+670|left|Police 112, ambulance 110|Emergency numbers can be unreliable
+TR|Türkiye|Ankara|Turkish lira (TRY)|+90|right|112|
+TM|Turkmenistan|Ashgabat|Turkmen manat (TMT)|+993|right|Police 02, ambulance 03|From a mobile: police 002, ambulance 003
+AE|United Arab Emirates|Abu Dhabi|UAE dirham (AED)|+971|right|Police 999, ambulance 998|
+UZ|Uzbekistan|Tashkent|Uzbek som (UZS)|+998|right|Police 102, ambulance 103|112 also works, introduced in 2024
+VN|Vietnam|Hanoi|Dong (VND)|+84|right|Police 113, ambulance 115|
+YE|Yemen|Sana'a|Yemeni rial (YER)|+967|right|Police 194, ambulance 191|
+AU|Australia|Canberra|Australian dollar (AUD)|+61|left|000|
+NZ|New Zealand|Wellington|New Zealand dollar (NZD)|+64|left|111|
+FJ|Fiji|Suva|Fijian dollar (FJD)|+679|left|Police 917, ambulance 911|
+PG|Papua New Guinea|Port Moresby|Kina (PGK)|+675|left|Police 112, ambulance 111|
+SB|Solomon Islands|Honiara|Solomon Islands dollar (SBD)|+677|left|Police 999, ambulance 111|
+VU|Vanuatu|Port Vila|Vatu (VUV)|+678|right|Police 111, ambulance 115|Ambulance in Port Vila and Luganville only
+WS|Samoa|Apia|Tala (WST)|+685|left|911|
+TO|Tonga|Nuku'alofa|Paʻanga (TOP)|+676|left|911|
+KI|Kiribati|South Tarawa|Australian dollar (AUD)|+686|left|999|
+MH|Marshall Islands|Majuro|US dollar (USD)|+692|right|Police 625-8666, ambulance 625-4144|Numbers for Majuro
+FM|Micronesia|Palikir|US dollar (USD)|+691|right||
+PW|Palau|Ngerulmud|US dollar (USD)|+680|right|911|
+NR|Nauru|Yaren|Australian dollar (AUD)|+674|left|Police 110, ambulance 111|
+TV|Tuvalu|Funafuti|Australian dollar (AUD)|+688|left|Police 911, ambulance 999|
+NC|New Caledonia|Nouméa|CFP franc (XPF)|+687|right|Police 17, ambulance 15|
+PF|French Polynesia|Papeete|CFP franc (XPF)|+689|right|Police 17, ambulance 15|
+CK|Cook Islands|Avarua|New Zealand dollar (NZD), Cook Islands dollar (CKD)|+682|left|999|
+GU|Guam|Hagåtña|US dollar (USD)|+1671|right|911|
+AL|Albania|Tirana|Lek (ALL)|+355|right|Police 112, ambulance 127|
+AD|Andorra|Andorra la Vella|Euro (EUR)|+376|right|Police 110, ambulance 116|Mountain rescue is 112
+AT|Austria|Vienna|Euro (EUR)|+43|right|112|
+BY|Belarus|Minsk|Belarusian ruble (BYN)|+375|right|Police 102, ambulance 103|
+BE|Belgium|Brussels|Euro (EUR)|+32|right|112|
+BA|Bosnia and Herzegovina|Sarajevo|Convertible mark (BAM)|+387|right|Police 122, ambulance 124|
+BG|Bulgaria|Sofia|Euro (EUR)|+359|right|112|
+HR|Croatia|Zagreb|Euro (EUR)|+385|right|112|
+CZ|Czechia|Prague|Czech koruna (CZK)|+420|right|112|
+DK|Denmark|Copenhagen|Danish krone (DKK)|+45|right|112|
+EE|Estonia|Tallinn|Euro (EUR)|+372|right|112|
+FI|Finland|Helsinki|Euro (EUR)|+358|right|112|
+FR|France|Paris|Euro (EUR)|+33|right|112|
+DE|Germany|Berlin|Euro (EUR)|+49|right|112|
+GR|Greece|Athens|Euro (EUR)|+30|right|112|
+HU|Hungary|Budapest|Forint (HUF)|+36|right|112|
+IS|Iceland|Reykjavik|Icelandic króna (ISK)|+354|right|112|
+IE|Ireland|Dublin|Euro (EUR)|+353|left|112|
+IT|Italy|Rome|Euro (EUR)|+39|right|112|
+XK|Kosovo|Pristina|Euro (EUR)|+383|right|112|
+LV|Latvia|Riga|Euro (EUR)|+371|right|112|
+LI|Liechtenstein|Vaduz|Swiss franc (CHF)|+423|right|Police 117, ambulance 144|
+LT|Lithuania|Vilnius|Euro (EUR)|+370|right|112|
+LU|Luxembourg|Luxembourg|Euro (EUR)|+352|right|112|
+MT|Malta|Valletta|Euro (EUR)|+356|left|112|
+MD|Moldova|Chișinău|Moldovan leu (MDL)|+373|right|112|
+MC|Monaco|Monaco|Euro (EUR)|+377|right|Police 17, ambulance 112|
+ME|Montenegro|Podgorica|Euro (EUR)|+382|right|112|
+NL|Netherlands|Amsterdam|Euro (EUR)|+31|right|112|
+MK|North Macedonia|Skopje|Macedonian denar (MKD)|+389|right|112|
+NO|Norway|Oslo|Norwegian krone (NOK)|+47|right|Police 112, ambulance 113|
+PL|Poland|Warsaw|Złoty (PLN)|+48|right|112|
+PT|Portugal|Lisbon|Euro (EUR)|+351|right|112|
+RO|Romania|Bucharest|Romanian leu (RON)|+40|right|112|
+RU|Russia|Moscow|Russian ruble (RUB)|+7|right|112|
+SM|San Marino|City of San Marino|Euro (EUR)|+378|right|Police 112, ambulance 118|
+RS|Serbia|Belgrade|Serbian dinar (RSD)|+381|right|Police 192, ambulance 194|
+SK|Slovakia|Bratislava|Euro (EUR)|+421|right|112|
+SI|Slovenia|Ljubljana|Euro (EUR)|+386|right|112|
+ES|Spain|Madrid|Euro (EUR)|+34|right|112|
+SE|Sweden|Stockholm|Swedish krona (SEK)|+46|right|112|
+CH|Switzerland|Bern|Swiss franc (CHF)|+41|right|112|
+UA|Ukraine|Kyiv|Hryvnia (UAH)|+380|right|Police 102, ambulance 103|
+GB|United Kingdom|London|Pound sterling (GBP)|+44|left|999|
+XEN|England|London|Pound sterling (GBP)|+44|left|999|
+XSC|Scotland|Edinburgh|Pound sterling (GBP)|+44|left|999|
+XWA|Wales|Cardiff|Pound sterling (GBP)|+44|left|999|
+XNI|Northern Ireland|Belfast|Pound sterling (GBP)|+44|left|999|
+VA|Vatican City|Vatican City|Euro (EUR)|+39|right|112|
+GI|Gibraltar|Gibraltar|Gibraltar pound (GIP), Pound sterling (GBP)|+350|right|112|
+FO|Faroe Islands|Tórshavn|Danish krone (DKK)|+298|right|112|
+GL|Greenland|Nuuk|Danish krone (DKK)|+299|right|112|112 works from mobile phones only
+AX|Åland Islands|Mariehamn|Euro (EUR)|+358 18|right|112|
+DZ|Algeria|Algiers|Algerian dinar (DZD)|+213|right|Police 1548, ambulance 1021|
+AO|Angola|Luanda|Kwanza (AOA)|+244|right|Police 110, ambulance 112|
+BJ|Benin|Porto-Novo|West African CFA franc (XOF)|+229|right|Police 117, ambulance 118|
+BW|Botswana|Gaborone|Pula (BWP)|+267|left|Police 999, ambulance 997|
+BF|Burkina Faso|Ouagadougou|West African CFA franc (XOF)|+226|right|Police 17, ambulance 18|These numbers are for Ouagadougou
+BI|Burundi|Gitega|Burundian franc (BIF)|+257|right|112|
+CV|Cape Verde|Praia|Cape Verdean escudo (CVE)|+238|right|Police 132, ambulance 130|
+CM|Cameroon|Yaoundé|Central African CFA franc (XAF)|+237|right|Police 117, ambulance 112|
+CF|Central African Republic|Bangui|Central African CFA franc (XAF)|+236|right|117|Emergency numbers are unreliable, ask your hotel for local contacts
+TD|Chad|N'Djamena|Central African CFA franc (XAF)|+235|right|Police 117, ambulance 112|
+KM|Comoros|Moroni|Comorian franc (KMF)|+269|right|Police 117|Ask your hotel for the nearest hospital
+CD|DR Congo|Kinshasa|Congolese franc (CDF), US dollar (USD)|+243|right|Police 112|112 is for Kinshasa. There is no ambulance number, contact a hospital directly
+CG|Republic of the Congo|Brazzaville|Central African CFA franc (XAF)|+242|right||There is no central emergency number, ask your hotel for local contacts
+CI|Ivory Coast|Yamoussoukro|West African CFA franc (XOF)|+225|right|Police 110, ambulance 185|
+DJ|Djibouti|Djibouti|Djiboutian franc (DJF)|+253|right|Police 17, fire 18|Ask your hotel for the nearest ambulance or hospital
+EG|Egypt|Cairo|Egyptian pound (EGP)|+20|right|Police 122, ambulance 123|Tourist police is 126
+GQ|Equatorial Guinea|Ciudad de la Paz|Central African CFA franc (XAF)|+240|right||Emergency numbers are unreliable, ask your hotel for local contacts
+ER|Eritrea|Asmara|Nakfa (ERN)|+291|right|Police 113, ambulance 122244|
+SZ|Eswatini|Mbabane|Lilangeni (SZL), South African rand (ZAR)|+268|left|Police 999, ambulance 977|
+ET|Ethiopia|Addis Ababa|Birr (ETB)|+251|right|Police 911, ambulance 907|
+GA|Gabon|Libreville|Central African CFA franc (XAF)|+241|right|Police 177, ambulance 1300|Emergency numbers are not always reliable
+GM|Gambia|Banjul|Dalasi (GMD)|+220|right||There is no central emergency number, ask your hotel for local contacts
+GH|Ghana|Accra|Cedi (GHS)|+233|right|112|
+GN|Guinea|Conakry|Guinean franc (GNF)|+224|right||There is no emergency service to call, ask your hotel for local contacts
+GW|Guinea-Bissau|Bissau|West African CFA franc (XOF)|+245|right|Police 117, ambulance 1313|
+KE|Kenya|Nairobi|Kenyan shilling (KES)|+254|left|999|112 also works
+LS|Lesotho|Maseru|Loti (LSL), South African rand (ZAR)|+266|left|Police 123, ambulance 121|Fire 122
+LR|Liberia|Monrovia|Liberian dollar (LRD), US dollar (USD)|+231|right|911|
+LY|Libya|Tripoli|Libyan dinar (LYD)|+218|right||
+MG|Madagascar|Antananarivo|Ariary (MGA)|+261|right|Police 117, ambulance 117|Fire 118. From a landline 17 and 18
+MW|Malawi|Lilongwe|Malawian kwacha (MWK)|+265|left|Police 997, ambulance 998|Fire 999
+ML|Mali|Bamako|West African CFA franc (XOF)|+223|right|Police 17, ambulance 15|Fire 18
+MR|Mauritania|Nouakchott|Ouguiya (MRU)|+222|right|Police 117, ambulance 101|Fire 118. Calls may not be answered
+MU|Mauritius|Port Louis|Mauritian rupee (MUR)|+230|left|999|Or police 112, ambulance 114, fire 115
+MA|Morocco|Rabat|Moroccan dirham (MAD)|+212|right|Police 19, ambulance 15|Fire 15
+MZ|Mozambique|Maputo|Metical (MZN)|+258|left|Police 119, ambulance 117|Fire 198
+NA|Namibia|Windhoek|Namibian dollar (NAD), South African rand (ZAR)|+264|left|112|10 111 and 999 also listed
+NE|Niger|Niamey|West African CFA franc (XOF)|+227|right|Police 17, ambulance 15|Fire 18
+NG|Nigeria|Abuja|Naira (NGN)|+234|right|112|
+RW|Rwanda|Kigali|Rwandan franc (RWF)|+250|right|Police 112, ambulance 112|Fire 111. Ambulance also 912
+SN|Senegal|Dakar|West African CFA franc (XOF)|+221|right|Police 17, ambulance 15|Fire 18
+SC|Seychelles|Victoria|Seychellois rupee (SCR)|+248|left|999|112 also works
+SL|Sierra Leone|Freetown|Leone (SLE)|+232|right||
+SO|Somalia|Mogadishu|US dollar (USD), Somali shilling (SOS)|+252|right|Police 888, ambulance 999|Fire 555. Can be unreliable
+XSL|Somaliland|Hargeisa|Somaliland shilling (SLS), US dollar (USD)|+252|right||
+ZA|South Africa|Pretoria|South African rand (ZAR)|+27|left|Police 10 111, ambulance 10 177|112 from a mobile
+SS|South Sudan|Juba|South Sudanese pound (SSP)|+211|right||No central emergency number
+SD|Sudan|Khartoum|Sudanese pound (SDG)|+249|right|999|Often unresponsive because of the conflict
+ST|São Tomé and Príncipe|São Tomé|Dobra (STN)|+239|right|Police 113, ambulance 222 2222|Fire 112
+TZ|Tanzania|Dodoma|Tanzanian shilling (TZS)|+255|left|112|
+TG|Togo|Lomé|West African CFA franc (XOF)|+228|right|Police 117, ambulance 8200|Fire 118
+TN|Tunisia|Tunis|Tunisian dinar (TND)|+216|right|Police 197, ambulance 190|Fire 198
+UG|Uganda|Kampala|Ugandan shilling (UGX)|+256|left|999|112 from a mobile
+EH|Western Sahara|El Aaiún|Moroccan dirham (MAD)|+212|right|150|
+ZM|Zambia|Lusaka|Zambian kwacha (ZMW)|+260|left|Police 991, ambulance 992|Fire 993
+ZW|Zimbabwe|Harare|US dollar (USD), ZiG (ZWG)|+263|left|112|999 also listed
+RE|Réunion|Saint-Denis|Euro (EUR)|+262|right|112|Police 17, ambulance 15, fire 18
+AG|Antigua and Barbuda|Saint John's|Eastern Caribbean dollar (XCD)|+1268|left|911|999 also works
+AR|Argentina|Buenos Aires|Argentine peso (ARS)|+54|right|Police 911, ambulance 107|Fire 100
+BS|Bahamas|Nassau|Bahamian dollar (BSD), US dollar (USD)|+1242|left|911|919 also works
+BB|Barbados|Bridgetown|Barbadian dollar (BBD)|+1246|left|Police 211, ambulance 511|Fire 311
+BZ|Belize|Belmopan|Belize dollar (BZD)|+501|right|911|
+BO|Bolivia|Sucre|Boliviano (BOB)|+591|right|Police 110, ambulance 118|Fire 119
+BR|Brazil|Brasília|Real (BRL)|+55|right|Police 190, ambulance 192|Fire 193
+CA|Canada|Ottawa|Canadian dollar (CAD)|+1|right|911|
+CL|Chile|Santiago|Chilean peso (CLP)|+56|right|Police 133, ambulance 131|Fire 132
+CO|Colombia|Bogotá|Colombian peso (COP)|+57|right|123|Fire 119
+CR|Costa Rica|San José|Colón (CRC)|+506|right|911|
+CU|Cuba|Havana|Cuban peso (CUP)|+53|right|Police 106, ambulance 104|Fire 105
+DM|Dominica|Roseau|Eastern Caribbean dollar (XCD)|+1767|left|999|
+DO|Dominican Republic|Santo Domingo|Dominican peso (DOP)|+1|right|911|
+EC|Ecuador|Quito|US dollar (USD)|+593|right|911|
+SV|El Salvador|San Salvador|US dollar (USD)|+503|right|911|
+GD|Grenada|St. George's|Eastern Caribbean dollar (XCD)|+1473|left|911|
+GT|Guatemala|Guatemala City|Quetzal (GTQ)|+502|right|Police 110, ambulance 122|Fire 122. 123 also works for both
+GY|Guyana|Georgetown|Guyanese dollar (GYD)|+592|left|Police 911, ambulance 913|Fire 912
+HT|Haiti|Port-au-Prince|Gourde (HTG)|+509|right|Police 122, ambulance 116|Fire 115. Police also 114. Long delays
+HN|Honduras|Tegucigalpa|Lempira (HNL)|+504|right|911|
+JM|Jamaica|Kingston|Jamaican dollar (JMD)|+1876|left|Police 119, ambulance 110|Fire 110
+MX|Mexico|Mexico City|Mexican peso (MXN)|+52|right|911|
+NI|Nicaragua|Managua|Córdoba (NIO)|+505|right|Police 118, ambulance 128|Fire 115
+PA|Panama|Panama City|US dollar (USD), Balboa (PAB)|+507|right|911|Police also 104, fire 103
+PY|Paraguay|Asunción|Guaraní (PYG)|+595|right|Police 911, ambulance 141|Fire 132
+PE|Peru|Lima|Sol (PEN)|+51|right|Police 105, ambulance 106|Fire 116
+KN|Saint Kitts and Nevis|Basseterre|Eastern Caribbean dollar (XCD)|+1869|left|911|
+LC|Saint Lucia|Castries|Eastern Caribbean dollar (XCD)|+1758|left|911|999 also works
+VC|Saint Vincent and the Grenadines|Kingstown|Eastern Caribbean dollar (XCD)|+1784|left|911|999 also works
+SR|Suriname|Paramaribo|Surinamese dollar (SRD)|+597|left|115|Ambulance also 113, fire 110
+TT|Trinidad and Tobago|Port of Spain|Trinidad and Tobago dollar (TTD)|+1868|left|Police 999, ambulance 811|Fire 990
+US|United States|Washington D.C.|US dollar (USD)|+1|right|911|
+UY|Uruguay|Montevideo|Uruguayan peso (UYU)|+598|right|911|
+VE|Venezuela|Caracas|Bolívar (VES), US dollar (USD)|+58|right|911|
+PR|Puerto Rico|San Juan|US dollar (USD)|+1|right|911|
+AW|Aruba|Oranjestad|Aruban florin (AWG)|+297|right|911|
+CW|Curaçao|Willemstad|Caribbean guilder (XCG)|+599|right|Police 911, ambulance 912|Fire 911
+KY|Cayman Islands|George Town|Cayman Islands dollar (KYD)|+1345|left|911|
+BM|Bermuda|Hamilton|Bermudian dollar (BMD)|+1441|left|911|
+GP|Guadeloupe|Basse-Terre|Euro (EUR)|+590|right|112|Police 17, ambulance 15, fire 18
+MQ|Martinique|Fort-de-France|Euro (EUR)|+596|right|112|Police 17, ambulance 15, fire 18
+GF|French Guiana|Cayenne|Euro (EUR)|+594|right|112|Police 17, ambulance 15, fire 18
+FK|Falkland Islands|Stanley|Falkland Islands pound (FKP)|+500|left|999|112 also works
+AQ|Antarctica|||+672|right||Your ship or station handles emergencies
+XAB|Abkhazia|Sukhumi|Russian rouble (RUB)|+7|right|Police 102, ambulance 103|Fire 101
+AS|American Samoa|Pago Pago|US dollar (USD)|+1684|right|911|
+AI|Anguilla|The Valley|Eastern Caribbean dollar (XCD)|+1264|left|911|
+BV|Bouvet Island|||+47|||
+IO|British Indian Ocean Territory|Diego Garcia|US dollar (USD)|+246|right||
+VG|British Virgin Islands|Road Town|US dollar (USD)|+1284|left|999|911 also works
+BQ|Caribbean Netherlands|Kralendijk|US dollar (USD)|+599|right|911|
+CX|Christmas Island|Flying Fish Cove|Australian dollar (AUD)|+61|left|000|
+CC|Cocos (Keeling) Islands|West Island|Australian dollar (AUD)|+61|left|000|
+TF|French Southern and Antarctic Lands|Port-aux-Français|Euro (EUR)|+262|right||
+GG|Guernsey|St. Peter Port|Pound (GBP), Guernsey pound (GGP)|+44|left|999|112 also works
+HM|Heard Island and McDonald Islands||||||
+IM|Isle of Man|Douglas|Pound (GBP), Manx pound (IMP)|+44|left|999|112 also works
+JE|Jersey|Saint Helier|Pound (GBP), Jersey pound (JEP)|+44|left|999|112 also works
+YT|Mayotte|Mamoudzou|Euro (EUR)|+262|right|112|Police 17, ambulance 15, fire 18
+MS|Montserrat|Plymouth|Eastern Caribbean dollar (XCD)|+1664|left|911|999 also works. Plymouth is abandoned, offices are in Brades
+NU|Niue|Alofi|New Zealand dollar (NZD)|+683|left|Police 4333, ambulance 4202|Fire 4133
+NF|Norfolk Island|Kingston|Australian dollar (AUD)|+672|left||
+XNC|Northern Cyprus|North Nicosia|Turkish lira (TRY)|+90|left|Police 155, ambulance 112|Fire 199
+MP|Northern Mariana Islands|Saipan|US dollar (USD)|+1670|right|911|
+PN|Pitcairn Islands|Adamstown|New Zealand dollar (NZD)|+64|left||
+BL|Saint Barthélemy|Gustavia|Euro (EUR)|+590|right||Police 17, fire 18
+SH|Saint Helena, Ascension and Tristan da Cunha|Jamestown|Saint Helena pound (SHP), Pound (GBP)|+290|left|999|
+MF|Saint Martin|Marigot|Euro (EUR)|+590|right|Police 17, ambulance 15|Fire 18
+PM|Saint Pierre and Miquelon|Saint-Pierre|Euro (EUR)|+508|right|112|Police 17, ambulance 15, fire 18
+SX|Sint Maarten|Philipsburg|Caribbean guilder (XCG), US dollar (USD)|+1721|right|Police 911, ambulance 912|Fire 919
+GS|South Georgia|King Edward Point|Pound (GBP)|+500|left||
+XSO|South Ossetia|Tskhinvali|Russian rouble (RUB)|+7|right|Police 102, ambulance 103|Fire 101
+SJ|Svalbard and Jan Mayen|Longyearbyen|Norwegian krone (NOK)|+47|right|Police 112, ambulance 113|Fire 110
+TK|Tokelau||New Zealand dollar (NZD)|+690|left|Police 2116, ambulance 2112|No capital: the seat moves between the three atolls
+XTR|Transnistria|Tiraspol|Transnistrian rouble (PRB)|+373|right|Police 102, ambulance 103|Fire 101
+TC|Turks and Caicos Islands|Cockburn Town|US dollar (USD)|+1649|left|911|999 also works
+UM|United States Minor Outlying Islands||US dollar (USD)|+1|right||
+VI|United States Virgin Islands|Charlotte Amalie|US dollar (USD)|+1340|left|911|
+WF|Wallis and Futuna|Mata-Utu|CFP franc (XPF)|+681|right||

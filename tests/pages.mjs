@@ -44,6 +44,14 @@ ${FOOT}
 </body>
 </html>
 `;
+// The same guide inside the app: groups of short pages. Links to other pages turn into buttons
+export function inApp(...files) {
+  const out = []; for (const md of files.filter(Boolean)) for (const part of md.split(/\n(?=## )/).slice(1)) {
+    const [head, ...pages] = part.split(/\n(?=### )/);
+    out.push({g: head.split('\n')[0].slice(3), p: pages.map(p => { const nl = p.indexOf('\n'), t = p.slice(4, nl); return {t, id: slug(t), h: body(p.slice(nl).replaceAll('(JOIN-THE-TEST.md)', '(https://mycountrymap.com/docs/)').replaceAll('(../PRIVACY.md)', '(app:privacy)'))
+      .replace(/<a href="(?:README\.md|TRIPS\.md)?#([\w-]+)">/g, '<a data-gp="$1">').replace(/<a href="app:(\w+)">/g, '<a data-go="$1">').replace(/<a href="(https:.+?)">/g, '<a data-url="$1">').replace(/<a data-/g, '<button data-').replace(/<\/a>/g, '</button>').replace(/src="images\/(.+?)\.png" width="280" height="560"/g, 'src="guide/$1.webp"')} })});
+  } return JSON.stringify(out);
+}
 export function pages({guide, privacy, licences}) {
   return {
     'guide/index.html': page('guide', 'How to use the app', 'Pictures and steps for every part of My Country Map.', body(guide.replaceAll('(JOIN-THE-TEST.md)', '(../docs/)').replaceAll('(https://mycountrymap.com/', '(../').replaceAll('(../PRIVACY.md)', '(../privacy/)'))),

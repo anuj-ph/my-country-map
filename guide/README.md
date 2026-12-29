@@ -1,26 +1,38 @@
 # How to use My Country Map
 
-The numbers in each list match the purple numbers in the picture below it. The trips shown are made up.
+The numbers in each list match the purple numbers in the picture below it. The trips shown are made up. The same guide is in the app: go to **Settings > How to use the app**.
 
-**Set up:** [Get the app](#get-the-app) · [First steps](#1-choose-your-home-country) · [Add countries](#4-add-the-countries-youve-been-to)
+**Start here:** [Get the app](#get-the-app) · [Home country](#choose-your-home-country) · [Goal](#set-your-goal) · [First countries](#add-the-countries-youve-been-to) · [Find your way around](#find-your-way-around)
 
-**Use it:** [Map](#5-see-your-map) · [Years and cities](#6-add-years-cities-and-notes) · [UNESCO sites](#8-tick-off-unesco-sites-and-wonders) · [A to Z](#11-fill-your-a-to-z) · [Passport](#12-open-your-passport) · [Share](#14-share-your-map) · [Backup](#15-save-a-backup)
+**Your countries:** [Map](#see-your-map) · [Country page](#add-years-cities-and-notes) · [Visits](#set-how-many-times-youve-been) · [Want to go](#plan-a-country) · [What the rims mean](#what-the-badge-rims-mean) · [Undo a mistake](#undo-a-mistake)
 
-## Get the app
+**Travel pages:** [Overview](#read-the-travel-pages) · [When to visit](#pick-the-best-months) · [Sights, animals and food](#tick-off-sights-animals-and-food) · [Phrases](#say-it-in-the-local-language) · [Good to know](#check-the-practical-facts) · [Sources](#where-the-facts-come-from)
+
+**Cities and places:** [Cities](#see-your-cities) · [UNESCO sites and wonders](#tick-off-unesco-sites-and-wonders) · [About a place](#read-about-a-place) · [Polar steps](#follow-the-polar-steps)
+
+**Badges and keepsakes:** [Badges](#check-your-badges) · [Levels](#climb-the-levels) · [A to Z](#fill-your-a-to-z) · [Passport](#open-your-passport) · [Journey](#look-back-at-your-journey) · [Share](#share-your-map)
+
+**Settings:** [Borders](#choose-how-borders-are-counted) · [Backup](#save-a-backup) · [Privacy](#who-can-see-your-travels) · [Questions](#common-questions)
+
+## Start here
+
+### Get the app
 
 - **On Android:** the app is being tested before it goes on Google Play. Follow [How to join the test](JOIN-THE-TEST.md), with a picture for each step. You need Android 9 or later.
 - **In a browser:** open the [web app](https://mycountrymap.com/map/) on a computer or any phone. There's nothing to install.
 
 When you join the testers group, change **Subscription** from **Each email** to **No email** so it doesn't email you. You can still test the app. Already joined? Change it in the group, under **My membership settings**.
 
-## 1. Choose your home country
+### Choose your home country
 
 1. Tap the country you live in.
 2. Tap **Next**.
 
 <img src="images/01-home-country.png" width="280" alt="Choosing Australia as the home country">
 
-## 2. Set your goal
+Your home country gets its own emerald badge, above every other level. Moved? Change it in **Settings > Home country**.
+
+### Set your goal
 
 1. Choose what to count: 195 countries, or all territories.
 2. Type how many countries you want to visit, and by which year.
@@ -30,13 +42,7 @@ You can change these later in **Settings**.
 
 <img src="images/02-choices.png" width="280" alt="Choosing what to count and a travel goal">
 
-## 3. Start adding
-
-1. Tap **Add countries**.
-
-<img src="images/03-start.png" width="280" alt="The Add countries button">
-
-## 4. Add the countries you've been to
+### Add the countries you've been to
 
 1. Type a country's name.
 2. Tap the circle under **Been**. Planning a trip? Tap **Want** instead.
@@ -46,7 +52,19 @@ If you earn a badge, tap **Close** to carry on.
 
 <img src="images/04-tick-country.png" width="280" alt="Japan ticked as been">
 
-## 5. See your map
+### Find your way around
+
+- **Map:** your map, with your countries, cities and collections under it
+- **Badges:** your level, the countries you know best, every badge and your passport
+- **A to Z:** a country for each letter
+- **Journey:** your totals and trips, year by year
+- **Settings:** your goal, borders, backup and this guide
+
+At the top, **+** adds a country, city or place, and the arrow makes a picture to share.
+
+## Your countries
+
+### See your map
 
 Countries you've been to are orange. Ones you want to visit are yellow.
 
@@ -56,7 +74,9 @@ Countries you've been to are orange. Ones you want to visit are yellow.
 
 <img src="images/05-map.png" width="280" alt="The map with visited countries filled in">
 
-## 6. Add years, cities and notes
+Pinch to zoom, drag to move, and tap a country to open its page.
+
+### Add years, cities and notes
 
 Tap a country on the map or in a list to open its page.
 
@@ -66,7 +86,13 @@ Tap a country on the map or in a list to open its page.
 4. Tap **Add a city** to pick the cities you saw.
 5. Write a note if you like. It saves by itself.
 
-Each country has a badge with its flag, and it changes with your visits:
+<img src="images/06-country-page.png" width="280" alt="The page for Japan">
+
+Scroll down for the travel section, with facts, food and phrases.
+
+### Set how many times you've been
+
+Each year you add counts as one visit. Went twice in a year, or don't remember the years? Tap **+** beside the badge until the number is right. The badge changes with your visits:
 
 - **Visitor**, bronze: 1 visit
 - **Regular**, silver: 3 visits
@@ -75,16 +101,92 @@ Each country has a badge with its flag, and it changes with your visits:
 - **Like a local**, diamond: 15 visits or more
 - **Home**, emerald: the country you choose as **Home country** in Settings
 
-<img src="images/06-country-page.png" width="280" alt="The page for Japan">
+### Plan a country
 
-## 7. See your cities
+1. Open the country and tap **Want to go**.
+2. Under **Planned for**, type the year and tap **Add**.
+
+It turns yellow on the map, and its badge gets a magenta rim made of dashes. After the trip, tap **Been**.
+
+### What the badge rims mean
+
+You see a country's badge wherever the app shows a country.
+
+- **Plain grey rim:** not yet
+- **Magenta rim made of dashes:** want to go
+- **Bronze, silver, gold, platinum or diamond rim:** been, and how well you know it
+- **Emerald rim:** your home country
+
+### Undo a mistake
+
+- Tap **Undo** in the message that shows after a change.
+- Tap a circle again to clear it.
+- To clear a country, open it and tap **Not yet**. The app asks first if that also removes its years, cities or places.
+
+## Travel pages
+
+### Read the travel pages
+
+Open any country and scroll below the note. You don't need internet.
+
+- **Vital facts:** capital, currency and official languages
+- **When to visit:** the best months
+- **Major attractions**, **Native animals** and **Local food:** lists to tick off
+- **Say it:** useful phrases
+- **Good to know:** plugs, tap water, tipping, driving side, calling code and emergency numbers
+- **Bring home:** what's worth buying
+
+A few small territories only have the vital facts.
+
+### Pick the best months
+
+1. The bar under **When to visit** has a block for each month: green is best, yellow is okay and grey is less good.
+2. The circles further down are for [ticking things off](#tick-off-sights-animals-and-food).
+
+<img src="images/17-travel-page.png" width="280" alt="When to visit and Major attractions on the page for Japan">
+
+It's worked out from the usual temperature and rain. Big countries differ from place to place, so the bar names the city it's based on. Storm seasons, such as hurricanes and typhoons, aren't counted, so check those yourself. Neither are school holidays and big festivals, which can make a good month busy.
+
+### Tick off sights, animals and food
+
+1. Tap the circle beside a dish you've tried, an animal you've spotted or a sight you've seen.
+2. Tap it again to clear it.
+
+If a sight's name is underlined, tap it to read more. Those are also in your collections, so ticking one here ticks it there too. Your ticks are part of your backup.
+
+### Say it in the local language
+
+**Say it** shows four phrases first.
+
+1. If a country has several languages, tap the one you want. The app remembers your choice for that country.
+2. Tap **More** to see the rest, such as directions, ordering food and emergencies.
+
+<img src="images/18-phrases.png" width="280" alt="Phrases for India with a button for each language">
+
+For other alphabets, the line below shows how to say it. Show a driver or waiter your screen if that's easier. If a phrase couldn't be checked, it's left out, so some languages have fewer than 40.
+
+### Check the practical facts
+
+**Good to know** has the plugs, voltage, tap water, tipping, driving side, calling code and emergency numbers.
+
+These can change. Before you go, check your government's travel advice, and ask your hotel about tap water.
+
+### Where the facts come from
+
+Tap **See the sources** at the bottom of a travel section, or go to **Settings > See all sources**. Every list is there with a link.
+
+Found a mistake? [Report a problem](https://mycountrymap.com/docs/#report) and name the country.
+
+## Cities and places
+
+### See your cities
 
 1. On the map screen, tap **Cities**.
 2. Tap **+** to add a city. Pick the country, then the city, or search for it.
 
 <img src="images/07-cities.png" width="280" alt="The Cities tab">
 
-## 8. Tick off UNESCO sites and wonders
+### Tick off UNESCO sites and wonders
 
 1. On the map screen, tap **Collections**.
 2. Tap a list, such as **UNESCO World Heritage**.
@@ -99,7 +201,7 @@ Then find a place:
 
 <img src="images/09-unesco-list.png" width="280" alt="UNESCO World Heritage sites in Japan">
 
-## 9. Read about a place
+### Read about a place
 
 1. Mark it as **Been** or **Want to go** here too.
 
@@ -107,15 +209,27 @@ Photos are optional and need internet. Turn them on or off in **Settings**, unde
 
 <img src="images/10-place.png" width="280" alt="The page for Machu Picchu">
 
-## 10. Check your badges
+### Follow the polar steps
+
+In **Collections**, **Antarctica** and **The Arctic** are steps from easy to hard, such as crossing the Antarctic Circle. A harder step also counts the ones before it.
+
+## Badges and keepsakes
+
+### Check your badges
 
 1. Tap **Badges** at the bottom.
-2. **Countries you know best** shows the countries you have been to three times or more.
+2. **Countries you know best** shows your home country and those you have been to three times or more.
 3. Tap **My passport** to open your passport.
 
 <img src="images/11-badges.png" width="280" alt="The Badges screen">
 
-## 11. Fill your A to Z
+Tap any badge to see its levels and what's left.
+
+### Climb the levels
+
+Most badges go up in steps, and each step adds a star: bronze, silver, gold, platinum, titanium, diamond and astronaut. The number on a badge is how many you need for that step. Grey badges are still to earn.
+
+### Fill your A to Z
 
 Visit a country for each letter of the alphabet.
 
@@ -126,7 +240,7 @@ Visit a country for each letter of the alphabet.
 
 <img src="images/16-a-to-z.png" width="280" alt="The A to Z screen with 14 of 24 letters">
 
-## 12. Open your passport
+### Open your passport
 
 You get a stamp for every country you've been to.
 
@@ -135,14 +249,14 @@ You get a stamp for every country you've been to.
 
 <img src="images/12-passport.png" width="280" alt="A passport page with six stamps">
 
-## 13. Look back at your journey
+### Look back at your journey
 
 1. Tap **Journey** at the bottom to see your totals and your trips year by year.
 2. Tap **Share my map** to make a picture.
 
 <img src="images/13-journey.png" width="280" alt="The Journey screen">
 
-## 14. Share your map
+### Share your map
 
 1. Pick a colour.
 2. Choose what to show under the map, or pick **A to Z** for the alphabet.
@@ -151,7 +265,18 @@ You get a stamp for every country you've been to.
 
 <img src="images/14-share.png" width="280" alt="The Share my map screen">
 
-## 15. Save a backup
+## Settings
+
+### Choose how borders are counted
+
+- **Country count:** the 195 UN countries, or all territories too
+- **Countries on two continents:** pick a continent for countries such as Türkiye and Egypt
+- **United Kingdom:** one country, or England, Scotland, Wales and Northern Ireland apart
+- **Disputed territories:** choose how each one appears on your map
+
+Nothing you've added is lost when you change these.
+
+### Save a backup
 
 Do this before you change phones or uninstall the app.
 
@@ -163,16 +288,22 @@ Restoring replaces everything in the app with what's in the file.
 
 <img src="images/15-backup.png" width="280" alt="Save backup and Restore backup in Settings">
 
-## Install it from a file
+A backup from the Android app also opens in the web app and the iPhone app, and the other way round.
 
-Most people should use the Google Play test above. This copy is separate, so it won't update itself or share your travels with the Google Play one. You need Android 9 or later.
+### Who can see your travels
+
+Nobody, unless you share them. They stay on your phone, and in your Google backup if you use one. Read the [privacy policy](../PRIVACY.md).
+
+### Install it from a file
+
+Most people should use the Google Play test. This copy is separate, so it won't update itself or share your travels with the Google Play one. You need Android 9 or later.
 
 1. On your phone, open the [latest version](https://github.com/anuj-ph/my-country-map/releases/latest).
 2. Under **Assets**, tap the file ending in `.apk`.
 3. Open the file when it has downloaded. If Android asks, allow your browser to install apps.
 4. Tap **Install**, then **Open**.
 
-## Common questions
+### Common questions
 
 **I ticked the wrong country.** Tap the circle again to clear it.
 
@@ -180,6 +311,8 @@ Most people should use the Google Play test above. This copy is separate, so it 
 
 **A country or border looks wrong to me.** Go to **Settings > Disputed territories** and choose how each one appears.
 
-**Who can see my travels?** Nobody, unless you share them. They stay on your phone, and in your Google backup if you use one. Read the [privacy policy](../PRIVACY.md).
+**Why is my home country missing its number of visits?** You live there, so visits aren't counted.
+
+**A phrase or fact looks wrong.** [Report a problem](https://mycountrymap.com/docs/#report) and name the country or language.
 
 **Something isn't working.** [Report a problem](https://mycountrymap.com/docs/#report) by email, or [open an issue](https://github.com/anuj-ph/my-country-map/issues/new) if you use GitHub.
