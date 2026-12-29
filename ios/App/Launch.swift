@@ -17,6 +17,7 @@ enum Launch {
     static var isDemo: Bool { value("demo") != nil }
     static var looksAtPhotos: Bool { value("screen") == "photos" }
     static var tab: AppTab { value("tab").flatMap(AppTab.init) ?? .map }
+    static var words: String { value("words") ?? "" }
     static var kind: PlacesScreen.Kind { value("kind").flatMap(PlacesScreen.Kind.init) ?? .countries }
 
     static func store() -> Store {
@@ -51,6 +52,11 @@ enum Launch {
             case "country": NavigationStack { CountryDetail(id: id) }
             case "site": NavigationStack { SiteDetail(site: store.atlas.siteByID[id]!) }
             case "set": NavigationStack { SetScreen(set: store.atlas.setByID[id]!) }
+            case "trip": NavigationStack { TripDetail(id: store.travels.trips.first?.id ?? "") }
+            case "find": StopFinder { _ in }
+            case "guide": NavigationStack { GuideScreen() }
+            case "totals": JourneyScreen()
+            case "food": NavigationStack { List { TravelSections(country: store.atlas.countryByID[id]!) } }
             case "widget": WidgetGallery()
             case "stamps": StampGallery()
             default: EmptyView()

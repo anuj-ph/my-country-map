@@ -38,12 +38,16 @@ struct Travels: Equatable {
     var options = Options()
     /// Android display settings, kept so they survive a round trip
     var prefs: [String: String] = [:]
+    /// Dishes, animals and sights ticked off, such as "IN.masaladosa"
+    var ticks: [String] = []
     /// Marks on places no longer listed
     var oldSeen: [String] = []
     var oldWish: [String] = []
     var oldLog: [String: SiteVisit] = [:]
 
-    var isEmpty: Bool { places.isEmpty && cities.isEmpty && seen.isEmpty && wish.isEmpty }
+    var trips: [Trip] = []
+
+    var isEmpty: Bool { trips.isEmpty && places.isEmpty && cities.isEmpty && seen.isEmpty && wish.isEmpty }
 }
 
 enum BackupError: LocalizedError {
@@ -67,7 +71,7 @@ extension Travels {
             }
         }
         var root: [String: Any] = [
-            "app": "country-map", "v": 5,
+            "app": "country-map", "v": trips.isEmpty ? 5 : 6,
             "places": places.mapValues { v -> [String: Any] in
                 var o: [String: Any] = ["s": v.status.rawValue]
                 if !v.years.isEmpty { o["y"] = v.years }
@@ -80,6 +84,8 @@ extension Travels {
             "opts": ["uk": options.ukNations ? 4 : 1, "d": options.disputes, "cont": options.continents, "home": options.home] as [String: Any],
             "prefs": prefs,
         ]
+        if !ticks.isEmpty { root["tick"] = ticks }
+        if !trips.isEmpty { root["trips"] = trips.map(\.saved) }
         if !oldSeen.isEmpty || !oldWish.isEmpty { root["old"] = ["seen": oldSeen, "wish": oldWish, "log": logs(oldLog)] as [String: Any] }
         return try JSONSerialization.data(withJSONObject: root, options: [.sortedKeys])
     }
@@ -88,7 +94,7 @@ extension Travels {
     static func decode(_ data: Data, atlas: Atlas) throws -> (travels: Travels, skipped: Int) {
         guard let d = try? JSONSerialization.jsonObject(with: data) as? [String: Any], d["app"] as? String == "country-map",
               let rawPlaces = d["places"] as? [String: Any] else { throw BackupError.notBackup }
-        if (d["v"] as? NSNumber)?.intValue ?? 0 > 5 { throw BackupError.newer }
+        if (d["v"] as? NSNumber)?.intValue ?? 0 > 6 { throw BackupError.newer }
 
         func years(_ v: Any?) -> [Int] {
             Array(Set((v as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.intValue ?? Int("\($0)") }.filter { (1900...2100).contains($0) })).sorted()
@@ -144,6 +150,8 @@ extension Travels {
             for (id, c) in o["cont"] as? [String: String] ?? [:] where atlas.rules.twoContinents[id]?.contains(c) == true { t.options.continents[id] = c }
             if let h = o["home"] as? String, atlas.countryByID[h] != nil { t.options.home = h }
         }
+        t.ticks = Array(unique((d["tick"] as? [String] ?? []).filter { $0.wholeMatch(of: /[A-Z]{2,3}\.[a-z0-9]{1,60}/) != nil }).prefix(5000))
+        t.trips = Trip.read(d["trips"], atlas: atlas)
         t.prefs = d["prefs"] as? [String: String] ?? [:]
         return (t, skipped)
     }

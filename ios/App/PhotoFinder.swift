@@ -46,7 +46,7 @@ struct PhotoFinder: View {
                     ForEach($found) { $f in
                         Toggle(isOn: $f.isOn) {
                             HStack(spacing: 14) {
-                                Text(Country.flag(f.id)).font(.largeTitle)
+                                CountryBadge(id: f.id, size: 44)
                                 VStack(alignment: .leading, spacing: 2) { Text(store.name(f.id)); Text("\(f.years.map(String.init).joined(separator: ", ")), \(f.photos.of("photo", "photos"))").font(.subheadline).foregroundStyle(.secondary) }
                             }
                         }

@@ -109,7 +109,7 @@ struct CountryRow: View {
         let years = store.record.visit(country.id)?.years ?? []
         NavigationLink(value: country) {
             HStack(spacing: 14) {
-                Text(country.flag).font(.largeTitle).accessibilityHidden(true)
+                CountryBadge(id: country.id, size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(country.name)
                     if !years.isEmpty { Text(years.map(String.init).joined(separator: ", ")).font(.subheadline).foregroundStyle(.secondary) }
@@ -129,7 +129,7 @@ struct CityRow: View {
     var body: some View {
         Button { store.toggleCity(city) } label: {
             HStack(spacing: 14) {
-                Text(Country.flag(store.borders.visible(city.country))).font(.title).accessibilityHidden(true)
+                CountryBadge(id: store.borders.visible(city.country), size: 38)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(city.fullName).foregroundStyle(Color.primary)
                     Text(store.name(store.borders.visible(city.country))).font(.subheadline).foregroundStyle(Color.secondary)
@@ -243,7 +243,7 @@ struct StepRow: View {
     var body: some View {
         let r = store.record
         HStack(spacing: 14) {
-            Group { if step == "foot" { Text(Country.flag("AQ")).font(.title) } else { SiteIcon(site: store.atlas.siteByID[step == "site" ? "u1149" : step]!) } }.frame(width: 34)
+            Group { if step == "foot" { CountryBadge(id: "AQ", size: 34) } else { SiteIcon(site: store.atlas.siteByID[step == "site" ? "u1149" : step]!) } }.frame(width: 34)
             VStack(alignment: .leading, spacing: 2) { Text(r.stepName(step)); Text(r.stepDetail(step)).font(.subheadline).foregroundStyle(.secondary) }
             Spacer(minLength: 4)
             if step == "foot" { CountryButtons(id: "AQ") }

@@ -13,7 +13,7 @@ struct CountryDetail: View {
         List {
             Section {
                 HStack(spacing: 16) {
-                    Text(c.flag).font(.system(size: 60)).accessibilityHidden(true)
+                    CountryBadge(id: id, size: 66)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(c.name).font(.title2.bold())
                         if !c.localName.isEmpty, c.localName != c.name { Text(c.localName).foregroundStyle(.secondary) }
@@ -28,6 +28,7 @@ struct CountryDetail: View {
                 .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 .sensoryFeedback(.selection, trigger: visit?.status)
             }
+            if let level = r.level(id) { Section("Visits") { VisitsRow(id: id, level: level) } }
             if let visit {
                 Section(visit.status == .been ? "Years" : "Planned for") { YearPicker(years: visit.years, past: visit.status == .been) { store.toggleYear(id, $0) } }
             }
@@ -48,6 +49,7 @@ struct CountryDetail: View {
                     TextField("Anything you want to remember", text: $note, axis: .vertical).lineLimit(3...10)
                 }
             }
+            TravelSections(country: c)
         }
         .contentMargins(.top, 8, for: .scrollContent)
         .navigationTitle(c.name).navigationBarTitleDisplayMode(.inline)
@@ -56,6 +58,30 @@ struct CountryDetail: View {
         .onAppear { note = visit?.note ?? "" }
         .onDisappear { store.setNote(id, note) }
         .sheet(isPresented: $addsCity) { CityPicker(country: id) }
+    }
+}
+
+/// The country's badge and the number of visits behind it
+private struct VisitsRow: View {
+    @Environment(Store.self) private var store
+    let id: String
+    let level: Int
+
+    var body: some View {
+        let r = store.record, n = r.visits(id), know = store.atlas.rules.know, isHome = level == Record.homeLevel
+        HStack(spacing: 18) {
+            if CountryMedal.exists(id) { CountryMedal(id: id, level: level).frame(width: 112) }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(Record.levelName(level)).font(.title3.bold())
+                Text(isHome ? "Your home country" : level + 1 < know.count ? "\((know[level + 1].visits - n).of("more visit", "more visits")) to \(know[level + 1].name)" : "The highest level")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        if !isHome {
+            Stepper(value: Binding(get: { n }, set: { store.setVisits(id, $0) }), in: r.fewestVisits(id)...999) { Text(n.of("visit", "visits")).monospacedDigit() }
+                .sensoryFeedback(.selection, trigger: n)
+        }
     }
 }
 

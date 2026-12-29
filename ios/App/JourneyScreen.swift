@@ -3,7 +3,7 @@ import Charts
 
 struct JourneyScreen: View {
     @Environment(Store.self) private var store
-    @Binding var tab: AppTab
+    @Environment(\.dismiss) private var dismiss
     @State private var editsGoal = false
 
     private struct Year: Identifiable { let id: Int; let been, planned: [Country]; let total: Int }
@@ -46,11 +46,11 @@ struct JourneyScreen: View {
                     ForEach(years.reversed()) { y in
                         HStack(alignment: .top, spacing: 14) {
                             Text(String(y.id)).font(.headline.monospacedDigit()).frame(width: 52, alignment: .leading).foregroundStyle(y.been.isEmpty ? .secondary : .primary)
-                            FlowRow(spacing: 6) { ForEach(y.been + y.planned) { c in Text(c.flag).font(.title2).opacity(y.been.contains(c) ? 1 : 0.45).accessibilityLabel(c.name + (y.been.contains(c) ? "" : ", planned")) } }
+                            FlowRow(spacing: 6) { ForEach(y.been + y.planned) { c in CountryBadge(id: c.id, size: 34).opacity(y.been.contains(c) ? 1 : 0.6).accessibilityLabel(c.name + (y.been.contains(c) ? "" : ", planned")) } }
                             Text(y.id < Record.thisYear && y.been.isEmpty ? "–" : "\(y.total)").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                         }
                     }
-                } header: { Text("Year by year") } footer: { if !years.isEmpty { Text("New countries each year and the running total. Faded flags are plans.") } }
+                } header: { Text("Year by year") } footer: { if !years.isEmpty { Text("New countries each year and the running total. Faded badges are plans.") } }
                 Section("Continents") {
                     ForEach(store.atlas.rules.continents, id: \.self) { k in
                         let all = r.counted(in: k), n = all.filter { r.status($0.id) == .been }.count
@@ -59,7 +59,8 @@ struct JourneyScreen: View {
                     }
                 }
             }
-            .navigationTitle("Journey")
+            .navigationTitle("My totals")
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .sheet(isPresented: $editsGoal) { GoalEditor() }
     }
