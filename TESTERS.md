@@ -2,7 +2,7 @@
 
 # Help test My Country Map
 
-Mark the countries, cities and UNESCO sites you've been to, and watch your map, passport and badges fill up. It's free, with no ads and no account.
+Mark the countries, cities and UNESCO sites you've been to, earn a badge for each country, fill a passport with stamps and keep your trips. It's free, with no ads and no account.
 
 You need a phone with Android 9 or later. It takes about 2 minutes.
 
