@@ -75,9 +75,7 @@ test('restoring over an unreadable file sets it aside', async t => {
 });
 
 test('undo takes back only its own change', async t => {
-  const a = await app(t); await a.tick('DE'); await a.tick('FR'); await a.open('DE'); await a.g.fill('#nI', 'Berlin'); await a.g.click('#cX'); await a.g.click('#tU');
-  // A new badge is announced after a moment; close it whenever it comes
-  await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => closeWon()));
+  const a = await app(t); await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => { appBack() })); await a.tick('DE'); await a.tick('FR'); await a.open('DE'); await a.g.fill('#nI', 'Berlin'); await a.g.click('#cX'); await a.g.click('#tU');
   assert.deepEqual((await a.saved()).places, { DE: { s: 'been', n: 'Berlin' } });
 });
 
@@ -848,7 +846,7 @@ test('My totals belongs to the Map screen, and Back returns there', async t => {
 test('cities and places to add start with a country', async t => {
   const a = await app(t), g = a.g, heads = () => g.$$eval('#rows .land', l => l.map(e => e.dataset.g)), ticks = () => g.locator('#rows .row .tick').count(), now = async () => (await g.textContent('#landB')).trim(), pick = async (c, q) => { await g.click('#landB'); if (q) await g.fill('#q', q); await g.click(`#rows [data-g=${c}]`) };
   // A new badge is announced after a moment; close it whenever it comes
-  await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => closeWon()));
+  await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => { appBack() }));
   await a.add(); assert.equal(await g.isVisible('#landB'), false); await g.evaluate(() => { for (const c of ['US', 'JP', 'CA']) setStatus(c, 'been') }); await g.click('#kind [data-k=t]'); assert.deepEqual(await heads(), ['CA', 'JP', 'US']); assert.equal(await ticks(), 0);
   await g.click('#rows [data-g=CA]'); assert.match(await now(), /Canada/); assert.ok(await ticks() > 50); assert.match(await g.textContent('#rows'), /Vancouver/); await g.click('#rows .row .tick >> nth=0'); await g.evaluate(() => { appBack() }); assert.match(await g.textContent('#rows [data-g=CA]'), /1 of \d+ cities/);
   // The list of every country: a tick only on the ones you have been to, nothing that looks like an empty switch
