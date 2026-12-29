@@ -907,10 +907,10 @@ test('A to Z lists the other countries of the letters already found', async t =>
 });
 
 test('the home country has its own badge above every level, without a number of visits', async t => {
-  const a = await app(t, file({ JP: { s: 'been', t: 20 }, AU: { s: 'been' }, FR: { s: 'want' } }, { opts: { home: 'AU' } })); await a.g.waitForSelector('#hb .msm'); await a.open('AU');
+  const a = await app(t, file({ JP: { s: 'been', t: 20 }, CH: { s: 'been' }, FR: { s: 'want' } }, { opts: { home: 'CH' } })); await a.g.waitForSelector('#hb .msm'); await a.open('CH');
   assert.deepEqual([await a.g.innerText('#viL'), await a.g.innerText('#viT'), await a.g.isVisible('#viS')], ['Home', 'Your home country', false]); assert.match(await a.g.innerHTML('#viM'), />HOME</); await a.g.click('#cX');
   await a.open('JP'); assert.deepEqual([await a.g.innerText('#viL'), await a.g.isVisible('#viS'), await a.g.innerText('#viT')], ['Like a local', true, 'The highest level']); await a.g.click('#cX'); await a.g.evaluate(() => { if (!document.getElementById('add').hidden) appBack() });
-  await a.page('badges'); assert.deepEqual(await a.g.$$eval('#bb [data-cid]', e => e.map(x => x.dataset.cid)), ['AU', 'JP']);
+  await a.page('badges'); assert.deepEqual(await a.g.$$eval('#bb [data-cid]', e => e.map(x => x.dataset.cid)), ['CH', 'JP']);
 });
 
 test('a country page has facts, months, lists to tick and phrases under the note', async t => {

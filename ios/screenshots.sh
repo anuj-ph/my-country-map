@@ -36,13 +36,13 @@ shot 18-new-badge light -badge "Both halves"
 shot 19-stamps light -screen stamps
 shot 20-globe-dark dark
 shot 21-badges-dark dark -tab badges
-shot 24-home-country light -screen country -id AU
-shot 25-country-dark dark -screen country -id IN
+shot 24-home-country light -screen country -id CH
+shot 25-country-dark dark -screen country -id PT
 shot 22-trips-dark dark -tab trips
 shot 26-trip light -screen trip
 shot 27-totals light -screen totals
 shot 28-guide light -screen guide
-shot 29-facts light -screen food -id IN
+shot 29-facts light -screen food -id TH
 shot 30-facts-dark dark -screen food -id JP
 WAIT=12 shot 31-find light -screen find -words "papaya beach el nido"
 shot 23-passport-dark dark -tab passport
