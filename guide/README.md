@@ -30,7 +30,7 @@ When you join the testers group, change **Subscription** from **Each email** to 
 1. Tap the country you live in.
 2. Tap **Next**.
 
-<img src="images/01-home-country.png" width="280" alt="Choosing Australia as the home country">
+<img src="images/01-home-country.png" width="280" alt="Choosing New Zealand as the home country">
 
 Your home country gets its own emerald badge, above every other level. Moved? Change it in **Settings > Home country**.
 
