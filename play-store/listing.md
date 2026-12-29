@@ -50,7 +50,7 @@ YOURS TO KEEP
 Facts such as emergency numbers can change, so check official travel advice before you go. Not connected with UNESCO.
 
 **Category:** Travel & Local
-**Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-8`
+**Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-8` for phones, `wide-1` to `wide-7` for tablets and desktop, `fold-1` to `fold-6` for foldables
 
 # Form answers
 
