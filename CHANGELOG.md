@@ -19,6 +19,7 @@
 **Guide**
 
 - The guide on the website is new: one page with an index, search and each picture beside its steps
+- A help button beside Share opens the guide at the page for the screen you're on. It is on country pages, your passport, trips and videos too
 - In the app, Back from a guide page returns to your search
 
 **Your trips are safer**

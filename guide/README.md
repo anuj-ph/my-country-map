@@ -62,7 +62,7 @@ If you earn a badge, tap **Close** to carry on.
 - **Trips:** your trips with dates and stops, and videos of them in the Android app
 - **Settings:** your goal, borders, backup and this guide
 
-At the top, **+** adds a country, city or place, and the arrow makes a picture to share.
+At the top, the arrow makes a picture to share, **?** opens this guide at the page for the screen you're on, and **+** adds a country, city or place.
 
 On an open folding phone or a tablet, the map stays on one side and everything else opens beside it. Half folded on a table, the map stands up and you tap below it.
 

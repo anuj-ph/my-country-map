@@ -22,7 +22,8 @@ function layout() {
   lay.name = name; lay.at = [x, gap, f?.y].join(); const is = wide.matches + lay.name + lay.at; if (lay.is !== is) { lay.is = is; lay.on.forEach(go => go()) }
 }
 window.onFold = (x, y, w, h, half) => { lay.fold = w || h ? {x, y, w, h, half} : null; lay.w = 0; layout() };
-addEventListener('resize', layout); wideQ.addEventListener('change', layout); layout();
+addEventListener('resize', layout); new ResizeObserver(() => requestAnimationFrame(layout)).observe(document.documentElement); // a phone being folded can tell its new size a moment after the event
+ wideQ.addEventListener('change', layout); layout();
 
 // Older web viewers lack this
 CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath() };
@@ -622,6 +623,7 @@ function goBack() {
 }
 // False lets Android close the app
 window.appBack = () => {
+  if (helping && $('ask').hidden) { const did = !$('opt').hidden && goBack(); if ($('opt').hidden) setHelp(false); if (did) return true }
   if (!$('hi').hidden && $('ask').hidden) hiBack(); else if ($('shr').classList.contains('zoomed')) zoomPic(false); else if (!$('won').hidden) closeWon(); else if (!$('ask').hidden) answer(false); else if (TR.back()); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden) close();
   else if (big && bigOwn && LAYERS.every(k => $(k).hidden)) setBig(false); else if (goBack()); else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
@@ -1188,6 +1190,11 @@ function guideList() {
   $('gi').innerHTML = book.map(g => { const ps = g.p.filter(hit); n += ps.length; return ps.length ? `<div class="card sets"><h2>${esc(g.g)}</h2>${ps.map(p => `<button class="gl" data-gp="${p.id}"><b>${all.findIndex(x => x.id === p.id) + 1}</b><span>${esc(p.t)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` : '' }).join('') || `<div class="card empty"><h2>Nothing found</h2><p>Try another word, such as badge, year or backup.</p></div>`;
 }
 const openGuide = id => { mark(); front('opt'); guideAt = id; if (!id) guideQ = ''; page = id ? 'gp' : 'guide'; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
+// Help opens the guide at the page about what is on screen, in front of it, and Back returns there
+let helping = false;
+const helpFor = () => view === 'home' ? tab === 'cities' ? 'see-your-cities' : tab === 'collections' ? 'tick-off-unesco-sites-and-wonders' : countSet().some(c => rec(c.id)) ? 'see-your-map' : 'add-the-countries-youve-been-to' : view === 'trips' ? TR.help() : {badges: 'check-your-badges', az: 'fill-your-a-to-z', you: 'see-your-totals', settings: 'set-your-goal'}[view];
+const setHelp = on => { helping = on; document.documentElement.classList.toggle('helping', on); document.documentElement.classList.toggle('overtrip', on && TR.steps() > 0) };
+document.addEventListener('click', e => { const b = e.target.closest?.('[data-help]'); if (!b) return; flushNote(); openGuide(b.dataset.help || helpFor()); setHelp(true) });
 const openOpt = p => { mark(); if (p === 'guide' && !restoring) guideQ = ''; front('opt'); page = p; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
 const pill = (attr, on, fl, name) => `<button ${attr} aria-pressed="${on}">${fl ? `<span aria-hidden="true">${fl}</span> ` : ''}${esc(name)}</button>`;
 function drawOpt() {
@@ -1260,7 +1267,7 @@ function showArea(id) {
   $('opt').hidden = true; page = ''; show('home'); setMode('flat'); setBig(!wide.matches);
   requestAnimationFrame(() => requestAnimationFrame(() => { fk = Math.min(30, Math.max(5, 26 - (g.length ? d3.geoBounds(topojson.feature(topo, {type: 'GeometryCollection', geometries: g})).flat() : [0, 0, 1, 1]).reduce((a, v, i) => a + (i < 2 ? -v : v), 0) * 1.4)); center(ll); draw() }));
 }
-$('oX').onclick = goBack;
+$('oX').onclick = () => helping ? window.appBack() : goBack();
 document.querySelectorAll('[data-url]').forEach(b => b.onclick = () => web(b.dataset.url));
 document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => openOpt(b.dataset.opt));
 $('txt').onclick = () => {

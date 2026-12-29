@@ -331,3 +331,11 @@ body:has(#hi:not([hidden])) #nav{visibility:hidden}
 }
 @media(max-width:360px),(min-width:560px) and (max-width:720px) and (max-height:520px){#home #tabs{grid-template-columns:auto auto auto;padding-inline:5px;gap:4px}}
 @media(max-width:360px){#add .tools .line{gap:4px}#q{padding-inline:8px}#q::placeholder{font-size:.88em}}
+
+/* Help, beside Share and the cross */
+#hlp,.hq{font-weight:800}#hlp{font-size:22px;line-height:1;padding-top:3px}.hq{font-size:20px;padding-top:3px}.helping #opt.full{z-index:9}.overtrip [data-gs]{display:none}
+#sheet header{grid-template-columns:minmax(52px,max-content) minmax(0,1fr) 46px 46px}
+.tvl{justify-content:space-between}.tvl h2{flex:1}#yI{min-width:max(92px,6.2ch)}@media(max-width:360px){#top h1{font-size:20px}}
+#ply .opt .seg{flex:0 1 300px}#ply .opt .seg button{padding-inline:3px}#yI{width:6.4em;padding-inline:12px}#tpV,#tpE{padding-inline:8px;gap:6px}#toast button{flex:none}#tsR{padding-inline:8px}.mdls button{padding-inline:0}
+@media(max-width:860px){#q::placeholder,#cq::placeholder{font-size:.86em}#q,#cq{padding-inline:12px}}
+@media(max-width:400px){#ply .opt{gap:8px}#ply .opt .seg button{font-size:.92em}#tpV svg{display:none}}
