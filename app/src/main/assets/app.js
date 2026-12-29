@@ -521,14 +521,14 @@ function drawSheet() {
 }
 $('cX').onclick = close;
 // Visits. A country counts once, then once for each year, until the person sets more
-const KNOW = [[1, 'Visitor'], [3, 'Regular'], [5, 'Go-to guide'], [10, 'Expert'], [15, 'Like a local']];
+const KNOW = [[1, 'Visitor'], [3, 'Regular'], [5, 'Go-to guide'], [10, 'Expert'], [15, 'Like a local'], [Infinity, 'Home']], HOME = 5; // home is above every number of visits
 const fewest = p => Math.max(1, p?.y?.length || 0), visits = id => st(id) === 'been' ? Math.max(fewest(rec(id)), rec(id).t || 0) : 0;
-const knows = id => KNOW.filter(k => visits(id) >= k[0]).length - 1;
+const knows = id => id === opts.home && st(id) === 'been' ? HOME : KNOW.filter(k => visits(id) >= k[0]).length - 1;
 const medalOf = id => Medals.has(id) ? Medals.small(id, knows(id)) : flag(id);
 function drawVisits(c, s) {
-  $('viW').hidden = s !== 'been'; if (s !== 'been') return; const n = visits(c.id), l = knows(c.id), next = KNOW[l + 1];
+  $('viW').hidden = s !== 'been'; if (s !== 'been') return; const n = visits(c.id), l = knows(c.id), next = l < HOME - 1 && KNOW[l + 1]; $('viS').hidden = l === HOME;
   $('viM').hidden = !Medals.has(c.id); $('viM').innerHTML = Medals.has(c.id) ? Medals.full(c.id, l, KNOW[l][1]) : ''; $('viL').textContent = KNOW[l][1]; $('viN').textContent = n; $('viP').textContent = n === 1 ? 'visit' : 'visits';
-  $('viT').textContent = next ? `${pl(next[0] - n, 'more visit', 'more visits')} to ${next[1]}` : 'The highest level'; $('viD').disabled = n <= fewest(rec(c.id)); $('viU').disabled = n >= MOST;
+  $('viT').textContent = l === HOME ? 'Your home country' : next ? `${pl(next[0] - n, 'more visit', 'more visits')} to ${next[1]}` : 'The highest level'; $('viD').disabled = n <= fewest(rec(c.id)); $('viU').disabled = n >= MOST;
 }
 function setVisits(n) {
   const id = sel, p = rec(id), was = knows(id); if (n < fewest(p) || n > MOST) return; const {t, ...q} = p; change(id, {...q, ...(n > fewest(p) ? {t: n} : {})}); const l = knows(id); if (l > was) toast(`${byId[id].name}: ${KNOW[l][1]}`);

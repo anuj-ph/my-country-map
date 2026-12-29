@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.3-rc3
+
+- Your home country has its own emerald badge, above every other level. Choose it in Settings, Home country
+
 ## 5.3-rc2
 
 - A to Z also lists the countries still to visit in the letters you already have

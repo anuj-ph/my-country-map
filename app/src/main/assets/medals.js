@@ -9,9 +9,10 @@ const LOOKS = [
   {rim: '#b9f2ff', line: '#5fb4c8', face: '#0b5a86', ink: '#e6faff', plate: '#0b5a86'},
   {rim: '#5a626a', line: '#3b4249', face: '#2b323d', ink: '#e6edf5', plate: '#2b323d'},
   {rim: '#ff6a4b', line: '#c9432a', face: '#1a1446', ink: '#ffffff', plate: '#1a1446'},
-  {rim: 'var(--mdr)', line: 'var(--mdr)', face: 'var(--fill)', ink: 'var(--off)', mark: 'var(--soft)', plate: 'var(--soft)', number: 'var(--card)'}];
-// Bronze to diamond for countries, then titanium, astronaut and locked. LEVEL: stars and leaves on each side, for the other badges
-const LOCKED = 7, TIERS = [LOCKED, 0, 1, 2, 3, 5, 4, 6], LEVEL = [[1, 5], [2, 8], [3, 11], [4, 12], [6, 13], [5, 13], [7, 13], [0, 5]];
+  {rim: 'var(--mdr)', line: 'var(--mdr)', face: 'var(--fill)', ink: 'var(--off)', mark: 'var(--soft)', plate: 'var(--soft)', number: 'var(--card)'},
+  {rim: '#2fbf87', line: '#157a52', face: '#0b4a36', ink: '#e4fff2', plate: '#0b4a36'}];
+// Bronze to diamond for countries, then titanium, astronaut, locked and home. LEVEL: stars and leaves on each side, for the other badges
+const LOCKED = 7, HOME = 8, TIERS = [LOCKED, 0, 1, 2, 3, 5, 4, 6], LEVEL = [[1, 5], [2, 8], [3, 11], [4, 12], [6, 13], [5, 13], [7, 13], [0, 5], [0, 13]];
 const n2 = v => +v.toFixed(2), turn = 2 * Math.PI, at = (r, a, c = 120) => [n2(c + r * Math.cos(a)), n2(c + r * Math.sin(a))];
 const edge = (n, r, d, c) => 'M' + Array.from({length: n * 8}, (_, i) => { const a = i / (n * 8) * turn; return at(r + d * Math.cos(a * n), a, c).join(' ') }).join('L') + 'Z', COIN = edge(48, 108, 2.4), RIM = edge(28, 47, 1.9, 50);
 const STAR = 'M' + Array.from({length: 10}, (_, i) => at(i % 2 ? 3 : 6.6, i * Math.PI / 5 - Math.PI / 2, 0).join(' ')).join('L') + 'Z';
@@ -32,13 +33,14 @@ const base = (l, inner, [s, leaves] = LEVEL[l]) => { const c = LOOKS[l].ink;
   return `<path d="${COIN}" ${edged(l, 2.2)}/>${TRIM[l] || ''}` + ring(95.5, `style="fill:${c}" ${l === LOCKED ? 'opacity=".4"' : ''}`) + ring(94, paint(l, 'face')) + ring(90.5, `style="fill:none;stroke:${c}" stroke-width="1" opacity=".45"`) + laurel(l, leaves)
     + Array.from({length: s}, (_, i) => { const a = (i - (s - 1) / 2) * (s > 5 ? .168 : .188); return `<path d="${STAR}" transform="translate(${at(78, a - Math.PI / 2).join(' ')}) rotate(${n2(a * 180 / Math.PI)})" ${ink(l)}/>` }).join('') + ring(64.5, paint(l, 'rim')) + ring(60.2, ink(l)) + inner };
 
-// Countries: the flag in the middle. l is 0 to 4
+// Countries: the flag in the middle. l is 0 to 4, or 5 for home
 let flags = null; const urls = {};
 const flag = id => urls[id] ??= URL.createObjectURL(new Blob([flags[id]], {type: 'image/svg+xml'}));
 async function open() { if (flags) return true; try { const r = await fetch('data/flags.json'); if (!r.ok) throw 0; flags = await r.json() } catch { return false } return true }
 const has = id => !!flags?.[id];
-const small = (id, l) => `<svg class="mdl msm" viewBox="0 0 100 100" aria-hidden="true"><path d="${RIM}" ${edged(l, 1.6)}/><circle cx="50" cy="50" r="39" ${paint(l, 'face')}/><image href="${flag(id)}" x="14" y="14" width="72" height="72"/></svg>`;
-const full = (id, l, title) => `<svg class="mdl mbig" viewBox="0 0 240 240" aria-hidden="true">${base(l, `<image href="${flag(id)}" x="61" y="61" width="118" height="118"/>`, [l + 1, [5, 8, 11, 13, 14][l]])}<text font-size="13" font-weight="800" letter-spacing="1.900" text-anchor="middle" ${ink(l)}><textPath href="#mdt" startOffset="50%">${title.toUpperCase()}</textPath></text></svg>`;
+const metal = l => l > 4 ? HOME : l, HOUSE = `<path d="M0-9L10 0H7V8H2.200V2.500H-2.200V8H-7V0H-10Z" transform="translate(120 43) scale(1.150)" ${ink(HOME)}/>`;
+const small = (id, l) => `<svg class="mdl msm" viewBox="0 0 100 100" aria-hidden="true"><path d="${RIM}" ${edged(metal(l), 1.6)}/><circle cx="50" cy="50" r="39" ${paint(metal(l), 'face')}/><image href="${flag(id)}" x="14" y="14" width="72" height="72"/></svg>`;
+const full = (id, l, title) => `<svg class="mdl mbig" viewBox="0 0 240 240" aria-hidden="true">${base(metal(l), `<image href="${flag(id)}" x="61" y="61" width="118" height="118"/>${l > 4 ? HOUSE : ''}`, l > 4 ? LEVEL[HOME] : [l + 1, [5, 8, 11, 13, 14][l]])}<text font-size="${l > 4 ? 15 : 13}" font-weight="800" letter-spacing="${l > 4 ? 3 : 1.9}" text-anchor="middle" ${ink(metal(l))}><textPath href="#mdt" startOffset="50%">${title.toUpperCase()}</textPath></text></svg>`;
 
 // Everything else: an icon in the middle and its number below. t: 0 locked, 1 bronze to 6 diamond, 7 astronaut
 const icon = (art, l, x, z, w) => `<g transform="translate(${x} ${x}) scale(${z})" style="fill:none;stroke:${LOOKS[l].mark || LOOKS[l].ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${art}"/></g>`;
