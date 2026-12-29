@@ -28,6 +28,24 @@ struct Record {
     func status(_ id: String) -> Status? { visit(id)?.status }
     func siteStatus(_ id: String) -> Status? { seen.contains(id) ? .been : wish.contains(id) ? .want : nil }
     func firstYear(_ id: String) -> Int { visit(id)?.years.first ?? .max }
+    // How well a country is known
+    static let homeLevel = 5
+    /// One visit for each year is the least there can be
+    func fewestVisits(_ id: String) -> Int { max(1, visit(id)?.years.count ?? 0) }
+    func visits(_ id: String) -> Int { status(id) == .been ? max(fewestVisits(id), visit(id)?.visits ?? 0) : 0 }
+    /// 0 for a first visit up to 4, or 5 for home. Nil when the person has not been.
+    func level(_ id: String) -> Int? {
+        guard status(id) == .been else { return nil }
+        let n = visits(id)
+        return id == travels.options.home ? Record.homeLevel : atlas.rules.know.filter { n >= $0.visits }.count - 1
+    }
+    static func levelName(_ level: Int) -> String { level == homeLevel ? "Home" : Atlas.shared.rules.know[level].name }
+    /// The countries been to more than once or twice, best known first
+    var bestKnown: [Country] {
+        been.map { ($0, level($0.id) ?? 0, visits($0.id)) }.filter { $0.1 > 0 }
+            .sorted { a, b in a.1 != b.1 ? a.1 > b.1 : a.2 != b.2 ? a.2 > b.2 : a.0.name < b.0.name }.map(\.0)
+    }
+
     /// The next year still ahead, or the first when all have passed
     func planYear(_ id: String) -> Int { visit(id)?.years.first { $0 >= Record.thisYear } ?? firstYear(id) }
 

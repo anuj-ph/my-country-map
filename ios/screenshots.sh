@@ -36,6 +36,8 @@ shot 18-new-badge light -badge "Both halves"
 shot 19-stamps light -screen stamps
 shot 20-globe-dark dark
 shot 21-badges-dark dark -tab badges
+shot 24-home-country light -screen country -id AU
+shot 25-country-dark dark -screen country -id IN
 shot 22-journey-dark dark -tab journey
 shot 23-passport-dark dark -tab passport
 for f in shots/*.png; do sips -Z 1400 -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" > /dev/null; rm "$f"; done

@@ -95,6 +95,33 @@ final class AppTests: XCTestCase {
         XCTAssertFalse(s.borders.shown.contains { $0.id == "GB" })
     }
 
+    func testVisitsAndHomeSetTheLevel() throws {
+        let s = store()
+        s.setStatus("JP", .been)
+        XCTAssertEqual(s.record.visits("JP"), 1)
+        XCTAssertEqual(s.record.level("JP"), 0)
+        for (n, level) in [(2, 0), (3, 1), (5, 2), (10, 3), (15, 4), (40, 4)] {
+            s.setVisits("JP", n)
+            XCTAssertEqual(s.record.level("JP"), level, "\(n) visits")
+        }
+        XCTAssertEqual(try Travels.decode(s.travels.encoded(), atlas: atlas).travels.places["JP"]?.visits, 40)
+        s.setVisits("JP", 1)
+        for y in 2020...2022 { s.toggleYear("JP", y) }
+        XCTAssertEqual(s.record.visits("JP"), 3, "A visit for each year")
+        s.setOptions { $0.home = "JP" }
+        XCTAssertEqual(s.record.level("JP"), Record.homeLevel)
+        s.setStatus("FR", .been)
+        s.setVisits("FR", 20)
+        XCTAssertEqual(s.record.bestKnown.map(\.id), ["JP", "FR"], "Home is first")
+        s.setOptions { $0.home = "" }
+        XCTAssertEqual(s.record.level("JP"), 1)
+        XCTAssertNil(s.record.level("BR"))
+    }
+
+    func testEveryCountryHasAFlagPicture() {
+        for c in atlas.countries where !CountryMedal.exists(c.id) { XCTFail("No flag for \(c.name)") }
+    }
+
     func testPhotosLandInTheRightCountry() {
         let b = store().borders, world = WorldShapes.shared
         for (lon, lat, id) in [(2.35, 48.86, "FR"), (151.21, -33.86, "AU"), (72.88, 19.08, "IN"), (120.98, 14.6, "PH"), (-73.99, 40.75, "US"), (28.05, -29.6, "LS"), (12.4539, 41.9022, "VA"), (12.4922, 41.8902, "IT"), (103.82, 1.35, "SG"), (179.0, -17.8, "FJ"), (-62.0, -64.8, "AQ")] {

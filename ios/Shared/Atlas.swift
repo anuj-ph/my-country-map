@@ -65,6 +65,8 @@ struct Rules {
     let oldNames: [(id: String, name: String)]
     let hard: [String: [Int]]
     let metals: [[String]]
+    let homeMetal: [String]
+    let know: [(visits: Int, name: String)]
     let ranks: [(from: Int, name: String, tier: Int)]
     let sources, lists: [[String]]
     var allAreas: [Area] { areas.flatMap(\.list) + special }
@@ -102,7 +104,8 @@ final class Atlas {
             areas: (r["areas"] as! [[String: Any]]).map { ($0["name"] as! String, ($0["list"] as! [Any]).map(area)) },
             twoContinents: r["twoContinents"] as! [String: [String]], follow: r["follow"] as! [String: String], kashmir: r["kashmir"] as! [String: [String: String]],
             renamed: renamed.mapValues { $0[0] }, reasons: r["reasons"] as! [String: String], roman: r["roman"] as! [String: String], art: r["art"] as! [String: String], stepPlaces: r["where"] as! [String: String],
-            oldNames: renamed.values.map { ($0[0], $0[1]) }, hard: r["hard"] as! [String: [Int]], metals: r["metals"] as! [[String]],
+            oldNames: renamed.values.map { ($0[0], $0[1]) }, hard: r["hard"] as! [String: [Int]], metals: r["metals"] as! [[String]], homeMetal: r["homeMetal"] as! [String],
+            know: (r["know"] as! [[String: Any]]).map { (Int(num($0["visits"]!)), $0["name"] as! String) },
             ranks: (r["ranks"] as! [[String: Any]]).map { (Int(num($0["from"]!)), $0["name"] as! String, Int(num($0["tier"]!))) },
             sources: r["sources"] as! [[String]], lists: r["lists"] as! [[String]])
 
