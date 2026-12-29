@@ -825,7 +825,7 @@ test('the results the iPhone app is checked against are up to date', async t => 
   const ios = new URL('../ios/', import.meta.url), at = new URL('Tests/android-results.json', ios), now = {};
   for (const [name, f] of [['demo', 'App/Demo/demo.json'], ['other', 'Tests/other.json']]) {
     const a = await app(t, await readFile(new URL(f, ios), 'utf8')), g = a.g; await a.page('badges');
-    const badges = await g.$$eval('#bb .mdls button', e => e.map(x => x.getAttribute('aria-label')));
+    const badges = await g.$$eval('#bb .mdls button:not([data-cid])', e => e.map(x => x.getAttribute('aria-label')));
     await a.page('settings'); await g.click('[data-opt=count]'); const [count, of] = await g.$$eval('#oB .tot p:first-child :is(b, i)', e => e.map(x => +x.textContent.match(/\d+/)[0])); await g.click('#oX');
     now[name] = { badges, count, of };
     await a.page('you'); now[name].continents = await g.$$eval('#mine .card:has(.cont) >> nth=0 >> .cont', e => e.map(x => [...x.children].map(y => y.textContent).filter(Boolean).join(' ')));
@@ -892,4 +892,11 @@ test('A to Z lists the other countries of the letters already found', async t =>
   assert.match(await g.innerText('#azM'), /More in your letters\s+\d+ countr/); const rows = await g.$$eval('#azM .part', e => e.map(x => x.innerText.replace(/\s+/g, ' ')));
   assert.equal(rows.length, 1); assert.match(rows[0], /^F Fiji, Finland/); assert.doesNotMatch(rows[0], /France/); // Oman is the only O, so O is complete
   await g.click('#azM [data-l=F]'); assert.match(await g.innerText('#rows'), /Finland/); await g.click('#rows [data-t=FI]'); await g.evaluate(() => appBack()); assert.doesNotMatch(await g.innerText('#azM'), /Finland/);
+});
+
+test('the home country has its own badge above every level, without a number of visits', async t => {
+  const a = await app(t, file({ JP: { s: 'been', t: 20 }, AU: { s: 'been' }, FR: { s: 'want' } }, { opts: { home: 'AU' } })); await a.g.waitForSelector('#hb .msm'); await a.open('AU');
+  assert.deepEqual([await a.g.innerText('#viL'), await a.g.innerText('#viT'), await a.g.isVisible('#viS')], ['Home', 'Your home country', false]); assert.match(await a.g.innerHTML('#viM'), />HOME</); await a.g.click('#cX');
+  await a.open('JP'); assert.deepEqual([await a.g.innerText('#viL'), await a.g.isVisible('#viS'), await a.g.innerText('#viT')], ['Like a local', true, 'The highest level']); await a.g.click('#cX'); await a.g.evaluate(() => { if (!document.getElementById('add').hidden) appBack() });
+  await a.page('badges'); assert.deepEqual(await a.g.$$eval('#bb [data-cid]', e => e.map(x => x.dataset.cid)), ['AU', 'JP']);
 });
