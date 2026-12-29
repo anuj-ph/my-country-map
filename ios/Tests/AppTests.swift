@@ -45,6 +45,53 @@ final class AppTests: XCTestCase {
         }
     }
 
+    func testTicksAreKept() throws {
+        var t = Travels()
+        t.ticks = ["IN.masaladosa", "JP.sushi"]
+        XCTAssertEqual(try Travels.decode(t.encoded(), atlas: atlas).travels.ticks, t.ticks)
+    }
+
+    func testTripsSurviveABackupAndMarkTheMap() throws {
+        let s = store()
+        var t = Trip()
+        t.name = "Japan"; t.from = "2025-04-01"; t.to = "2025-04-10"
+        s.saveTrip(t)
+        let tokyo = atlas.cities[0]
+        s.addStop(Stop(name: "Tokyo", lon: tokyo.lon, lat: tokyo.lat, country: "JP", place: "#\(tokyo.id)"), to: t.id, at: 0)
+        s.addStop(Stop(name: "Paris", lon: 2.35, lat: 48.86, country: "FR"), to: t.id, at: 1)
+        XCTAssertEqual(s.travels.trips[0].stops[1].way, .plane)
+        XCTAssertEqual(s.travels.trips[0].km, 9710, accuracy: 60)
+        XCTAssertEqual(try Travels.decode(s.travels.encoded(), atlas: atlas).travels, s.travels)
+        s.markTrip(s.travels.trips[0])
+        XCTAssertEqual(s.record.visit("JP")?.years, [2025])
+        XCTAssertEqual(s.travels.cities, [tokyo.id])
+        s.deleteTrip(t.id)
+        XCTAssertTrue(s.travels.trips.isEmpty)
+        s.undo(s.notice!)
+        XCTAssertEqual(s.travels.trips.count, 1)
+    }
+
+    func testTheBigPlaceListIsSearched() async {
+        let paris = await PlaceBook.shared.search("paris", cities: atlas.cities)
+        XCTAssertEqual(paris.first?.country, "FR")
+        let beach = await PlaceBook.shared.search("papaya beach el nido", cities: atlas.cities)
+        XCTAssertEqual(beach.first?.country, "PH")
+        let accents = await PlaceBook.shared.search("sao paulo")
+        XCTAssertEqual(accents.first?.country, "BR")
+        let named = await PlaceBook.shared.search("santa cruz bolivia", cities: atlas.cities, lands: ["bolivia": "BO"])
+        XCTAssertEqual(named.first?.country, "BO")
+    }
+
+    func testTravelPagesAndGuideAreRead() {
+        let book = TravelBook.shared
+        for c in store().record.counted { XCTAssertGreaterThan(book.pages[c.id]?.food.count ?? 0, 2, c.name) }
+        XCTAssertEqual(book.pages["IN"]?.speaks.count, 10)
+        for l in book.languages.values { XCTAssertEqual(l.phrases.count, 40, l.name) }
+        XCTAssertEqual(TravelBook.best("222100000122"), "Best: November to March")
+        XCTAssertEqual(TravelBook.slug("Ta’ameya & Phở"), "taameyaandpho")
+        XCTAssertGreaterThan(GuidePage.all.count, 20)
+    }
+
     func testBadFilesAreRefused() {
         for text in ["", "[]", "{\"places\":{}}", "{\"app\":\"country-map\",\"v\":9,\"places\":{}}"] { XCTAssertThrowsError(try Travels.decode(Data(text.utf8), atlas: atlas), text) }
     }
@@ -93,6 +140,33 @@ final class AppTests: XCTestCase {
         s.setOptions { $0.ukNations = true }
         XCTAssertTrue(s.borders.shown.contains { $0.id == "XWA" })
         XCTAssertFalse(s.borders.shown.contains { $0.id == "GB" })
+    }
+
+    func testVisitsAndHomeSetTheLevel() throws {
+        let s = store()
+        s.setStatus("JP", .been)
+        XCTAssertEqual(s.record.visits("JP"), 1)
+        XCTAssertEqual(s.record.level("JP"), 0)
+        for (n, level) in [(2, 0), (3, 1), (5, 2), (10, 3), (15, 4), (40, 4)] {
+            s.setVisits("JP", n)
+            XCTAssertEqual(s.record.level("JP"), level, "\(n) visits")
+        }
+        XCTAssertEqual(try Travels.decode(s.travels.encoded(), atlas: atlas).travels.places["JP"]?.visits, 40)
+        s.setVisits("JP", 1)
+        for y in 2020...2022 { s.toggleYear("JP", y) }
+        XCTAssertEqual(s.record.visits("JP"), 3, "A visit for each year")
+        s.setOptions { $0.home = "JP" }
+        XCTAssertEqual(s.record.level("JP"), Record.homeLevel)
+        s.setStatus("FR", .been)
+        s.setVisits("FR", 20)
+        XCTAssertEqual(s.record.bestKnown.map(\.id), ["JP", "FR"], "Home is first")
+        s.setOptions { $0.home = "" }
+        XCTAssertEqual(s.record.level("JP"), 1)
+        XCTAssertNil(s.record.level("BR"))
+    }
+
+    func testEveryCountryHasAFlagPicture() {
+        for c in atlas.countries where !CountryMedal.exists(c.id) { XCTFail("No flag for \(c.name)") }
     }
 
     func testPhotosLandInTheRightCountry() {

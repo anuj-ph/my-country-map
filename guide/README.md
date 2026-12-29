@@ -10,7 +10,9 @@ The numbers in each list match the purple numbers in the picture below it. The t
 
 **Cities and places:** [Cities](#see-your-cities) · [UNESCO sites and wonders](#tick-off-unesco-sites-and-wonders) · [About a place](#read-about-a-place) · [Polar steps](#follow-the-polar-steps)
 
-**Badges and keepsakes:** [Badges](#check-your-badges) · [Levels](#climb-the-levels) · [A to Z](#fill-your-a-to-z) · [Passport](#open-your-passport) · [Journey](#look-back-at-your-journey) · [Share](#share-your-map)
+**Badges and keepsakes:** [Badges](#check-your-badges) · [Levels](#climb-the-levels) · [A to Z](#fill-your-a-to-z) · [Passport](#open-your-passport) · [My totals](#see-your-totals) · [Share](#share-your-map)
+
+**Trips and Renders:** [Add a trip](TRIPS.md#add-a-trip) · [From your photos](TRIPS.md#trips-from-your-photos) · [Make a video](TRIPS.md#make-a-video) · [All about trips](TRIPS.md)
 
 **Settings:** [Borders](#choose-how-borders-are-counted) · [Backup](#save-a-backup) · [Privacy](#who-can-see-your-travels) · [Questions](#common-questions)
 
@@ -57,7 +59,7 @@ If you earn a badge, tap **Close** to carry on.
 - **Map:** your map, with your countries, cities and collections under it
 - **Badges:** your level, the countries you know best, every badge and your passport
 - **A to Z:** a country for each letter
-- **Journey:** your totals and trips, year by year
+- **Trips:** your trips with dates and stops, and videos of them in the Android app
 - **Settings:** your goal, borders, backup and this guide
 
 At the top, **+** adds a country, city or place, and the arrow makes a picture to share.
@@ -88,7 +90,7 @@ Tap a country on the map or in a list to open its page.
 
 <img src="images/06-country-page.png" width="280" alt="The page for Japan">
 
-Scroll down for the travel section, with facts, food and phrases.
+Trips that went to this country are listed here too. Scroll down for the travel section, with facts, food and phrases.
 
 ### Set how many times you've been
 
@@ -249,14 +251,13 @@ You get a stamp for every country you've been to.
 
 <img src="images/12-passport.png" width="280" alt="A passport page with six stamps">
 
-### Look back at your journey
+### See your totals
 
-1. Tap **Journey** at the bottom to see your totals and your trips year by year.
-2. Tap **Share my map** to make a picture.
-
-<img src="images/13-journey.png" width="280" alt="The Journey screen">
+On the **Map** screen, scroll down and tap **My totals** to see your goal, your countries year by year and your continents. Tap **Share my map** there to make a picture.
 
 ### Share your map
+
+Tap the arrow at the top of the map screen.
 
 1. Pick a colour.
 2. Choose what to show under the map, or pick **A to Z** for the alphabet.
@@ -284,7 +285,9 @@ Do this before you change phones or uninstall the app.
 2. Tap **Save backup** and choose where to keep the file, such as Google Drive.
 3. On your new phone, tap **Restore backup** and pick that file.
 
-Restoring replaces everything in the app with what's in the file.
+Your trips are in the backup, but not the photos and videos you made with them. For those, see [Export and import trips](TRIPS.md#export-and-import-trips).
+
+Restoring replaces everything in the app with what's in the file. To undo it, tap **Go back to before the restore** in **Settings**.
 
 <img src="images/15-backup.png" width="280" alt="Save backup and Restore backup in Settings">
 

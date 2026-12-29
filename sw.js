@@ -1,8 +1,8 @@
 // Keeps the website's home page and web app working offline. Newest files come first whenever there is internet.
 // The links and the name below are filled in by tests/hash.mjs
-const CACHE = 'country-map-fb656687', APP = 'app/src/main/assets/';
-const HOME = ['./', 'site/home.css?17221e4f', 'site/home.js?bf83a8d4', 'site/desktop.webp', 'site/phone.webp', 'site/desktop-dark.webp', 'site/phone-dark.webp', 'site/google-play.png', 'site/app-store.svg', 'site/web-app.svg', 'site/globe.json?c59673fa', 'map/', 'map/icon-192.png'];
-const FILES = [...HOME, ...['index.html', 'app.css?bc99ef30', 'web.js?034e5874', 'app.js?a8f0c608', 'old.js?4a5ea614', 'names.js?a666f56b', 'travel.js?36b08595', 'sights.js?9f36c50a', 'stamps.js?e406693d', 'medals.js?22016b0f', 'lib/d3-array.min.js?468f7b9e', 'lib/d3-geo.min.js?1ea4c960', 'lib/topojson-client.min.js?25cd02ae', 'lib/overpass-latin-400-normal.woff2', 'lib/overpass-latin-600-normal.woff2', 'lib/overpass-latin-800-normal.woff2', 'lib/flags.woff2', 'data/countries.json?5320c263', 'data/world.json?49f82dcc', 'data/cities.json?7f779c85', 'data/places.json?d0041884', 'data/info.json?2d4f8cff', 'data/flags.json?5e779354', 'data/flags-wide.json?fcd91fca', 'data/travel.json?c369688e', 'data/guide.json?11c6d5f9', 'LICENSES.txt'].map(f => APP + f)];
+const CACHE = 'country-map-f0ea741b', APP = 'app/src/main/assets/';
+const HOME = ['./', 'site/home.css?21bb116c', 'site/home.js?9cedd78d', 'site/desktop.webp', 'site/phone.webp', 'site/desktop-dark.webp', 'site/phone-dark.webp', 'site/google-play.png', 'site/app-store.svg', 'site/web-app.svg', 'site/globe.json?bac3f16a', 'map/', 'map/icon-192.png'];
+const FILES = [...HOME, ...['index.html', 'app.css?3a13f9f9', 'web.js?28c52670', 'app.js?d8adf751', 'old.js?4a5ea614', 'names.js?a666f56b', 'travel.js?36b08595', 'sights.js?9f36c50a', 'film.js?ef9fcba2', 'atlas.js?1280081f', 'snaps.js?286a7278', 'trips.js?268d02c6', 'stamps.js?e406693d', 'medals.js?c7987885', 'lib/d3-array.min.js?468f7b9e', 'lib/d3-geo.min.js?1ea4c960', 'lib/topojson-client.min.js?25cd02ae', 'lib/overpass-latin-400-normal.woff2', 'lib/overpass-latin-600-normal.woff2', 'lib/overpass-latin-800-normal.woff2', 'lib/flags.woff2', 'data/countries.json?5320c263', 'data/world.json?49f82dcc', 'data/cities.json?7f779c85', 'data/places.json?d0041884', 'data/info.json?2d4f8cff', 'data/flags.json?5e779354', 'data/flags-wide.json?fcd91fca', 'data/travel.json?c369688e', 'data/guide.json?d570bd6c', 'LICENSES.txt'].map(f => APP + f)];
 addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'no-cache'}))))) });
 addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('country-map-') && k !== CACHE).map(k => caches.delete(k)))).then(() => clients.claim())));
 let slow = 0; // after a wait with no answer, saved files come first for a while
@@ -10,6 +10,8 @@ addEventListener('fetch', e => {
   const u = new URL(e.request.url), base = new URL('./', location).href, coded = /^\?[0-9a-f]{8}$/.test(u.search);
   const at = {[base + 'index.html']: base, [base + 'map']: base + 'map/', [base + 'map/index.html']: base + 'map/'}[u.href.split(/[?#]/)[0]] || u.href.split(/[?#]/)[0];
   if (e.request.method !== 'GET' || !(at === base || ['site/', APP, 'map/'].some(p => at.startsWith(base + p)))) return;
+  // Map tiles, roads and railways are kept once a trip has used them. They change only with a new name here
+  if (at.startsWith(base + APP + 'globe/')) return e.respondWith((async () => { const c = await caches.open('globe-1'), hit = await c.match(at); if (hit) return hit; const r = await fetch(at); if (r.ok) e.waitUntil(c.put(at, r.clone())); return r })());
   e.respondWith((async () => {
     // A coded link is that exact file, so a saved one is always right
     const c = await caches.open(CACHE), key = coded ? u.href : at, hit = coded && await c.match(key); if (hit) return hit;

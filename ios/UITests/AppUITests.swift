@@ -23,7 +23,9 @@ final class AppUITests: XCTestCase {
     func testABadgeOpens() {
         let app = open("-demo", "demo", "-tab", "badges")
         let continents = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Continents, Platinum'")).firstMatch
-        XCTAssertTrue(continents.waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["Your level"].waitForExistence(timeout: 20))
+        for _ in 0..<6 where !(continents.exists && continents.isHittable) { app.swipeUp() }
+        XCTAssertTrue(continents.waitForExistence(timeout: 5))
         continents.tap()
         XCTAssertTrue(app.staticTexts["Every level earned"].exists || app.staticTexts["1 more for diamond"].waitForExistence(timeout: 5))
     }

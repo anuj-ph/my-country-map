@@ -5,7 +5,9 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.ImageDecoder;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,6 +17,7 @@ import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
@@ -26,6 +29,8 @@ import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
@@ -48,18 +53,22 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
-    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024;
-    private static final long PHOTO_SPACE = 100_000_000L;
+    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7, NOTIFY = 8, PLACES = 9,
+            MAX_PHOTOS = 12, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024, MAX_TRIP = 250 * 1024 * 1024;
+    private static final long PHOTO_SPACE = 100_000_000L, MAP_SPACE = 60_000_000L, NEAR_SPACE = 100_000_000L;
 
-    private WebView web;
+    private Page web;
     private volatile int top, bottom;
-    private boolean ready, backOn;
+    private boolean ready, backOn, rendering, stale;
+    private android.content.res.Configuration config;
+    private volatile boolean front;
     private OnBackInvokedCallback back;
     // Shared, so a file picked just before a restart still reaches the page
     private static final List<String> waiting = new ArrayList<>();
     private static MainActivity now;
     private static long started;
     private static int stops;
+    private static final java.util.concurrent.atomic.AtomicInteger added = new java.util.concurrent.atomic.AtomicInteger();
 
     @Override
     protected void onCreate(Bundle state) {
@@ -67,10 +76,12 @@ public class MainActivity extends Activity {
         // Opened from the installer, then from the icon: go back to the first copy, so two never save over each other
         if (!isTaskRoot() && Intent.ACTION_MAIN.equals(getIntent().getAction())) { finish(); return; }
         now = this;
+        config = new android.content.res.Configuration(getResources().getConfiguration());
+        if (state == null) new Thread(this::tidy).start();
         started = SystemClock.elapsedRealtime();
         final FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.bg));
-        web = new WebView(this);
+        web = new Page(this);
         web.setBackgroundColor(Color.TRANSPARENT);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -153,6 +164,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (now == this) now = null;
+        if (rendering) RenderService.end(this, null, null);
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -163,10 +175,14 @@ public class MainActivity extends Activity {
             Uri u = q.getUrl();
             String p = u.getPath();
             if (HOST.equals(u.getHost()) && p != null && p.length() > 1) {
-                if (p.startsWith("/photo/")) {
-                    try { return photo(String.valueOf(u.getEncodedPath()).substring(7)); }
-                    catch (IOException e) { return missing(); }
-                }
+                try {
+                    if (p.startsWith("/photo/")) return photo(String.valueOf(u.getEncodedPath()).substring(7));
+                    if (p.startsWith("/sat/")) return map(p.substring(5));
+                    if (p.startsWith("/near/")) return near(p.substring(6));
+                    if (p.matches("/picked/\\d{1,18}/\\d{1,2}")) return new WebResourceResponse("image/jpeg", null, new FileInputStream(picked(p.substring(8).replace('/', '-'))));
+                    if (p.matches("/render/[a-z0-9]{1,24}")) return new WebResourceResponse("image/jpeg", null, new FileInputStream(PictureProvider.render(MainActivity.this, p.substring(8), ".jpg")));
+                    if (p.equals("/trip-in")) return new WebResourceResponse("application/json", "utf-8", new FileInputStream(tripIn()));
+                } catch (IOException | RuntimeException e) { return missing(); }
                 try { return new WebResourceResponse(type(p), "utf-8", getAssets().open(p.substring(1))); }
                 catch (IOException e) { /* 404 below */ }
             } else if ("data".equals(u.getScheme()) || "blob".equals(u.getScheme())) {
@@ -186,6 +202,7 @@ public class MainActivity extends Activity {
         @Override
         public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
             if (v != web) return true;
+            if (rendering) { rendering = false; RenderService.end(MainActivity.this, front ? null : "The video was not made", "Android needed the memory. Open the app to try again."); }
             ((ViewGroup) v.getParent()).removeView(v);
             v.destroy();
             web = null;
@@ -204,6 +221,7 @@ public class MainActivity extends Activity {
             if (p.endsWith(".js")) return "text/javascript";
             if (p.endsWith(".json")) return "application/json";
             if (p.endsWith(".woff2")) return "font/woff2";
+            if (p.endsWith(".webp")) return "image/webp";
             return "application/octet-stream";
         }
     }
@@ -213,19 +231,72 @@ public class MainActivity extends Activity {
     // The page asks for a photo only when photos are turned on. Kept after the first load
     private WebResourceResponse photo(String path) throws IOException {
         if (!path.matches("commons/[A-Za-z0-9%/._()!*',~:;@&=+$-]+") || path.contains("/..")) throw new IOException("path");
-        File dir = photos(), f = new File(dir, name(path));
-        if (f.isFile()) {
-            f.setLastModified(System.currentTimeMillis());
-        } else {
-            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("folder");
-            byte[] b = fetch("https://upload.wikimedia.org/wikipedia/" + path);
-            File part = File.createTempFile("part", null, dir);
-            try (OutputStream out = new FileOutputStream(part)) { out.write(b); }
-            if (!part.renameTo(f)) { part.delete(); throw new IOException("save"); }
-            trim(dir);
-        }
+        File f = kept(photos(), PHOTO_SPACE, path, "https://upload.wikimedia.org/wikipedia/" + path);
         String end = path.toLowerCase(java.util.Locale.ROOT);
         return new WebResourceResponse(end.endsWith(".png") ? "image/png" : end.endsWith(".webp") ? "image/webp" : "image/jpeg", null, new FileInputStream(f));
+    }
+
+    // Sharper map pictures for trips: level/row/column on NASA's grid
+    private WebResourceResponse map(String path) throws IOException {
+        if (!path.matches("[5-7]/\\d{1,2}/\\d{1,3}")) throw new IOException("path");
+        return new WebResourceResponse("image/jpeg", null, new FileInputStream(kept(new File(getCacheDir(), "map"), MAP_SPACE, path,
+                "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/BlueMarble_ShadedRelief_Bathymetry/default/500m/" + path + ".jpeg")));
+    }
+
+    // Close up: level/row/column on the grid of EOX's Sentinel-2 map
+    private WebResourceResponse near(String path) throws IOException {
+        if (!path.matches("(8|9|1[0-3])/\\d{1,4}/\\d{1,5}")) throw new IOException("path");
+        return new WebResourceResponse("image/jpeg", null, new FileInputStream(kept(new File(getCacheDir(), "near"), NEAR_SPACE, path,
+                "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84/" + path + ".jpg")));
+    }
+
+    // The saved copy of a file from the internet, loaded the first time
+    private File kept(File dir, long space, String path, String url) throws IOException {
+        File f = new File(dir, name(path));
+        if (f.isFile()) {
+            f.setLastModified(System.currentTimeMillis());
+            return f;
+        }
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("folder");
+        byte[] b = fetch(url);
+        File part = File.createTempFile("part", null, dir);
+        try (OutputStream out = new FileOutputStream(part)) { out.write(b); }
+        if (!part.renameTo(f)) { part.delete(); throw new IOException("save"); }
+        if (added.incrementAndGet() % 40 == 1) trim(dir, space); // looks through the whole folder, so not for every picture
+        return f;
+    }
+
+    private File tripIn() { return new File(getCacheDir(), "trip-in.json"); }
+
+    // Named by batch, so photos picked later never replace ones still being read
+    private File picked(String name) { return new File(getCacheDir(), "picked-" + name + ".jpg"); }
+
+    // Copies left over from last time, such as after the app was closed halfway
+    private void tidy() {
+        File[] old = getCacheDir().listFiles(f -> f.getName().matches("picked-.*\\.jpg|trip-in\\.json|trip\\.json") && f.lastModified() < System.currentTimeMillis() - 24 * 60 * 60 * 1000L);
+        if (old != null) for (File f : old) f.delete();
+        PictureProvider.render(this, "new", ".part").delete(); // a video that was never finished
+    }
+
+    // Smaller, the right way up and without the place it was taken, before the page sees it
+    private void take(List<Uri> from) {
+        int n = 0, missed = 0;
+        long batch = System.currentTimeMillis();
+        for (Uri u : from) {
+            if (n == MAX_PHOTOS) break;
+            try {
+                Bitmap b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(), u), (d, info, s) -> {
+                    int w = info.getSize().getWidth(), h = info.getSize().getHeight();
+                    float f = Math.min(1f, 1600f / Math.max(w, h));
+                    d.setTargetSize(Math.max(1, Math.round(w * f)), Math.max(1, Math.round(h * f)));
+                    d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                });
+                try (OutputStream out = new FileOutputStream(picked(batch + "-" + n))) { b.compress(Bitmap.CompressFormat.JPEG, 90, out); }
+                b.recycle();
+                n++;
+            } catch (IOException | RuntimeException e) { missed++; }
+        }
+        if (n > 0) send("window.onPhotos(" + n + ",'" + batch + "'," + missed + ")"); else note("Those photos could not be opened.");
     }
 
     private byte[] fetch(String url) throws IOException {
@@ -234,7 +305,7 @@ public class MainActivity extends Activity {
         c.setReadTimeout(20000);
         c.setRequestProperty("User-Agent", "MyCountryMap/" + version() + " (Android; https://github.com/anuj-ph/my-country-map)"); // Wikimedia asks for one
         try {
-            if (c.getResponseCode() != 200 || !String.valueOf(c.getContentType()).startsWith("image/")) throw new IOException("not a photo");
+            if (c.getResponseCode() != 200 || !String.valueOf(c.getContentType()).startsWith("image/")) throw new IOException("not a picture");
             try (InputStream in = c.getInputStream()) { return read(in, MAX_PHOTO); }
         } finally { c.disconnect(); }
     }
@@ -260,13 +331,13 @@ public class MainActivity extends Activity {
     }
 
     // Oldest first, until there is room again
-    private static synchronized void trim(File dir) {
+    private static synchronized void trim(File dir, long space) {
         long n = size(dir);
         File[] all = dir.listFiles();
-        if (n <= PHOTO_SPACE || all == null) return;
+        if (n <= space || all == null) return;
         Arrays.sort(all, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
         for (File f : all) {
-            if (n <= PHOTO_SPACE * 8 / 10) return;
+            if (n <= space * 8 / 10) return;
             long len = f.length();
             if (f.delete()) n -= len;
         }
@@ -380,12 +451,149 @@ public class MainActivity extends Activity {
             PictureProvider.clean(MainActivity.this);
             String name = "map-" + System.currentTimeMillis() + ".png";
             if (!keep(base64, name)) return;
-            Uri u = PictureProvider.uri(MainActivity.this, name);
-            Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u)
+            give(PictureProvider.uri(MainActivity.this, name), "image/png");
+        }
+
+        private void give(Uri u, String type) {
+            Intent i = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             i.setClipData(ClipData.newRawUri(null, u));
             runOnUiThread(() -> startActivity(Intent.createChooser(i, null)));
         }
+
+        // Trips
+        @JavascriptInterface
+        public void pickPhotos() {
+            pick(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PHOTOS);
+        }
+
+        // Photos to work out trips from. Only their dates and places are read. Files, not the photo picker, as that hides where photos were taken
+        @JavascriptInterface
+        public void pickPlaces() { runOnUiThread(MainActivity.this::choosePlaces); }
+
+        // Some phones hide where photos were taken until this is allowed. The page explains it first
+        @JavascriptInterface
+        public void allowPlaces() {
+            runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 29) requestPermissions(new String[]{android.Manifest.permission.ACCESS_MEDIA_LOCATION}, PLACES); });
+        }
+
+        // The page has its own copies now
+        @JavascriptInterface
+        public void donePhotos(String batch) {
+            if (!batch.matches("\\d{1,18}")) return;
+            for (int i = 0; i < MAX_PHOTOS; i++) picked(batch + "-" + i).delete();
+        }
+
+        @JavascriptInterface
+        public void doneTrip() { tripIn().delete(); }
+
+        @JavascriptInterface
+        public void keepOn(boolean on) {
+            runOnUiThread(() -> {
+                rendering = on;
+                if (web != null) web.busy(on);
+                if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIFY);
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        @JavascriptInterface
+        public void renderNote(String text, int percent) { RenderService.show(MainActivity.this, text, percent); }
+
+        @JavascriptInterface
+        public boolean canNote() { return getSystemService(android.app.NotificationManager.class).areNotificationsEnabled(); }
+
+        // The page itself says how it went when it can be seen
+        @JavascriptInterface
+        public void renderEnd(String title, String text) { RenderService.end(MainActivity.this, front || title.isEmpty() ? null : title, text); }
+
+        // A video or exported trips. The page sends it in pieces, so a long one never sits in memory
+        private File made(boolean video) { return video ? PictureProvider.render(MainActivity.this, "new", ".part") : PictureProvider.file(MainActivity.this, PictureProvider.TRIP); }
+
+        @JavascriptInterface
+        public void fileStart(boolean video) {
+            if (video) PictureProvider.renders(MainActivity.this).mkdirs();
+            made(video).delete();
+        }
+
+        // False when there is no room
+        @JavascriptInterface
+        public boolean filePart(boolean video, String base64) {
+            try (OutputStream out = new FileOutputStream(made(video), true)) {
+                out.write(Base64.decode(base64, Base64.DEFAULT));
+                return true;
+            } catch (IOException e) { return false; }
+        }
+
+        @JavascriptInterface
+        public void saveTrip(String name) { pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE, name), TRIP); }
+
+        // Renders: a video, a small picture of it and a line about it, all under one id. The line is written last, so a half-kept video is never listed
+        private File render(String id, String end) {
+            if (!id.matches("[a-z0-9]{1,24}")) throw new IllegalArgumentException("id");
+            return PictureProvider.render(MainActivity.this, id, end);
+        }
+
+        @JavascriptInterface
+        public boolean keepRender(String id, String about, String picture) {
+            try (OutputStream out = new FileOutputStream(render(id, ".jpg")); OutputStream line = new FileOutputStream(render(id, ".json"))) {
+                out.write(Base64.decode(picture, Base64.DEFAULT));
+                if (!made(true).renameTo(render(id, ".mp4"))) throw new IOException("move");
+                line.write(about.getBytes(StandardCharsets.UTF_8));
+                return true;
+            } catch (IOException e) {
+                dropRender(id);
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String renders() {
+            JSONArray all = new JSONArray();
+            File[] lines = PictureProvider.renders(MainActivity.this).listFiles(f -> f.getName().endsWith(".json"));
+            if (lines != null) for (File f : lines) {
+                try { all.put(about(f.getName().replace(".json", ""))); }
+                catch (IOException | JSONException | RuntimeException e) { /* left out */ }
+            }
+            return all.toString();
+        }
+
+        private JSONObject about(String id) throws IOException, JSONException {
+            if (!render(id, ".mp4").isFile()) throw new FileNotFoundException();
+            try (InputStream in = new FileInputStream(render(id, ".json"))) { return new JSONObject(new String(MainActivity.read(in, 100_000), StandardCharsets.UTF_8)); }
+        }
+
+        private String title(String id) {
+            try { return about(id).optString("n", "My trip"); }
+            catch (IOException | JSONException e) { return "My trip"; }
+        }
+
+        @JavascriptInterface
+        public void dropRender(String id) { for (String end : new String[]{".json", ".mp4", ".jpg"}) render(id, end).delete(); }
+
+        @JavascriptInterface
+        public void watchRender(String id) {
+            Uri u = PictureProvider.video(MainActivity.this, id, title(id));
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(u, "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
+                catch (ActivityNotFoundException e) { note("No video player was found on this phone. Save or share the video instead."); }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareRender(String id) { give(PictureProvider.video(MainActivity.this, id, title(id)), "video/mp4"); }
+
+        // Written down, as Android can restart the app behind its file picker
+        @JavascriptInterface
+        public void saveRender(String id) {
+            getPreferences(MODE_PRIVATE).edit().putString("saving", render(id, "").getName()).commit();
+            pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("video/mp4").putExtra(Intent.EXTRA_TITLE, title(id) + ".mp4"), VIDEO);
+        }
+
+        @JavascriptInterface
+        public void openTrip() { pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), OPEN_TRIP); }
 
         @JavascriptInterface
         public void exportBackup(String json) { write(json, "application/json", "country-map-backup.json"); }
@@ -410,11 +618,94 @@ public class MainActivity extends Activity {
         }
     }
 
+    // Android slows or stops a page nobody can see. While a video is made, the page is told it can still be seen
+    private static class Page extends WebView {
+        private boolean busy;
+        private int seen = View.VISIBLE;
+
+        Page(android.content.Context c) { super(c); }
+
+        void busy(boolean on) { busy = on; super.onWindowVisibilityChanged(on ? View.VISIBLE : seen); }
+
+        @Override
+        protected void onWindowVisibilityChanged(int v) { seen = v; super.onWindowVisibilityChanged(busy ? View.VISIBLE : v); }
+    }
+
+    private volatile List<Uri> places; // the photos picked last, to read again once their places may be seen
+
+    private void choosePlaces() {
+        try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PLACES); }
+        catch (ActivityNotFoundException e) { note("No file app was found on this phone."); }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        super.onRequestPermissionsResult(code, names, results);
+        List<Uri> again = places;
+        if (code == PLACES && again != null) new Thread(() -> readPlaces(again)).start();
+    }
+
+    // When and where each photo was taken. The photos themselves are not kept, copied or sent
+    private void readPlaces(List<Uri> from) {
+        send("window.onPlaceStart(" + from.size() + ")");
+        org.json.JSONArray all = new org.json.JSONArray();
+        int done = 0, found = 0;
+        boolean asked = places == from;
+        places = from;
+        for (Uri u : from) {
+            org.json.JSONArray one = new org.json.JSONArray();
+            try (InputStream in = getContentResolver().openInputStream(u)) {
+                if (in != null) {
+                    android.media.ExifInterface e = new android.media.ExifInterface(in);
+                    String when = e.getAttribute(android.media.ExifInterface.TAG_DATETIME_ORIGINAL);
+                    if (when == null) when = e.getAttribute(android.media.ExifInterface.TAG_DATETIME);
+                    float[] at = new float[2];
+                    if (when != null && e.getLatLong(at) && (at[0] != 0 || at[1] != 0) && ++found > 0) one.put(when).put(Float.toString(at[0])).put(Float.toString(at[1]));
+                }
+            } catch (IOException | RuntimeException e) { /* counted as a photo without a place */ }
+            all.put(one);
+            if (++done % 10 == 0) { String step = "window.onPlaceStep(" + done + "," + from.size() + ")"; runOnUiThread(() -> { if (now != null) now.js(step); }); }
+        }
+        boolean hidden = found == 0 && !asked && Build.VERSION.SDK_INT >= 29 && checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED;
+        send("window.onPlaces(" + all + "," + hidden + ")");
+    }
+
+    static void stopRender() { if (now != null) now.js("window.onStopRender&&onStopRender()"); }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        front = true;
+        if (stale && !rendering) recreate();
+    }
+
+    // Dark mode, language or text size: start again to use it, but never in the middle of a video
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        int all = android.content.pm.ActivityInfo.CONFIG_UI_MODE | android.content.pm.ActivityInfo.CONFIG_LOCALE | android.content.pm.ActivityInfo.CONFIG_FONT_SCALE;
+        boolean other = config != null && (config.diff(c) & all) != 0;
+        config = new android.content.res.Configuration(c);
+        if (!other) return;
+        if (rendering) stale = true; else recreate();
+    }
+
+    @Override
+    protected void onStop() { front = false; super.onStop(); }
+
     private void note(String t) { send("window.onNote(" + JSONObject.quote(t) + ")"); }
 
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (result == RESULT_OK && data != null && (code == PHOTOS || code == PLACES)) {
+            List<Uri> all = new ArrayList<>();
+            ClipData many = data.getClipData();
+            if (many != null) for (int i = 0; i < many.getItemCount(); i++) all.add(many.getItemAt(i).getUri());
+            else if (data.getData() != null) all.add(data.getData());
+            if (!all.isEmpty()) new Thread(() -> { if (code == PLACES) readPlaces(all); else take(all); }).start();
+            return;
+        }
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         Uri u = data.getData();
         new Thread(() -> transfer(code, u)).start();
@@ -432,17 +723,31 @@ public class MainActivity extends Activity {
                 }
                 return;
             }
-            File from = code == PICTURE ? PictureProvider.file(this, PictureProvider.SAVED) : export();
+            if (code == OPEN_TRIP) {
+                try (InputStream in = getContentResolver().openInputStream(u); OutputStream out = new FileOutputStream(tripIn())) {
+                    if (in == null) throw new IOException();
+                    byte[] b = new byte[65536];
+                    long all = 0;
+                    for (int n; (n = in.read(b)) > 0; ) {
+                        out.write(b, 0, n);
+                        if ((all += n) > MAX_TRIP) throw new TooLarge();
+                    }
+                }
+                send("window.onTripFile()");
+                return;
+            }
+            File from = code == PICTURE ? PictureProvider.file(this, PictureProvider.SAVED) : code == VIDEO ? PictureProvider.render(this, getPreferences(MODE_PRIVATE).getString("saving", ""), ".mp4") : code == TRIP ? PictureProvider.file(this, PictureProvider.TRIP) : export();
             try (InputStream in = new FileInputStream(from); OutputStream out = getContentResolver().openOutputStream(u, "wt")) {
                 if (out == null) throw new IOException();
-                out.write(read(in, Integer.MAX_VALUE));
+                byte[] b = new byte[65536];
+                for (int n; (n = in.read(b)) > 0; ) out.write(b, 0, n);
             }
             if (code == SAVE) from.delete();
-            note(code == PICTURE ? "Picture saved" : "File saved");
+            note(code == PICTURE ? "Picture saved" : code == VIDEO ? "Video saved" : code == TRIP ? "Trips exported" : "File saved");
         } catch (TooLarge e) {
-            note("That file is too large to be a backup from this app.");
+            note(code == OPEN_TRIP ? "That file is too large to hold trips from this app." : "That file is too large to be a backup from this app.");
         } catch (IOException | RuntimeException e) { // file apps can fail in their own ways
-            note(code == SAVE ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : "That file could not be opened.");
+            note(code == SAVE || code == TRIP ? "The file could not be saved." : code == PICTURE ? "The picture could not be saved." : code == VIDEO ? "The video could not be saved." : "That file could not be opened.");
         }
     }
 

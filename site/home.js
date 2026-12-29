@@ -6,18 +6,17 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Areas drawn as part of another country on this page
 const OWNER = {_KI: 'IN', _KP: 'PK', _KS: 'IN', _KA: 'CN', _AP: 'IN', _HV: 'IN', _KL: 'IN', _BH: 'BT', _SE: 'JP', _DK: 'KR', _KU: 'RU', _PA: 'CN', _NB: 'MY', _GO: 'SY', _SF: 'SY', _TS: 'SA', _AM: 'IR', _CR: 'UA', _DO: 'UA', XTR: 'MD', XAB: 'GE', XSO: 'GE', XNC: 'CY', _OL: 'ES', _DA: 'RS', _RO: 'GB', XSL: 'SO', _HA: 'EG', _AB: 'SD', _IT: 'KE', _CE: 'ES', _TR: 'TF', _SI: 'TF', _DM: 'ER', _ES: 'GY', _CO: 'GY', _LA: 'GF', _BZ: 'BZ', _PI: 'AR', _AR: 'BR', _NA: 'UM', _BN: 'CO', _MH: 'NC', _SW: 'AS', _WK: 'UM', _WS: 'EH', XEN: 'GB', XSC: 'GB', XWA: 'GB', XNI: 'GB'};
 const RANKS = [[1, 'Day tripper', 1], [5, 'Holidaymaker', 1], [10, 'Explorer', 2], [20, 'Wanderer', 2], [25, 'Adventurer', 3], [35, 'Pathfinder', 3], [50, 'Globetrotter', 4], [75, 'Voyager', 4], [100, 'Trailblazer', 5], [150, 'World citizen', 6], [195, 'Astronaut', 7]];
-const METAL = [['var(--rule)', 'var(--rule)', 'var(--soft)', 'var(--card)'], ['#c98554', '#6b3a1b', '#ffe3cf', '#0a5f68'], ['#b9c9cc', '#46595d', '#fff', '#0a5f68'], ['#ffc93c', '#7a5600', '#fff3c9', '#0a5f68'], ['#e9e4f5', '#54487a', '#fff', '#54487a'], ['#7e8b9c', '#2b323d', '#e6edf5', '#2b323d'], ['#8fe6ff', '#0b5a86', '#e6faff', '#0b5a86'], ['#ff6a4b', '#1a1446', '#fff', '#1a1446']];
+// Country badges: country, level (5 is home), name, what it takes. Drawn by the app's own code
+const TIERS = [['PT', 0, 'Visitor', '1 visit'], ['TH', 1, 'Regular', '3 visits'], ['JP', 2, 'Go-to guide', '5 visits'], ['BR', 3, 'Expert', '10 visits'], ['IT', 4, 'Like a local', '15 visits'], ['NZ', 5, 'Home', 'Where you live'], ['PE', 'want', 'Want to go', 'Not yet']];
 const SAMPLE = ['JP', 'IN', 'FR', 'TH', 'US', 'KE', 'BR', 'IT', 'AU', 'EG', 'PE', 'VN'], TRIPS = [...SAMPLE, 'ES', 'PT', 'GB', 'NO', 'TR', 'TZ', 'ID', 'NZ', 'CA', 'MX', 'GR'];
 const C = {}, paint = () => ['sea', 'land', 'been', 'dim', 'cu', 'na', 'both'].forEach(k => C[k] = getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim()); paint();
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { paint(); draw(); drawDots() });
 const visible = id => { while (OWNER[id]) id = OWNER[id]; return id };
 
 // Levels
-const EDGE = [...Array(121)].map((_, i) => { const a = i * Math.PI / 60, r = 44 + 2.2 * Math.cos(a * 20); return (50 + r * Math.cos(a)).toFixed(1) + ' ' + (50 + r * Math.sin(a)).toFixed(1) }).join('L');
 const FLAG = 'M7 21V4M7 5c4-2 7 2 11 0v8c-4 2-7-2-11 0';
 const ROCKET = 'M12 2.500c3.500 3 4.500 7 3.500 11.500h-7C7.500 9.500 8.500 5.500 12 2.500zM8.300 11L5.500 14v3l3-1M15.700 11l2.800 3v3l-3-1M10.500 17l1.500 4 1.500-4';
-const medal = (t, n) => { const [rim, dark, light, face] = METAL[t]; return `<svg viewBox="0 0 100 106" aria-hidden="true"><path fill="${rim}" d="M${EDGE}z"/><circle cx="50" cy="50" r="36" fill="${face}" stroke="${dark}" stroke-width="2"/><path d="${n === 195 ? ROCKET : FLAG}" transform="translate(28.400 23) scale(1.800)" fill="none" stroke="${t ? '#fff' : light}" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="81" width="46" height="23" rx="11.500" fill="${dark}"/><text x="50" y="98" text-anchor="middle" font-size="16" font-weight="800" fill="${light}">${n}</text></svg>` };
-$('track').innerHTML = RANKS.map(r => `<li>${medal(r[2], r[0])}<strong>${r[1]}</strong><span>${r[0] === 1 ? '1 country' : r[0] === 195 ? 'All 195' : r[0] + ' countries'}</span></li>`).join('');
+$('track').innerHTML = RANKS.map(r => `<li>${Medals.medal(r[0] === 195 ? ROCKET : FLAG, r[2], r[0])}<strong>${r[1]}</strong><span>${r[0] === 1 ? '1 country' : r[0] === 195 ? 'All 195' : r[0] + ' countries'}</span></li>`).join('');
 
 // The globe turns once, slowly, then rests
 const globe = $('globe'), g = globe.getContext('2d'), ball = d3.geoOrthographic().rotate([-20, -18]).precision(.4), path = d3.geoPath(ball, g);
@@ -57,7 +56,8 @@ function drawDots() {
 }
 
 (async () => {
-  const {topo, stamps, sites: all} = await (await fetch('site/globe.json?c59673fa')).json(), shapes = topo.objects.g.geometries, gone = shapes.filter(s => TRIPS.includes(visible(s.id)));
+  const {topo, stamps, flags, sites: all} = await (await fetch('site/globe.json?bac3f16a')).json(), shapes = topo.objects.g.geometries, gone = shapes.filter(s => TRIPS.includes(visible(s.id)));
+  await Medals.open(flags); $('tiers').innerHTML = TIERS.map(([c, l, name, how]) => `<li>${l === 'want' ? Medals.small(c, l) : Medals.full(c, l, name)}<strong>${name}</strong><span>${how}</span></li>`).join('');
   document.querySelectorAll('.leaf').forEach((l, i) => l.innerHTML = stamps.slice(i * 6, i * 6 + 6).map(stamp).join(''));
   land = solid(topojson.merge(topo, shapes), 1e-7); been = solid(topojson.merge(topo, gone), 1e-7); lines = topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && visible(a.id) !== visible(b.id));
   sites = all; $('pan').scrollLeft = ($('pan').scrollWidth - $('pan').clientWidth) * .52;

@@ -42,6 +42,7 @@ struct SettingsScreen: View {
                     Toggle("Photos of places", isOn: $photos)
                 } footer: { Text("They load from Wikimedia and need internet. Wikimedia then sees your IP address and which photo you opened.") }
                 Section {
+                    NavigationLink("How to use the app") { GuideScreen() }
                     NavigationLink("Privacy") { PrivacyText() }
                     NavigationLink("Sources") { Sources() }
                     Button("Welcome guide") { showsWelcome = true }
@@ -93,7 +94,7 @@ struct HomePicker: View {
         let home = store.travels.options.home
         List(store.borders.shown.filter { search.isEmpty || $0.search.contains(search.plain) }) { c in
             Button { store.setOptions { $0.home = home == c.id ? "" : c.id } } label: {
-                HStack { Text(c.flag).font(.title2); Text(c.name).foregroundStyle(Color.primary); Spacer(); if c.id == home { Image(systemName: "checkmark").foregroundStyle(Color.act) } }
+                HStack { CountryBadge(id: c.id, size: 34); Text(c.name).foregroundStyle(Color.primary); Spacer(); if c.id == home { Image(systemName: "checkmark").foregroundStyle(Color.act) } }
             }
         }
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search countries")
@@ -157,6 +158,7 @@ private struct Sources: View {
         List {
             Section("Places") { rows(store.atlas.rules.lists) }
             Section("Map and borders") { rows(store.atlas.rules.sources + [["mledoze/countries", "Country list. ODbL.", "github.com/mledoze/countries"]]) }
+            Section("Travel pages") { rows(store.atlas.rules.travelSources) }
             Section { Text("This app is not connected with UNESCO.") }
         }
         .navigationTitle("Sources").navigationBarTitleDisplayMode(.inline)

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Country Map: a free app for tracking where you've been</title>
-<meta name="description" content="A free app for Android and the web. Mark the countries, cities and UNESCO sites you've been to, and your map, passport and badges fill in. No ads and no account.">
+<meta name="description" content="A free app for Android and the web. Mark the countries, cities and UNESCO sites you've been to, earn a badge for each country, keep your trips and read up on where to go next. No ads and no account.">
 <link rel="canonical" href="https://mycountrymap.com/">
 <meta property="og:title" content="My Country Map">
-<meta property="og:description" content="A free app for Android and the web. Mark where you've been, and your map, passport and badges fill in.">
+<meta property="og:description" content="A free app for Android and the web. Mark where you've been, earn a badge for each country, keep your trips and read up on where to go next.">
 <meta property="og:image" content="https://mycountrymap.com/docs/images/share.jpg">
 <meta property="og:url" content="https://mycountrymap.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -15,12 +15,12 @@
 <meta name="theme-color" content="#08191d" media="(prefers-color-scheme:dark)">
 <link rel="icon" href="map/icon-192.png">
 <link rel="apple-touch-icon" href="map/icon-180.png">
-<link rel="stylesheet" href="site/home.css?17221e4f">
+<link rel="stylesheet" href="site/home.css?21bb116c">
 </head>
 <body>
 <header id="bar">
   <a class="name" href="./"><img src="map/icon-192.png" width="40" height="40" alt="">My Country Map</a>
-  <nav aria-label="Main"><a href="#passport">Passport</a><a href="#unesco">UNESCO sites</a><a href="#levels">Levels</a><a href="#get">Get the app</a></nav>
+  <nav aria-label="Main"><a href="#badges">Badges</a><a href="#travel">Travel pages</a><a href="#trips">Trips</a><a href="#get">Get the app</a></nav>
   <a class="open" href="map/">Open web app</a>
 </header>
 
@@ -28,7 +28,7 @@
 <section id="hero" aria-labelledby="h">
   <div class="say">
     <h1 id="h">See everywhere you’ve been on one map</h1>
-    <p>My Country Map is a free app for Android and the web. Mark the countries, cities and UNESCO sites you’ve visited, and your map, passport and badges fill in. There are no ads and no account.</p>
+    <p>My Country Map is a free app for Android and the web. Mark the countries, cities and UNESCO sites you’ve visited, earn a badge for each country, keep your trips and read up on where to go next. There are no ads and no account.</p>
     <ul class="get">
       <li><a href="map/"><img src="site/web-app.svg" width="188" height="56" alt="Open the web app"></a><span>In any browser</span></li>
       <li><a href="docs/"><img src="site/google-play.png" width="564" height="168" alt="Get it on Google Play"></a><span>In testing, open to join</span></li>
@@ -39,6 +39,37 @@
     <canvas id="globe" aria-hidden="true"></canvas>
     <picture><source srcset="site/phone-dark.webp" media="(prefers-color-scheme:dark)"><img src="site/phone.webp" width="412" height="892" alt="The app on a phone, showing 25 countries visited on a world map"></picture>
   </div>
+</section>
+
+<section id="badges" aria-labelledby="bh">
+  <div class="text">
+    <h2 id="bh">A badge for every country</h2>
+    <p>Each one grows as you go back, from bronze on your first visit to diamond at 15. Home gets its own, in emerald, and the places you want to go wait in a magenta rim.</p>
+  </div>
+  <ol id="tiers" tabindex="0" aria-label="Country badges"></ol>
+</section>
+
+<section id="travel" class="duo" aria-labelledby="vh">
+  <div class="text">
+    <h2 id="vh">Know a country before you land</h2>
+    <p>Every country has a page for travellers, and it works without internet.</p>
+    <ul class="has">
+      <li><strong>When to visit</strong>, month by month</li>
+      <li><strong>Sights, animals and local food</strong> to tick off</li>
+      <li><strong>Phrases</strong> in over 100 languages</li>
+      <li><strong>Plugs, money, emergency numbers</strong> and what to bring home</li>
+    </ul>
+  </div>
+  <picture><source srcset="site/travel-dark.webp" media="(prefers-color-scheme:dark)"><img src="site/travel.webp" width="412" height="892" loading="lazy" alt="The travel section for Japan, with its capital, currency, best months and major attractions"></picture>
+</section>
+
+<section id="trips" class="duo" aria-labelledby="th">
+  <div class="text">
+    <h2 id="th">Keep every trip, stop by stop</h2>
+    <p>Add your stops in order and how you got to each, from a list of 700,000 places. Or pick your photos and the app works out your trips from them. No photo ever leaves your device.</p>
+    <p>The Android app can also turn a trip into a video, with your route and photos on a satellite globe.</p>
+  </div>
+  <picture><source srcset="site/trip-dark.webp" media="(prefers-color-scheme:dark)"><img src="site/trip.webp" width="412" height="892" loading="lazy" alt="A trip from Zürich to Vienna, with five stops and the distance between them"></picture>
 </section>
 
 <section id="passport" aria-labelledby="ph">
@@ -109,6 +140,7 @@
 <script src="app/src/main/assets/lib/d3-geo.min.js?1ea4c960"></script>
 <script src="app/src/main/assets/lib/topojson-client.min.js?25cd02ae"></script>
 <script src="app/src/main/assets/stamps.js?e406693d"></script>
-<script src="site/home.js?bf83a8d4"></script>
+<script src="app/src/main/assets/medals.js?c7987885"></script>
+<script src="site/home.js?9cedd78d"></script>
 </body>
 </html>

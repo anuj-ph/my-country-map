@@ -10,8 +10,9 @@ android {
         applicationId 'anujph.countrymap'
         minSdk 28
         targetSdk 36
+        manifestPlaceholders = [label: '@string/app_name']
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName '5.4-rc1'
+        versionName '6.11-rc1'
     }
     signingConfigs {
         // Not secret: lets test builds update each other
@@ -32,7 +33,13 @@ android {
         release { if (key) signingConfig signingConfigs.upload }
         debug { applicationIdSuffix '.debug' }
         // The release build, signed so it updates the test app
-        candidate { initWith release; applicationIdSuffix '.debug'; signingConfig signingConfigs.debug }
+        candidate {
+            initWith release
+            // A pull request's test app installs beside the others, with its own data
+            applicationIdSuffix System.getenv('PULL') ? '.next' : '.debug'
+            if (System.getenv('PULL')) manifestPlaceholders = [label: 'Country Map ' + defaultConfig.versionName + ' test']
+            signingConfig signingConfigs.debug
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

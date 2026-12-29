@@ -18,6 +18,7 @@ const inOrder = new Intl.Collator('en').compare;
 // State
 // places: {IN: {s: 'been'|'want', y: [years], n: note}}
 let log = {}; // places you went: {u1: {y: [years], c: 'EC'}}
+let trips = []; // [{id, name, from, to, y: year, stops: [{n: name, at: [longitude, latitude], c: country, id: city or place, by: how you got there, pics: [photo ids]}]}]
 const NONE = () => ({seen: [], wish: [], log: {}});
 let ticks = []; // dishes, animals and sights ticked off: ['IN.masaladosa']
 let old = NONE(); // marks on places no longer listed, kept but not shown
@@ -72,13 +73,23 @@ const TRAVEL = [
 const LISTS = [['UNESCO World Heritage List', 'All 1,273 sites as of July 2026, with the criteria and year for each. Wildlife holds the sites UNESCO chose for rare species, Nature those for beauty or Earth’s history. We sorted Architecture and Ancient world ourselves.', 'whc.unesco.org/en/list'],
   ['New7Wonders', 'Modern wonders are the New7Wonders of the World, 2007. Natural wonders are the New7Wonders of Nature, 2011.', 'new7wonders.com'], ['Antarctic Treaty Secretariat', 'The treaty covers everything south of 60° south, one of the Antarctica steps.', 'ats.aq'],
   ['GeoNames', 'Some cities, and corrections to others. CC BY 4.0.', 'geonames.org'], ['Wikidata', 'Positions and details of places. Public domain.', 'wikidata.org'], ['Wikipedia', 'Summaries of places, shortened. CC BY-SA 4.0.', 'en.wikipedia.org'], ['Wikimedia Commons', 'Photos of places. Each one names its photographer and licence.', 'commons.wikimedia.org']];
+const FILMS = [['NASA Blue Marble and GIBS', 'The satellite map for pins and trip videos. A small copy comes with the app, and sharper pictures load from NASA’s Global Imagery Browse Services. NASA does not endorse this app. Public domain.', 'earthdata.nasa.gov/gibs'],
+  ['Sentinel-2 cloudless', 'The close-up map for pins and trip videos. Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 and 2017). CC BY 4.0.', 's2maps.eu'],
+  ['OpenStreetMap', 'Towns, islands, lakes and peaks you can add to a trip, from the OSMNames file. © OpenStreetMap contributors, ODbL.', 'openstreetmap.org/copyright'],
+  ['GeoNames, for trips', 'Towns, beaches, waterfalls, castles and more that you can add to a trip. CC BY 4.0.', 'geonames.org'],
+  ['SCAR Composite Gazetteer of Antarctica', 'Place names in Antarctica, from the copy published by Tristan Hotham. CC BY 4.0.', 'data.aad.gov.au/aadc/gaz/scar'],
+  ['Natural Earth, relief, roads and railways', 'Mountains on the packed map, and the routes that cars, buses, bikes and trains follow. Public domain.', 'naturalearthdata.com']];
 // Same words as PRIVACY.md
 const PRIVACY = [
   'My Country Map has no accounts, ads or analytics, and we never receive your travels.',
   'What you enter, such as countries, cities, places, years, notes and plans, stays on your device until you delete it. If Android backup is on, your Google account backup may include it, under Google’s privacy policy.',
   'Photos of places are off until you turn them on. When they are on, opening a place loads its photo from Wikimedia over the internet. Wikimedia then sees your IP address and which photo was opened, under its own privacy policy. The Android app also sends its name and version. Your travels are not part of it.',
-  'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings.',
-  'Backups, text files and pictures leave the app only when you save or share them.',
+  'Photos you have opened stay on your device, up to 100 MB, until you clear them in Settings. Map pictures for trips are kept too, up to 160 MB, and Android may clear them.',
+  'The map for pins and trip videos can use a sharper satellite map from NASA and, close up, from EOX IT Services in Austria. It is on until you turn it off. While it is on, placing a pin, playing a trip or making its video loads map pictures of those areas from them over the internet. They then see your IP address and which map pictures were asked for, under their own privacy policies. The Android app also sends its name and version. Your stops, names and photos are not sent. Turn it off under the pin map or the video to use only the map that comes with the app.',
+  'The place search in Trips works on your device. What you type is not sent anywhere.',
+  'Trips from your photos reads when and where each photo you pick was taken, on your device, to work out your trips. The photos are not copied, kept or uploaded. If Android hides where they were taken, the app asks to see it.',
+  'Trip videos are only in the Android app, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. Making a video shows a notification with its progress, and one when it is ready, if you allow notifications. Nothing in them leaves your phone. Neither is part of a backup, but trips you export have their photos with them.',
+  'Backups, exported trips, text files, pictures and videos leave the app only when you save or share them.',
   'To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.',
   'In a browser, your travels stay in that browser on that device. To delete them, along with any photos it kept, clear the browser’s data for this site. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.',
   'Questions: write to ortspoon211@gmail.com.',
@@ -129,9 +140,10 @@ const press = (box, key, val) => $(box).querySelectorAll('button').forEach(b => 
 const LS = 'country-map', native = window.Android;
 if (native?.room) native.room().split(' ').forEach((v, i) => document.documentElement.style.setProperty(['--t', '--b'][i], v + 'px'));
 // Display settings kept in backups
-const PREFS = {mode: ['flat', 'globe'], sort: ['cont', 'az'], look: ['dark', 'light', 'coral', 'sand'], proj: ['ee', 'merc'], below: ['flags', 'all', 'stamps', 'az', 'none']};
+const PREFS = {mode: ['flat', 'globe'], sort: ['cont', 'az'], look: ['dark', 'light', 'coral', 'sand'], proj: ['ee', 'merc'], below: ['flags', 'all', 'stamps', 'az', 'none'], speed: ['0.5', '1', '2', '4', '8'], line: ['#ff5436', '#ffc93c', '#5fe0c8', '#ffffff']};
 const prefs = () => Object.fromEntries(Object.keys(PREFS).map(k => [k, pref(k)]).filter(([k, v]) => PREFS[k].includes(v)));
-const pack = () => JSON.stringify({app: 'country-map', v: 5, places, towns, seen, wish, log, goal, opts, prefs: prefs(), ...(ticks.length ? {tick: ticks} : {}), ...(old.seen.length || old.wish.length ? {old} : {})});
+// Older versions would drop trips, so a file with trips asks for version 6
+const pack = () => JSON.stringify({app: 'country-map', v: trips.length ? 6 : 5, places, towns, seen, wish, log, goal, opts, ...(trips.length ? {trips} : {}), prefs: prefs(), ...(ticks.length ? {tick: ticks} : {}), ...(old.seen.length || old.wish.length ? {old} : {})});
 // locked: saved file unreadable, so never write. unsaved: last write failed
 // stale: another tab has saved since, so this one must not
 let locked = null, unsaved = false, stale = false, shut = false, asked = false; // shut: the browser blocks saving
@@ -168,7 +180,7 @@ const nowId = id => SAME[id]?.[0] || id;
 const bygone = k => typeof k === 'string' && /^[abgrw][a-z]{2,40}$/.test(k) && !spotBy[nowId(k)];
 function unpack(text) {
   const d = JSON.parse(text); if (d?.app !== 'country-map' || typeof d.places !== 'object' || !d.places || Array.isArray(d.places)) throw new Error('not a backup');
-  if (d.v > 5) throw new Error('newer');
+  if (d.v > 6) throw new Error('newer');
   const p = {};
   for (const [id, v] of Object.entries(d.places)) if (byId[id] && ['been', 'want'].includes(v?.s)) {
     p[id] = {s: v.s};
@@ -188,7 +200,7 @@ function unpack(text) {
   const own = a => arr(a).filter(v => ['string', 'number'].includes(typeof v)), ids = (a, fix, known) => [...new Set(own(a).map(fix))].filter(k => known[k]), left = a => [...new Set(own(a).map(nowId))].filter(k => !spotBy[k] && !bygone(k)).length;
   const tw = ids(d.towns, t => CITY_NOW[t] || Number(t), cityBy), sn = ids([...arr(d.seen), ...was('seen')], nowId, spotBy), ws = ids([...arr(d.wish), ...was('wish')], nowId, spotBy);
   const tick = [...new Set(arr(d.tick).filter(k => typeof k === 'string' && /^[A-Z]{2,3}\.[a-z0-9]{1,60}$/.test(k)))].slice(0, 5000);
-  return {tick, old: gone, log: lg, prefs: pr, places: p, towns: tw, seen: sn, wish: ws.filter(k => !sn.includes(k)),
+  return {trips: TR.read(d.trips, knownLand), tick, old: gone, log: lg, prefs: pr, places: p, towns: tw, seen: sn, wish: ws.filter(k => !sn.includes(k)),
     skipped: Object.keys(d.places).length - Object.keys(p).length + new Set((Array.isArray(d.towns) ? d.towns : []).map(Number)).size - tw.length + left(d.seen) + left(d.wish),
     goal: {n: n >= 1 && n <= 260 ? n : goal.n, y: y >= 2000 && y <= 2100 ? y : goal.y, c: g.c === 'all' ? 'all' : 'un'}, opts: readOpts(d.opts)};
 }
@@ -196,7 +208,7 @@ function fitGoal() { if (JSON.stringify(opts) !== built) rebuild(); const m = co
 function load() {
   let text = null; locked = tiers = null; fresh = [];
   if (!native) try { localStorage.getItem(LS) } catch { shut = unsaved = true; fitGoal(); document.body.classList.add('ready'); ready = true; warn(); return render() }
-  try { text = native ? native.load() : localStorage.getItem(LS); if (text) { const d = unpack(text); ({places, towns, seen, wish, goal, opts, log, old, tick: ticks = []} = d); prune(); setPrefs(Object.fromEntries(Object.entries(d.prefs).filter(([k]) => pref(k) === null))) } } catch { locked = {text} }
+  try { text = native ? native.load() : localStorage.getItem(LS); if (text) { const d = unpack(text); ({places, towns, seen, wish, goal, opts, log, old, trips, tick: ticks = []} = d); prune(); setPrefs(Object.fromEntries(Object.entries(d.prefs).filter(([k]) => pref(k) === null))) } } catch { locked = {text} }
   fitGoal(); document.body.classList.add('ready'); ready = true; warn(); render();
 }
 // Years belong to a marked place
@@ -229,35 +241,36 @@ const copy = {
   get() { try { return this.text ??= (native ? native.loadCopy() : localStorage.getItem(LS + '-before')) || '' } catch { return '' } },
   set(t) { native ? native.storeCopy(t) : localStorage.setItem(LS + '-before', t); this.text = t },
 };
-const sizeOf = d => { const been = Object.values(d.places).filter(p => p.s === 'been').length, want = Object.keys(d.places).length - been; return `${pl(been, 'country', 'countries')} been, ${want} want to go, ${pl(d.towns.length, 'city', 'cities')}, ${pl(d.seen.length, 'place', 'places')} been and ${pl(d.wish.length, 'place', 'places')} to see` };
-const total = d => Object.keys(d.places).length + d.towns.length + d.seen.length + d.wish.length;
+const sizeOf = d => { const been = Object.values(d.places).filter(p => p.s === 'been').length, want = Object.keys(d.places).length - been; return `${pl(been, 'country', 'countries')} been, ${want} want to go, ${pl(d.towns.length, 'city', 'cities')}, ${pl(d.seen.length, 'place', 'places')} been and ${pl(d.wish.length, 'place', 'places')} to see` + (d.trips?.length ? `, and ${pl(d.trips.length, 'trip', 'trips')}` : '') };
+const total = d => Object.keys(d.places).length + d.towns.length + d.seen.length + d.wish.length + (d.trips?.length || 0);
 window.onBackup = async text => {
   flushNote();
   let d; try { d = unpack(text) } catch (e) { return toast(e.message === 'newer' ? 'That backup is from a newer version. Update the app first.' : 'That file is not a backup from this app.') }
-  const now = {places, towns, seen, wish}, lines = [locked ? 'Your current travels could not be opened. They will be set aside, not deleted.' : `You have now: ${sizeOf(now)}.`, `The backup has: ${sizeOf(d)}.`];
+  const now = {places, towns, seen, wish, trips}, lines = [locked ? 'Your current travels could not be opened. They will be set aside, not deleted.' : `You have now: ${sizeOf(now)}.`, `The backup has: ${sizeOf(d)}.`];
   if (!total(d)) lines.push('This backup is empty.'); else if (!locked && total(d) < total(now)) lines.push('The backup has less in it than you have now.');
   if (d.skipped) lines.push(`${pl(d.skipped, 'entry is', 'entries are')} not in this app’s lists, so ${d.skipped === 1 ? 'it is' : 'they are'} left out.`);
+  if (d.trips.some(t => t.stops.some(s => s.pics.length))) lines.push('Photos for trip videos are not part of a backup. They show again only on the phone they were added on.');
   if (Object.keys(d.prefs).length) lines.push('Your settings come back too: map view, list order and share picture style.');
   if (/"r":\["/.test(text)) lines.push('States and provinces in it are no longer used, so they are left out.');
   if (!await ask('Replace your travels?', lines, 'Replace')) return;
   swap(d);
 };
 function swap(d) {
-  d = {log: {}, prefs: {}, old: NONE(), ...d};
+  TR.close(); d = {log: {}, prefs: {}, old: NONE(), trips: [], ...d};
   try { if (locked) { if (native) native.setAside(); else localStorage.setItem(LS + '-damaged', localStorage.getItem(LS) || '') } else copy.set(pack()) } catch { return toast(`A safety copy could not be made, so nothing was changed. Check your ${thing}’s free space.`) }
-  const kept = !locked; locked = tiers = null; fresh = []; ({places, towns, seen, wish, goal, opts, log, old, tick: ticks = []} = d); prune(); setPrefs(d.prefs); const cut = fitGoal(); save(); render();
+  const kept = !locked; locked = tiers = null; fresh = []; ({places, towns, seen, wish, goal, opts, log, old, trips, tick: ticks = []} = d); prune(); setPrefs(d.prefs); const cut = fitGoal(); save(); render();
   told(`Restored ${pl(tally(), 'country', 'countries')} been` + (towns.length ? ` and ${pl(towns.length, 'city', 'cities')}` : '') + (cut ? `. Goal lowered to ${goal.n}` : ''), kept && (() => swapBack(true)));
 }
 async function swapBack(sure) {
   let d; try { d = unpack(copy.get()) } catch { return toast('There is nothing to go back to.') }
   if (blocked()) return;
-  if (sure || await ask('Go back to before the restore?', [`You have now: ${sizeOf({places, towns, seen, wish})}.`, `Before the restore: ${sizeOf(d)}.`, 'You can switch back again.'], 'Go back')) swap(d);
+  if (sure || await ask('Go back to before the restore?', [`You have now: ${sizeOf({places, towns, seen, wish, trips})}.`, `Before the restore: ${sizeOf(d)}.`, 'You can switch back again.'], 'Go back')) swap(d);
 }
 window.onNote = t => toast(t);
 
 let answer = null;
-function ask(title, lines, yes) {
-  answer?.(false); $('kT').textContent = title; $('kB').innerHTML = lines.map(l => `<p>${esc(l)}</p>`).join(''); $('kY').textContent = yes; $('ask').hidden = false;
+function ask(title, lines, yes, no = 'Cancel') {
+  answer?.(false); $('kT').textContent = title; $('kB').innerHTML = lines.map(l => `<p>${esc(l)}</p>`).join(''); $('kY').textContent = yes; $('kN').textContent = no; $('ask').hidden = false;
   return new Promise(done => answer = v => { answer = null; $('ask').hidden = true; done(v) });
 }
 $('kY').onclick = () => answer?.(true); $('kN').onclick = () => answer?.(false);
@@ -270,8 +283,9 @@ const canShare = file => matchMedia('(pointer:coarse)').matches && !!navigator.c
 const giveFile = (blob, name) => {
   const file = new File([blob], name, {type: blob.type});
   if (canShare(file)) return navigator.share({files: [file]}).catch(e => { if (e.name !== 'AbortError') toast('That did not work. Try again.') });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  saveBlob(blob, name);
 };
+const saveBlob = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) };
 const saveAs = (text, name) => giveFile(new Blob([text], {type: name.endsWith('.json') ? 'application/json' : 'text/plain'}), name);
 const givePicture = (url, name) => giveFile(new Blob([Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0))], {type: 'image/png'}), name);
 
@@ -524,10 +538,12 @@ function drawSheet() {
   $('yC').innerHTML = fold(p?.y || [], 'y', y => `<button data-y="${+y}" aria-label="Remove ${+y}">${+y} ×</button>`);
   $('tC').innerHTML = fold(towns.filter(t => cityBy[t].c === sel), 't', t => `<button data-c="${+t}" aria-label="Remove ${esc(cityName(t))}">${esc(cityName(t))} ×</button>`);
   if (document.activeElement !== $('nI') && !noteTimer) $('nI').value = noteFor(sel);
+  const went = TR.in(sel); $('cT').hidden = !went.length; $('cTr').innerHTML = went.map(([id, n]) => `<button data-trip="${esc(id)}">${esc(n)}</button>`).join('');
   const ice = sel === 'AQ', here = X.filter(p => p[0][0] === 'u' && p.c.includes(sel)); $('rB').hidden = !ice && !here.length;
   $('rB').textContent = ice ? 'Antarctica steps: ' + progress(SETS.find(v => v.id === 'south')).join(' of ') : `UNESCO World Heritage sites: ${here.filter(p => seen.includes(p[0])).length} of ${here.length}`;
   drawTravel();
 }
+$('cTr').onclick = e => { const id = e.target.closest('[data-trip]')?.dataset.trip; if (id) { mark(); close(); LAYERS.forEach(k => $(k).hidden = true); page = ''; show('trips'); TR.open(id) } };
 // Under the note: facts, months, sights, animals, food and phrases for travellers
 let allSay = false;
 const drawTravel = () => { const on = sel && Travel.has(sel); $('tvB').hidden = !on; $('tvB').innerHTML = on ? Travel.html(byId[sel], {seen: k => seen.includes(k), ticked: k => ticks.includes(k)}, langs()[sel], allSay) : '' };
@@ -590,13 +606,13 @@ function goBack() {
 }
 // False lets Android close the app
 window.appBack = () => {
-  if (!$('hi').hidden && $('ask').hidden) hiBack(); else if ($('shr').classList.contains('zoomed')) zoomPic(false); else if (!$('won').hidden) closeWon(); else if (!$('ask').hidden) answer(false); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden) close();
+  if (!$('hi').hidden && $('ask').hidden) hiBack(); else if ($('shr').classList.contains('zoomed')) zoomPic(false); else if (!$('won').hidden) closeWon(); else if (!$('ask').hidden) answer(false); else if (TR.back()); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden) close();
   else if (big && bigOwn && LAYERS.every(k => $(k).hidden)) setBig(false); else if (goBack()); else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
 };
 addEventListener('keydown', e => { if (e.key === 'Escape' && (big || WINDOWS.some(w => !w.hidden))) window.appBack() });
 // How many times Back would do something here, for the browser's own Back button
-window.backSteps = () => trail.length + (big && !trail.length ? 1 : 0) + (view !== 'home' && !trail.length ? 1 : 0) + (hiAt && !$('hi').hidden ? hiAt : 0) + ['sheet', 'psh', 'shr', 'ask', 'won'].filter(k => !$(k).hidden).length;
+window.backSteps = () => trail.length + (big && !trail.length ? 1 : 0) + (view !== 'home' && !trail.length ? 1 : 0) + (hiAt && !$('hi').hidden ? hiAt : 0) + TR.steps() + ['sheet', 'psh', 'shr', 'ask', 'won'].filter(k => !$(k).hidden).length;
 // Tells Android whether Back has anything to close, so it can show the screen behind the app
 let canBack = null;
 function tellBack() { const can = !!trail.length || big || view !== 'home' || WINDOWS.some(w => !w.hidden); if (can !== canBack) { canBack = can; native?.setBack?.(can) } window.onBackSteps?.() }
@@ -709,10 +725,12 @@ $('qP').onclick = e => { const d = e.target.dataset; if (d.pics) setPics(d.pics)
 $('qA').onclick = e => { const u = e.target.closest('[data-url]')?.dataset.url; if (u) web(u) };
 function setPics(v) { pref('pics', v); drawPics(); if (pSel) drawInfo() }
 function drawPics() {
+  $('rnC').hidden = !native; press('rnS', 'v', pref('renders') === 'on' ? 'on' : 'off');
   const on = pics(); $('phC').hidden = !on; if (!on) return; press('phS', 'v', on === 'on' ? 'on' : 'off');
   const mb = native ? native.photoSize() / 1e6 : 0; $('phX').hidden = !mb; $('phX').textContent = `Clear saved photos (${mb < 1 ? 'under 1' : Math.round(mb)} MB)`;
 }
 $('phS').onclick = e => { if (e.target.dataset.v) setPics(e.target.dataset.v) };
+$('rnS').onclick = e => { const v = e.target.dataset.v; if (v) { pref('renders', v); drawPics() } };
 $('phX').onclick = () => { native.clearPhotos(); drawPics(); toast('Saved photos cleared') };
 function openPlace(id) { pSel = id; $('qyI').value = ''; $('psh').hidden = false; $('psh').scrollTop = 0; drawPlace() }
 function closePlace() { pSel = null; $('psh').hidden = true; $('qP').dataset.k = '' }
@@ -814,7 +832,7 @@ $('q').oninput = () => { cityMax = 60; drawList(); $('add').scrollTop = 0 };
 $('filt').onclick = e => { if (e.target.dataset.f) { filt = e.target.dataset.f; drawList(); $('add').scrollTop = 0 } };
 $('sort').onclick = e => { const o = e.target.dataset.o; if (o) { sort = o; pref('sort', o); drawList(); $('add').scrollTop = 0 } };
 $('kind').onclick = e => { if (e.target.dataset.k) { kind = e.target.dataset.k; if (kind === 'c') cityIn = ''; if (landPick) { landPick = false; trail.pop() } $('q').value = ''; cityMax = 60; drawList(); $('add').scrollTop = 0 } };
-$('plus').onclick = () => { close(); openAdd(view !== 'home' ? 'c' : {cities: 't', collections: 'p'}[tab] || 'c') };
+$('plus').onclick = () => { close(); if (view === 'trips') return TR.add(); openAdd(view !== 'home' ? 'c' : {cities: 't', collections: 'p'}[tab] || 'c') };
 $('aX').onclick = goBack;
 
 // Home
@@ -831,6 +849,7 @@ function drawHome() {
     if (!all.length) h = `<div class="card empty"><h2>Where have you been?</h2><p>Tap a country on the map, or pick from the list.</p><button class="btn" data-go="add">Add countries</button></div>`;
     h += `<div class="two"><button class="card" data-go="add"><b class="fig">${n}</b><span>of ${set.length} countries</span></button><button class="card" data-go="you"><b class="fig">${percent(n, set.length)}%</b><span>of the world</span>${bar(n, set.length)}</button></div>`;
     if (n < set.length && next <= set.length) h += `<button class="card next" data-go="you">${medal(n, next, next)}<span><strong>${next - n} to go until ${next} countries</strong>${bar(n, next)}</span></button>`;
+    h += '<button class="card next" id="hTot" data-go="you"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span><strong>My totals</strong><span class="sub">Your goal, years and continents</span></span></button>';
     const groups = CONTS.map(k => [k, all.filter(c => c.cont === k)]).filter(g => g[1].length);
     if (all.length) h += `<div id="jump">${groups.map(([k, cs]) => `<button data-j="${k}">${k}<b>${cs.length}</b></button>`).join('')}${want.length ? `<button data-j="want">Want to go<b>${want.length}</b></button>` : ''}</div>`;
     if (ukOnly()) h += `<div class="card empty"><h2>Which UK nations have you been to?</h2><p>Your UK visit still counts. Pick the nations and it moves to them, with its years and note.</p><button class="btn" data-go="uk">Choose nations</button></div>`;
@@ -1022,7 +1041,8 @@ function checkWon() {
   if (fresh.length) { clearTimeout(wonTimer); wonTimer = setTimeout(showWon, 700) }
 }
 function showWon() {
-  if (['sheet', 'psh', 'shr', 'ask'].some(k => !$(k).hidden) || document.activeElement?.matches('input,textarea')) return wonTimer = setTimeout(showWon, 700);
+  // In a trip, the badge waits until Undo has gone, so it never covers it
+  if (['sheet', 'psh', 'shr', 'ask'].some(k => !$(k).hidden) || !$('trp').hidden && !$('toast').hidden && !$('tU').hidden || document.activeElement?.matches('input,textarea')) return wonTimer = setTimeout(showWon, 700);
   const got = fresh.map(findBadge).filter(tier).sort((a, b) => tier(b) - tier(a)); fresh = []; if (!got.length) return;
   const b = wonNow = got[0]; $('wnM').innerHTML = badge(b); $('wnT').textContent = `${b[0]}, ${lowAt(b, level(b))}`;
   $('wnB').textContent = (b[2] === b.pool ? 'That is every single one. ' : '') + `You have earned it with ${some1(b[2], b[1])}.` + (got.length > 1 ? ` Also earned: ${got.slice(1).map(x => x[0]).join(', ')}.` : ''); $('won').hidden = false;
@@ -1124,7 +1144,7 @@ FIELDS.forEach(([k, id]) => $(id).onchange = () => {
 });
 let page = '';
 // The guide: an index with a search box, and one short page for each thing. Made from guide/README.md
-let guideAt = '', book = null; const SHOW = {'choose-your-home-country': ['Choose your home country', () => openOpt('home')], 'set-your-goal': ['Open Settings', () => show('settings')], 'add-the-countries-youve-been-to': ['Add countries', () => openAdd('c')], 'see-your-map': ['Open the map', () => show('home')], 'see-your-cities': ['Open Cities', () => { show('home'); setTab('cities') }], 'tick-off-unesco-sites-and-wonders': ['Open Collections', () => { show('home'); setTab('collections') }], 'check-your-badges': ['Open Badges', () => show('badges')], 'fill-your-a-to-z': ['Open A to Z', () => show('az')], 'look-back-at-your-journey': ['Open Journey', () => show('you')], 'choose-how-borders-are-counted': ['Open Settings', () => show('settings')], 'save-a-backup': ['Open Settings', () => show('settings')], 'where-the-facts-come-from': ['See all sources', () => openOpt('src')], 'read-the-travel-pages': ['See an example: Japan', () => { $('opt').hidden = true; page = ''; open('JP'); $('tvB').scrollIntoView() }]};
+let guideAt = '', book = null; const SHOW = {'choose-your-home-country': ['Choose your home country', () => openOpt('home')], 'set-your-goal': ['Open Settings', () => show('settings')], 'add-the-countries-youve-been-to': ['Add countries', () => openAdd('c')], 'see-your-map': ['Open the map', () => show('home')], 'see-your-cities': ['Open Cities', () => { show('home'); setTab('cities') }], 'tick-off-unesco-sites-and-wonders': ['Open Collections', () => { show('home'); setTab('collections') }], 'check-your-badges': ['Open Badges', () => show('badges')], 'fill-your-a-to-z': ['Open A to Z', () => show('az')], 'see-your-totals': ['Open My totals', () => show('you')], 'add-a-trip': ['Open Trips', () => show('trips')], 'turn-on-renders': ['Open Trips', () => show('trips')], 'export-and-import-trips': ['Open Settings', () => show('settings')], 'choose-how-borders-are-counted': ['Open Settings', () => show('settings')], 'save-a-backup': ['Open Settings', () => show('settings')], 'where-the-facts-come-from': ['See all sources', () => openOpt('src')], 'read-the-travel-pages': ['See an example: Japan', () => { $('opt').hidden = true; page = ''; open('JP'); $('tvB').scrollIntoView() }]};
 const bookPages = () => book.flatMap(g => g.p.map(p => ({...p, g: g.g})));
 async function drawGuide() {
   const want = page; if (!book) { $('oT').textContent = 'How to use the app'; $('oS').textContent = ''; $('oB').innerHTML = ''; try { book = await (await fetch('data/guide.json')).json() } catch { $('oB').innerHTML = '<div class="card empty"><p>The guide could not be opened. Try again.</p></div>'; return } if (page !== want) return }
@@ -1158,8 +1178,8 @@ function drawOpt() {
     return;
   }
   if (page === 'guide' || page === 'gp') return void drawGuide();
-  if (page === 'privacy') { $('oT').textContent = 'Privacy'; $('oS').textContent = 'Last updated 27 December 2026'; $('oB').innerHTML = `<div class="card priv">${PRIVACY.map(t => `<p>${t}</p>`).join('')}</div>`; return }
-  if (page === 'src') { $('oT').textContent = 'Sources'; $('oS').textContent = 'Where the lists, borders, photos and words come from.'; $('oB').innerHTML = [...LISTS, ...TRAVEL, ...SOURCES].map(([t, d, u]) => `<div class="card"><h2>${t}</h2><p class="sub">${d}</p><p class="url">${u}</p></div>`).join('') + '<p class="sub">This app is not connected with or endorsed by any of these organisations.</p><button class="btn alt wide" data-go="lic">Licences</button>'; return }
+  if (page === 'privacy') { $('oT').textContent = 'Privacy'; $('oS').textContent = 'Last updated 29 December 2026'; $('oB').innerHTML = `<div class="card priv">${PRIVACY.map(t => `<p>${t}</p>`).join('')}</div>`; return }
+  if (page === 'src') { $('oT').textContent = 'Sources'; $('oS').textContent = 'Where the lists, borders, photos and words come from.'; $('oB').innerHTML = [...LISTS, ...TRAVEL, ...FILMS, ...SOURCES].map(([t, d, u]) => `<div class="card"><h2>${t}</h2><p class="sub">${d}</p><p class="url">${u}</p></div>`).join('') + '<p class="sub">This app is not connected with or endorsed by any of these organisations.</p><button class="btn alt wide" data-go="lic">Licences</button>'; return }
   if (page === 'lic') { $('oT').textContent = 'Licences'; $('oS').textContent = 'For the code, fonts, data and pictures in this app.'; $('oB').innerHTML = '<div class="card"><pre class="lic"></pre></div>'; fetch('LICENSES.txt').then(r => r.text()).then(t => { const p = $('oB').querySelector('.lic'); if (p) p.textContent = t }).catch(() => {}); return }
   if (page === 'level') { const b = findBadge(group); $('oT').textContent = group; $('oS').textContent = `${some1(b[2], b[1])} so far`; $('oB').innerHTML = levelPage(b); return }
   if (page === 'badge') { const b = findBadge(group); $('oT').textContent = group; $('oS').textContent = `${some1(b[2], b[1])} so far`; $('oB').innerHTML = badgePage(b); return }
@@ -1222,8 +1242,9 @@ document.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => openOpt(b
 $('txt').onclick = () => {
   flushNote(); const b = beenIn(C), w = C.filter(c => st(c.id) === 'want'), line = c => '  ' + c.name + ((rec(c.id).y || []).length ? ` (${rec(c.id).y.join(', ')})` : '') + (rec(c.id).t ? `, ${rec(c.id).t} visits` : '') + (rec(c.id).n ? `: ${rec(c.id).n.replace(/\s+/g, ' ')}` : '');
   const spotLine = p => `  ${spotBy[p][1]}, ${where(spotBy[p])}` + (log[p]?.y?.length ? ` (${log[p].y.join(', ')})` : '');
+  const tripLines = t => [`  ${t.name || 'My trip'}` + (TR.when(t) ? ` (${TR.when(t)})` : ''), ...t.stops.map((s, i) => { const c = byId[vis(s.c)]?.name; return `    ${i + 1}. ${s.n}${c && c !== s.n ? ', ' + c : ''}${i ? `, ${s.by === 'walk' ? 'on foot' : 'by ' + Film.MODES[s.by].toLowerCase()}` : ''}` })];
   const t = ['My Country Map', '', `Been: ${b.length}`, ...CONTS.flatMap(k => { const cs = b.filter(c => c.cont === k); return cs.length ? ['', `${k} (${cs.length})`, ...cs.map(line)] : [] }),
-    '', `Want to go: ${w.length}`, ...w.map(line), '', `Cities: ${towns.length}`, ...towns.map(t => `  ${cityName(t)}, ${byId[cityBy[t].c].name}`), '', `Places been: ${seen.length}`, ...seen.map(spotLine), '', `Places I want to go: ${wish.length}`, ...wish.map(spotLine), ''].join('\n');
+    '', `Want to go: ${w.length}`, ...w.map(line), '', `Cities: ${towns.length}`, ...towns.map(t => `  ${cityName(t)}, ${byId[cityBy[t].c].name}`), '', `Places been: ${seen.length}`, ...seen.map(spotLine), '', `Places I want to go: ${wish.length}`, ...wish.map(spotLine), ...(trips.length ? ['', `Trips: ${trips.length}`, ...trips.flatMap(tripLines)] : []), ''].join('\n');
   if (native) native.exportText(t); else saveAs(t, 'my-travels.txt')
 };
 $('copy').onclick = async () => {
@@ -1245,7 +1266,7 @@ const inkCss = () => font64 ? `<style>@font-face{font-family:Overpass;font-weigh
 async function loadFont() { if (font64) return; try { const b = new Uint8Array(await (await fetch('lib/overpass-latin-800-normal.woff2')).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); font64 = btoa(t) } catch {} }
 const asPic = (key, svg) => new Promise(ok => { const i = new Image(); i.onload = () => ok([key, i]); i.onerror = () => ok(null); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) });
 // Stamps in inks that suit the card behind them
-const stampPics = list => { const L = LOOK[look], ink = Object.fromEntries(Object.entries(INKS).map(([k, v]) => [v, L.inks?.[k] || L.inks?.all || v]));
+const stampPics = (list, as = look) => { const L = LOOK[as], ink = Object.fromEntries(Object.entries(INKS).map(([k, v]) => [v, L.inks?.[k] || L.inks?.all || v]));
   return Promise.all(list.map(c => asPic(c, stamp(c).replace('<svg class="stamp" ', '<svg xmlns="http://www.w3.org/2000/svg" width="416" height="296" font-family="Overpass, sans-serif" ').replace('style="', `style="--paper:${L.card};`).replace('<g fill="none"', inkCss() + '<g fill="none"').replace(/#[0-9a-f]{6}/g, h => ink[h] || h)))).then(a => a.filter(Boolean)) };
 const art = {};
 const flagPics = async (list, file) => { const all = art[file] ??= await (await fetch(`data/${file}.json`)).json(); const sized = s => /^<svg[^>]* width=/.test(s) ? s : s.replace(/^<svg/, () => { const [, , w, h] = s.match(/viewBox="([^"]+)"/)[1].split(/[ ,]+/); return `<svg width="${w}" height="${h}"` }); return (await Promise.all(list.map(c => asPic(c, sized(all[c.id]))))).filter(Boolean) };
@@ -1381,7 +1402,7 @@ $('bIn').onclick = () => native ? native.importBackup() : $('bF').click();
 $('bF').onchange = async () => { const f = $('bF').files[0]; if (f) window.onBackup(await f.text()); $('bF').value = '' };
 
 // Focus
-const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'hi', 'ask', 'won'].map($), stack = [];
+const WINDOWS = ['add', 'opt', 'col', 'stm', 'sheet', 'psh', 'shr', 'hi', 'tnw', 'snp', 'trp', 'tst', 'tfd', 'tpn', 'rpk', 'rsh', 'ply', 'tph', 'ask', 'won'].map($), stack = [];
 const roomy = matchMedia('(min-width:1100px) and (min-height:521px)');
 const refind = f => f.at?.isConnected ? f.at : f.key && document.querySelector(f.key);
 new MutationObserver(() => {
@@ -1403,14 +1424,15 @@ window.xyOf = ll => { const b = cv.getBoundingClientRect(), q = mode === 'globe'
 window.areaAt = ll => feats.filter(f => d3.geoContains(f, ll)).map(f => f.id); // for the tests
 
 // Views
-const TITLES = {home: 'My Country Map', badges: 'Badges', az: 'A to Z', you: 'Journey', settings: 'Settings'};
+const TITLES = {home: 'My Country Map', badges: 'Badges', az: 'A to Z', trips: 'Trips', you: 'My totals', settings: 'Settings'};
 function show(v) {
   if (v === 'settings') drawPics();
   if (v !== view) mark(); view = v; for (const k in TITLES) $(k).hidden = k !== v;
   if (wide.matches) $('home').before($('map')); else if ($('map').parentNode !== $('home')) $('home').prepend($('map')); // on phones it scrolls with the list
   $('map').hidden = !wide.matches && v !== 'home'; $('ttl').textContent = TITLES[v];
-  $('nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));
-  if (v === 'you') markDot(); keepPlace();
+  $('nav').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.v === (v === 'you' ? 'home' : v)));
+  $('pic').hidden = v === 'trips'; $('plus').setAttribute('aria-label', v === 'trips' ? 'New trip or render' : 'Add a country, city or place');
+  if (v === 'you') markDot(); if (v === 'trips') TR.draw(); keepPlace();
 }
 // Android starts the page again when dark mode, text size or language changes, and comes back here
 const keepPlace = () => { if (ready) pref('at', JSON.stringify([view, tab, $('hi').hidden ? -1 : hiAt])) };
@@ -1418,11 +1440,11 @@ function backToPlace() {
   try { const [v, t, h] = JSON.parse(pref('at')); if (v in TITLES) show(v); if (['countries', 'cities', 'collections'].includes(t)) setTab(t); if (h > 0 && !$('hi').hidden) { hiHome = opts.home; hiAt = h; drawHi() } } catch {}
   trail.length = 0;
 }
-$('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { if (LAYERS.some(k => !$(k).hidden)) mark(); close(); closePlace(); $('shr').hidden = true; LAYERS.forEach(k => $(k).hidden = true); page = ''; show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
+$('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { if (LAYERS.some(k => !$(k).hidden)) mark(); close(); closePlace(); $('shr').hidden = true; LAYERS.forEach(k => $(k).hidden = true); page = ''; TR.close(); show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
 wide.addEventListener('change', () => { setBig(false); show(view) });
 function render() {
   const was = document.activeElement, box = was?.closest('[id]:not(button)'), key = was !== document.body && was?.tagName === 'BUTTON' && !was.id && Object.entries(was.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
-  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawAz(); checkWon(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); draw();
+  if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawAz(); checkWon(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); TR.draw(); draw();
   if (key && !was.isConnected) (box.querySelector('button' + (was.classList.contains('tick') ? '.tick' : '') + key) || WINDOWS.filter(w => !w.hidden).pop())?.focus({preventScroll: true}); // keep the keyboard's place
 }
 
@@ -1443,7 +1465,7 @@ function drawHi() {
   $('hiN').textContent = `Step ${hiAt + 1} of 3`; $('hiT').textContent = ['Where do you live?', 'A few choices', 'Where have you been?'][hiAt]; $('hiS').textContent = ['Your home country goes on your passport.', 'You can change these later in Settings.', 'Add your countries now, or bring back a backup.'][hiAt];
   $('hiB').innerHTML = [() => `<input id="hiQ" type="search" placeholder="Search countries" aria-label="Search countries" autocomplete="off"><label class="opt"><span>Count it as a country I’ve been to</span><input type="checkbox" id="hiC" role="switch" ${hiBeen ? 'checked' : ''}></label><div class="card" id="hiL"></div>`,
     () => `<div class="card fld"><span>What to count</span>${seg('c', goal.c, [['un', `${countSet('un').length} countries`], ['all', 'All territories']])}<p class="sub" id="hiW">${COUNT.find(c => c[0] === goal.c)[2]}.</p></div><div class="card fld"><span>Map style</span>${seg('mode', mode, [['flat', 'Flat map'], ['globe', 'Globe']])}</div><div class="card"><h2>Your goal</h2><div class="form"><label>Countries<input id="hiG" type="number" inputmode="numeric" min="1" max="${countSet().length}" value="${esc(hiGoal.n)}"></label><label>By end of<input id="hiY" type="number" inputmode="numeric" min="${thisYear()}" max="2100" value="${esc(hiGoal.y)}"></label></div></div>`,
-    () => `<div class="hero"><span class="fl">${opts.home ? medalOf(opts.home) : '🌍'}</span><p>${opts.home ? `Home is ${esc(byId[opts.home].name)}. ` : ''}Tick each country once and the map fills in. Years, cities and notes can come later.</p></div><button class="btn" data-do="add">Add countries</button><button class="btn alt" data-do="restore">Restore a backup</button>`][hiAt]();
+    () => `<div class="hero"><span class="fl">${opts.home ? medalOf(opts.home) : '🌍'}</span><p>${opts.home ? `Home is ${esc(byId[opts.home].name)}. ` : ''}Tick each country once and the map fills in. Years, cities, notes and trips can come later.</p></div><button class="btn" data-do="add">Add countries</button><button class="btn alt" data-do="restore">Restore a backup</button>`][hiAt]();
   if (!hiAt) { hiList(); $('hiQ').oninput = hiList; $('hiC').onchange = () => hiBeen = $('hiC').checked }
   if (hiAt === 1) [['hiG', 'n'], ['hiY', 'y']].forEach(([id, k]) => $(id).oninput = () => hiGoal[k] = $(id).value);
   $('hiP').hidden = !hiAt; $('hiF').textContent = ['Next', 'Next', 'Look around first'][hiAt]; $('hiF').classList.toggle('alt', hiAt === 2); $('hi').scrollTop = 0;
@@ -1475,7 +1497,25 @@ $('hiB').onclick = e => {
   b.parentElement.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
 };
 
+// Trips
+const knownLand = c => typeof c === 'string' && (!!byId[c] || /^_[A-Z]{2}$/.test(c));
+function markTrip(stops, year) {
+  if (blocked()) return; const old = snap(), was = [tally(), towns.length];
+  for (const s of stops) { const c = vis(s.c); if (!byId[c]) continue; if (st(c) !== 'been') places[c] = visited(c); if (year && year <= thisYear()) places[c] = {...places[c], y: yearsOf([...(places[c].y || []), year])}; if (cityBy[s.id] && !towns.includes(s.id)) towns = [...towns, s.id]; if (spotBy[s.id] && !seen.includes(s.id)) { seen = [...seen, s.id]; wish = wish.filter(v => v !== s.id) } }
+  save(); render(); told(`Added ${listOf([[tally() - was[0], 'country', 'countries'], [towns.length - was[1], 'city', 'cities']].filter(a => a[0]).map(a => pl(...a))) || 'the places'} to your map`, undoOf(old));
+}
+const TR = Trips({$, esc, app: {
+  trips: () => trips, save: list => { if (blocked()) return; trips = list; save(); TR.draw() }, blocked, pref, toast, ask, plain, flag: medalOf, vis, pin, where, calm, mark: markTrip,
+  fresh: (stops, year) => stops.some(s => byId[vis(s.c)] && (st(vis(s.c)) !== 'been' || year && year <= thisYear() && !rec(vis(s.c)).y?.includes(year)) || cityBy[s.id] && !towns.includes(s.id) || spotBy[s.id] && !seen.includes(s.id)),
+  land: id => byId[id], lands: () => C, cities: () => T, spots: () => X.filter(p => !GONE.includes(p[0])), rank: t => T.indexOf(t), home: () => opts.home, mine: () => T.filter(t => towns.includes(t[0])),
+  feats: () => feats, areaAt: ll => feats.find(f => f.id !== '__' && d3.geoContains(f, ll))?.id || '', borders: () => topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && vis(a.id) !== vis(b.id)).coordinates,
+  // Every saved text that may name a photo, so none is deleted that a copy still uses
+  known: knownLand, locked: () => !!locked || unsaved || shut, kept: () => { try { return native ? native.load() + native.loadCopy() : Object.values(localStorage).join('\n') } catch { return null } }, stampPics: async ids => { await loadFont(); return (await stampPics(ids.map(id => byId[id]).filter(Boolean), 'light')).map(([c, i]) => [c.id, i]) },
+  flagPics: async ids => (await flagPics(ids.map(id => byId[id]).filter(Boolean), 'flags-wide')).map(([c, i]) => [c.id, i]), keep: (blob, name) => saveBlob(blob, name),
+}});
+
 // Start
+const again = location.hash === '#again'; // read now, as the address changes once the page has loaded
 async function start() {
   show('home'); readPal();
   try {
@@ -1489,7 +1529,7 @@ async function start() {
   if (W) { setupFlat(); homeFlat() }
   load();
   if (!locked && !pref('hello') && !Object.keys(places).length && !towns.length && !seen.length && !wish.length) hello();
-  if (location.hash === '#again') backToPlace(); else keepPlace();
+  if (again) backToPlace(); else keepPlace();
   native?.ready?.(); const got = await Promise.all([Medals.open(), Travel.open()]); if (got.some(Boolean)) render(); if (sel) drawTravel(); if (!$('hi').hidden && $('hiL')) hiList();
 }
 start();

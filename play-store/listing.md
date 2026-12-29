@@ -18,12 +18,17 @@ See everywhere you have been on one map.
 - A passport booklet with a stamp for every country
 - A badge for every country, from bronze to diamond as you go back
 - Badges, stamps and a travel goal
+- A travel page for every country: capital, currency, best months, sights, animals, local food, plugs and emergency numbers
+- Phrases in over 100 languages, without internet
+- A guide in the app, with an index and search
 - Choose how disputed areas and the UK appear
 - An A to Z to fill, with a country for each letter
+- Keep your trips: name, dates, stops from 700,000 places and how you got to each
+- Turn a trip into a video if you like: your route and photos on a satellite globe, by plane, train, car, bus, boat, bike or on foot
 - Share your map or your A to Z as a picture
 - Save and restore your data
 
-Works offline, apart from photos. No ads, no account, and we never receive your travels.
+Works offline, apart from photos of places and the sharper trip map. No ads, no account, and we never receive your travels.
 
 Not connected with UNESCO.
 
@@ -35,6 +40,7 @@ Not connected with UNESCO.
 - **Privacy policy:** a public link to `PRIVACY.md`, for example its GitHub page if the repository is public
 - **App access:** all functions available without special access
 - **Ads:** no
-- **Data safety:** the app sends none of the user's travels anywhere. With photos on, a photo request reaches Wikimedia and carries the IP address, like opening a web page. Check Google's current wording before answering "no data collected"; the privacy policy describes it
+- **Data safety:** the app sends none of the user's travels anywhere. With photos on, a photo request reaches Wikimedia and carries the IP address, like opening a web page. Playing or making a trip video, or placing a pin, with the sharper map on asks NASA and EOX for map pictures of that area, also with the IP address. Photos added to a trip video, and the videos, stay on the phone. Check Google's current wording before answering "no data collected"; the privacy policy describes it
+- **Foreground service (from version 6):** data sync. It keeps making a trip video, which the user starts by tapping Render video, while they use other apps. A notification shows the progress and has a Stop button. Google asks for a short screen recording of this
 - **Content rating:** no violence, sexual content, gambling, user interaction or location sharing
 - **Target audience:** 18 and over is simplest; including children brings extra rules

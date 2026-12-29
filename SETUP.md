@@ -4,7 +4,7 @@
 
 1. Branch, raise `versionName` in `app/build.gradle`, add to `CHANGELOG.md`.
 2. Open a pull request. It runs the tests and posts a test app under **Releases**.
-3. Try the test app, then merge. That posts the release and removes the pull request's test apps.
+3. Try the test app. It installs beside the others as **Country Map … test**, with its own data. Then merge. That posts the release and removes the pull request's test apps.
 
 Merging without a new version makes no release.
 
@@ -32,6 +32,16 @@ In GitHub, go to **Settings > Secrets and variables > Actions** and add:
 The next build on `main` also makes `google-play-aab`. To get one without merging, run **Actions > Build Android app > Run workflow** on `main`.
 
 Every other build signs with a throwaway key, only to check that signing works.
+
+## Trip maps
+
+Trips work from files in `app/src/main/assets/globe`, made once by the scripts in `tools`:
+
+- `globe.py`: the packed satellite map, from NASA Blue Marble and Natural Earth relief
+- `network.py`: roads and railways to find routes on, from Natural Earth
+- `places.py`: the 700,000 places in the search. `gazetteer.py` and `places.awk` get its sources ready, and `famous.tsv` is a list picked by hand of well-known places the sources miss. Add a line there when someone reports one. `known.txt` lists names people search for, so the right one comes first
+
+Each script says where its data comes from. If you make the files again, raise `globe-1` in `sw.js` so browsers fetch the new ones. Sharper tiles come from [NASA GIBS](https://www.earthdata.nasa.gov/gibs), on the same grid, and close-up ones from [Sentinel-2 cloudless 2016](https://s2maps.eu) by EOX.
 
 ## Website
 

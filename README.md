@@ -2,13 +2,15 @@
 
 # My Country Map
 
-An app for tracking where you've been, for Android and the web. No ads, no account, and your travels stay on your device. Works offline; only optional photos use the internet.
+An app for tracking where you've been, for Android and the web. No ads, no account, and your travels stay on your device. Works offline; only photos of places and the sharper trip map use the internet, and both can be turned off.
 
 **[Open the web app](https://mycountrymap.com/map/)**: works on a computer, iPhone or Android, with nothing to install. The website is [mycountrymap.com](https://mycountrymap.com/).
 
 **[Get the Android app](TESTERS.md)**: it's in testing on Google Play. Join in a few steps. The files under [Releases](https://github.com/anuj-ph/my-country-map/releases) are test copies, signed with a public test key.
 
 **[How to use the app](guide/README.md)**: a step by step guide with pictures.
+
+**[Trips and Renders](guide/TRIPS.md)**: adding trips and making videos of them.
 
 <p align="center">
   <img src="play-store/screenshot-1-map.png" width="24%" alt="Map">
@@ -22,7 +24,9 @@ An app for tracking where you've been, for Android and the web. No ads, no accou
 - **Map:** globe or flat, 250 countries and territories
 - **Cities:** 7,514 to pin
 - **Collections:** all 1,273 UNESCO World Heritage sites, also sorted into wildlife, nature, architecture and the ancient world, plus 21 wonders and steps to both poles. Each list names its source
-- **Journey:** totals, goal and timeline
+- **Trips:** name, start and end date, stops from 700,000 places and how you got to each. Part of every backup
+- **Renders:** Android only, and only if you want it. Plays a trip on a satellite globe with your photos, and makes an MP4 video of it that stays in the app. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
+- **My totals:** goal, years and continents, on the Map screen
 - **Passport:** a booklet with a stamp for every country
 - **Badges** from bronze to diamond, and astronaut for every country or every UNESCO site
 - **A to Z:** a tab for visiting a country for each letter, with a picture to share
@@ -47,4 +51,4 @@ Plain HTML, CSS and JavaScript in a small Java app.
 
 ## Data
 
-[Natural Earth](https://www.naturalearthdata.com), [mledoze/countries](https://github.com/mledoze/countries) (ODbL) and [Wikidata](https://www.wikidata.org). [Licences](app/src/main/assets/LICENSES.txt). Not connected with UNESCO.
+[Natural Earth](https://www.naturalearthdata.com), [NASA Blue Marble](https://www.earthdata.nasa.gov/gibs), [Sentinel-2 cloudless](https://s2maps.eu) by EOX, [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), [GeoNames](https://www.geonames.org), the SCAR gazetteer of Antarctica, [mledoze/countries](https://github.com/mledoze/countries) (ODbL) and [Wikidata](https://www.wikidata.org). [Licences](app/src/main/assets/LICENSES.txt). Not connected with UNESCO.

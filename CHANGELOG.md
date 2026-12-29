@@ -1,5 +1,56 @@
 # Changelog
 
+## 6.11-rc1
+
+- Everything in 5.4-rc1: travel pages, phrases, badges in place of flags, and the guide in the app
+- Trips are in the web app and the iPhone app too. Videos are made in the Android app
+- Trips, stops and search results show country badges
+- The guide in the app covers Trips and Renders
+- A new front page on the website
+
+## 6.10
+
+- Everything in 5.3-rc3: the new badges with true metal edges and a star for each level, and an emerald badge for your home country
+
+## 6.9
+
+- Trips from your photos: pick photos, one a day is enough, and the app works out your trips from when and where they were taken
+- It all happens on your device. No photo is ever uploaded to the internet
+
+## 6.8
+
+- In videos, the plane and other vehicles take the colour of your route
+- In videos, landing in another country lights up its area for a moment, in the colour of your route
+- Delete a trip from the list: swipe it to the left, with Undo, or press and hold it
+- Videos end with the app's logo next to its name
+- Fixed: in videos, forests seen close up looked blue, like lakes. The close-up map now matches the colours of the wider one
+- Fixed: a sharper patch of map could appear and vanish while the camera stood still at a stop
+- Fixed: Monaco and other city states sat a few km off, sometimes out at sea. Trips you already made are corrected
+- Fixed: dark, striped squares south of Calgary, from a fault in the satellite pictures. The standard map is shown there instead
+- Fixed: after a slow connection, a video could be shown from far away, with a small trip as a dot. The zoom now fits the trip on the standard map too
+- Use other apps or lock the phone while a video is made. A notification shows the progress, and another tells you when it is ready
+- If a phone can’t record the video at full size, it is made at a smaller size instead of stopping
+- Fixed: Stop could sit under the phone's own buttons while a video was made
+- Videos zoom to fit the trip: a day of island hopping is shown from about 6 km across, not 42
+- New Trips tab, in place of Journey: name a trip, give it a start and end date and add your stops in order. Missed one? Add it between any two stops
+- Renders, in the Android app: turn a trip into a video that plays across a satellite globe. It asks first, and you can hide it in Settings
+- Go by plane, train, car, bus, boat, bike or on foot. Planes are quickest and boats slowest. Cars, buses, bikes and trains follow real roads and railways, and boats go around land
+- Add up to 12 photos to each stop of a render
+- Play and save at 0.5x, 1x, 2x, 4x or 8x
+- Fixed: in a video, the line of a long flight could vanish or show twice near a stop
+- Without the high-resolution map, a video stays further out so it still looks sharp. The end of a long trip shows more of the route
+- See what is happening while a video is made: the high-resolution map download, then the render, with the time left. On slow internet, tap Use the standard map to carry on
+- Videos are made on your phone and stay in Renders, to watch, share, save or delete
+- Arrive in a new country and its passport stamp lands on the map
+- Export and import trips with their photos, in Settings
+- Search 700,000 towns, islands, beaches and sights on your device, from Boracay to the bays of Antarctica
+- Put a pin on the map for anywhere else
+- Mark a trip's countries, cities and sites as been in one tap, with the year
+- Sharper satellite pictures load from NASA and, close up, from Sentinel-2. Turn this off under a render or the pin map to use only the map in the app
+- Your totals, goal and years are now on the Map screen, in My totals
+- New instructions for Trips and Renders, with pictures. Open them from Settings, under How to use Trips
+- Trips are part of your backup and your Google backup, and of the text file. Photos and videos are not
+- Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open
 ## 5.4-rc1
 
 - Every country page has a travel section below the note: capital, currency and languages, the best months to visit, major attractions, native animals, local food, useful phrases, practical facts and what to bring home. It works without internet

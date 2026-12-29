@@ -8,11 +8,12 @@ import { chromium } from 'playwright-core';
 // The website and the app in a browser, served the way GitHub Pages does it
 const ROOT = new URL('../', import.meta.url), BASE = '/my-country-map/';
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', png: 'image/png', svg: 'image/svg+xml', webp: 'image/webp', webmanifest: 'application/manifest+json' };
-let server, browser, url, stall = false;
+let server, browser, url, stall = false, slow = false;
 
 before(async () => {
   server = createServer(async (q, a) => {
     if (stall) return; // accepted, never answered
+    if (slow && q.url.includes('cities.json')) await new Promise(r => setTimeout(r, 1200));
     let p = decodeURI(q.url.split('?')[0]).replace(BASE, ''); if (!p || p.endsWith('/')) p += 'index.html';
     try { const b = await readFile(new URL(p, ROOT)); a.setHeader('content-type', TYPES[p.split('.').pop()] ?? 'text/plain'); a.end(b) } catch { a.statusCode = 404; a.end() }
   }).listen(0, '127.0.0.1');
@@ -107,7 +108,7 @@ test('the Back button closes what is open before it leaves the web app', async t
 test('on a computer the side menu works while a list or page is open', async t => {
   const g = await visit(t, 'map/', { stored: TRIPS }); await ready(g);
   await g.click('#plus'); assert.equal(await g.evaluate(() => document.activeElement.id), 'q'); await g.click('#nav [data-v=badges]'); assert.equal(await g.isVisible('#add'), false); assert.ok(await g.isVisible('#badges'));
-  await g.click('#stb'); await g.click('#nav [data-v=you]'); assert.equal(await g.isVisible('#stm'), false); assert.ok(await g.isVisible('#you')); await g.goBack(); await g.waitForTimeout(250); assert.ok(await g.isVisible('#stm'));
+  await g.click('#stb'); await g.click('#nav [data-v=trips]'); assert.equal(await g.isVisible('#stm'), false); assert.ok(await g.isVisible('#trips')); await g.goBack(); await g.waitForTimeout(250); assert.ok(await g.isVisible('#stm'));
 });
 
 test('a country’s page does not cover the country', async t => {
@@ -132,7 +133,7 @@ test('a map that does not load offers to try again', async t => {
 });
 
 test('the guide, privacy and licences are pages of the website with every link working', async t => {
-  for (const p of ['guide/', 'privacy/', 'licences/', 'docs/', '']) {
+  for (const p of ['guide/', 'guide/trips/', 'privacy/', 'licences/', 'docs/', '']) {
     const g = await visit(t, p), links = await g.$$eval('a[href]', e => e.map(a => a.href).filter(h => h.startsWith(location.origin)));
     for (const l of new Set(links)) { const [to, id] = l.split('#'), r = await g.request.get(to); assert.ok(r.ok(), `${p}: ${l}`); if (id && !['report'].includes(id)) assert.match(await r.text(), new RegExp(`id="${decodeURIComponent(id)}"`), l) }
   }
@@ -142,7 +143,7 @@ test('an open web app moves to a new version by itself, but not while something 
   const g = await visit(t, 'map/', { width: 390, height: 844, stored: TRIPS }); await ready(g); await g.evaluate(() => navigator.serviceWorker.ready); await g.waitForFunction(() => navigator.serviceWorker.controller); await g.reload(); await g.waitForURL('**/map/'); await ready(g); await g.waitForTimeout(1500);
   await g.evaluate(() => { window.same = 1; navigator.serviceWorker.dispatchEvent(new Event('controllerchange')) }); await g.waitForTimeout(800); assert.equal(await g.evaluate(() => window.same), 1);
   await g.click('#plus'); await g.evaluate(() => { document.querySelector('script[src*="app.js"]').setAttribute('src', 'app.js?00000000'); navigator.serviceWorker.dispatchEvent(new Event('controllerchange')) }); await g.waitForTimeout(1500); assert.equal(await g.evaluate(() => window.same), 1);
-  await g.click('#aX'); await g.waitForFunction(() => !window.same, null, { timeout: 9000 }); await ready(g); assert.ok(g.url().endsWith('/map/'));
+  await g.click('#aX'); await g.waitForFunction(() => !window.same, null, { timeout: 9000 }); await ready(g); await g.waitForURL('**/map/');
 });
 
 test('the iPhone tip covers nothing, closes with its cross and stays closed', async t => {
@@ -153,14 +154,21 @@ test('the iPhone tip covers nothing, closes with its cross and stays closed', as
   await g.click('#ios button'); assert.equal(await g.locator('#ios').count(), 0); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.equal(await g.locator('#ios').count(), 0);
 });
 
+test('every button named in the instructions is in the app', async () => {
+  const at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), plain = s => s.replace(/<[^>]+>/g, '\n').replaceAll('’', "'"), app = plain(await at('app/src/main/assets/index.html')) + (await Promise.all(['app', 'trips', 'film', 'web', 'travel'].map(f => at(`app/src/main/assets/${f}.js`)))).join('\n').replaceAll('’', "'");
+  const other = new Set(['Next', 'Each email', 'No email', 'My membership settings', 'Assets', 'Install', 'Open', 'Subscription']), missing = [];
+  for (const f of ['README', 'TRIPS']) for (const line of (await at(`guide/${f}.md`)).split('\n')) { if (/^\*\*/.test(line)) continue; for (const [, b] of line.matchAll(/\*\*([^*]+)\*\*/g)) for (const part of b.replace(/:$/, '').split(' > ')) if (!other.has(part) && !/^\[|^(On Android|In a browser|Without it|.* rim(| made of dashes))$/.test(part) && !app.includes(part)) missing.push(`${f}: ${part}`) }
+  assert.deepEqual(missing, []);
+});
+
 test('links to other websites open in a new tab, and the app stays as it was', async t => {
   const g = await visit(t, 'map/', { width: 390, height: 844, stored: SOME }); await g.waitForSelector('#hb .msm'); await g.context().route(u => u.hostname.endsWith('wikipedia.org'), r => r.fulfill({ body: 'ok' }));
   await g.click('#nav [data-v=home]'); await g.evaluate(() => openCol('unesco')); await g.click('#col [data-sp] >> nth=0').catch(() => g.click('#cr .go >> nth=0')); await g.waitForSelector('#qA [data-url]');
   const [p] = await Promise.all([g.context().waitForEvent('page'), g.click('#qA [data-url]')]); await p.waitForLoadState(); assert.match(p.url(), /wikipedia\.org/); assert.equal(await g.isVisible('#sheet'), false); assert.equal(await g.isVisible('#psh'), true);
 });
 
-test('a country opens from Journey after a reload there', async t => {
-  const g = await visit(t, 'map/', { width: 390, height: 844, stored: SOME }); await g.waitForSelector('#hb .msm'); await g.click('#nav [data-v=you]'); await g.reload(); await g.waitForSelector('#nav [data-v=you][aria-current], #nav [data-v=you]');
+test('a country opens from another tab after a reload there', async t => {
+  const g = await visit(t, 'map/', { width: 390, height: 844, stored: SOME }); await g.waitForSelector('#hb .msm'); await g.click('#nav [data-v=badges]'); await g.reload(); await g.waitForSelector('#nav [data-v=badges][aria-current], #nav [data-v=badges]');
   await g.waitForFunction(() => document.body.classList.contains('ready')); await g.evaluate(() => open('FR', true)); assert.equal(await g.innerText('#viL'), 'Go-to guide');
 });
 const SOME = JSON.stringify({ app: 'country-map', v: 5, places: { FR: { s: 'been', t: 5 } }, towns: [], seen: [], wish: [], log: {}, goal: { n: 50, y: 2030, c: 'un' } });

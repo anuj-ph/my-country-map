@@ -2,8 +2,8 @@
 @font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(../app/src/main/assets/lib/overpass-latin-600-normal.woff2)}
 @font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(../app/src/main/assets/lib/overpass-latin-800-normal.woff2)}
 /* The app's own colours, light and dark */
-:root{color-scheme:light dark;--sea:#0e7c86;--land:#e3f0ec;--been:#ff5436;--want:#ffc93c;--page:#eef3f2;--card:#fff;--ink:#0c2b30;--soft:#4b666a;--rule:#cfdcda;--fill:#e6efed;--count:#c2331a;--act:#0a5f68;--onact:#fff;--dim:#d3e2df;--cu:#e8431f;--na:#0e7c86;--both:#8a4fd6;--paper:#f7f1e1;--cast:rgb(10 60 66/.22);--side:clamp(20px,5vw,84px)}
-@media(prefers-color-scheme:dark){:root{--sea:#0a3f47;--land:#3b6d72;--been:#ff6a4b;--want:#ffd05a;--page:#08191d;--card:#11292f;--ink:#eef7f5;--soft:#a5bfc1;--rule:#23434a;--fill:#1c3b42;--count:#ff8d74;--act:#7fd3d8;--onact:#062a30;--dim:#1f434a;--cu:#ffd05a;--na:#6fe0a0;--both:#c9a2ff;--paper:#e9dfc8;--cast:rgb(0 0 0/.5)}}
+:root{color-scheme:light dark;--sea:#0e7c86;--land:#e3f0ec;--been:#ff5436;--want:#ffc93c;--page:#eef3f2;--card:#fff;--ink:#0c2b30;--soft:#4b666a;--rule:#cfdcda;--fill:#e6efed;--count:#c2331a;--act:#0a5f68;--onact:#fff;--dim:#d3e2df;--cu:#e8431f;--na:#0e7c86;--both:#8a4fd6;--paper:#f7f1e1;--cast:rgb(10 60 66/.22);--off:#6d8488;--side:clamp(20px,5vw,84px)}
+@media(prefers-color-scheme:dark){:root{--sea:#0a3f47;--land:#3b6d72;--been:#ff6a4b;--want:#ffd05a;--page:#08191d;--card:#11292f;--ink:#eef7f5;--soft:#a5bfc1;--rule:#23434a;--fill:#1c3b42;--count:#ff8d74;--act:#7fd3d8;--onact:#062a30;--dim:#1f434a;--cu:#ffd05a;--na:#6fe0a0;--both:#c9a2ff;--paper:#e9dfc8;--cast:rgb(0 0 0/.5);--off:#6f8f95}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{margin:0;background:var(--page);color:var(--ink);font:18px/1.55 Overpass,"Segoe UI",system-ui,sans-serif}
@@ -39,8 +39,17 @@ h1{font-size:clamp(44px,5.4vw,92px);line-height:.98;overflow-wrap:anywhere}
 #globe{position:absolute;width:min(100%,680px);aspect-ratio:1;top:50%;left:50%;transform:translate(-44%,-50%)}
 .show img{position:relative;height:min(76svh,680px);min-height:480px;width:auto;border-radius:34px;box-shadow:0 0 0 8px #0c2b30,0 24px 60px var(--cast)}
 
+/* Country badges, then the travel pages and trips */
+#badges{background:var(--card);padding-inline:0}#badges .text{padding-inline:var(--side);max-width:calc(760px + var(--side)*2)}
+#tiers{list-style:none;display:flex;gap:clamp(18px,2vw,34px);overflow-x:auto;padding:56px var(--side) 24px;scrollbar-width:thin}
+#tiers li{flex:1 0 150px;display:grid;justify-items:center;gap:4px;text-align:center;line-height:1.25}#tiers svg{width:min(100%,210px);aspect-ratio:1}#tiers .msm{padding:7%}
+#tiers strong{margin-top:12px;font-size:19px}#tiers span{color:var(--soft);font-size:16px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,6vw,110px);align-items:center}#trips{background:var(--card)}#trips .text{order:2}
+.duo img{display:block;justify-self:center;width:min(100%,340px);height:auto;border-radius:34px;box-shadow:0 0 0 8px #0c2b30,0 24px 60px var(--cast)}.duo picture{display:grid}
+.has{list-style:none;margin:0;padding:0;display:grid;gap:0;font-size:clamp(18px,1.5vw,21px)}.has li{padding:14px 0;border-top:1px solid var(--rule);color:var(--soft)}.has strong{color:var(--ink)}
+
 /* The passport */
-#passport{background:var(--card);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(40px,6vw,110px);align-items:center;overflow:hidden}
+#passport{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(40px,6vw,110px);align-items:center;overflow:hidden}
 #book{display:grid;grid-template-columns:1fr 1fr;margin-right:calc(var(--side)*-1.6);filter:drop-shadow(0 20px 36px var(--cast))}
 .leaf{aspect-ratio:88/118;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='24' fill='none' stroke='%231d6f6f' stroke-opacity='.13'%3E%3Cpath d='M0 6q30-10 60 0t60 0M0 18q30-10 60 0t60 0'/%3E%3C/svg%3E");padding:9% 8%;display:grid;grid-template:repeat(3,1fr)/1fr 1fr;gap:6% 7%;place-items:center;border-radius:18px 0 0 18px}
 .leaf+.leaf{border-radius:0 18px 18px 0;box-shadow:inset 26px 0 30px -22px rgb(60 40 10/.5)}
@@ -48,21 +57,21 @@ h1{font-size:clamp(44px,5.4vw,92px);line-height:.98;overflow-wrap:anywhere}
 .stamp text{font-weight:800}
 
 /* UNESCO */
-#unesco{padding-bottom:clamp(40px,5vw,80px)}
+#unesco{background:var(--card);padding-bottom:clamp(40px,5vw,80px)}
 #unesco .text{max-width:900px}
 #pan{overflow-x:auto;scrollbar-width:thin}#dots{display:block;width:100%;aspect-ratio:2.054;margin-top:clamp(28px,3vw,50px);}
 .key{display:flex;gap:26px;margin-top:20px;color:var(--soft)}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:9px}.cu{background:var(--cu)}.na{background:var(--na)}.both{background:var(--both)}
 
 /* Levels */
-#levels{background:var(--card);padding-inline:0}#levels .text{padding-inline:var(--side);max-width:calc(760px + var(--side)*2)}
+#levels{padding-inline:0}#levels .text{padding-inline:var(--side);max-width:calc(760px + var(--side)*2)}
 #track{list-style:none;display:flex;overflow-x:auto;padding:56px var(--side) 24px;scrollbar-width:thin}
 #track li{flex:1 0 max(116px,7.4em);display:grid;justify-items:center;gap:4px;text-align:center;position:relative;line-height:1.25}
-#track li:not(:last-child)::before{content:"";position:absolute;left:50%;width:100%;top:39px;height:6px;background:var(--rule)}
-#track svg{position:relative;width:84px}
+#track li:not(:last-child)::before{content:"";position:absolute;left:50%;width:100%;top:43px;height:6px;background:var(--rule)}
+#track svg{position:relative;width:92px;height:92px}
 #track strong{margin-top:10px}#track span{color:var(--soft);font-size:16px}#track strong{font-size:17px}
 
 /* Get it */
-#get{padding-bottom:0;overflow:hidden}
+#get{background:var(--card);padding-bottom:0;overflow:hidden}
 .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,72px);margin-top:48px}
 .ways>div{display:grid;gap:14px;align-content:start;justify-items:start;grid-template-rows:auto 1fr auto}
 .ways .main{margin-top:8px}
@@ -70,7 +79,7 @@ h1{font-size:clamp(44px,5.4vw,92px);line-height:.98;overflow-wrap:anywhere}
 #get img{display:block;height:auto}#get picture{display:contents}
 #get .wide{width:100%;border-radius:22px 22px 0 0;box-shadow:0 0 0 1px var(--rule),0 30px 80px var(--cast)}
 
-#yours{background:var(--card)}#yours dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,72px);margin-top:44px}
+#yours dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,72px);margin-top:44px}
 #yours dt{font-weight:800;font-size:22px;margin-bottom:6px}#yours dd{color:var(--soft)}
 footer{display:flex;flex-wrap:wrap;gap:10px 30px;padding:36px var(--side) 48px;border-top:1px solid var(--rule)}
 footer a{padding:9px 0}footer p{flex-basis:100%;color:var(--soft);font-size:16px}
@@ -81,7 +90,7 @@ footer a{padding:9px 0}footer p{flex-basis:100%;color:var(--soft);font-size:16px
 #hero{grid-template-columns:minmax(0,1fr);min-height:0;padding-block:128px 64px;gap:48px}
 h1{font-size:clamp(42px,12vw,80px)}
 .show,.show img{height:560px;min-height:0}#globe{width:min(118vw,620px);max-width:none;transform:translate(-50%,-50%)}
-#passport{grid-template-columns:minmax(0,1fr)}#book{margin:0}
+#passport,.duo{grid-template-columns:minmax(0,1fr)}#trips .text{order:0}#book{margin:0}
 .ways,#yours dl{grid-template-columns:minmax(0,1fr);gap:40px}
 #pan{margin-inline:calc(var(--side)*-1)}#dots{width:760px;max-width:none}
 }

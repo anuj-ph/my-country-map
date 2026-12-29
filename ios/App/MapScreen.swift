@@ -8,6 +8,7 @@ struct MapScreen: View {
     @State private var picked: Country?
     @State private var showsSettings = false
     @State private var showsShare = false
+    @State private var showsTotals = false
 
     var body: some View {
         NavigationStack {
@@ -29,6 +30,7 @@ struct MapScreen: View {
         }
         .sheet(isPresented: $showsSettings) { SettingsScreen() }
         .sheet(isPresented: $showsShare) { ShareScreen() }
+        .sheet(isPresented: $showsTotals) { JourneyScreen() }
     }
 
     private var summary: some View {
@@ -41,7 +43,7 @@ struct MapScreen: View {
             .font(.title3.weight(.semibold)).foregroundStyle(.primary)
             .background(.regularMaterial, in: Capsule())
 
-            Button { tab = .journey } label: {
+            Button { showsTotals = true } label: {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: "\(been)").font(.system(size: 40, weight: .heavy, design: .rounded)).foregroundStyle(Color.count).contentTransition(.numericText())

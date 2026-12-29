@@ -23,6 +23,7 @@ after(async () => { await browser?.close(); server?.close() });
 const file = (places = {}, more = {}) => JSON.stringify({ app: 'country-map', v: 4, places, towns: [], seen: [], goal: { n: 50, y: 2030, c: 'un' }, ...more });
 const big = file({ FR: { s: 'been', y: [2020], n: 'Paris' }, DE: { s: 'been' }, JP: { s: 'want', y: [YEAR + 1] } });
 
+const ABOUT_WON = /^(collection places can be been or want to go, lost wonders cannot|a new badge is announced once, after a restore it is not|badges climb from bronze to diamond|polar steps count what they pass, and tick from the badge)$/;
 async function app(t, stored = '', { width = 400, height = 860, hello = false } = {}) {
   const cx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), g = await cx.newPage(), errors = []; g.setDefaultTimeout(6000);
   g.on('pageerror', e => errors.push(e.message));
@@ -38,12 +39,14 @@ async function app(t, stored = '', { width = 400, height = 860, hello = false } 
   }, [stored, hello]);
   await g.goto(url); await g.waitForFunction(() => document.querySelector('#hb')?.children.length);
   t.after(async () => { await cx.close(); assert.deepEqual(errors, [], 'no script errors') });
+  // A new badge is announced after a moment. Tests that are not about it close it whenever it comes
+  if (!ABOUT_WON.test(t.name)) await g.addLocatorHandler(g.locator('#won'), () => g.evaluate(() => { appBack() }));
   const o = {
     g, saved: () => g.evaluate(() => JSON.parse(localStorage.main || '{}')), disk: (k, v) => g.evaluate(([k, v]) => { localStorage[k] = v ? '1' : '' }, [k, v]),
     restore: async (text, yes = true) => { await g.evaluate(x => { window.onBackup(x) }, text); await g.waitForTimeout(50); if (await g.isVisible('#ask')) await g.click(yes ? '#kY' : '#kN') },
     toast: async () => await g.isVisible('#toast') ? g.innerText('#tT') : '', add: async () => { if (!await g.isVisible('#add')) await g.click('#plus') },
     tick: async id => { await o.add(); await g.click(`#rows [data-t=${id}]`) }, open: async id => { await o.add(); await g.click(`#rows [data-id=${id}]`) },
-    status: s => g.click(`#st [data-s="${s}"]`), page: v => g.click(`#nav [data-v=${v}]`),
+    status: s => g.click(`#st [data-s="${s}"]`), page: async v => { await g.click(`#nav [data-v=${v === 'you' ? 'home' : v}]`); if (v === 'you') { await g.click('#tabs [data-t=countries]'); await g.click('#hTot') } },
     city: async q => { await o.add(); await g.click('#kind [data-k=t]'); await g.fill('#q', q); await g.click('#rows .tick >> nth=0'); await g.click('#kind [data-k=c]') },
   };
   return o;
@@ -75,7 +78,7 @@ test('restoring over an unreadable file sets it aside', async t => {
 });
 
 test('undo takes back only its own change', async t => {
-  const a = await app(t); await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => { appBack() })); await a.tick('DE'); await a.tick('FR'); await a.open('DE'); await a.g.fill('#nI', 'Berlin'); await a.g.click('#cX'); await a.g.click('#tU');
+  const a = await app(t); await a.tick('DE'); await a.tick('FR'); await a.open('DE'); await a.g.fill('#nI', 'Berlin'); await a.g.click('#cX'); await a.g.click('#tU');
   assert.deepEqual((await a.saved()).places, { DE: { s: 'been', n: 'Berlin' } });
 });
 
@@ -187,7 +190,7 @@ test('the app comes back to the same screen when Android starts it again', async
 test('Android is told when Back has nothing left to close', async t => {
   const a = await app(t, file({ FR: { s: 'been' } })); await a.g.evaluate(() => { window.said = []; window.Android.setBack = v => window.said.push(v) }); const last = async () => { await a.g.waitForTimeout(60); return a.g.evaluate(() => window.said[window.said.length - 1]) };
   await a.g.click('#plus'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.mouse.click(5, 5); assert.equal(await last(), false);
-  await a.g.click('#hb .item'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); assert.equal(await last(), false); await a.page('you'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.waitForTimeout(50); assert.equal(await a.g.evaluate(() => appBack()), false);
+  await a.g.click('#hb .item'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); assert.equal(await last(), false); await a.page('trips'); assert.equal(await last(), true); await a.g.evaluate(() => appBack()); await a.g.waitForTimeout(50); assert.equal(await a.g.evaluate(() => appBack()), false);
 });
 
 test('Kenya counts for both halves of the world', async t => {
@@ -834,10 +837,17 @@ test('the results the iPhone app is checked against are up to date', async t => 
   assert.deepEqual(now, JSON.parse(await readFile(at, 'utf8')));
 });
 
+test('no two parts of the page share an id', async () => {
+  const ids = [...(await readFile(new URL('../app/src/main/assets/index.html', import.meta.url), 'utf8')).matchAll(/ id="([^"]+)"/g)].map(m => m[1]); assert.deepEqual(ids.filter((v, i) => ids.indexOf(v) !== i), []);
+});
+
+test('My totals belongs to the Map screen, and Back returns there', async t => {
+  const a = await app(t, big), g = a.g; await a.page('trips'); assert.doesNotMatch(await g.innerText('#trips'), /My totals/); await a.page('you'); assert.ok(await g.isVisible('#you')); assert.equal(await g.getAttribute('#nav [data-v=home]', 'aria-current'), 'true'); assert.equal(await g.getAttribute('#nav [data-v=trips]', 'aria-current'), 'false');
+  await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#home')); await a.page('you'); await g.click('#nav [data-v=home]'); assert.ok(await g.isVisible('#home')); assert.equal(await g.isVisible('#you'), false);
+});
+
 test('cities and places to add start with a country', async t => {
   const a = await app(t), g = a.g, heads = () => g.$$eval('#rows .land', l => l.map(e => e.dataset.g)), ticks = () => g.locator('#rows .row .tick').count(), now = async () => (await g.textContent('#landB')).trim(), pick = async (c, q) => { await g.click('#landB'); if (q) await g.fill('#q', q); await g.click(`#rows [data-g=${c}]`) };
-  // A new badge is announced after a moment; close it whenever it comes
-  await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => { appBack() }));
   await a.add(); assert.equal(await g.isVisible('#landB'), false); await g.evaluate(() => { for (const c of ['US', 'JP', 'CA']) setStatus(c, 'been') }); await g.click('#kind [data-k=t]'); assert.deepEqual(await heads(), ['CA', 'JP', 'US']); assert.equal(await ticks(), 0);
   await g.click('#rows [data-g=CA]'); assert.match(await now(), /Canada/); assert.ok(await ticks() > 50); assert.match(await g.textContent('#rows'), /Vancouver/); await g.click('#rows .row .tick >> nth=0'); await g.evaluate(() => { appBack() }); assert.match(await g.textContent('#rows [data-g=CA]'), /1 of \d+ cities/);
   // The list of every country: a tick only on the ones you have been to, nothing that looks like an empty switch
@@ -897,10 +907,10 @@ test('A to Z lists the other countries of the letters already found', async t =>
 });
 
 test('the home country has its own badge above every level, without a number of visits', async t => {
-  const a = await app(t, file({ JP: { s: 'been', t: 20 }, AU: { s: 'been' }, FR: { s: 'want' } }, { opts: { home: 'AU' } })); await a.g.waitForSelector('#hb .msm'); await a.open('AU');
+  const a = await app(t, file({ JP: { s: 'been', t: 20 }, CH: { s: 'been' }, FR: { s: 'want' } }, { opts: { home: 'CH' } })); await a.g.waitForSelector('#hb .msm'); await a.open('CH');
   assert.deepEqual([await a.g.innerText('#viL'), await a.g.innerText('#viT'), await a.g.isVisible('#viS')], ['Home', 'Your home country', false]); assert.match(await a.g.innerHTML('#viM'), />HOME</); await a.g.click('#cX');
   await a.open('JP'); assert.deepEqual([await a.g.innerText('#viL'), await a.g.isVisible('#viS'), await a.g.innerText('#viT')], ['Like a local', true, 'The highest level']); await a.g.click('#cX'); await a.g.evaluate(() => { if (!document.getElementById('add').hidden) appBack() });
-  await a.page('badges'); assert.deepEqual(await a.g.$$eval('#bb [data-cid]', e => e.map(x => x.dataset.cid)), ['AU', 'JP']);
+  await a.page('badges'); assert.deepEqual(await a.g.$$eval('#bb [data-cid]', e => e.map(x => x.dataset.cid)), ['CH', 'JP']);
 });
 
 test('a country page has facts, months, lists to tick and phrases under the note', async t => {
