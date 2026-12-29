@@ -45,6 +45,12 @@ final class AppTests: XCTestCase {
         }
     }
 
+    func testTicksAreKept() throws {
+        var t = Travels()
+        t.ticks = ["IN.masaladosa", "JP.sushi"]
+        XCTAssertEqual(try Travels.decode(t.encoded(), atlas: atlas).travels.ticks, t.ticks)
+    }
+
     func testBadFilesAreRefused() {
         for text in ["", "[]", "{\"places\":{}}", "{\"app\":\"country-map\",\"v\":9,\"places\":{}}"] { XCTAssertThrowsError(try Travels.decode(Data(text.utf8), atlas: atlas), text) }
     }

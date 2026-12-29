@@ -38,6 +38,8 @@ struct Travels: Equatable {
     var options = Options()
     /// Android display settings, kept so they survive a round trip
     var prefs: [String: String] = [:]
+    /// Dishes, animals and sights ticked off, such as "IN.masaladosa"
+    var ticks: [String] = []
     /// Marks on places no longer listed
     var oldSeen: [String] = []
     var oldWish: [String] = []
@@ -80,6 +82,7 @@ extension Travels {
             "opts": ["uk": options.ukNations ? 4 : 1, "d": options.disputes, "cont": options.continents, "home": options.home] as [String: Any],
             "prefs": prefs,
         ]
+        if !ticks.isEmpty { root["tick"] = ticks }
         if !oldSeen.isEmpty || !oldWish.isEmpty { root["old"] = ["seen": oldSeen, "wish": oldWish, "log": logs(oldLog)] as [String: Any] }
         return try JSONSerialization.data(withJSONObject: root, options: [.sortedKeys])
     }
@@ -144,6 +147,7 @@ extension Travels {
             for (id, c) in o["cont"] as? [String: String] ?? [:] where atlas.rules.twoContinents[id]?.contains(c) == true { t.options.continents[id] = c }
             if let h = o["home"] as? String, atlas.countryByID[h] != nil { t.options.home = h }
         }
+        t.ticks = Array(unique((d["tick"] as? [String] ?? []).filter { $0.wholeMatch(of: /[A-Z]{2,3}\.[a-z0-9]{1,60}/) != nil }).prefix(5000))
         t.prefs = d["prefs"] as? [String: String] ?? [:]
         return (t, skipped)
     }

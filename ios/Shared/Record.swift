@@ -42,8 +42,15 @@ struct Record {
     static func levelName(_ level: Int) -> String { level == homeLevel ? "Home" : Atlas.shared.rules.know[level].name }
     /// The countries been to more than once or twice, best known first
     var bestKnown: [Country] {
-        been.map { ($0, level($0.id) ?? 0, visits($0.id)) }.filter { $0.1 > 0 }
-            .sorted { a, b in a.1 != b.1 ? a.1 > b.1 : a.2 != b.2 ? a.2 > b.2 : a.0.name < b.0.name }.map(\.0)
+        struct Known { let country: Country; let level: Int; let visits: Int }
+        var known: [Known] = []
+        for c in been { if let l = level(c.id), l > 0 { known.append(Known(country: c, level: l, visits: visits(c.id))) } }
+        known.sort { a, b in
+            if a.level != b.level { return a.level > b.level }
+            if a.visits != b.visits { return a.visits > b.visits }
+            return a.country.name < b.country.name
+        }
+        return known.map(\.country)
     }
 
     /// The next year still ahead, or the first when all have passed
