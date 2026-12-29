@@ -16,7 +16,7 @@ const LOCKED = 7, HOME = 8, TIERS = [LOCKED, 0, 1, 2, 3, 5, 4, 6], LEVEL = [[1, 
 const n2 = v => +v.toFixed(2), turn = 2 * Math.PI, at = (r, a, c = 120) => [n2(c + r * Math.cos(a)), n2(c + r * Math.sin(a))];
 const edge = (n, r, d, c) => 'M' + Array.from({length: n * 8}, (_, i) => { const a = i / (n * 8) * turn; return at(r + d * Math.cos(a * n), a, c).join(' ') }).join('L') + 'Z', COIN = edge(48, 108, 2.4), RIM = edge(28, 47, 1.9, 50);
 const STAR = 'M' + Array.from({length: 10}, (_, i) => at(i % 2 ? 3 : 6.6, i * Math.PI / 5 - Math.PI / 2, 0).join(' ')).join('L') + 'Z';
-document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><style>:root{--mdr:#a9bcbc;${LOOKS.map((m, i) => `--md${i}:${m.line}`).join(';')}}@media(prefers-color-scheme:dark){:root{--mdr:#36575e;${LOOKS.map((m, i) => `--md${i}:none`).join(';')}}}</style><defs><path id="mdt" d="M36.500 120A83.500 83.500 0 0 0 203.500 120"/></defs></svg>`);
+document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><style>:root{--mdr:#a9bcbc;--wish:#b51bb8;${LOOKS.map((m, i) => `--md${i}:${m.line}`).join(';')}}@media(prefers-color-scheme:dark){:root{--mdr:#4a6b72;--wish:#f050f0;${LOOKS.map((m, i) => `--md${i}:none`).join(';')}}}</style><defs><path id="mdt" d="M36.500 120A83.500 83.500 0 0 0 203.500 120"/></defs></svg>`);
 const paint = (l, k) => `style="fill:${LOOKS[l][k]}"`, edged = (l, w) => `style="fill:${LOOKS[l].rim};stroke:var(--md${l},none)" stroke-width="${w}"`, ring = (r, f) => `<circle cx="120" cy="120" r="${r}" ${f}/>`, ink = l => `style="fill:${LOOKS[l].ink}"`;
 function laurel(l, n) {
   const c = LOOKS[l].ink; let o = ''; for (const side of [1, -1]) {
@@ -39,7 +39,11 @@ const flag = id => urls[id] ??= URL.createObjectURL(new Blob([flags[id]], {type:
 async function open() { if (flags) return true; try { const r = await fetch('data/flags.json'); if (!r.ok) throw 0; flags = await r.json() } catch { return false } return true }
 const has = id => !!flags?.[id];
 const metal = l => l > 4 ? HOME : l, HOUSE = `<path d="M0-9L10 0H7V8H2.200V2.500H-2.200V8H-7V0H-10Z" transform="translate(120 43) scale(1.150)" ${ink(HOME)}/>`;
-const small = (id, l) => `<svg class="mdl msm" viewBox="0 0 100 100" aria-hidden="true"><path d="${RIM}" ${edged(metal(l), 1.6)}/><circle cx="50" cy="50" r="39" ${paint(metal(l), 'face')}/><image href="${flag(id)}" x="14" y="14" width="72" height="72"/></svg>`;
+// Want to go: a wavy rim made of dashes, not earned yet. Not yet: a plain grey rim
+const WAVES = edge(16, 44.8, 2.6, 50), pic = id => `<image href="${flag(id)}" x="14" y="14" width="72" height="72"/>`;
+const plan = id => `<svg class="mdl msm" viewBox="0 0 100 100" aria-hidden="true"><path d="${WAVES}" style="fill:var(--wish);fill-opacity:.2"/><path d="${WAVES}" pathLength="16" style="fill:none;stroke:var(--wish);stroke-width:5;stroke-dasharray:.56 .44;stroke-dashoffset:.28;stroke-linecap:round"/><image href="${flag(id)}" x="15" y="15" width="70" height="70"/></svg>`;
+const plainOne = id => `<svg class="mdl msm" viewBox="0 0 100 100" aria-hidden="true"><path d="${RIM}" style="fill:var(--mdr)"/><circle cx="50" cy="50" r="39" style="fill:var(--card)"/>${pic(id)}</svg>`;
+const small = (id, l) => l === 'want' ? plan(id) : l === '' ? plainOne(id) : `<svg class="mdl msm" viewBox="0 0 100 100" aria-hidden="true"><path d="${RIM}" ${edged(metal(l), 1.6)}/><circle cx="50" cy="50" r="39" ${paint(metal(l), 'face')}/><image href="${flag(id)}" x="14" y="14" width="72" height="72"/></svg>`;
 const full = (id, l, title) => `<svg class="mdl mbig" viewBox="0 0 240 240" aria-hidden="true">${base(metal(l), `<image href="${flag(id)}" x="61" y="61" width="118" height="118"/>${l > 4 ? HOUSE : ''}`, l > 4 ? LEVEL[HOME] : [l + 1, [5, 8, 11, 13, 14][l]])}<text font-size="${l > 4 ? 15 : 13}" font-weight="800" letter-spacing="${l > 4 ? 3 : 1.9}" text-anchor="middle" ${ink(metal(l))}><textPath href="#mdt" startOffset="50%">${title.toUpperCase()}</textPath></text></svg>`;
 
 // Everything else: an icon in the middle and its number below. t: 0 locked, 1 bronze to 6 diamond, 7 astronaut

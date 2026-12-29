@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.4-rc1
+
+- Every country page has a travel section below the note: capital, currency and languages, the best months to visit, major attractions, native animals, local food, useful phrases, practical facts and what to bring home. It works without internet
+- Tick off the sights you've seen, the animals you've spotted and the dishes you've tried
+- Phrases in over 100 languages. Four show first, and More opens the rest. Countries with several languages have a button for each
+- Badges replace flags all around the app. Want to go has its own badge, with a magenta rim made of dashes
+- A full guide in the app, with an index, a search box and short pages. Find it in Settings, How to use the app
+
 ## 5.3-rc3
 
 - Your home country has its own emerald badge, above every other level. Choose it in Settings, Home country

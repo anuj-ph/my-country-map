@@ -1,0 +1,258 @@
+AD|whole country|000012222100|
+AE|whole country|222100000122|
+AF|whole country|000122122210|
+AG|whole country|222212111111|
+AI|whole country|222212111111|
+AL|whole country|000122222100|
+AM|whole country|000112222100|
+AO|whole country|111122222111|
+AQ|ship season|221000000012|
+AR|Buenos Aires|112221112221|
+AS|whole country|011122222211|
+AT|whole country|001122222110|
+AU|Sydney|111221112222|
+AW|whole country|222222111111|
+AX|whole country|000112222100|
+AZ|whole country|001122222210|
+BA|whole country|000122222100|
+BB|whole country|222221111112|
+BD|whole country|221000000022|
+BE|whole country|001122222110|
+BF|whole country|222111111222|
+BG|whole country|001122222110|
+BH|whole country|222110000122|
+BI|whole country|111112222111|
+BJ|whole country|222111111122|
+BL|Saint Martin (nearest)|222212111111|
+BM|whole country|222221111112|
+BN|whole country|122112222111|
+BO|La Paz|111221122221|
+BQ|whole country|222211111111|
+BR|Rio de Janeiro|111122222211|
+BS|whole country|222211111122|
+BT|whole country|112221112221|
+BW|whole country|111222222111|
+BY|whole country|000122222100|
+BZ|whole country|222211111112|
+CA|Toronto|000122222100|
+CC|whole country|211111122222|
+CD|whole country|111122221111|
+CF|whole country|222111111122|
+CG|whole country|211112221111|
+CH|whole country|001112222110|
+CI|whole country|221111111122|
+CK|whole country|111112222221|
+CL|Santiago|222211111122|
+CM|whole country|222111111122|
+CN|Beijing|001221112210|
+CO|Bogotá|221112222111|
+CR|whole country|222211111012|
+CU|whole country|222211111122|
+CV|whole country|222221111112|
+CW|whole country|222222111111|
+CX|whole country|111112222111|
+CY|whole country|111222112221|
+CZ|whole country|000122222100|
+DE|whole country|001122222100|
+DJ|whole country|222111111222|
+DK|whole country|000122222110|
+DM|whole country|222221211111|
+DO|whole country|222211111112|
+DZ|Algiers|111222212211|
+EC|Quito|211112222111|
+EE|whole country|000112221100|
+EG|Cairo|222211111122|
+EH|Laayoune|222211111122|
+ER|whole country|222111111222|
+ES|Madrid|111222122211|
+ET|whole country|222111111122|
+FI|whole country|000012221000|
+FJ|whole country|000122222211|
+FK|Stanley|222111111222|
+FM|whole country|222111111111|
+FO|whole country|111222222111|
+FR|Paris|011122222210|
+GA|whole country|111112222111|
+GB|whole country|011122222110|
+GD|whole country|222221111111|
+GE|whole country|000112222100|
+GF|whole country|111101222221|
+GG|whole country|111122222110|
+GH|whole country|221111111122|
+GI|whole country|111222212211|
+GL|whole country|000012221000|
+GM|whole country|222211101122|
+GN|whole country|222211000122|
+GP|whole country|222211111111|
+GQ|whole country|221112221012|
+GR|whole country|001122222210|
+GS|Grytviken|222111111222|
+GT|whole country|222210110122|
+GU|whole country|222221101112|
+GW|whole country|222211000122|
+GY|whole country|222111112221|
+HK|whole country|222100000122|
+HM|whole country|222111111122|
+HN|whole country|222211111122|
+HR|whole country|001122222110|
+HT|whole country|222211111122|
+HU|whole country|001222222110|
+ID|Denpasar (Bali)|001122222210|
+IE|whole country|111122222111|
+IL|whole country|112221111221|
+IM|whole country|111122222111|
+IN|New Delhi|222100000122|
+IO|whole country|111222221121|
+IQ|whole country|122211001221|
+IR|Tehran|011221111210|
+IS|whole country|000112221110|
+IT|Rome|111222212211|
+JE|whole country|001122222110|
+JM|whole country|222212111112|
+JO|whole country|112221111221|
+JP|Tokyo|111222111221|
+KE|whole country|221112222111|
+KG|whole country|000112222100|
+KH|whole country|222211100122|
+KI|whole country|111111222222|
+KM|whole country|111112222221|
+KN|whole country|222211111111|
+KP|whole country|000122112100|
+KR|whole country|001222112210|
+KW|whole country|222110000122|
+KY|whole country|222211111122|
+KZ|Almaty|000122222100|
+LA|whole country|222110001122|
+LB|whole country|001122222210|
+LC|whole country|222221111112|
+LI|whole country|001122222110|
+LK|whole country|222112221111|
+LR|whole country|222110110122|
+LS|whole country|222111112122|
+LT|whole country|000122222100|
+LU|whole country|001122222100|
+LV|whole country|000112222100|
+LY|Tripoli|112221111121|
+MA|whole country|112222112211|
+MC|whole country|011122222211|
+MD|whole country|001122222110|
+ME|whole country|000112221100|
+MF|whole country|222212111111|
+MG|whole country|011122222211|
+MH|whole country|222222111111|
+MK|whole country|000122222100|
+ML|whole country|221100001122|
+MM|whole country|222110000122|
+MN|Ulaanbaatar|000012221000|
+MO|whole country|222100000122|
+MP|whole country|222221111112|
+MQ|whole country|222221111112|
+MR|whole country|221110000112|
+MS|whole country|222211111111|
+MT|whole country|111222111121|
+MU|whole country|101112222221|
+MV|whole country|222211111111|
+MW|whole country|111122222211|
+MX|Mexico City|222211111122|
+MY|Kuala Lumpur|221112222111|
+MZ|whole country|111122222211|
+NA|whole country|111222122211|
+NC|whole country|111112222221|
+NE|whole country|221100000122|
+NF|whole country|111211112222|
+NG|whole country|222111111122|
+NI|whole country|222211111112|
+NL|whole country|001122222110|
+NO|Oslo|000112221100|
+NP|Kathmandu|122211001222|
+NR|whole country|111122122221|
+NU|whole country|111112222221|
+NZ|Auckland|222211111122|
+OM|whole country|221100001122|
+PA|whole country|222211111012|
+PE|Cusco|111222222111|
+PF|whole country|111122222211|
+PG|whole country|111112222221|
+PH|whole country|222211111111|
+PK|Islamabad|112210001221|
+PL|whole country|000122222100|
+PM|whole country|000011222100|
+PN|whole country|112121222121|
+PR|whole country|222211111112|
+PS|whole country|111222112221|
+PT|whole country|111122222211|
+PW|whole country|222211111121|
+PY|whole country|111122222111|
+QA|whole country|222100000122|
+RE|whole country|111112222221|
+RO|whole country|001122222110|
+RS|whole country|001122222110|
+RU|Moscow|000122221100|
+RW|whole country|111112221111|
+SA|Riyadh|222100000122|
+SB|whole country|111122122221|
+SC|whole country|111122222211|
+SD|whole country|221110001122|
+SE|whole country|000112222100|
+SG|whole country|121122222111|
+SH|whole country|222211111122|
+SI|whole country|001122222100|
+SJ|whole country|000012222110|
+SK|whole country|000122222100|
+SL|whole country|222110000012|
+SM|whole country|001122222110|
+SN|whole country|222211111122|
+SO|whole country|222111221112|
+SR|whole country|121111122222|
+SS|whole country|222111111122|
+ST|whole country|111112221011|
+SV|whole country|222210110122|
+SX|whole country|222212111111|
+SY|whole country|111221112221|
+SZ|whole country|111222222111|
+TC|whole country|222221211111|
+TD|whole country|221111001122|
+TF|whole country|222211111122|
+TG|whole country|222111111122|
+TH|Bangkok|222211110122|
+TJ|whole country|000012222100|
+TK|whole country|111222222111|
+TL|whole country|111122222211|
+TM|whole country|001221112210|
+TN|whole country|112221111221|
+TO|whole country|111122222211|
+TR|Istanbul|001122222210|
+TT|whole country|222221111111|
+TV|whole country|111112222221|
+TW|whole country|212210001222|
+TZ|whole country|111122222211|
+UA|whole country|000122222100|
+UG|whole country|221112211112|
+UM|whole country|222222111111|
+US|New York|001122122210|
+UY|whole country|112211112221|
+UZ|whole country|001221112200|
+VA|whole country|111122222211|
+VC|whole country|222221111112|
+VE|whole country|222211111122|
+VG|whole country|222212111111|
+VI|whole country|222212111111|
+VN|Hanoi|222100000122|
+VU|whole country|111122222211|
+WF|whole country|111122222111|
+WS|whole country|011122222211|
+XAB|whole of Georgia|000112222100|
+XEN|whole UK|011122222110|
+XK|Pristina|001122222110|
+XNC|whole of Cyprus|111222112221|
+XNI|whole UK|011122222110|
+XSC|whole UK|011122222110|
+XSL|whole of Somalia|222111221112|
+XSO|whole of Georgia|000112222100|
+XTR|whole of Moldova|001122222110|
+XWA|whole UK|011122222110|
+YE|whole country|222111111122|
+YT|whole country|111122222211|
+ZA|Cape Town|122211111222|
+ZM|whole country|111222222111|
+ZW|whole country|111222222111|

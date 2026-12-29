@@ -869,8 +869,8 @@ test('a country moved to Want to go loses its visits, and undo returns them', as
   assert.equal((await a.saved()).places.JP.t, undefined); assert.equal(await a.g.isVisible('#viW'), false); await a.g.click('#tU'); assert.equal((await a.saved()).places.JP.t, 6);
 });
 
-test('the front page shows badges for visited countries and flags for wishes', async t => {
-  const a = await app(t, file({ JP: { s: 'been', t: 15 }, FR: { s: 'want' } })); await a.g.waitForSelector('#hb [data-id=JP] .msm'); assert.equal(await a.g.locator('#hb [data-id=FR] .msm').count(), 0);
+test('the front page shows badges for visited countries and for wishes', async t => {
+  const a = await app(t, file({ JP: { s: 'been', t: 15 }, FR: { s: 'want' } })); await a.g.waitForSelector('#hb [data-id=JP] .msm'); assert.equal(await a.g.locator('#hb [data-id=FR] .msm').count(), 1);
   await a.page('badges'); assert.equal(await a.g.locator('#bb [data-cid=JP] .mbig').count(), 1); await a.g.click('#bb [data-cid=JP]'); assert.equal((await look(a))[0], 'Like a local');
 });
 
@@ -899,4 +899,37 @@ test('the home country has its own badge above every level, without a number of 
   assert.deepEqual([await a.g.innerText('#viL'), await a.g.innerText('#viT'), await a.g.isVisible('#viS')], ['Home', 'Your home country', false]); assert.match(await a.g.innerHTML('#viM'), />HOME</); await a.g.click('#cX');
   await a.open('JP'); assert.deepEqual([await a.g.innerText('#viL'), await a.g.isVisible('#viS'), await a.g.innerText('#viT')], ['Like a local', true, 'The highest level']); await a.g.click('#cX'); await a.g.evaluate(() => { if (!document.getElementById('add').hidden) appBack() });
   await a.page('badges'); assert.deepEqual(await a.g.$$eval('#bb [data-cid]', e => e.map(x => x.dataset.cid)), ['AU', 'JP']);
+});
+
+test('a country page has facts, months, lists to tick and phrases under the note', async t => {
+  const a = await app(t, file({ IN: { s: 'been' } }, { seen: ['u252'] })); await a.open('IN'); await a.g.waitForSelector('#tvB .tv');
+  const box = () => a.g.innerText('#tvB'); assert.match(await box(), /India, for travellers[\s\S]*New Delhi[\s\S]*INR[\s\S]*When to visit[\s\S]*Major attractions[\s\S]*Native animals[\s\S]*Local food[\s\S]*Say it[\s\S]*Good to know[\s\S]*Bring home/);
+  assert.equal(await a.g.$eval('#nW', e => e.compareDocumentPosition(document.getElementById('tvB')) & 4), 4); // below the note
+  assert.equal(await a.g.getAttribute('#tvB [data-ts=u252]', 'aria-pressed'), 'true'); // the Taj Mahal is already in the collections
+  await a.g.click('#tvB [data-tk="IN.masaladosa"]'); assert.deepEqual((await a.saved()).tick, ['IN.masaladosa']); assert.match(await a.toast(), /Tried: Masala dosa/); await a.g.click('#toast button'); assert.equal((await a.saved()).tick, undefined);
+  await a.g.click('#tvB [data-ts=u252]'); assert.deepEqual((await a.saved()).seen, []);
+  assert.equal(await a.g.$$eval('#tvB [data-tl]', e => e.length), 10); assert.equal(await a.g.$$eval('#tvB .tvq', e => e.length), 4);
+  await a.g.click('#tvB [data-tl=gu]'); assert.match(await box(), /આભાર/); await a.g.click('#tvB [data-tm]'); assert.ok(await a.g.$$eval('#tvB .tvq', e => e.length) > 30); assert.match(await box(), /Emergencies/);
+  await a.g.click('#cX'); await a.open('IN'); assert.equal(await a.g.getAttribute('#tvB [data-tl=gu]', 'aria-pressed'), 'true'); assert.equal(await a.g.$$eval('#tvB .tvq', e => e.length), 4);
+});
+
+test('ticks survive a backup and a restore, and odd ones are dropped', async t => {
+  const a = await app(t, file({ JP: { s: 'been' } }, { tick: ['JP.ramen', 'JP.ramen', 'bad', 7, '<b>'] })); await a.open('JP'); assert.equal(await a.g.getAttribute('#tvB [data-tk="JP.ramen"]', 'aria-pressed'), 'true');
+  await a.g.click('#tvB [data-tk="JP.sushi"]'); assert.deepEqual((await a.saved()).tick, ['JP.ramen', 'JP.sushi']);
+});
+
+test('every country shows a badge: plain, dashed for a plan, or its level', async t => {
+  const a = await app(t, file({ FR: { s: 'been' }, KE: { s: 'want' } })); await a.g.waitForSelector('#hb [data-g=want] .msm path[pathLength]'); assert.equal(await a.g.$$eval('#hb .fl', e => e.filter(x => !x.querySelector('svg')).length), 0);
+  for (const [id, dashed] of [['KE', 1], ['FR', 0], ['BR', 0]]) { await a.open(id); assert.equal(await a.g.$$eval('#cF .msm path[pathLength]', e => e.length), dashed, id); await a.g.click('#cX'); await a.g.evaluate(() => { if (!document.getElementById('add').hidden) appBack() }) }
+});
+
+test('the guide has an index, a search box and pages that lead to each other', async t => {
+  const a = await app(t, file({ FR: { s: 'been' } })); await a.page('settings'); await a.g.click('[data-opt=guide]'); await a.g.waitForSelector('.gl'); const all = await a.g.$$eval('.gl', e => e.length); assert.ok(all >= 30);
+  await a.g.fill('#gq', 'phrases'); assert.ok(await a.g.$$eval('.gl', e => e.length) < 12); await a.g.fill('#gq', 'zzzz'); assert.match(await a.g.innerText('#gi'), /Nothing found/); await a.g.fill('#gq', '');
+  await a.g.click('.gl'); for (let i = 1; i < all; i++) { assert.match(await a.g.innerText('#oS'), new RegExp(`page ${i} of ${all}$`)); assert.ok(await a.g.$eval('.gp', e => e.innerText.trim().length > 40)); assert.deepEqual(await a.g.$$eval('.gp img', e => Promise.all(e.map(i => i.decode().then(() => 1, () => 0)))).then(v => v.filter(x => !x)), []); await a.g.click('.gn button:last-child') }
+  await a.g.evaluate(() => appBack()); assert.match(await a.g.innerText('#oS'), new RegExp(`page ${all - 1} of`)); await a.g.click('[data-gx]'); await a.g.click('[data-gp=check-your-badges]'); await a.g.click('[data-gs]'); assert.equal(await a.g.innerText('#ttl'), 'Badges');
+});
+
+test('the welcome list has badges on the first start too', async t => {
+  const a = await app(t, '', { hello: true }); await a.g.waitForSelector('#hiL .msm'); assert.equal(await a.g.$$eval('#hiL .fl', e => e.filter(x => !x.querySelector('svg')).length), 0);
 });
