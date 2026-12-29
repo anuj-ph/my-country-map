@@ -110,6 +110,7 @@ final class Store {
         v.status = .been
         if atlas.rules.parts.contains(id), let uk = t.places["GB"], uk.status == .been { // move the UK visit to this nation
             v.years = Array(Set(v.years + uk.years)).sorted()
+            v.visits = max(v.visits, uk.visits)
             if !uk.note.isEmpty, uk.note != v.note { v.note = [uk.note, v.note].filter { !$0.isEmpty }.joined(separator: "\n\n") }
             t.places["GB"] = nil
         }
@@ -139,6 +140,16 @@ final class Store {
         var t = travels
         t.places[id] = v
         set(t)
+    }
+
+    func setVisits(_ id: String, _ count: Int) {
+        guard var v = record.visit(id), v.status == .been, let was = record.level(id) else { return }
+        let fewest = record.fewestVisits(id)
+        v.visits = count > fewest ? min(999, count) : 0
+        var t = travels
+        t.places[id] = v
+        set(t)
+        if let now = record.level(id), now > was { say("\(name(id)): \(Record.levelName(now))") }
     }
 
     func setNote(_ id: String, _ note: String) {

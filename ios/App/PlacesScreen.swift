@@ -109,7 +109,11 @@ struct CountryRow: View {
         let years = store.record.visit(country.id)?.years ?? []
         NavigationLink(value: country) {
             HStack(spacing: 14) {
-                Text(country.flag).font(.largeTitle).accessibilityHidden(true)
+                Group {
+                    if let level = store.record.level(country.id), CountryMedal.exists(country.id) { CountryMedal(id: country.id, level: level, isSmall: true) }
+                    else { Text(country.flag).font(.largeTitle).fixedSize().accessibilityHidden(true) }
+                }
+                .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(country.name)
                     if !years.isEmpty { Text(years.map(String.init).joined(separator: ", ")).font(.subheadline).foregroundStyle(.secondary) }
