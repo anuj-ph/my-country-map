@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Works with a mouse and keyboard, so Google Play can offer it on computers without a touchscreen -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <application
         android:label="${label}"
         android:icon="@mipmap/ic_launcher"
@@ -21,7 +23,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density|uiMode|locale|layoutDirection|fontScale"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|density|uiMode|locale|layoutDirection|fontScale|navigation|touchscreen|colorMode"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -37,5 +39,7 @@
             android:authorities="${applicationId}.picture"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <!-- Tells where a folding phone folds, on phones that have it -->
+        <uses-library android:name="androidx.window.extensions" android:required="false" />
     </application>
 </manifest>

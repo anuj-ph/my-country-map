@@ -30,7 +30,7 @@ When you join the testers group, change **Subscription** from **Each email** to 
 1. Tap the country you live in.
 2. Tap **Next**.
 
-<img src="images/01-home-country.png" width="280" alt="Choosing Australia as the home country">
+<img src="images/01-home-country.png" width="280" alt="Choosing New Zealand as the home country">
 
 Your home country gets its own emerald badge, above every other level. Moved? Change it in **Settings > Home country**.
 
@@ -63,6 +63,8 @@ If you earn a badge, tap **Close** to carry on.
 - **Settings:** your goal, borders, backup and this guide
 
 At the top, **+** adds a country, city or place, and the arrow makes a picture to share.
+
+On an open folding phone or a tablet, the map stays on one side and everything else opens beside it. Half folded on a table, the map stands up and you tap below it.
 
 ## Your countries
 

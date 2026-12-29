@@ -133,10 +133,15 @@ test('a map that does not load offers to try again', async t => {
 });
 
 test('the guide, privacy and licences are pages of the website with every link working', async t => {
-  for (const p of ['guide/', 'guide/trips/', 'privacy/', 'licences/', 'docs/', '']) {
+  for (const p of ['guide/', 'privacy/', 'licences/', 'docs/', '']) {
     const g = await visit(t, p), links = await g.$$eval('a[href]', e => e.map(a => a.href).filter(h => h.startsWith(location.origin)));
     for (const l of new Set(links)) { const [to, id] = l.split('#'), r = await g.request.get(to); assert.ok(r.ok(), `${p}: ${l}`); if (id && !['report'].includes(id)) assert.match(await r.text(), new RegExp(`id="${decodeURIComponent(id)}"`), l) }
   }
+});
+
+test('the guide finds topics by search, marks where you are, and old links to the trips guide still work', async t => {
+  const g = await visit(t, 'guide/'); const all = await g.locator('article:visible').count(); assert.ok(all >= 46); await g.fill('#find', 'passport'); const n = await g.locator('article:visible').count(); assert.ok(n > 0 && n < 12); assert.ok(await g.isVisible('#open-your-passport')); await g.fill('#find', 'qqqq'); assert.ok(await g.isVisible('#none')); await g.fill('#find', ''); assert.equal(await g.locator('article:visible').count(), all);
+  assert.deepEqual(await g.$$eval('article img', l => l.filter(i => !i.alt).length), 0); await g.goto(url + 'guide/trips/#make-a-video'); await g.waitForURL('**/guide/#make-a-video'); assert.ok(await g.isVisible('#make-a-video'));
 });
 
 test('an open web app moves to a new version by itself, but not while something is open', async t => {

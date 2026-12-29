@@ -108,9 +108,10 @@ Changed your mind? Go to **Settings > Renders** and tap **On** or **Off**. Turni
 You need a trip with at least two stops. Tap **+** on the **Renders** tab and pick a trip, or open a trip and tap **Make a video**.
 
 1. Tap here to play or pause, and drag the bar to move through the trip.
-2. Pick a speed, from 0.5x to 8x. Higher is faster and makes a shorter video.
-3. Pick a colour for the line.
-4. Tap **Render video**. You can use other apps while you wait.
+2. Pick **Portrait** for phones and stories, or **Landscape** for a TV or computer.
+3. Pick a speed, from 0.5x to 8x. Higher is faster and makes a shorter video.
+4. Pick a colour for the line.
+5. Tap **Render video**. You can use other apps while you wait.
 
 <img src="images/trips-8-render.png" width="280" alt="A trip ready to render">
 
@@ -120,7 +121,9 @@ The first time, Android asks to show notifications. If you allow it, one shows t
 
 The zoom fits the trip by itself. A small area, such as a day of island hopping, is shown from much closer than a trip across countries.
 
-Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop, with the total at the end. The first time you reach a new country, its passport stamp appears. The country lights up for a moment each time you land in a different one.
+At the end, the earth opens into a flat map with your whole route, the names of your stops and your totals. The ending plays at the same pace at every speed.
+
+Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop. The first time you reach a new country, its passport stamp appears. The country lights up for a moment each time you land in a different one.
 
 ### Add photos
 
@@ -148,7 +151,7 @@ Videos are 1080 × 1920, the right shape for Instagram, TikTok and WhatsApp stat
 
 ### Export and import trips
 
-Trips are part of your normal [backup](README.md#save-a-backup). Photos and videos are not. Export your trips to keep the photos too, or to move them to another phone.
+Trips are part of your normal [backup](README.md#save-a-backup). Photos and videos are not. Export your trips to keep the photos too, or to move them to another phone. You can keep up to 200 trips.
 
 1. Tap **Settings** at the bottom.
 2. Tap **Export trips with photos** and choose where to keep the file.

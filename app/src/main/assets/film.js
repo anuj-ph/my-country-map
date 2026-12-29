@@ -14,35 +14,45 @@ const arc = (a, b, step = 1.2) => { if (dot(a, b) < -.9999) b = unit(add(b, [.02
 const nap = () => new Promise(done => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); done() }; c.port2.postMessage(0) });
 
 // Camera. at: point looked at, w: width of the view in earth radii, fy: how far down the picture that point sits
-function camera(at, w, fy, W, H) {
+// mo: 0 on the globe, 1 on a flat Mercator map that touches it at the point looked at. tilt: 0 looks straight down
+const mer = y => Math.atanh(clamp(y, -.99627, .99627)), turnOf = r => r - 2 * Math.PI * Math.round(r / 2 / Math.PI);
+function bend(c, p, l = turnOf(Math.atan2(-p[2], p[0]) - c.L0), m = mer(p[1])) { const x = c.k0 * l, y = c.k0 * (m - c.m0), t = c.mo; return [0, 1, 2].map(i => mix(p[i], c.at[i] + c.E[i] * x + c.N[i] * y, t)) }
+function camera(at, w, fy, W, H, mo = 0, tilt = 1) {
   const [l] = geo(at), U = at, E = [-Math.sin(l * RAD), 0, -Math.cos(l * RAD)], N = unit([-U[1] * U[0], 1 - U[1] * U[1], -U[1] * U[2]]);
-  const S = W * 1.7, d = w * S / W, a = mix(46, 20, ease((Math.log(w) + 2.2) / 3)) * RAD, sa = Math.sin(a), ca = Math.cos(a);
-  return {at, w, S, d, E, N, W, H, cx: W / 2, cy: fy * H, F: add([0, 0, 0], [-U[0] * ca + N[0] * sa, -U[1] * ca + N[1] * sa, -U[2] * ca + N[2] * sa], 1), V: [N[0] * ca + U[0] * sa, N[1] * ca + U[1] * sa, N[2] * ca + U[2] * sa],
+  const d = w * 1.7, S = Math.min(W, H) * 1.7, a = mix(46, 20, ease((Math.log(w) + 2.2) / 3)) * RAD * tilt, sa = Math.sin(a), ca = Math.cos(a);
+  return {at, w, S, d, E, N, W, H, mo, L0: l * RAD, m0: mer(at[1]), k0: Math.hypot(at[0], at[2]), cx: W / 2, cy: fy * H, F: add([0, 0, 0], [-U[0] * ca + N[0] * sa, -U[1] * ca + N[1] * sa, -U[2] * ca + N[2] * sa], 1), V: [N[0] * ca + U[0] * sa, N[1] * ca + U[1] * sa, N[2] * ca + U[2] * sa],
     C: [U[0] + d * (U[0] * ca - N[0] * sa), U[1] + d * (U[1] * ca - N[1] * sa), U[2] + d * (U[2] * ca - N[2] * sa)]};
 }
-const seen = (c, p) => dot(p, c.C) > 1;
-function project(c, p) { const q = [p[0] - c.C[0], p[1] - c.C[1], p[2] - c.C[2]], z = dot(q, c.F); return [c.cx + dot(q, c.E) / z * c.S, c.cy - dot(q, c.V) / z * c.S, z] }
+// On a half-opened globe a place can be seen when its side of the sheet faces the camera
+function seen(c, p) {
+  if (!c.mo) return dot(p, c.C) > 1; const r = Math.max(.02, Math.hypot(p[0], p[2])), t = c.mo, a = [p[2], 0, -p[0]].map((v, i) => mix(v, c.E[i] * c.k0, t)), b = [-p[1] * p[0], r * r, -p[1] * p[2]].map((v, i) => mix(v, c.N[i] * c.k0, t)), q = bend(c, p);
+  return (a[1] * b[2] - a[2] * b[1]) * (c.C[0] - q[0]) + (a[2] * b[0] - a[0] * b[2]) * (c.C[1] - q[1]) + (a[0] * b[1] - a[1] * b[0]) * (c.C[2] - q[2]) > 0;
+}
+const project = (c, p) => put2d(c, c.mo ? bend(c, p) : p);
+function put2d(c, p) { const q = [p[0] - c.C[0], p[1] - c.C[1], p[2] - c.C[2]], z = dot(q, c.F); return [c.cx + dot(q, c.E) / z * c.S, c.cy - dot(q, c.V) / z * c.S, z] }
 // The place under a point of the picture, or null for the sky
 function pickAt(c, x, y) {
-  const r = unit(add(add(c.F, c.E, (x - c.cx) / c.S), c.V, (c.cy - y) / c.S)), b = dot(r, c.C), q = b * b - dot(c.C, c.C) + 1;
+  const r = unit(add(add(c.F, c.E, (x - c.cx) / c.S), c.V, (c.cy - y) / c.S));
+  if (c.mo) { const f = -dot(add(c.C, c.at, -1), c.at) / dot(r, c.at), g = add(add(c.C, r, f), c.at, -1); return f > 0 ? [(c.L0 + dot(g, c.E) / c.k0) / RAD, Math.asin(Math.tanh(c.m0 + dot(g, c.N) / c.k0)) / RAD] : null }
+  const b = dot(r, c.C), q = b * b - dot(c.C, c.C) + 1;
   return q < 0 ? null : geo(add(c.C, r, -b - Math.sqrt(q)));
 }
 
 // Globe
-const SKY = `precision highp float;varying vec2 q;uniform vec3 C,E,V,F;uniform vec4 k;
+const SKY = `precision highp float;varying vec2 q;uniform vec3 C,E,V,F;uniform vec4 k;uniform float mo;
 void main(){vec3 r=normalize(F+E*(q.x-k.x)*k.z+V*(q.y-k.y)*k.w);float t=-dot(r,C),b=length(C+r*max(t,0.));
-float g=b>1.?exp((1.-b)*26.):1.;gl_FragColor=vec4(mix(vec3(.02,.075,.09),vec3(.30,.70,.78),g*.75),1.);}`;
+float g=b>1.?exp((1.-b)*26.):1.;gl_FragColor=vec4(mix(mix(vec3(.02,.075,.09),vec3(.035,.15,.19),mo),vec3(.30,.70,.78),g*.75*max(0.,1.-mo*2.5)),1.);}`;
 // NASA's colours turned into this app's: deep teal sea, brighter land. wet: how much of a pixel is sea
-const TONE = `precision highp float;varying vec3 p;varying vec2 uv;varying float far;uniform vec3 C;uniform float o2;uniform sampler2D t;
+const TONE = `precision highp float;varying vec3 p;varying vec2 uv;varying float far,face;uniform vec3 C;uniform float o2,mo;uniform vec2 pole;uniform sampler2D t;
 float wet(vec3 c){return smoothstep(.03,.13,c.b-c.r)*smoothstep(-.02,.05,c.b-c.g);}
 vec3 tone(vec3 c){float s=wet(c),d=smoothstep(.03,.46,c.b);vec3 sea=mix(vec3(.040,.205,.300),vec3(.09,.45,.54),d*.9);vec3 land=pow(c,vec3(.8))*1.08;land=mix(vec3(dot(land,vec3(.3,.59,.11))),land,1.12);
 land=mix(land,c*.97,smoothstep(.55,.9,dot(c,vec3(.333))));return mix(land,sea,s);}
-vec3 air(vec3 c){float h=1.-dot(normalize(C-p),p);return mix(c,vec3(.48,.78,.86),h*h*h*.62);}`;
-const LAND = TONE + 'void main(){if(dot(p,C)<1.)discard;gl_FragColor=vec4(air(tone(texture2D(t,uv,-.5).rgb)),1.)*o2;}';
+vec3 air(vec3 c){float h=min(1.,1.-dot(normalize(C-p),p));c=mix(c,vec3(.48,.78,.86),h*h*h*.62*(1.-mo));return mix(c,mix(vec3(.02,.075,.09),vec3(.035,.15,.19),mo),smoothstep(0.,.18,mo)*max(smoothstep(pole.x,pole.x+.07,p.y),smoothstep(pole.y,pole.y+.07,-p.y)));}`;
+const LAND = TONE + 'void main(){if(face<0.)discard;gl_FragColor=vec4(air(tone(texture2D(t,uv,-.5).rgb)),1.)*o2;}';
 // Sentinel-2 over land and along the coast. Its open sea has cloud smears, so NASA's sea stays there until the ground is very close.
 // Its forests are nearly as dark and blue as water, which has clearly more blue than green. Land is warmed to match NASA's. bad: spoilt areas to leave out, g: how much of it shows
 const NEAR = TONE + `uniform sampler2D n;uniform vec4 m,bad[2];uniform float f,g;
-void main(){vec2 w=m.xy+uv*m.zw;if(dot(p,C)<1.||min(w.x,w.y)<0.||max(w.x,w.y)>=1.)discard;vec3 a=texture2D(n,w).rgb,b=tone(a),c=texture2D(t,uv,-.4).rgb;
+void main(){vec2 w=m.xy+uv*m.zw;if(face<0.||min(w.x,w.y)<0.||max(w.x,w.y)>=1.)discard;vec3 a=texture2D(n,w).rgb,b=tone(a),c=texture2D(t,uv,-.4).rgb;
 float l=dot(c,vec3(.3,.59,.11)),dry=smoothstep(-.01,.05,max(c.r,c.g)-c.b),reef=smoothstep(.09,.2,min(c.g,c.b)-c.r),blue=smoothstep(.0,.07,c.b-c.r)*(1.-dry);
 float lake=smoothstep(.06,.1,c.b-c.r),sea=wet(a);blue*=smoothstep(mix(1.15,.85,sea),mix(1.4,1.1,sea),c.b/max(c.g,.01));
 vec3 s=pow(c,vec3(.74))*1.12;s=mix(vec3(dot(s,vec3(.3,.59,.11))),s,1.1);s=mix(s,s*vec3(.93,.95,1.)*.94,smoothstep(.55,.95,l));s*=mix(vec3(1.),vec3(1.07,1.,.8),(1.-blue)*(1.-lake)*(1.-smoothstep(.3,.6,l)));
@@ -50,13 +60,17 @@ s=mix(s,mix(vec3(.040,.205,.300),vec3(.09,.45,.54),clamp(l*2.6,0.,1.)),blue*(1.-
 float ok=smoothstep(bad[0].w*.8,bad[0].w,distance(p,bad[0].xyz))*smoothstep(bad[1].w*.8,bad[1].w,distance(p,bad[1].xyz));
 float k=g*ok*max(1.-wet(a),max(max(dry*smoothstep(.02,.08,l),reef),1.-smoothstep(2.6e-6,6.e-6,far*f)))*step(.004,l)*(1.-smoothstep(4.1e-5,5.6e-5,far*f));gl_FragColor=vec4(air(mix(b,s,k)),1.)*o2*min(1.,k*8.);}`;
 // Corners are measured from each picture's middle, which keeps them steady close to the ground
-const TILE = `attribute vec3 a;attribute vec2 b;uniform vec3 O,D,E,V,F;uniform vec4 k;varying vec3 p;varying vec2 uv;varying float far;
-void main(){p=a+O;uv=b;vec3 q=a+D;far=length(q);float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x,dot(q,V)*k.y+k.z*z,-.0001,z);}`;
-const LINE = `attribute vec3 a;uniform vec3 C,E,V,F;uniform vec4 k;uniform vec2 o;varying vec3 p;
-void main(){p=a;vec3 q=a-C;float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x+o.x*z,dot(q,V)*k.y+(k.z+o.y)*z,-.0001,z);}`;
-const INK = 'precision highp float;varying vec3 p;uniform vec3 C;uniform float o2;void main(){if(dot(p,C)<1.)discard;gl_FragColor=vec4(vec3(1.)*o2,o2);}';
+// f: the same corner on the flat map, G: the middle of the picture there
+const FACE = `uniform vec3 N0;uniform float mo,k0;float side(vec3 p,vec3 q){float r=max(.02,length(p.xz));return -dot(cross(mix(vec3(p.z,0.,-p.x),E*k0,mo),mix(vec3(-p.y*p.x,r*r,-p.y*p.z),N0*k0,mo)),q);}`;
+const TILE = `attribute vec3 a;attribute vec2 b,f;uniform vec3 O,D,E,V,F,C,G;uniform vec4 k;varying vec3 p;varying vec2 uv;varying float far,face;${FACE}
+void main(){p=a+O;uv=b;vec3 q=a+D;face=dot(p,C)-1.;if(mo>0.){q=mix(q,G+(E*f.x+N0*f.y)*k0,mo);face=side(p,q);}far=length(q);float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x,dot(q,V)*k.y+k.z*z,-.0001,z);}`;
+// A line across the back edge of the flat map would run over the whole picture, so nothing is drawn next to that edge
+const LINE = `attribute vec3 a;uniform vec3 C,E,V,F,U0;uniform vec4 k;uniform vec2 o;uniform float m0,turn;uniform vec2 pole;varying float face;varying vec3 back;${FACE}
+void main(){vec3 q=a-C;face=dot(a,C)-1.;back=vec3(0.,1.,1.);if(mo>0.){back.xy=vec2(dot(a,E),dot(a.xz,normalize(U0.xz)))/max(.001,length(a.xz));float y=clamp(a.y,-.99627,.99627);
+q=mix(q,U0-C+E*k0*(atan(back.x,back.y)+turn)+N0*k0*(.5*log((1.+y)/(1.-y))-m0),mo);face=side(a,q);back.z=1.-smoothstep(0.,.18,mo)*max(smoothstep(pole.x,pole.x+.07,a.y),smoothstep(pole.y,pole.y+.07,-a.y));}float z=dot(q,F);gl_Position=vec4(dot(q,E)*k.x+o.x*z,dot(q,V)*k.y+(k.z+o.y)*z,-.0001,z);}`;
+const INK = 'precision highp float;varying float face;varying vec3 back;uniform float o2;void main(){if(face<0.||back.y<-.9985)discard;gl_FragColor=vec4(1.)*o2*back.z;}';
 // A country's area in a see-through colour, once per pixel, and not over the sea
-const WASH = TONE + 'uniform sampler2D n;uniform vec4 m;uniform vec3 col;void main(){vec2 w=m.xy+uv*m.zw;if(dot(p,C)<1.||min(w.x,w.y)<0.||max(w.x,w.y)>1.)discard;gl_FragColor=vec4(col,1.)*texture2D(n,w).a*(1.-wet(texture2D(t,uv).rgb))*o2;}';
+const WASH = TONE + 'uniform sampler2D n;uniform vec4 m;uniform vec3 col;void main(){vec2 w=m.xy+uv*m.zw;if(face<0.||min(w.x,w.y)<0.||max(w.x,w.y)>1.)discard;gl_FragColor=vec4(col,1.)*texture2D(n,w).a*(1.-wet(texture2D(t,uv).rgb))*o2;}';
 const QUAD = 'attribute vec2 a;varying vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}';
 const CORAL = '#ff5436'; // the second colour of the vehicles, before a route colour is chosen
 const TOP = 7, HELD = 4; // NASA: sharpest level, and the sharpest one packed with the app
@@ -67,12 +81,12 @@ const FINE = [8, 13], SEE = 5.6e-5, NORTH = 75; // Sentinel-2: levels used, the 
 
 function Globe() {
   const cv = document.createElement('canvas'), gl = cv.getContext('webgl', {antialias: true, alpha: false, stencil: true}); if (!gl) return null;
-  const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h) } gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 'b'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || 'shader');
+  const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(p, h) } gl.bindAttribLocation(p, 0, 'a'); gl.bindAttribLocation(p, 1, 'b'); gl.bindAttribLocation(p, 2, 'f'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || 'shader');
     const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n) } return {p, u} };
   const sky = prog(QUAD, SKY), land = prog(TILE, LAND), near = prog(TILE, NEAR), wash = prog(TILE, WASH), line = prog(LINE, INK), buf = (d, t = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b };
   const quad = buf(new Float32Array([-1, -1, 3, -1, -1, 3])), tiles = new Map(), shapes = new Map(), nets = {}, lean = gl.getExtension('EXT_texture_filter_anisotropic'), most = lean ? Math.min(8, gl.getParameter(lean.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
   const mesh = G => nets[G] ??= (() => { const g = [], ix = []; for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { g.push(x / G, y / G); if (x < G && y < G) { const i = y * (G + 1) + x; ix.push(i, i + 1, i + G + 1, i + 1, i + G + 2, i + G + 1) } } return {uv: buf(new Float32Array(g)), ix: buf(new Uint16Array(ix), gl.ELEMENT_ARRAY_BUFFER), n: ix.length} })();
-  const sheet = ([w, n, s], G) => { const o = vec([w + s / 2, n - s / 2]), a = new Float32Array((G + 1) ** 2 * 3); let i = 0; for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { const p = vec([w + x / G * s, n - y / G * s]); a[i++] = p[0] - o[0]; a[i++] = p[1] - o[1]; a[i++] = p[2] - o[2] } return {o, G, b: buf(a)} };
+  const sheet = ([w, n, s], G) => { const o = vec([w + s / 2, n - s / 2]), l = (w + s / 2) * RAD, m = mer(o[1]), a = new Float32Array((G + 1) ** 2 * 5); let i = 0; for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { const p = vec([w + x / G * s, n - y / G * s]); a[i++] = p[0] - o[0]; a[i++] = p[1] - o[1]; a[i++] = p[2] - o[2]; a[i++] = (x / G - .5) * s * RAD; a[i++] = mer(p[1]) - m } return {o, l, m, G, b: buf(a)} };
   const area = (z, r, q, fine) => { const s = (fine ? 180 : 288) / 2 ** z; return [-180 + q * s, 90 - r * s, s] }, name = (z, r, q, fine) => `${fine ? 'n' : ''}${z}/${r}/${q}`;
   const misses = {far: 0, fine: 0}; let tick = 0, gone = false, busy = 0, soft = false; const queue = [], slots = [];
   // Ten pictures from the internet at a time, the newest wanted first
@@ -103,24 +117,26 @@ function Globe() {
   }
   // A ball around each tile tells whether it can be in the picture, and how near it is
   const balls = new Map(), ball = (z, r, q, fine) => { const k = name(z, r, q, fine); let o = balls.get(k); if (!o) { const [w, n, s] = area(z, r, q, fine), m = vec([w + s / 2, n - s / 2]); let R = 0; for (const a of [0, .5, 1]) for (const b of [0, .5, 1]) { const p = vec([w + a * s, n - b * s]); R = Math.max(R, Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2])) } if (balls.size > 6000) balls.clear(); balls.set(k, o = [m[0], m[1], m[2], R]) } return o };
+  // The same on a map that is opening, where it changes with every frame. o: which copy of the world, as a flat one repeats
+  const ball2 = (c, z, r, q, fine, o) => { const [w, n, s] = area(z, r, q, fine), l = turnOf((w + s / 2) * RAD - c.L0) + o * 2 * Math.PI, P = []; for (const a of [-.5, 0, .5]) for (const b of [0, .5, 1]) { const p = vec([w + (a + .5) * s, n - b * s]); P.push(bend(c, p, l + a * s * RAD)) } const m = P[4]; return [...m, 1.1 * Math.max(...P.map(p => Math.hypot(p[0] - m[0], p[1] - m[1], p[2] - m[2])))] };
   const eye = c => { const {C, E, V, F, S, W, H, cx, cy} = c, far = Math.hypot(...C), sides = [[S, 0, cx], [-S, 0, W - cx], [0, -S, cy], [0, S, H - cy]].map(([e, v, f]) => { const l = Math.hypot(e, v, f); return [(E[0] * e + V[0] * v + F[0] * f) / l, (E[1] * e + V[1] * v + F[1] * f) / l, (E[2] * e + V[2] * v + F[2] * f) / l] });
     // The distance to a ball in view, or 0 for one that is not
-    return ([x, y, z, R]) => { if (x * C[0] + y * C[1] + z * C[2] + R * far < 1) return 0; const a = x - C[0], b = y - C[1], d = z - C[2]; for (const n of sides) if (a * n[0] + b * n[1] + d * n[2] < -R) return 0; return Math.max(Math.hypot(a, b, d) - R * .75, far - 1) } };
+    return ([x, y, z, R]) => { if (!c.mo && x * C[0] + y * C[1] + z * C[2] + R * far < 1) return 0; const a = x - C[0], b = y - C[1], d = z - C[2]; for (const n of sides) if (a * n[0] + b * n[1] + d * n[2] < -R) return 0; return Math.max(Math.hypot(a, b, d) - R * .75, c.mo ? c.d * .8 : far - 1) } };
   // Towards the poles tiles get narrow, so they need to be split less
-  const narrow = (r, z) => Math.max(.02, Math.cos((90 - (r + .5) * 288 / 2 ** z) * RAD)) ** .55;
+  const narrow = (r, z, c) => { const k = Math.max(.02, Math.cos((90 - (r + .5) * 288 / 2 ** z) * RAD)); return c.mo ? mix(k ** .55, c.k0 / Math.max(.17, k), c.mo) : k ** .55 };
   // Tiles this view needs, coarse ones first
   // sharp: whether the internet may be asked, for drawing one picture without changing the setting
   me.tiles = (c, sharp = me.sharp) => {
-    const out = [], top = limit(sharp), look = eye(c), visit = (z, r, q) => { const near = look(ball(z, r, q)); if (!near) return; out.push([z, r, q]); if (z < top && 288 / 2 ** z / 512 * narrow(r, z) > near / c.S / RAD * small) for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) visit(z + 1, 2 * r + a, 2 * q + b) };
-    for (let r = 0; r < 5; r++) for (let q = 0; q < 10; q++) visit(3, r, q); return out.sort((a, b) => a[0] - b[0]);
+    const out = [], top = limit(sharp), look = eye(c), visit = (z, r, q, o) => { const near = look(c.mo ? ball2(c, z, r, q, false, o) : ball(z, r, q)); if (!near) return; const t = [z, r, q]; t.o = o; out.push(t); if (z < top && 288 / 2 ** z / 512 * narrow(r, z, c) > near / c.S / RAD * small) for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) visit(z + 1, 2 * r + a, 2 * q + b, o) };
+    for (const o of c.mo > .5 ? [0, -1, 1] : [0]) for (let r = 0; r < 5; r++) for (let q = 0; q < 10; q++) visit(3, r, q, o); return out.sort((a, b) => a[0] - b[0]);
   };
   // The same for Sentinel-2, only where the ground is close enough. It has no pictures south of 60 degrees
   me.close = (c, sharp = me.sharp) => {
-    if (!sharp || !me.fine || c.d / c.S > SEE || c.w * KM > CLOSE[1]) return []; const [L] = geo(c.at); let l0 = 1e9, l1 = -1e9, b0 = 1e9, b1 = -1e9;
+    if (!sharp || !me.fine || c.d / c.S > SEE || c.w * KM > CLOSE[1] || c.mo && c.mo < 1) return []; const [L] = geo(c.at); let l0 = 1e9, l1 = -1e9, b0 = 1e9, b1 = -1e9;
     for (let i = 0; i <= 6; i++) for (let j = 0; j <= 12; j++) { const g = pickAt(c, i / 6 * c.W, j / 12 * c.H); if (!g) continue; const p = vec(g); if (Math.hypot(p[0] - c.C[0], p[1] - c.C[1], p[2] - c.C[2]) / c.S > SEE * 1.15) continue; const l = ((g[0] - L + 540) % 360 + 360) % 360 - 180; l0 = Math.min(l0, l); l1 = Math.max(l1, l); b0 = Math.min(b0, g[1]); b1 = Math.max(b1, g[1]) }
     if (l0 > l1) return []; const [z0, z1] = FINE, s = 180 / 2 ** z0, n = 360 / s, out = [];
     const look = eye(c), visit = (z, r, q) => {
-      const [, t, s] = area(z, r, q, true); if (t <= -60 || t - s >= NORTH) return; const foot = look(ball(z, r, q, true)) / c.S; if (!foot || foot > SEE) return;
+      const [, t, s] = area(z, r, q, true); if (t <= -60 || t - s >= NORTH) return; const foot = look(c.mo ? ball2(c, z, r, q, true, 0) : ball(z, r, q, true)) / c.S; if (!foot || foot > SEE) return;
       if (z < z1 && s * RAD / 256 > foot * 1.5) for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) visit(z + 1, 2 * r + a, 2 * q + b); else out.push([z, r, q]);
     };
     for (let r = Math.floor((90 - b1) / s - .3); r <= (90 - b0) / s + .3; r++) for (let q = Math.floor((L + l0 + 180) / s - .3); q <= (L + l1 + 180) / s + .3; q++) visit(z0, r, (q + n) % n);
@@ -142,17 +158,19 @@ function Globe() {
     return mask = {id, tex, w, e, s, n};
   };
   me.has = id => shapes.has(id);
+  // Several countries as one
+  me.join = ids => { const id = ids.join('+'); if (!shapes.has(id)) me.shape(id, ids.flatMap(i => rings.get(i) || [])); return id };
   // True when the last picture drawn had Sentinel-2 in it
   me.close2 = false;
   me.draw = (c, borders = [], sharp = me.sharp, tint) => {
     tick++; for (let i = 0; i < 3 && slots.length; i++) slots.shift()(); if (cv.width !== c.W || cv.height !== c.H) { cv.width = c.W; cv.height = c.H }
-    const now = performance.now(), cam = ({p, u}) => { gl.useProgram(p); for (const k of 'CEVF') if (u[k]) gl.uniform3fv(u[k], c[k]) }, K = [2 * c.S / c.W, 2 * c.S / c.H, 1 - 2 * c.cy / c.H, 0];
-    const put = (u, t, a) => { const o = t.at.o, m = mesh(t.at.G); gl.uniform1f(u.o2, a); gl.uniform3fv(u.O, o); gl.uniform3f(u.D, o[0] - c.C[0], o[1] - c.C[1], o[2] - c.C[2]); gl.bindBuffer(gl.ARRAY_BUFFER, t.at.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, m.uv); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ix); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0) }, age = t => soft ? clamp((now - t.born) / 260, .02, 1) : 1;
-    gl.viewport(0, 0, c.W, c.H); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    const now = performance.now(), cam = ({p, u}) => { gl.useProgram(p); for (const k of 'CEVF') if (u[k]) gl.uniform3fv(u[k], c[k]); if (u.mo) gl.uniform1f(u.mo, c.mo); if (u.pole) gl.uniform2fv(u.pole, c.pole || [.93, .86]); if (u.k0) gl.uniform1f(u.k0, c.k0); if (u.m0) gl.uniform1f(u.m0, c.m0); if (u.N0) gl.uniform3fv(u.N0, c.N); if (u.U0) gl.uniform3fv(u.U0, c.at) }, K = [2 * c.S / c.W, 2 * c.S / c.H, 1 - 2 * c.cy / c.H, 0];
+    const put = (u, t, a, copy = 0) => { const o = t.at.o, m = mesh(t.at.G); if (c.mo) { const X = c.k0 * (turnOf(t.at.l - c.L0) + copy * 2 * Math.PI), Y = c.k0 * (t.at.m - c.m0); gl.uniform3f(u.G, ...[0, 1, 2].map(i => c.at[i] - c.C[i] + c.E[i] * X + c.N[i] * Y)) } gl.uniform1f(u.o2, a); gl.uniform3fv(u.O, o); gl.uniform3f(u.D, o[0] - c.C[0], o[1] - c.C[1], o[2] - c.C[2]); gl.bindBuffer(gl.ARRAY_BUFFER, t.at.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 20, 12); gl.bindBuffer(gl.ARRAY_BUFFER, m.uv); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ix); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0) }, age = t => soft ? clamp((now - t.born) / 260, .02, 1) : 1;
+    gl.viewport(0, 0, c.W, c.H); gl.enableVertexAttribArray(0); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     cam(sky); gl.uniform4f(sky.u.k, 0, K[2], 1 / K[0], 1 / K[1]); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enableVertexAttribArray(1); gl.activeTexture(gl.TEXTURE0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2); gl.activeTexture(gl.TEXTURE0);
     cam(land); gl.uniform4fv(land.u.k, K); gl.uniform1i(land.u.t, 0);
-    for (const [z, r, q] of me.tiles(c, sharp)) { const t = tiles.get(name(z, r, q)); if (!t?.tex) { load(z, r, q); continue } t.used = tick; gl.bindTexture(gl.TEXTURE_2D, t.tex); put(land.u, t, z < 4 ? 1 : age(t)) }
+    const all = me.tiles(c, sharp); for (const [i, [z, r, q]] of all.entries()) { const t = tiles.get(name(z, r, q)); if (!t?.tex) { load(z, r, q); continue } t.used = tick; gl.bindTexture(gl.TEXTURE_2D, t.tex); put(land.u, t, z < 4 ? 1 : age(t), all[i].o) }
     const fine = new Map(); for (const [z, r, q] of me.close(c, sharp)) { const k = name(z, r, q, true), t = tiles.get(k); if (t?.tex) fine.set(k, [z, r, q, t]); else { load(z, r, q, true); for (let i = 1; z - i >= FINE[0]; i++) { const a = [z - i, r >> i, q >> i], up = tiles.get(name(...a, true)); if (up?.tex) { fine.set(name(...a, true), [...a, up]); break } } } if (t?.tex && soft && now - t.born < 260 && z > FINE[0]) { const a = [z - 1, r >> 1, q >> 1], up = tiles.get(name(...a, true)); if (up?.tex) fine.set(name(...a, true), [...a, up]) } }
     if (me.close2 = fine.size > 0) {
       cam(near); gl.uniform4fv(near.u.k, K); gl.uniform1i(near.u.t, 0); gl.uniform1i(near.u.n, 1); gl.uniform1f(near.u.f, 1 / c.S); gl.uniform4fv(near.u['bad[0]'], FAULTS); gl.uniform1f(near.u.g, 1 - ease((c.w * KM - CLOSE[0]) / (CLOSE[1] - CLOSE[0])));
@@ -168,13 +186,13 @@ function Globe() {
     const M = tint?.a > .004 && maskOf(tint.id); if (M) {
       gl.enable(gl.STENCIL_TEST); gl.clearStencil(0); gl.clear(gl.STENCIL_BUFFER_BIT); gl.stencilFunc(gl.EQUAL, 0, 1); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR);
       cam(wash); gl.uniform4fv(wash.u.k, K); gl.uniform1i(wash.u.t, 0); gl.uniform1i(wash.u.n, 1); gl.uniform3fv(wash.u.col, tint.col); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, M.tex); gl.activeTexture(gl.TEXTURE0);
-      for (const [z, r, q] of me.tiles(c, sharp).reverse()) { const t = tiles.get(name(z, r, q)); if (!t?.tex) continue; let [w, n, s] = area(z, r, q); while (w + s / 2 - (M.w + M.e) / 2 > 180) w -= 360; while (w + s / 2 - (M.w + M.e) / 2 < -180) w += 360; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform4f(wash.u.m, (w - M.w) / (M.e - M.w), (M.n - n) / (M.n - M.s), s / (M.e - M.w), s / (M.n - M.s)); put(wash.u, t, tint.a) }
+      for (const cell of all.reverse()) { const [z, r, q] = cell, t = tiles.get(name(z, r, q)); if (!t?.tex) continue; let [w, n, s] = area(z, r, q); while (w + s / 2 - (M.w + M.e) / 2 > 180) w -= 360; while (w + s / 2 - (M.w + M.e) / 2 < -180) w += 360; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.uniform4f(wash.u.m, (w - M.w) / (M.e - M.w), (M.n - n) / (M.n - M.s), s / (M.e - M.w), s / (M.n - M.s)); put(wash.u, t, tint.a, cell.o) }
       gl.disable(gl.STENCIL_TEST);
     }
-    gl.disableVertexAttribArray(1); cam(line); gl.uniform4fv(line.u.k, K);
+    gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); cam(line); gl.uniform4fv(line.u.k, K);
     for (const [id, alpha, wide] of borders) {
       const s = shapes.get(id); if (!s?.n || alpha < .01) continue; gl.uniform1f(line.u.o2, alpha); gl.bindBuffer(gl.ARRAY_BUFFER, s.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-      for (const [x, y] of wide ? [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]] : [[0, 0]]) { gl.uniform2f(line.u.o, x * 2 / c.W, y * 2 / c.H); gl.drawArrays(gl.LINES, 0, s.n) }
+      for (const [x, y] of wide ? [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]] : [[0, 0]]) { gl.uniform2f(line.u.o, x * 2 / c.W, y * 2 / c.H); for (const o of c.mo > .5 && c.w * c.W / Math.min(c.W, c.H) > 2 * c.k0 ? [0, -1, 1] : [0]) { gl.uniform1f(line.u.turn, o * 2 * Math.PI); gl.drawArrays(gl.LINES, 0, s.n) } }
     }
     // A NASA picture takes four times the memory of a Sentinel-2 one
     let held = 0; for (const t of tiles.values()) held += t.fine ? 1 : 4; if (held > 620) for (const [k, t] of [...tiles].sort((a, b) => a[1].used - b[1].used)) { if (held < 480) break; if (t.wait || t.used >= tick || k[0] === '3') continue; if (t.tex) { gl.deleteTexture(t.tex); gl.deleteBuffer(t.at.b) } tiles.delete(k); held -= t.fine ? 1 : 4 }
@@ -313,7 +331,7 @@ let pad = null;
 const TONES = {'#ff5436': ['#ff5436', '#c93a1f'], '#ffc93c': ['#ffc93c', '#8a6400'], '#5fe0c8': ['#3fc9b0', '#0a7a68'], '#ffffff': ['#93b0b3', '#3f5c60']}; let accent = '#ff5436';
 // show: 0 to 1, fades and grows the whole vehicle as one piece. lift: 0 on the ground, 1 at full height
 function vehicle(x, c, mode, v, ahead, show, lift = 1) {
-  if (!seen(c, v) || show < .01) return; const px = c.W / 1080, [X, Y, z] = project(c, v); if (X < -200 || Y < -200 || X > c.W + 200 || Y > c.H + 200) return;
+  if (!seen(c, v) || show < .01) return; const px = Math.min(c.W, c.H) / 1080, [X, Y, z] = project(c, v); if (X < -200 || Y < -200 || X > c.W + 200 || Y > c.H + 200) return;
   if (show < .995) { const R = Math.ceil(170 * px); pad ??= document.createElement('canvas'); if (pad.width !== 2 * R) pad.width = pad.height = 2 * R; const p = pad.getContext('2d'); p.setTransform(1, 0, 0, 1, 0, 0); p.clearRect(0, 0, 2 * R, 2 * R); p.translate(R - X, R - Y); vehicle(p, c, mode, v, ahead, 1, lift); const k = mix(.72, 1, show); x.save(); x.globalAlpha = show; x.drawImage(pad, X - R * k, Y - R * k, 2 * R * k, 2 * R * k); return x.restore() }
   const m = MODEL[mode];
   if (!m) { const r = 31 * px; x.save(); x.shadowColor = 'rgba(0,16,20,.4)'; x.shadowBlur = 12 * px; seal(x, X, Y, r, '#fff', '#fff'); x.shadowColor = 'transparent'; drawIcon(x, mode, X, Y, 42 * px, '#0a5f68', accent); return x.restore() }
@@ -339,9 +357,9 @@ const tint = (h, l) => `rgb(${[1, 3, 5].map(i => Math.round(parseInt(h.slice(i, 
 function trail(x, c, W, H, r, to) {
   const o = on(r, to), near = c.d * .05, w0 = -6 * W, w1 = 7 * W, h0 = -6 * W, h1 = H + 6 * W; let a = null, pen = false;
   const step = v => {
-    const b = seen(c, v) ? v : null, was = a; a = b; if (!b || !was) { pen = false; return } let p = was, q = b; const depth = v => dot([v[0] - c.C[0], v[1] - c.C[1], v[2] - c.C[2]], c.F), zp = depth(p), zq = depth(q); if (zp < near && zq < near) { pen = false; return }
+    let b = seen(c, v) ? v : null; const was = a; if (b && c.mo) { b = bend(c, v); b.l = turnOf(Math.atan2(-v[2], v[0]) - c.L0); if (was && Math.abs(b.l - was.l) > Math.PI) { a = b; pen = false; return } } a = b; if (!b || !was) { pen = false; return } let p = was, q = b; const depth = v => dot([v[0] - c.C[0], v[1] - c.C[1], v[2] - c.C[2]], c.F), zp = depth(p), zq = depth(q); if (zp < near && zq < near) { pen = false; return }
     const at = t => [0, 1, 2].map(i => mix(was[i], b[i], t)); let whole = true; if (zp < near) { p = at((near - zp) / (zq - zp)); pen = false } else if (zq < near) { q = at((near - zp) / (zq - zp)); whole = false }
-    const [X0, Y0] = project(c, p), [X1, Y1] = project(c, q), dx = X1 - X0, dy = Y1 - Y0; let t0 = 0, t1 = 1;
+    const [X0, Y0] = put2d(c, p), [X1, Y1] = put2d(c, q), dx = X1 - X0, dy = Y1 - Y0; let t0 = 0, t1 = 1;
     for (const [d, s] of [[-dx, X0 - w0], [dx, w1 - X0], [-dy, Y0 - h0], [dy, h1 - Y0]]) { if (!d) { if (s < 0) t1 = -1 } else if (d < 0) t0 = Math.max(t0, s / d); else t1 = Math.min(t1, s / d) }
     if (t0 >= t1) { pen = false; return } if (!pen || t0 > 0) x.moveTo(X0 + dx * t0, Y0 + dy * t0); x.lineTo(X0 + dx * t1, Y0 + dy * t1); pen = whole && t1 === 1;
   };
@@ -374,6 +392,13 @@ function fit(S, legs, W, H, [x0, y0, x1, y1]) {
     const c = camera(at, w, y, W, H), ps = all.filter(v => seen(c, v)).map(v => project(c, v)); if (!ps.length) break; const X = ps.map(p => p[0]), Y = ps.map(p => p[1]), g = pickAt(c, (Math.min(...X) + Math.max(...X)) / 2 + (.5 - (x0 + x1) / 2) * W, (Math.min(...Y) + Math.max(...Y)) / 2); if (g) at = vec(g);
   }
   return [at, w, y];
+}
+// The same on a flat map: the stops and every bend of the route, with the seam of the map in the widest gap between them
+function fitFlat(S, legs, W, H, [x0, y0, x1, y1]) {
+  const all = [...S.map(s => s.v), ...legs.flatMap(l => l.p)].map(v => [Math.atan2(-v[2], v[0]), mer(clamp(v[1], -.97, .97))]), L = all.map(p => p[0]).sort((a, b) => a - b), M = Math.min(W, H);
+  let gap = L[0] + 2 * Math.PI - L[L.length - 1], from = L[0]; for (let i = 1; i < L.length; i++) if (L[i] - L[i - 1] > gap) { gap = L[i] - L[i - 1]; from = L[i] }
+  const m = all.map(p => p[1]), a = Math.min(...m), b = Math.max(...m), wide = 2 * Math.PI - gap, at = vec([(from + wide / 2) / RAD, Math.asin(Math.tanh((a + b) / 2)) / RAD]), k = Math.hypot(at[0], at[2]);
+  return [at, clamp(M * k * Math.max(wide / (x1 - x0) / W, (b - a) / (y1 - y0) / H), 7 / KM, Math.max(2 * Math.PI * k * M / W, M * k * (b - a) / (y1 - y0) / H)), (y0 + y1) / 2];
 }
 // Turns the globe under a finger or mouse
 function Board(cv, paint) {
@@ -409,7 +434,7 @@ function pack(sizes, W, H, g) {
 const GAIT = {plane: 1, train: 1.25, car: 1.5, bus: 1.6, bike: 1.8, walk: 1.9, boat: 2.1};
 const seconds = (l, by) => GAIT[by] * clamp(l.km / cruise(l), .45, 2.2) ** .6 * (1 + .07 * Math.log(1 + l.km / 300)), cruise = l => clamp(l.direct * .95, 75, 8200);
 const fmt = n => Math.round(n).toLocaleString('en');
-async function make({trip, globe, flags, borders, photo, names, stamps = new Map(), home = '', line = '#ff5436'}) {
+async function make({trip, globe, flags, borders, photo, names, stamps = new Map(), home = '', line = '#ff5436', wide: lying = false}) {
   const S = trip.stops.map(s => ({...s, v: vec(s.ll)})), legs = []; for (let i = 1; i < S.length; i++) { legs.push(await route(S[i - 1].ll, S[i].ll, S[i].by)); await nap() }
   const k = .5, total = legs.reduce((s, l) => s + l.km, 0), pages = S.map(s => { const o = []; for (let i = 0; i < (s.pics || []).length; i += 4) o.push(s.pics.slice(i, i + 4)); return o });
   // How close the camera goes. Decided by the map that was asked for, never by how the connection is doing right now
@@ -423,13 +448,16 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
     cut.push({stop: i, t0: s.t0, t1: t}); if (legs[i]) { cut.push({leg: i, t0: t, t1: t += seconds(legs[i], S[i + 1].by)}) }
   });
   const logo = await (icon ??= fetch('globe/logo.webp').then(async r => r.ok ? createImageBitmap(await r.blob()) : null).catch(() => icon = null));
-  const end = t, length = t + 5 * k, frames = Math.ceil(length * FPS), outro = fit(S, legs, 1080, 1920, [.1, .15, .9, .72]), thumbs = new Map();
-  for (const s of S) if (s.pics?.length) { const b = await photo(s.pics[0], true).catch(() => null); if (b) thumbs.set(s.pics[0], b) }
+  // The ending, always at 1x: the camera pulls back until the earth is a ball, the ball opens into a flat map, and the camera lands on the route.
+  // A long trip ends with continents in view and a day among islands close above them
+  const outro = lying ? fitFlat(S, legs, 1920, 1080, [.1, .28, .9, .64]) : fitFlat(S, legs, 1080, 1920, [.12, .2, .88, .7]), ball = 11000 / KM, last = wide(S.length - 1) / KM;
+  const up = .9 + .11 * Math.max(0, Math.log(ball / last)), opens = up - .15, flat = opens + 1.15, down = opens + .6, lands = down + .8 + .13 * Math.abs(Math.log(ball / outro[1])), end = t, length = t + lands + 2.4, frames = Math.ceil(length * FPS);
+  const been = [...new Set(S.map(s => names.id(s.c)).filter(Boolean))];
   // Where the camera is at each frame, then smoothed so nothing jerks
   const P = [[], [], []], Z = [], Y = [];
   for (let n = 0, c = 0; n < frames; n++) {
     const now = n / FPS; while (c < cut.length - 1 && now >= cut[c].t1) c++; const e = cut[c]; let v, w, y = .5;
-    if (now >= end) { v = slerp(S[S.length - 1].v, outro[0], ease((now - end) / (1.6 * k))); w = outro[1] * KM; y = outro[2] }
+    if (now >= end) { const s = now - end; v = slerp(S[S.length - 1].v, outro[0], ease((s - up * .35) / (up * .8))); w = KM * Math.exp(s < down ? mix(Math.log(last * .9), Math.log(ball), ease(s / up)) : mix(Math.log(ball), Math.log(outro[1]), ease((s - down) / (lands - down)))); y = mix(.5, outro[2], ease((s - opens) / 1)) }
     else if (e.stop !== undefined) { const s = S[e.stop], q = (now - e.t0) / (e.t1 - e.t0); v = s.v; w = wide(e.stop) * mix(1.06, .9, q); if (!e.stop) w *= Math.max(2.6, 70 / w) ** (1 - ease(now / (1.7 * k))); if (s.pages.some(p => now > p.t0 - 1 && now < p.t1 + .3)) y = .27 }
     else { const l = legs[e.leg], u = (now - e.t0) / (e.t1 - e.t0), a = Math.log(wide(e.leg) * .9), b = Math.log(wide(e.leg + 1) * 1.06), m = Math.max(a, b, Math.log(Math.max(mid(l), floor(e.leg), floor(e.leg + 1)))); if (u > .7 && S[e.leg + 1].pages.length) y = .27; v = on(l, l.km * go(u)).v; w = Math.exp(u < .5 ? mix(a, m, ease(u / .4)) : mix(m, b, ease((u - .55) / .45))) }
     for (let i = 0; i < 3; i++) P[i].push(v[i]); Z.push(Math.log(w / KM)); Y.push(y);
@@ -437,13 +465,15 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   const smooth = (a, r) => { for (let pass = 0; pass < 2; pass++) { const s = [0]; a.forEach((v, i) => s.push(s[i] + v)); a = a.map((_, i) => { const h = Math.min(r, i, a.length - 1 - i); return (s[i + h + 1] - s[i - h]) / (2 * h + 1) }) } return a };
   const X3 = P.map(a => smooth(a, 5));
   // On a long flight the smooth camera falls behind, so it stays far enough out to keep the plane well inside the picture
-  for (let n = 0; n < frames; n++) { const lag = km(unit(X3.map(a => a[n])), P.map(a => a[n])); if (lag > 1) Z[n] = Math.max(Z[n], Math.log(Math.min(lag / .14, 9000) / KM)) }
+  for (let n = 0; n < frames; n++) { const lag = km(unit(X3.map(a => a[n])), P.map(a => a[n])); if (lag > 1 && n < end * FPS) Z[n] = Math.max(Z[n], Math.log(Math.min(lag / .14, 9000) / KM)) }
   const Zs = smooth(Z, 9), Ys = smooth(Y, 7);
   // Between two frames the camera is in between too, so every speed is smooth
   // Landing in another country lights up its area for a moment, in the colour of the route
   const col = [1, 3, 5].map(i => parseInt(line.slice(i, i + 2), 16) / 255), entered = S.flatMap((s, i) => { const id = names.id(s.c); return i && id && id !== names.id(S[i - 1].c) ? [{id, t: s.t0}] : [] });
   const tintAt = now => { const e = entered.find(e => now > e.t - .3 && now < e.t + .85); return e && {id: e.id, col, a: .17 * ease((now - e.t + .3) / .3) * (1 - ease((now - e.t - .5) / .35))} };
-  const view = (now, W, H) => { const f = clamp(now * FPS, 0, frames - 1), n = Math.floor(f), m = Math.min(n + 1, frames - 1), at = a => mix(a[n], a[m], f - n); return camera(unit(X3.map(at)), Math.exp(at(Zs)), at(Ys), W, H) };
+  // The flat map fades out towards the poles, further out when the route goes there
+  const pole = [1, -1].map((d, i) => Math.max([.93, .86][i], Math.min(.995, Math.max(...S.map(s => d * s.v[1])) + .06)));
+  const view = (now, W, H) => { const f = clamp(now * FPS, 0, frames - 1), n = Math.floor(f), m = Math.min(n + 1, frames - 1), at = a => mix(a[n], a[m], f - n); const mo = ease((now - end - opens) / (flat - opens)); return Object.assign(camera(unit(X3.map(at)), Math.exp(at(Zs)), at(Ys), W, H, mo, 1 - ease((now - end - opens * .6) / (flat - opens * .6))), {pole}) };
   // Only the photos needed soon are kept open
   const open = new Map(); let near = false;
   const shots = async now => {
@@ -452,11 +482,26 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
     await Promise.all([...want].map(async id => { if (!open.has(id)) { const p = photo(id).catch(() => null); open.set(id, p); p.then(b => p.pic = b) } await open.get(id) }));
   };
 
+  // Where each name goes on the closing map: beside its dot, clear of the other names, the dots and the words above and below. The first and last stop choose first
+  let placed = null;
+  const labels = (x, W, H) => {
+    if (placed?.W === W) return placed.list; const q = Math.min(W, H) / 1080, c = view(length, W, H), tall = H > W, had = new Set(), list = [], box = [], z = 34 * q, at = S.map(s => project(c, s.v)), n = S.length;
+    const order = [n - 1, 0, ...S.keys()].filter(j => { const k = S[j].name + S[j].ll.map(v => v.toFixed(1)); return !had.has(k) && had.add(k) }), dots = at.map(([a, b]) => [a - 12 * q, b - 12 * q, a + 12 * q, b + 12 * q]); x.font = `700 ${z}px Overpass, "Segoe UI", sans-serif`;
+    for (const j of order) {
+      let t = S[j].name; while (x.measureText(t).width > 420 * q && t.length > 8) t = t.slice(0, -2).trim() + '…'; const w = x.measureText(t).width, [a, b] = at[j];
+      for (const [dx, dy] of [[-w / 2, -24 * q], [-w / 2, 24 * q + z * .78], [22 * q, z * .35], [-w - 22 * q, z * .35], [10 * q, -22 * q], [-w - 10 * q, -22 * q], [10 * q, 22 * q + z * .78], [-w - 10 * q, 22 * q + z * .78]]) {
+        const r = [a + dx - 6 * q, b + dy - z * .8, a + dx + w + 6 * q, b + dy + z * .25], hit = o => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1];
+        if (r[0] < 20 * q || r[2] > W - 20 * q || r[1] < H * (tall ? .13 : .18) || r[3] > H * (tall ? .775 : .71) || box.some(hit) || dots.some(hit)) continue; box.push(r); list.push({j, t, dx, dy}); break;
+      }
+    }
+    placed = {W, list}; return list;
+  };
+
   // under: the globe is its own canvas below this one, so only the drawings go here
   function draw(x, now, W, H, under) {
-    now = clamp(now, 0, length); const c = view(now, W, H), q = W / 1080, i = cut.findIndex(e => now < e.t1), e = cut[i < 0 ? cut.length - 1 : i], done = now >= end, leg = e.leg, u = leg === undefined ? 1 : (now - e.t0) / (e.t1 - e.t0), here = leg === undefined ? e.stop : u > .5 ? leg + 1 : leg, calm = done ? 0 : 1;
+    now = clamp(now, 0, length); const c = view(now, W, H), q = Math.min(W, H) / 1080, tall = H >= W, i = cut.findIndex(e => now < e.t1), e = cut[i < 0 ? cut.length - 1 : i], done = now >= end, leg = e.leg, u = leg === undefined ? 1 : (now - e.t0) / (e.t1 - e.t0), here = leg === undefined ? e.stop : u > .5 ? leg + 1 : leg, calm = done ? 0 : 1;
     const away = clamp((Math.log(c.w * KM) - 6.2) / 2, 0, 1), edge = borders(names.id(S[here].c), globe), lines = clamp((c.w * KM - 45) / 90, 0, 1); // drawn too roughly to be seen from close
-    accent = TONES[line]?.[0] || line; const tint = tintAt(now); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away) * lines, W > 700], ...(edge ? [[edge, .85 * lines * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .12, 1), W > 700]] : [])], undefined, tint && borders(tint.id, globe) ? tint : null); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
+    accent = TONES[line]?.[0] || line; const ids = done ? been.filter(id => borders(id, globe)) : [], all = ids.length && globe.join(ids), lit = ease((now - end - opens) / .8) * clamp((c.w * KM - 150) / 1200, 0, 1), tint = all ? {id: all, col, a: .42 * lit} : tintAt(now); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away) * lines, q > .65], ...(all ? [[all, .8 * lit, q > .65]] : []), ...(edge ? [[edge, .85 * lines * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .12, 1), q > .65]] : [])], undefined, tint && (all || borders(tint.id, globe)) ? tint : null); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
     const reach = leg === undefined ? e.stop : leg, run = leg === undefined ? 0 : legs[leg].km * go(u);
     // The way ahead as small white dots
     if (leg !== undefined) { const f = ease((now - e.t0) / .25) * ease((e.t1 - now) / .25); if (f > .01) { x.save(); x.beginPath(); trail(x, c, W, H, legs[leg], legs[leg].km); x.setLineDash([.1, 19 * q]); x.lineCap = 'round'; x.lineWidth = 7 * q; x.globalAlpha = .85 * f; x.strokeStyle = '#fff'; x.stroke(); x.restore() } }
@@ -468,7 +513,6 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
       const pop = big && j && arrived > 0 ? 1 + .5 * Math.sin(clamp(arrived / .3, 0, 1) * Math.PI) : 1;
       x.globalAlpha = next && !on ? ease((u - .4) * 6) : 1; dotAt(x, a, b, (big ? 13 : 9) * q * pop, (big ? 6 : 4) * q, line); x.globalAlpha = 1;
     });
-    if (done) { x.globalAlpha = ease((now - end - .5 * k) / .6); marks(x, c, {S, legs, thumbs, line, q, W, H}); x.globalAlpha = 1 }
     if (leg !== undefined) { const r = legs[leg], h = Math.min(Math.max(c.w * KM * .02, .3), r.km / 4), a = on(r, run - h).v, b = on(r, run + h).v; const since = now - e.t0, left = e.t1 - now, by = S[leg + 1].by; vehicle(x, c, by, on(r, run).v, [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ease(since / .24) * ease(left / .24), ease(since / .55) * ease(left / .55)) }
     // Names
 const plate = (j, alpha) => {
@@ -497,20 +541,32 @@ const plate = (j, alpha) => {
     }
     // Opening and closing words, on a soft shade so they can be read over snow
     const shade = (y0, y1, k) => { if (k < .01) return; const g = x.createLinearGradient(0, y0 * H, 0, y1 * H); g.addColorStop(0, 'rgba(3,24,30,.86)'); g.addColorStop(.45, 'rgba(3,24,30,.62)'); g.addColorStop(1, 'rgba(3,24,30,0)'); x.globalAlpha = k; x.fillStyle = g; x.fillRect(0, Math.min(y0, y1) * H, W, Math.abs(y1 - y0) * H); x.globalAlpha = 1 };
-    const big = (t, y, z, w = 800, col = '#fff') => { x.textAlign = 'center'; x.font = `${w} ${z * q}px Overpass, "Segoe UI", sans-serif`; const wide = x.measureText(t).width, f = Math.min(1, 960 * q / wide); if (f < 1) x.font = `${w} ${z * q * f}px Overpass, "Segoe UI", sans-serif`; x.shadowColor = 'rgba(0,16,20,.75)'; x.shadowBlur = 22 * q; x.fillStyle = col; x.fillText(t, W / 2, y * H); x.shadowBlur = 0; x.shadowColor = 'transparent' };
+    const big = (t, y, z, w = 800, col = '#fff', most = 960) => { x.textAlign = 'center'; x.font = `${w} ${z * q}px Overpass, "Segoe UI", sans-serif`; const wide = x.measureText(t).width, f = Math.min(1, most * q / wide); if (f < 1) x.font = `${w} ${z * q * f}px Overpass, "Segoe UI", sans-serif`; x.shadowColor = 'rgba(0,16,20,.75)'; x.shadowBlur = 22 * q; x.fillStyle = col; x.fillText(t, W / 2, y * H); x.shadowBlur = 0; x.shadowColor = 'transparent' };
     // The app's icon and name side by side, centred together
     const brand = y => { const side = 60 * q, gap = 16 * q; x.font = `800 ${40 * q}px Overpass, "Segoe UI", sans-serif`; const w = x.measureText('My Country Map').width, L = W / 2 - (w + (logo ? side + gap : 0)) / 2; x.shadowColor = 'rgba(0,16,20,.75)'; x.shadowBlur = 22 * q; if (logo) { x.imageSmoothingQuality = 'high'; x.drawImage(logo, L, y * H - 14 * q - side / 2, side, side) } x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText('My Country Map', L + (logo ? side + gap : 0), y * H); x.textAlign = 'center'; x.shadowBlur = 0; x.shadowColor = 'transparent' };
     // The trip's name with its year on a small coral tag above
     const heads = (y, z) => { if (trip.name) big(trip.name, y, z); if (!trip.y) return; const t = String(trip.y), Z = (trip.name ? 34 : 60) * q, Y = trip.name ? y * H - z * q - 22 * q : y * H; x.font = `800 ${Z}px Overpass, "Segoe UI", sans-serif`; const w = x.measureText(t).width + Z; x.beginPath(); x.roundRect(W / 2 - w / 2, Y - Z * .98, w, Z * 1.36, Z * .3); x.fillStyle = '#ff5436'; x.fill(); x.textAlign = 'center'; x.fillStyle = '#2a0a04'; x.fillText(t, W / 2, Y + Z * .06) };
-    const title = Math.min(ease(now / .4 + .35), 1 - ease((now - 1.5 * k) / .4)); if ((trip.name || trip.y) && title > .01) { shade(0, .24, title); x.globalAlpha = title; heads(.135, 84); x.globalAlpha = 1 }
-    if (done) { const f = ease((now - end - .7 * k) / .5); shade(0, .2, f); shade(1, .66, f); x.globalAlpha = f; heads(.1, 72); big(`${fmt(total)} km`, .82, 118); const lands = new Set(S.map(s => names.id(s.c)).filter(Boolean)).size; big(`${S.length} stops` + (lands > 1 ? `, ${lands} countries` : ''), .862, 46, 600, '#d5e6e6'); brand(.925); if (near) { big('Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH', .952, 21, 600, '#d5e6e6'); big('(Contains modified Copernicus Sentinel data 2016 & 2017). NASA Blue Marble.', .965, 21, 600, '#d5e6e6') } x.globalAlpha = 1 }
+    // The totals side by side, with a thin line between them
+    const totals = (list, y) => { const F = (z, w) => x.font = `${w} ${z * q}px Overpass, "Segoe UI", sans-serif`, W1 = list.map(([n, t]) => { F(88, 800); const a = x.measureText(n).width; F(34, 600); return Math.max(a, x.measureText(t).width) }), g = 76 * q; let X = W / 2 - (W1.reduce((a, b) => a + b, 0) + g * (list.length - 1)) / 2; x.textAlign = 'center'; list.forEach(([n, t], i) => { const m = X + W1[i] / 2; if (i) { x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(X - g / 2 - q, y * H - 70 * q, 2 * q, 118 * q) } F(88, 800); x.fillStyle = '#fff'; x.fillText(n, m, y * H); F(34, 600); x.fillStyle = '#d5e6e6'; x.fillText(t, m, y * H + 48 * q); X += W1[i] + g }) };
+    const title = Math.min(ease(now / .4 + .35), 1 - ease((now - 1.5 * k) / .4)); if ((trip.name || trip.y) && title > .01) { shade(0, tall ? .24 : .4, title); x.globalAlpha = title; heads(tall ? .135 : .16, 84); x.globalAlpha = 1 }
+    if (done) {
+      const f = ease((now - end - flat) / .5), n = been.length, many = (n, t) => [fmt(n), t + (n === 1 ? '' : 's')]; if (f > .01) {
+        shade(0, tall ? .22 : .34, f); shade(1, tall ? .66 : .56, f);
+        // The names of the places on the flat map, each where it covers no other
+        if (now > end + lands - .5) for (const {j, t, dx, dy} of labels(x, W, H)) { const f = ease((now - end - lands + .35 - j / S.length * .5) / .35); if (f < .01) continue; const [a, b] = project(c, S[j].v); x.globalAlpha = f; x.font = `700 ${34 * q}px Overpass, "Segoe UI", sans-serif`; x.textAlign = 'left'; x.lineJoin = 'round'; x.lineWidth = 8 * q; x.strokeStyle = 'rgba(3,24,30,.88)'; x.strokeText(t, a + dx, b + dy); x.fillStyle = '#fff'; x.fillText(t, a + dx, b + dy); x.globalAlpha = 1 }
+        x.globalAlpha = f; heads(tall ? .105 : .14, 72); totals([many(S.length, 'stop'), ...(n > 1 ? [[fmt(n), 'countries']] : []), [fmt(total), 'km']], tall ? .835 : .835); brand(tall ? .92 : .945);
+        if (near) { const a = 'Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH', b = '(Contains modified Copernicus Sentinel data 2016 & 2017). NASA Blue Marble.'; if (tall) { big(a, .952, 21, 600, '#d5e6e6'); big(b, .965, 21, 600, '#d5e6e6') } else big(`${a} ${b}`, .982, 18, 600, '#d5e6e6', 1800) } x.globalAlpha = 1
+      }
+    }
   }
+  // The chosen speed is for the journey. The ending keeps its own pace, so it can be read
+  const secs = (now, rate) => Math.min(now, end) / rate + Math.max(0, now - end), moment = (s, rate) => Math.min(length, s * rate < end ? s * rate : end + s - end / rate);
   const ready = async (now, W, H) => { await Promise.all([globe.need(view(now, W, H)), shots(now)]) };
   // Fetches what the next moments need, without waiting
   const ahead = (now, W, H, rate = 1) => { shots(now); for (const d of [.4, .9, 1.5, 2.2].map(d => d * Math.max(1, rate * .7))) if (now + d < length) globe.need(view(now + d, W, H)) };
   // Every picture from the internet the video needs, NASA's first: a video can do without the rest
-  const wants = async (W, H, rate, stopped) => { const all = new Map(), n = Math.ceil(length / rate * FPS); if (globe.sharp) for (let i = 0; i < n; i++) { if (i % 12 === 0) { await nap(); if (stopped()) break } for (const [k, u] of globe.far(view(Math.min(length, i / FPS * rate), W, H))) all.set(k, u) } return new Map([...all].sort((a, b) => (a[0][0] === 'n') - (b[0][0] === 'n'))) };
-  return {length, total, legs, stops: S, draw, ready, ahead, wants, plain: globe.plain, small: span < 100, close: () => { for (const p of open.values()) p.then(b => b?.close?.()); open.clear(); for (const b of thumbs.values()) b.close?.() }};
+  const wants = async (W, H, rate, stopped) => { const all = new Map(), n = Math.ceil(secs(length, rate) * FPS); if (globe.sharp) for (let i = 0; i < n; i++) { if (i % 12 === 0) { await nap(); if (stopped()) break } for (const [k, u] of globe.far(view(moment(i / FPS, rate), W, H))) all.set(k, u) } return new Map([...all].sort((a, b) => (a[0][0] === 'n') - (b[0][0] === 'n'))) };
+  return {length, secs, moment, end, total, legs, stops: S, draw, ready, ahead, wants, plain: globe.plain, small: span < 100, close: () => { for (const p of open.values()) p.then(b => b?.close?.()); open.clear() }};
 }
 const go = u => mix(u, ease(u), .85);
 
@@ -538,11 +594,11 @@ function Mp4(W, H, put) {
   };
 }
 // The best H.264 setting this device can record. After a setting that failed: the best smaller one, or the next at the smallest size
-async function recorder(failed) {
+async function recorder(failed, wide = failed?.width > failed?.height) {
   if (!window.VideoEncoder) return null;
   const all = [[1080, 1920, 'avc1.640028', 14e6], [1080, 1920, 'avc1.4d0028', 14e6], [1080, 1920, 'avc1.42e028', 12e6], [720, 1280, 'avc1.4d001f', 7e6], [720, 1280, 'avc1.42e01f', 7e6]], was = failed ? all.findIndex(a => a[2] === failed.codec) : -1;
-  for (const [W, H, codec, bitrate] of !failed ? all : failed.width > 720 ? all.slice(3) : was < 0 ? [] : all.slice(was + 1)) {
-    const c = {codec, width: W, height: H, bitrate, framerate: FPS, avc: {format: 'avc'}}; try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c } catch {}
+  for (const [W, H, codec, bitrate] of !failed ? all : Math.min(failed.width, failed.height ?? 1e9) > 720 ? all.slice(3) : was < 0 ? [] : all.slice(was + 1)) {
+    const c = {codec, width: wide ? H : W, height: wide ? W : H, bitrate, framerate: FPS, avc: {format: 'avc'}}; try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c } catch {}
   }
   return null;
 }
@@ -552,8 +608,8 @@ async function record(film, config, {put, progress, stopped, canvas, rate = 1}) 
   const inTime = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => t = setTimeout(() => no(coder()), ms))]).finally(() => clearTimeout(t)) };
   try {
     try { enc.configure(config) } catch { throw coder() }
-    const frames = Math.ceil(film.length / rate * FPS); for (let n = 0; n < frames; n++) {
-      if (stopped()) return 0; const now = Math.min(film.length, n / FPS * rate); if (n % 10 === 0) film.ahead(now, W, H, rate); await film.ready(now, W, H); film.draw(x, now, W, H);
+    const frames = Math.ceil(film.secs(film.length, rate) * FPS); for (let n = 0; n < frames; n++) {
+      if (stopped()) return 0; const now = film.moment(n / FPS, rate); if (n % 10 === 0) film.ahead(now, W, H, rate); await film.ready(now, W, H); film.draw(x, now, W, H);
       const f = new VideoFrame(cv, {timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS)}); try { enc.encode(f, {keyFrame: n % 60 === 0}) } catch { wrong ??= coder() } f.close();
       for (const t = Date.now(); enc.encodeQueueSize > 5 && !wrong && !stopped();) { if (Date.now() - t > 20000) throw coder(); await new Promise(r => { enc.addEventListener('dequeue', r, {once: true}); setTimeout(r, 4) }) } if (n % 3 === 0) await nap(); if (wrong) throw wrong; progress((n + 1) / frames);
     }

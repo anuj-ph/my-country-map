@@ -273,3 +273,61 @@ body:has(#hi:not([hidden])) #nav{visibility:hidden}
 /* The guide */
 #gq{width:100%;margin-bottom:12px}:is(.row .go,.tk,.item,.my p)>.fl:has(.msm){padding-right:12px}.item.medals>.fl{padding:0!important}.pick h3:has(.msm){justify-content:flex-start;align-items:center}#sheet{transition:max-height .2s}#sheet.tall{max-height:calc(100% - var(--t,0px) - 24px)}#gi{display:grid;gap:12px}#gi .card{margin:0}.gl{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;min-height:52px;padding:8px 0;border-top:1px solid var(--rule);font-weight:600;font-size:17px;line-height:1.3}h2+.gl{border:0;margin-top:6px}.gl b{color:var(--act);font-weight:800}.gl .chev{color:var(--soft);font-size:22px}
 .gp{font-size:17px;line-height:1.5}.gp p,.gp ul,.gp ol{margin:0 0 12px}.gp ul{padding-left:20px;list-style:disc}.gp ol{padding:0;list-style:none;counter-reset:s}.gp li{margin:0 0 8px}.gp ol li{counter-increment:s;position:relative;padding-left:38px;min-height:28px}.gp ol li::before{content:counter(s);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:#6d28d9;color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center}.gp img{display:block;width:min(280px,100%);height:auto;margin:6px auto 16px;border-radius:20px;border:1px solid var(--rule)}.gp button:not(.btn){color:var(--act);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:inherit}.gn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.gn .btn{display:grid;gap:1px;line-height:1.25;padding:10px 14px;height:auto;min-height:60px;align-content:center}.gn small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+/* On wide screens the sheet floats above the bottom edge, so it needs more room than on a phone */
+@media(min-width:860px),(min-width:560px) and (max-height:520px){#sheet.tall{max-height:calc(100% - var(--t,0px) - 64px)}}
+
+/* A landscape video */
+#ply.lying #plQ{height:min(calc(100vh - 312px - var(--y) - var(--b,0px)),calc((min(100vw,560px) - 32px)*9/16));min-height:0}#ply.lying #plU{aspect-ratio:16/9;height:auto;max-height:100%;width:min(100%,calc((100vh - 312px)*16/9))}#rsP.lying{aspect-ratio:16/9;height:auto;width:min(100%,560px)}
+
+/* The passport lying open */
+#bk.pair{width:min(100%,860px,calc((100vh - 270px - var(--y) - var(--b,0px))*1.42));aspect-ratio:1.42;perspective:2400px;transition:transform .55s}#bk.pair.shut{transform:translateX(-25%)}
+.half{position:absolute;top:0;bottom:0;width:50%}.half.l{left:0}.half.r{left:50%}.half.l>.pg{border-radius:14px 4px 4px 14px;box-shadow:0 10px 30px rgb(0 0 0/.35),inset -14px 0 18px -12px rgb(0 0 0/.3)}.half.r>.pg{border-radius:4px 14px 14px 4px}
+.turn{transform-style:preserve-3d;transform-origin:0 50%;animation:turn .7s ease-in-out forwards;z-index:2}.turn.back{animation-direction:reverse}.turn>.half{width:100%;left:0;backface-visibility:hidden}.turn>.half.l{transform:rotateY(180deg)}@keyframes turn{to{transform:rotateY(-180deg)}}
+
+/* Unfolded, or a nearly square tablet: the map on one half, everything else on the other, and nothing across the fold */
+.open body{display:grid;grid-template:auto minmax(0,1fr)/var(--fx) var(--fr);justify-content:space-between}
+.open #map{grid-area:1/1/3/2;height:auto;min-height:0;margin:calc(var(--t,0px) + 12px) 12px calc(var(--b,0px) + 12px)}.open #top{grid-area:1/2;padding-inline:4px 14px}.open .page{grid-area:2/2;padding-inline:4px 14px}
+.open :is(#tabs,#tSeg){margin-inline:-4px -14px;padding-inline:4px 14px}.open #jump{margin-inline:-4px -14px;padding-inline:4px 14px}
+.open #nav{left:auto;right:12px;width:calc(var(--fr) - 14px)}.open #zoom{display:grid}.open #big{display:none!important}
+.open .full:not(#stm,#shr,#ply){left:auto;right:0;width:var(--fr);padding-inline:4px 14px}.open .full.over:not(#shr,#ply){border-left:1px solid var(--rule);padding-left:14px}
+.open :is(#sheet,#psh){left:auto;right:0;bottom:0;top:var(--y);width:var(--fr);max-height:none;border-radius:26px 0 0 0;align-content:start}
+.open :is(.low,.sheet2){left:auto;right:0;width:var(--fr);transform:none;bottom:0;border-radius:26px 0 0 0}
+.open .veil{padding-left:calc(100% - var(--fr) + 16px)}.open #toast{left:calc(100% - var(--fr)/2);max-width:calc(var(--fr) - 28px)}.open #warn{left:calc(100% - var(--fr) + 8px)}
+.open #stm{padding-inline:0}.open #stm>div{max-width:none}.open #stm :is(.tools,#sg){margin-left:calc(100% - var(--fr));padding-inline:14px}.open #stm .tools{grid-row:2}.open #stm>div>:is(#bk,#bn){width:auto}.open #bk.pair{height:min(calc(100vh - 292px - var(--y) - var(--b,0px)),calc((min(var(--fx),var(--fr)) - 20px)/.71));width:auto;aspect-ratio:1.42;margin-left:calc(var(--fx) - min(calc((100vh - 292px - var(--y) - var(--b,0px))*.71),calc(min(var(--fx),var(--fr)) - 20px)))}
+/* The video and the picture to share: the picture on one half, its controls on the other */
+.open :is(#ply,#shr){padding-inline:0}.open :is(#ply,#shr:not(.zoomed))>div{display:grid;max-width:none;grid-template-columns:var(--fx) var(--fr);justify-content:space-between;align-content:start;gap:10px 0}.open :is(#ply,#shr:not(.zoomed))>div>*{grid-column:2;margin-inline:14px}
+.open #ply #plQ,.open #shr:not(.zoomed) #pZ{grid-column:1;grid-row:1/20;position:sticky;top:0;align-self:start;margin-inline:16px}.open #ply #plQ{height:calc(100vh - 32px - var(--y) - var(--b,0px));min-height:0}.open #ply.lying #plU{width:100%}.open #ply:not(.lying) #plU{max-height:calc((var(--fx) - 32px)*16/9)}.open #ply .send{margin-inline:14px}
+.open #ply.busy>div{height:auto}.open #shr:not(.zoomed) #pimg{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 48px - var(--y) - var(--b,0px));margin-top:0}
+
+/* An upright tablet */
+.tall #map:not(.big){height:40vh}.tall .page{padding-inline:max(24px,calc(50vw - 370px))}.tall :is(#tabs,#tSeg){margin-inline:0;padding-inline:0}.tall #jump{margin-inline:0;padding:0;flex-wrap:wrap}
+.tall #nav{left:50%;right:auto;width:min(100% - 48px,520px);transform:translateX(-50%)}.tall #top{padding-inline:max(24px,calc(50vw - 370px))}
+.tall :is(#hb .card[data-g],#hb .card.sets2){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px}.tall #hb .card[data-g]>.ch{grid-column:1/3}
+.tall .mdls{grid-template-columns:repeat(4,minmax(0,1fr))}.tall :is(#sheet,#psh,.low,.sheet2){left:50%;right:auto;width:min(100% - 48px,600px);transform:translateX(-50%)}.tall :is(#sheet,#psh,.low,.sheet2){padding-inline:24px}.tall .full{padding-inline:24px}
+
+/* Half folded on a table: the picture stands above the fold, and what you touch lies below it */
+.table body{display:grid;grid-template:var(--fy) auto minmax(0,1fr)/minmax(0,1fr);align-content:space-between}
+.table #map{grid-area:1/1;height:auto;min-height:0;margin:calc(var(--t,0px) + 8px) 12px 10px}.table #top{grid-area:2/1;padding-top:6px;padding-bottom:4px}.table .page{grid-area:3/1;padding-bottom:calc(76px + var(--b,0px))}.table #top h1{font-size:20px}
+.table #zoom{display:grid}.table #big{display:none!important}.table :is(#mb,#zoom) button{width:44px;height:44px;font-size:13px}.table #zoom{grid-auto-flow:column;bottom:12px}
+.table :is(#tabs,#tSeg) svg{display:none}.table :is(#tabs,#tSeg) button{padding:4px 0 8px}
+.table #nav{padding:3px;bottom:calc(6px + var(--b,0px));left:50%;right:auto;width:min(100% - 24px,480px);transform:translateX(-50%)}.table #nav button{padding:4px 0 2px;min-height:44px;gap:0}.table #nav svg{width:20px;height:20px}
+.table .full:not(#stm,#ply,#shr){top:calc(100% - var(--fb))}.table .full .tools{position:static;padding-top:8px}.table .full.over:not(#ply){padding-top:8px}
+.table :is(#sheet,#psh,.low,.sheet2,#sheet.tall){left:0;right:0;width:auto;transform:none;bottom:0;max-height:var(--fb);border-radius:26px 26px 0 0}
+.table .veil{padding-top:calc(100% - var(--fb) + 8px);padding-top:calc(100vh - var(--fb) + 8px)}
+.table #stm>div{display:flex;flex-direction:column;gap:8px;max-width:560px}.table #stm #bk{order:-1;flex:none;width:auto;min-width:0;height:calc(var(--fy) - var(--t,0px) - 32px);margin:calc(var(--t,0px) + 12px) auto calc(100vh - var(--fb) - var(--fy) + 12px)}.table #stm #bn{order:0}.table #stm .tools{order:1}.table #stm:has(#bk[hidden]){top:calc(100% - var(--fb))}
+.table #stm{inset:0}.table :is(#ply,#shr){inset:0;padding-top:0}.table #ply>div{max-width:560px}.table #ply #plQ{order:-1;height:calc(var(--fy) - var(--t,0px) - 24px);min-height:0;margin:calc(var(--t,0px) + 12px) 0 calc(100vh - var(--fb) - var(--fy) + 6px);position:static}.table #ply:not(.lying) #plU{max-height:none}.table #ply.lying #plU{width:auto;height:100%;max-width:100%}
+.table #shr:not(.zoomed) #pZ{order:-1;height:calc(var(--fy) - var(--t,0px) - 24px);margin:calc(var(--t,0px) + 12px) 0 calc(100vh - var(--fb) - var(--fy) + 6px)}.table #shr:not(.zoomed) #pimg{height:100%;margin:0 auto}
+
+/* Large text: let a line wrap before it leaves its card */
+.ch{flex-wrap:wrap;gap:2px 12px}.ch>*{max-width:100%}.dates{display:flex;flex-wrap:wrap}.dates>*{flex:1 1 max-content;min-width:min(100%,144px)}
+@media(min-width:560px) and (max-width:720px) and (max-height:520px){
+#bb .rank{grid-template-columns:minmax(0,1fr) auto;gap:8px}#bb .rank>:first-child{grid-column:1/-1;width:52px;justify-self:center}
+#add .tools{grid-template-columns:1fr 1fr}#add .tools .line,#add #kind{grid-column:1/-1}#add #kind{grid-row:2}
+}
+@media(min-width:560px) and (max-width:640px) and (max-height:520px){#nav{left:auto;width:296px;right:2px}#map{margin-right:2px}}
+@media(max-width:380px),(min-width:560px) and (max-width:720px) and (max-height:520px){
+#bb .mdls{margin-inline:-10px;column-gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}#bb .mdls .mdl{max-width:76px}#bb .mdls button{padding-inline:0;overflow-wrap:anywhere}
+#kind button{flex:1 0 auto;padding-inline:4px}
+}
+@media(max-width:360px),(min-width:560px) and (max-width:720px) and (max-height:520px){#home #tabs{grid-template-columns:auto auto auto;padding-inline:5px;gap:4px}}
+@media(max-width:360px){#add .tools .line{gap:4px}#q{padding-inline:8px}#q::placeholder{font-size:.88em}}

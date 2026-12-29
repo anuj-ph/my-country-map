@@ -18,7 +18,7 @@ const foot = up => `<footer>
   <a href="${up}privacy/">Privacy policy</a>
   <a href="${up}licences/">Licences</a>
 </footer>`;
-const page = (path, title, about, inner, up = '../') => `<!DOCTYPE html>
+const page = (path, title, about, inner, up = '../', kind = 'doc') => `<!DOCTYPE html>
 <!-- Made by tests/pages.mjs. Change the source file, then run node tests/hash.mjs -->
 <html lang="en">
 <head>
@@ -32,7 +32,7 @@ const page = (path, title, about, inner, up = '../') => `<!DOCTYPE html>
 <link rel="icon" href="${up}map/icon-192.png">
 <link rel="stylesheet" href="${up}site/home.css">
 </head>
-<body class="doc">
+<body class="${kind}">
 <header id="bar">
   <a class="name" href="${up}"><img src="${up}map/icon-192.png" width="40" height="40" alt="">My Country Map</a>
   <a class="open" href="${up}map/">Open web app</a>
@@ -54,10 +54,42 @@ export function inApp(...files) {
       .replace(/<a href="(?:README\.md|TRIPS\.md)?#([\w-]+)">/g, '<a data-gp="$1">').replace(/<a href="TRIPS\.md">/g, '<a data-gp="add-a-trip">').replace(/<a href="README\.md">/g, '<a data-gp="get-the-app">').replace(/<a href="app:(\w+)">/g, '<a data-go="$1">').replace(/<a href="(https:.+?)">/g, '<a data-url="$1">').replace(/<a data-/g, '<button data-').replace(/<\/a>/g, '</button>').replace(/src="images\/(.+?)\.png" width="280" height="560"/g, 'src="guide/$1.webp"')} })});
   } return JSON.stringify(out);
 }
+// The guide on the website: one page with an index, a search box, and each topic's picture beside its steps
+function handbook(...files) {
+  const groups = files.flatMap(md => md.split(/\n(?=## )/).slice(1).map(part => { const [head, ...list] = part.split(/\n(?=### )/); return {t: head.split('\n')[0].slice(3), list: list.map(p => { const nl = p.indexOf('\n'), t = p.slice(4, nl);
+    return {t, id: slug(t), h: body(links(p.slice(nl), '../')).replace(/<a href="(?:README|TRIPS)\.md#/g, '<a href="#').replace(/<a href="TRIPS\.md"/g, '<a href="#add-a-trip"').replace(/<a href="README\.md"/g, '<a href="#get-the-app"')} })} })), n = groups.reduce((a, g) => a + g.list.length, 0); let i = 0;
+  const topic = t => { const pics = [...t.h.matchAll(/<img [^>]+>\n?/g)].map(m => m[0].trim()); return `<article id="${t.id}"${pics.length ? ' class="pic"' : ''}><div><h3><a href="#${t.id}"><span>${++i}</span>${inline(t.t)}</a></h3>\n${t.h.replace(/<img [^>]+>\n?/g, '')}\n</div>${pics.length ? `<figure>${pics.join('')}</figure>` : ''}</article>` };
+  return `<div class="top"><h1>How to use My Country Map</h1>
+<p>${n} short topics with pictures. The purple numbers in a picture match the steps beside it. The trips shown are made up.</p>
+<p>The same guide is in the app and works without internet: go to <strong>Settings &gt; How to use the app</strong>.</p></div>
+<div class="book"><nav aria-label="Topics"><input id="find" type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off" hidden>
+<details open><summary>All topics</summary>${groups.map(g => `<section><h2><a href="#${slug(g.t)}">${inline(g.t)}</a></h2><ul>${g.list.map(t => `<li><a href="#${t.id}">${inline(t.t)}</a></li>`).join('')}</ul></section>`).join('\n')}</details></nav>
+<div class="topics"><p id="none" role="status" hidden>Nothing found. Try another word, such as badge, year or backup.</p>
+${groups.map(g => `<section id="${slug(g.t)}"><h2>${inline(g.t)}</h2>\n${g.list.map(topic).join('\n')}\n</section>`).join('\n')}</div></div>
+<script>
+{
+  const all = [...document.querySelectorAll('article')], box = document.getElementById('find'), menu = document.querySelector('.book details'), small = matchMedia('(max-width:900px)'), link = id => document.querySelector('.book nav li a[href="#' + id + '"]');
+  const flat = s => s.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/’/g, "'").toLowerCase(), words = new Map(all.map(a => [a, flat(a.textContent + ' ' + [...a.querySelectorAll('img')].map(i => i.alt).join(' '))]));
+  box.hidden = false; const fold = () => { menu.open = !small.matches || !!box.value }; fold(); small.addEventListener('change', fold);
+  box.oninput = () => { const q = flat(box.value.trim()).split(/\\s+/); let n = 0; for (const a of all) { const on = q.every(w => words.get(a).includes(w)); a.hidden = !on; link(a.id).parentElement.hidden = !on; n += on } for (const s of document.querySelectorAll('.book section')) s.hidden = ![...s.querySelectorAll('article,li')].some(e => !e.hidden && !e.closest('article li,article ul')); document.getElementById('none').hidden = !!n; if (small.matches) menu.open = !!box.value && n > 0 };
+  box.onkeydown = e => { if (e.key === 'Escape') { box.value = ''; box.oninput() } };
+  document.querySelector('.book').addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const to = document.getElementById(a.hash.slice(1)); if (to?.hidden || to?.closest('[hidden]')) { box.value = ''; box.oninput() } if (small.matches && a.closest('nav')) menu.open = false });
+  // The topic being read is marked in the index
+  let now;
+  const eye = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { now?.removeAttribute('aria-current'); now = link(e.target.id); now.setAttribute('aria-current', 'true'); if (!small.matches) { const n = document.querySelector('.book nav'), r = now.getBoundingClientRect(), b = n.getBoundingClientRect(); if (r.top < b.top + 60 || r.bottom > b.bottom - 20) n.scrollTop += r.top - b.top - b.height / 2 } } }, {rootMargin: '-15% 0px -75%'}); all.forEach(a => eye.observe(a));
+}
+</script>`;
+}
+// The trips guide had its own page before. Old links still land on the right topic
+const moved = `<!DOCTYPE html>
+<!-- Made by tests/pages.mjs -->
+<html lang="en"><head><meta charset="utf-8"><title>Trips and Renders: My Country Map</title><link rel="canonical" href="https://mycountrymap.com/guide/"><meta http-equiv="refresh" content="1;url=../#trips"><script>location.replace('../' + (location.hash || '#trips'))</script></head>
+<body><p><a href="../#trips">Trips and Renders are now part of the guide</a></p></body></html>
+`;
 export function pages({guide, trips, privacy, licences}) {
   return {
-    'guide/index.html': page('guide', 'How to use the app', 'Pictures and steps for every part of My Country Map.', body(links(guide, '../').replaceAll('(TRIPS.md', '(trips/'))),
-    'guide/trips/index.html': page('guide/trips', 'Trips and Renders', 'How to add your trips to My Country Map and turn them into videos.', body(links(trips, '../../').replaceAll('(README.md', '(../').replaceAll('src="images/', 'src="../images/')), '../../'),
+    'guide/index.html': page('guide', 'How to use the app', 'Pictures and steps for every part of My Country Map.', handbook(guide, trips), '../', 'doc guide'),
+    'guide/trips/index.html': moved,
     'privacy/index.html': page('privacy', 'Privacy policy', 'My Country Map has no accounts, ads or analytics, and never receives your travels.', body(privacy.replace('# Privacy policy for My Country Map', '# Privacy policy'))),
     'licences/index.html': page('licences', 'Licences', 'The software, fonts and data used in My Country Map.', `<h1>Licences</h1>\n<pre>${xml(licences.trim())}</pre>`),
   };

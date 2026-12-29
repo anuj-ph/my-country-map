@@ -1,5 +1,43 @@
 # Changelog
 
+## 6.20-rc1
+
+**Folding phones and tablets**
+
+- On an open folding phone the map stays on one half and everything else opens on the other, with nothing across the fold
+- Your passport lies open like a real one, two pages at a time, with its spine on the fold
+- Half folded on a table, the map or video stands up and you tap below it
+- Tablets held upright have a larger map, countries in two columns and windows that no longer stretch across the screen
+- Folding, turning or adding a keyboard keeps what you had open
+
+**Videos**
+
+- A new ending: the earth opens into a flat map with your whole route, the names of your stops, the countries you visited and your totals. A small trip ends close up, a long one shows the continents
+- Pick Portrait or Landscape
+- The ending plays at the same pace at every speed, so it can be read
+
+**Guide**
+
+- The guide on the website is new: one page with an index, search and each picture beside its steps
+- In the app, Back from a guide page returns to your search
+
+**Your trips are safer**
+
+- An import that would take you over 200 trips is stopped before anything changes. Before, older trips could be lost
+- If there is no space while a trip is replaced, the old trip and its photos stay as they were
+- Large backups open again on Android. Files over 4 MB were refused
+- A photo missing from this device is mentioned before you export
+- A name still being typed is kept when another tab saves, or the page reloads
+- A new trip keeps what you typed if you go back
+- Moving the start date moves the end date too, in place of clearing it
+- On iPhone, a file that can't be read is never taken for a first start
+
+**Fixed**
+
+- With larger text or on small screens, some dates, tabs, badge names and hints were cut off or ran over each other
+- The way between two stops is read out with its distance
+- Questions now go to mycountrymap@gmail.com
+
 ## 6.11-rc1
 
 - Everything in 5.4-rc1: travel pages, phrases, badges in place of flags, and the guide in the app

@@ -35,8 +35,12 @@ final class Store {
         self.file = file
         var t = start ?? Travels()
         var bad: Data?
-        if start == nil, let file, let data = try? Data(contentsOf: file) {
-            if let d = try? Travels.decode(data, atlas: Atlas.shared) { t = d.travels } else { bad = data }
+        // Only a file that is not there means a first start. One that is there but can't be read is kept, and editing waits
+        if start == nil, let file {
+            do {
+                let data = try Data(contentsOf: file)
+                if let d = try? Travels.decode(data, atlas: Atlas.shared) { t = d.travels } else { bad = data }
+            } catch CocoaError.fileReadNoSuchFile { } catch { bad = Data() }
         }
         damaged = bad
         let b = Borders(atlas: Atlas.shared, options: t.options), r = Record(atlas: Atlas.shared, borders: b, travels: t)
@@ -280,8 +284,13 @@ final class Store {
     func readBackup(_ data: Data) throws -> (travels: Travels, skipped: Int) { try Travels.decode(data, atlas: atlas) }
 
     func restore(_ t: Travels) {
-        if let damaged, let file { try? damaged.write(to: file.deletingLastPathComponent().appending(path: "damaged-travels.json")) }
-        damaged = nil
+        if let old = damaged, let file {
+            // A copy of the old file comes first. Without one, nothing is replaced
+            do { try (old.isEmpty ? Data(contentsOf: file) : old).write(to: file.deletingLastPathComponent().appending(path: "damaged-travels.json"), options: .atomic) }
+            catch { return say("The old file could not be copied, so nothing was replaced. Free up some space or restart your iPhone, then try again.") }
+            damaged = nil
+            if t == travels { save(); if saveFailed { damaged = old }; newBadge = nil; return }
+        }
         set(t, "Restored \(t.places.count.of("country", "countries"))")
         newBadge = nil
     }

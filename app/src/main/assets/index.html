@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="app.css?3a13f9f9">
-<script src="web.js?28c52670"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="app.css?01dff840">
+<script src="web.js?e1707f45"></script>
 </head>
 <body>
 <noscript><p style="padding:20px">My Country Map needs JavaScript. Turn it on in your browser, then open this page again.</p></noscript>
@@ -219,7 +219,8 @@
   <div id="plB"><button class="rnd" id="plP"></button><input type="range" id="plR" min="0" max="10" value="0" aria-label="Position"><span id="plN"></span></div>
   <div id="plW" hidden><p id="plE" class="sub"></p><p id="plK" role="status"></p><span class="bar" id="plA"><i></i></span><p class="sub" id="plI"></p><div id="plAc"><button class="btn alt" id="plY">Stop</button><button class="btn alt" id="plKs" hidden>Use the standard map</button></div></div>
   <div id="plG" hidden><p class="sub mid" id="plZ"></p><div class="send"><button class="rnd" id="plD" aria-label="Save video"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="plF"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share video</button></div></div>
-  <div id="plO"><div class="opt"><span>Speed</span><div class="seg" id="plS" role="group" aria-label="Speed"></div></div>
+  <div id="plO"><div class="opt"><span>Shape</span><div class="seg" id="plSh" role="group" aria-label="Shape"><button data-sh="tall">Portrait</button><button data-sh="wide">Landscape</button></div></div>
+  <div class="opt"><span>Speed</span><div class="seg" id="plS" role="group" aria-label="Speed"></div></div>
   <div class="opt"><span>Line</span><div id="plL" role="group" aria-label="Line colour"></div></div>
   <label class="opt"><span>Sharper map<small>Loads satellite pictures from NASA and, close up, EOX. Uses internet</small></span><input type="checkbox" id="plH" role="switch"></label>
   <h3>Photos in the video</h3><div id="plJ"></div></div>
@@ -254,11 +255,11 @@
 <script src="medals.js?c7987885"></script>
 <script src="travel.js?36b08595"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="film.js?ef9fcba2"></script>
+<script src="film.js?78fe0eff"></script>
 <script src="atlas.js?1280081f"></script>
 <script src="snaps.js?286a7278"></script>
-<script src="trips.js?268d02c6"></script>
-<script src="app.js?d8adf751"></script>
+<script src="trips.js?42eefc72"></script>
+<script src="app.js?4d8efcd2"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

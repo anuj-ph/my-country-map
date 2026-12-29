@@ -155,10 +155,10 @@ footer{font-size:15px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:c
     <textarea id="what" rows="4" placeholder="What happened, and what you tapped just before"></textarea>
     <label for="phone">Phone model <span class="soft">(optional)</span></label>
     <input id="phone" placeholder="Samsung Galaxy A54" autocomplete="off">
-    <a class="go" id="mail" href="mailto:ortspoon211@gmail.com?subject=My%20Country%20Map%20problem">Send by email</a>
+    <a class="go" id="mail" href="mailto:mycountrymap@gmail.com?subject=My%20Country%20Map%20problem">Send by email</a>
     <p class="soft small">Your email app opens with this filled in. Add a screenshot if you can, then tap send.</p>
     <p id="long" class="small" role="status" hidden>That's a long one, so some email apps may cut it short. <button type="button" id="copy">Copy the whole report</button> and paste it into the email.</p>
-    <p class="small">Nothing opened? Write to <a href="mailto:ortspoon211@gmail.com">ortspoon211@gmail.com</a>. If you use GitHub, you can <a id="issue" href="https://github.com/anuj-ph/my-country-map/issues/new" target="_blank" rel="noopener">open an issue</a> instead.</p>
+    <p class="small">Nothing opened? Write to <a href="mailto:mycountrymap@gmail.com">mycountrymap@gmail.com</a>. If you use GitHub, you can <a id="issue" href="https://github.com/anuj-ph/my-country-map/issues/new" target="_blank" rel="noopener">open an issue</a> instead.</p>
   </form>
   </div>
   <section class="card">
@@ -196,7 +196,7 @@ const message = () => (what.value.trim() || 'What happened:\n\nWhat I tapped jus
 // Some email apps and GitHub refuse very long links
 const fit = (text, max) => { let t = text; while (encodeURIComponent(t).length > max) t = [...t].slice(0, -Math.max(1, [...t].length >> 4)).join(''); return t };
 const query = o => Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v.replace(/\r?\n/g, '\r\n'))).join('&');
-mail.onclick = () => { mail.href = 'mailto:ortspoon211@gmail.com?' + query({subject: 'My Country Map problem' + (title() && ': ' + title()), body: fit(message(), 1500)}) };
+mail.onclick = () => { mail.href = 'mailto:mycountrymap@gmail.com?' + query({subject: 'My Country Map problem' + (title() && ': ' + title()), body: fit(message(), 1500)}) };
 issue.onclick = () => { issue.href = 'https://github.com/anuj-ph/my-country-map/issues/new?' + query({title: title(), body: fit(message(), 6000)}) };
 what.oninput = phone.oninput = () => document.getElementById('long').hidden = encodeURIComponent(message()).length <= 1500;
 document.getElementById('copy').onclick = async e => { try { await navigator.clipboard.writeText(message()); e.target.textContent = 'Copied' } catch { what.select() } };

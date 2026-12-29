@@ -54,10 +54,11 @@ import java.util.List;
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
     private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7, NOTIFY = 8, PLACES = 9,
-            MAX_PHOTOS = 12, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024, MAX_TRIP = 250 * 1024 * 1024;
+            MAX_PHOTOS = 12, MAX_BACKUP = 40 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024, MAX_TRIP = 250 * 1024 * 1024;
     private static final long PHOTO_SPACE = 100_000_000L, MAP_SPACE = 60_000_000L, NEAR_SPACE = 100_000_000L;
 
     private Page web;
+    private Fold fold;
     private volatile int top, bottom;
     private boolean ready, backOn, rendering, stale;
     private android.content.res.Configuration config;
@@ -86,6 +87,7 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        fold = Fold.watch(this, this::sendFold);
 
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -144,6 +146,15 @@ public class MainActivity extends Activity {
                 + "document.documentElement.style.setProperty('--b','" + Math.round(bottom / d) + "px')");
     }
 
+    // Where the screen folds, in the page's own measure. half: standing half open, such as on a table
+    private void sendFold() {
+        if (fold == null || web == null) return;
+        android.graphics.Rect r = fold.at;
+        float d = getResources().getDisplayMetrics().density;
+        int l = ((View) web.getParent()).getPaddingLeft();
+        js("window.onFold&&onFold(" + (r == null ? "0,0,0,0,false" : Math.round((r.left - l) / d) + "," + Math.round(r.top / d) + "," + Math.round(r.width() / d) + "," + Math.round(r.height() / d) + "," + fold.half) + ")");
+    }
+
     private void js(String code) { if (web != null && !isDestroyed()) web.evaluateJavascript(code, null); }
 
     // Holds messages until the page can take them, such as a backup picked before a restart
@@ -164,6 +175,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (now == this) now = null;
+        if (fold != null) fold.stop();
         if (rendering) RenderService.end(this, null, null);
         if (web != null) web.destroy();
         super.onDestroy();
@@ -213,7 +225,7 @@ public class MainActivity extends Activity {
         }
 
         @Override
-        public void onPageFinished(WebView v, String url) { sendInsets(); }
+        public void onPageFinished(WebView v, String url) { sendInsets(); sendFold(); }
 
         private String type(String p) {
             if (p.endsWith(".html")) return "text/html";
@@ -273,7 +285,7 @@ public class MainActivity extends Activity {
 
     // Copies left over from last time, such as after the app was closed halfway
     private void tidy() {
-        File[] old = getCacheDir().listFiles(f -> f.getName().matches("picked-.*\\.jpg|trip-in\\.json|trip\\.json") && f.lastModified() < System.currentTimeMillis() - 24 * 60 * 60 * 1000L);
+        File[] old = getCacheDir().listFiles(f -> f.getName().matches("picked-.*\\.jpg|trip-in\\.json|trip\\.json|export\\.txt|saved\\.png") && f.lastModified() < System.currentTimeMillis() - 24 * 60 * 60 * 1000L);
         if (old != null) for (File f : old) f.delete();
         PictureProvider.render(this, "new", ".part").delete(); // a video that was never finished
     }
@@ -706,7 +718,10 @@ public class MainActivity extends Activity {
             if (!all.isEmpty()) new Thread(() -> { if (code == PLACES) readPlaces(all); else take(all); }).start();
             return;
         }
-        if (result != RESULT_OK || data == null || data.getData() == null) return;
+        if (result != RESULT_OK || data == null || data.getData() == null) {
+            if (code == SAVE) export().delete(); else if (code == TRIP) PictureProvider.file(this, PictureProvider.TRIP).delete();
+            return;
+        }
         Uri u = data.getData();
         new Thread(() -> transfer(code, u)).start();
     }

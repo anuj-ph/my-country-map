@@ -24,4 +24,4 @@ To delete your data, clear the app’s storage or uninstall it. Manage any Andro
 
 In a browser, your travels stay in that browser on that device. To delete them, along with any photos it kept, clear the browser’s data for this site. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.
 
-Questions: write to ortspoon211@gmail.com.
+Questions: write to mycountrymap@gmail.com.

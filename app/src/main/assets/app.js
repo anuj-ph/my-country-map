@@ -7,7 +7,22 @@ const flag = id => Array.isArray(FLAG[id]) ? '\u{1F3F4}' + String.fromCodePoint(
 const letters2 = id => String.fromCodePoint(...[...id].map(c => 127397 + c.charCodeAt(0)));
 const CONTS = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania', 'Antarctica'];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const wide = matchMedia('(min-width:860px), (min-width:560px) and (max-height:520px)');
+// How the window is shared. open: two equal halves, for an unfolded phone or a nearly square tablet, meeting where the phone folds.
+// tall: an upright tablet. table: half folded, standing on a table, with the picture above the fold and the rest below it
+const wideQ = matchMedia('(min-width:860px), (min-width:560px) and (max-height:520px)');
+const lay = {name: '', w: 0, h: 0, fold: null, on: []}, wide = {get matches() { return wideQ.matches || lay.name === 'open' || lay.name === 'table' }};
+function layout() {
+  const W = innerWidth, H = innerHeight, typing = document.activeElement?.matches('input:not([type=range],[type=checkbox]),textarea');
+  if (typing && W === lay.w && H < lay.h) return; // only the keyboard came up
+  lay.w = W; lay.h = H;
+  const f = lay.fold, up = f && f.h > f.w, side = up && f.x >= 300 && W - f.x - f.w >= 300, r = W / H;
+  const name = f?.half && !up && f.y >= 200 && H - f.y - f.h >= 200 ? 'table' : H > 520 && W < 1100 && (side || W >= 660 && r >= .7 && r <= 1.3) ? 'open' : H > 520 && W >= 560 && W < 860 ? 'tall' : '';
+  const d = document.documentElement, set = (k, v) => d.style.setProperty(k, v + 'px'); d.classList.remove('open', 'tall', 'table'); if (name) d.classList.add(name);
+  const x = side ? f.x : W / 2, gap = side ? f.w : 0; set('--fx', x); set('--fr', W - x - gap); set('--fy', name === 'table' ? f.y : 0); set('--fb', name === 'table' ? H - f.y - f.h : H);
+  lay.name = name; lay.at = [x, gap, f?.y].join(); const is = wide.matches + lay.name + lay.at; if (lay.is !== is) { lay.is = is; lay.on.forEach(go => go()) }
+}
+window.onFold = (x, y, w, h, half) => { lay.fold = w || h ? {x, y, w, h, half} : null; lay.w = 0; layout() };
+addEventListener('resize', layout); wideQ.addEventListener('change', layout); layout();
 
 // Older web viewers lack this
 CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath() };
@@ -92,7 +107,7 @@ const PRIVACY = [
   'Backups, exported trips, text files, pictures and videos leave the app only when you save or share them.',
   'To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.',
   'In a browser, your travels stay in that browser on that device. To delete them, along with any photos it kept, clear the browser’s data for this site. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.',
-  'Questions: write to ortspoon211@gmail.com.',
+  'Questions: write to mycountrymap@gmail.com.',
 ];
 const SPECIAL = [['HK', 'Hong Kong', ['HK', 'CN']], ['MO', 'Macau', ['MO', 'CN']]];
 const TWO = {RU: ['Europe', 'Asia'], TR: ['Asia', 'Europe'], EG: ['Africa', 'Asia'], KZ: ['Asia', 'Europe'], AZ: ['Asia', 'Europe'], GE: ['Asia', 'Europe'], AM: ['Asia', 'Europe'], CY: ['Europe', 'Asia'], ID: ['Asia', 'Oceania']};
@@ -149,7 +164,8 @@ const pack = () => JSON.stringify({app: 'country-map', v: trips.length ? 6 : 5, 
 let locked = null, unsaved = false, stale = false, shut = false, asked = false; // shut: the browser blocks saving
 if (!native) addEventListener('storage', e => {
   if (e.key !== LS) return; stale = true;
-  try { const d = JSON.parse(e.newValue), k = noteTimer && noteOn(sel); if (k && d.places[k]) { d.places[k].n = $('nI').value; localStorage.setItem(LS, JSON.stringify(d)) } } catch {} // a note still being typed
+  // A note or a trip's name still being typed goes into what the other tab saved
+  try { const d = JSON.parse(e.newValue), k = noteTimer && noteOn(sel), typed = TR.typing(d.trips); if (k && d.places[k]) d.places[k].n = $('nI').value; if (k && d.places[k] || typed) localStorage.setItem(LS, JSON.stringify(d)) } catch {}
   location.reload();
 });
 if (!native) addEventListener('pageshow', e => e.persisted && location.reload());
@@ -384,7 +400,7 @@ function setupFlat() {
   const gp = d3.geoPath(p), b = gp.bounds(G);
   flat = {p, w: b[1][0] - b[0][0], h: b[1][1] - b[0][1], sphere: new Path2D(gp(G)), items: feats.map(f => ({id: f.id, d: new Path2D(gp(f) || '')}))};
 }
-function homeFlat() { fk = big ? Math.max(1, H * .6 / flat.h) : 1.18; center([20, 18]) }
+function homeFlat() { fk = big ? Math.max(1, H * .6 / flat.h) : Math.min(1.8, Math.max(1.18, H * .5 / flat.h)); center([20, 18]) }
 function center(ll) { const q = flat.p(ll); fx = W / 2 - q[0] * fk; fy = H * .5 - q[1] * fk; clampFlat() }
 // While dragging, the map stops soon after its edge. A country being shown may sit further out
 function edges(ox, oy) {
@@ -456,7 +472,7 @@ function zoomBy(f, x = W / 2, y = H * .5) {
 let fly, before = null;
 // The middle of the part of the map that the country's page leaves free
 function freeSpot() {
-  const s = $('sheet').getBoundingClientRect(), m = cv.getBoundingClientRect(); if ($('sheet').hidden || !wide.matches) return [0, 0];
+  const s = $('sheet').getBoundingClientRect(), m = cv.getBoundingClientRect(); if ($('sheet').hidden || !wide.matches || s.left >= m.right || s.top >= m.bottom) return [0, 0];
   const right = m.right - Math.max(s.right, m.left), above = s.top - m.top;
   return right > 300 ? [(m.right + s.right) / 2 - (m.left + m.right) / 2, 0] : [0, (m.top + s.top) / 2 - (m.top + m.bottom) / 2];
 }
@@ -586,7 +602,7 @@ $('nI').oninput = () => { if (!rec(sel) || blocked()) return; const k = noteOn(s
 $('nI').onblur = flushNote;
 // The keyboard takes half the screen, so the box being typed in moves to the middle of what is left
 addEventListener('resize', () => { const e = document.activeElement; if (e?.matches('#sheet input,#sheet textarea,#psh input')) requestAnimationFrame(() => e.scrollIntoView({block: 'center'})) });
-addEventListener('pagehide', flushNote);
+addEventListener('pagehide', () => { flushNote(); document.activeElement?.matches('#trp input,#tst input') && document.activeElement.blur() });
 let drawnIn = thisYear();
 addEventListener('visibilitychange', () => { if (document.hidden) flushNote(); else if (ready && drawnIn !== thisYear()) { drawnIn = thisYear(); render() } });
 // Back returns to the screen you came from
@@ -594,13 +610,13 @@ const trail = [], LAYERS = ['opt', 'col', 'add', 'stm'];
 let restoring = false, marked = false;
 // One page at a time, so none opens behind another. Back brings the last one back
 const front = k => LAYERS.forEach(l => { if (l !== k && !$(l).hidden) { $(l).hidden = true; if (l === 'opt') page = '' } });
-const here = () => ({v: view, tab, big, group, step, ga: guideAt, opt: !$('opt').hidden && page, col: !$('col').hidden && [colId, colC, colF, colK], add: !$('add').hidden && [kind, cityIn, $('q').value, addOnly], filt, cityMax, stm: !$('stm').hidden, cq: $('cq').value, sq: $('sq').value, leaf, colMax, sel, at: [...LAYERS, view].map(k => [k, $(k).scrollTop])});
+const here = () => ({v: view, tab, big, group, step, ga: guideAt, gq: guideQ, opt: !$('opt').hidden && page, col: !$('col').hidden && [colId, colC, colF, colK], add: !$('add').hidden && [kind, cityIn, $('q').value, addOnly], filt, cityMax, stm: !$('stm').hidden, cq: $('cq').value, sq: $('sq').value, leaf, colMax, sel, at: [...LAYERS, view].map(k => [k, $(k).scrollTop])});
 function mark() { if (restoring || marked || !ready) return; marked = true; trail.push(here()); if (trail.length > 50) trail.shift(); queueMicrotask(() => marked = false) }
 function goBack() {
   const s = trail.pop(); if (!s) { const top = LAYERS.find(k => !$(k).hidden); if (top) { $(top).hidden = true; page = '' } return !!top }
   restoring = true; LAYERS.forEach(k => $(k).hidden = true); page = '';
   if (s.v !== view) show(s.v); if (s.tab !== tab) setTab(s.tab); if (s.big !== big) setBig(s.big);
-  if (s.add) { openAdd(...s.add); filt = s.filt; cityMax = s.cityMax; drawList() } if (s.col) { openCol(s.col[0], s.col[1]); colF = s.col[2]; colK = s.col[3]; $('cq').value = s.cq; colMax = s.colMax; drawCol() } if (s.stm) { openStamps(); $('sq').value = s.sq; leaf = s.leaf; drawStamps() } if (s.opt) { group = s.group; step = s.step; guideAt = s.ga; openOpt(s.opt) }
+  if (s.add) { openAdd(...s.add); filt = s.filt; cityMax = s.cityMax; drawList() } if (s.col) { openCol(s.col[0], s.col[1]); colF = s.col[2]; colK = s.col[3]; $('cq').value = s.cq; colMax = s.colMax; drawCol() } if (s.stm) { openStamps(); $('sq').value = s.sq; leaf = s.leaf; drawStamps() } if (s.opt) { group = s.group; step = s.step; guideAt = s.ga; guideQ = s.gq; openOpt(s.opt) }
   if (s.sel) open(s.sel); s.at.forEach(([k, y]) => $(k).scrollTop = y);
   restoring = false; return true;
 }
@@ -895,12 +911,20 @@ function drawStamps() {
   }
   leaves = [`<div class="pg cov">${cover()}</div>`];
   for (let i = 0; i < Math.max(1, been.length); i += PER) leaves.push(`<div class="pg"><div class="vis"><span>VISAS</span><span>${leaves.length}</span></div>${been.length ? been.slice(i, i + PER).map(c => `<button data-id="${c.id}" aria-label="${esc(c.name)}">${stamp(c)}</button>`).join('') : '<p class="none">No stamps yet. Search for a country above to add its stamp.</p>'}</div>`);
-  leaf = Math.min(leaf, leaves.length - 1); turning = 0; $('bk').innerHTML = leaves[leaf]; pageNo();
+  leaf = Math.min(leaf, leaves.length - 1); if (pair() && leaf && leaf % 2 === 0) leaf--; turning = 0; $('bk').innerHTML = spread(leaf); pageNo();
 }
-const pageNo = () => { $('bp').textContent = leaf ? `Page ${leaf} of ${leaves.length - 1}` : 'Cover'; $('bL').disabled = !leaf; $('bR').disabled = leaf === leaves.length - 1 };
+// With room for it, the passport lies open with two pages, and its spine sits where the phone folds
+const pair = () => innerWidth >= 600 && innerHeight > 520 && lay.name !== 'table', half = (h, c) => `<div class="half ${c}">${h}</div>`, BLANK = '<div class="pg"></div>';
+const spread = n => { $('bk').classList.toggle('pair', pair()); $('bk').classList.toggle('shut', !n); return !pair() ? leaves[n] : n ? half(leaves[n], 'l') + half(leaves[n + 1] || BLANK, 'r') : half(leaves[0], 'r') };
+const pageNo = () => { const n = leaves.length - 1, two = pair() && leaf && leaf < n; $('bp').textContent = !leaf ? 'Cover' : two ? `Pages ${leaf} and ${leaf + 1} of ${n}` : `Page ${leaf} of ${n}`; $('bL').disabled = !leaf; $('bR').disabled = leaf + (two ? 1 : 0) >= n };
 function turnLeaf(by) {
-  const to = leaf + by; if (turning || !leaves[to]) return;
-  const old = leaf; leaf = to; pageNo(); if (calm) { $('bk').innerHTML = leaves[to]; return }
+  const two = pair(), to = !two ? leaf + by : by > 0 ? (leaf ? leaf + 2 : 1) : leaf === 1 ? 0 : leaf - 2; if (turning || to < 0 || !leaves[to]) return;
+  const old = leaf; leaf = to; pageNo(); if (calm) { $('bk').innerHTML = spread(to); return }
+  if (two) { // one sheet of paper turns over the spine, with a page on each side
+    const a = Math.min(old, to), b = Math.max(old, to); turning = 1; spread(to);
+    $('bk').innerHTML = (a ? half(leaves[a], 'l') : '') + half(leaves[b + 1] || BLANK, 'r') + `<div class="half r turn ${by < 0 ? 'back' : ''}">${half(a ? leaves[a + 1] : leaves[0], 'r')}${half(leaves[b], 'l')}</div>`;
+    $('bk').lastElementChild.onanimationend = () => { if (turning) { turning = 0; $('bk').innerHTML = spread(leaf) } }; return;
+  }
   turning = 1; $('bk').innerHTML = leaves[Math.max(old, to)] + leaves[Math.min(old, to)]; // the lower page turns over the other
   const top = $('bk').lastElementChild; top.classList.add('flip'); if (by < 0) top.classList.add('back');
   top.onanimationend = () => { if (turning) { turning = 0; $('bk').innerHTML = leaves[leaf] } };
@@ -1144,7 +1168,7 @@ FIELDS.forEach(([k, id]) => $(id).onchange = () => {
 });
 let page = '';
 // The guide: an index with a search box, and one short page for each thing. Made from guide/README.md
-let guideAt = '', book = null; const SHOW = {'choose-your-home-country': ['Choose your home country', () => openOpt('home')], 'set-your-goal': ['Open Settings', () => show('settings')], 'add-the-countries-youve-been-to': ['Add countries', () => openAdd('c')], 'see-your-map': ['Open the map', () => show('home')], 'see-your-cities': ['Open Cities', () => { show('home'); setTab('cities') }], 'tick-off-unesco-sites-and-wonders': ['Open Collections', () => { show('home'); setTab('collections') }], 'check-your-badges': ['Open Badges', () => show('badges')], 'fill-your-a-to-z': ['Open A to Z', () => show('az')], 'see-your-totals': ['Open My totals', () => show('you')], 'add-a-trip': ['Open Trips', () => show('trips')], 'turn-on-renders': ['Open Trips', () => show('trips')], 'export-and-import-trips': ['Open Settings', () => show('settings')], 'choose-how-borders-are-counted': ['Open Settings', () => show('settings')], 'save-a-backup': ['Open Settings', () => show('settings')], 'where-the-facts-come-from': ['See all sources', () => openOpt('src')], 'read-the-travel-pages': ['See an example: Japan', () => { $('opt').hidden = true; page = ''; open('JP'); $('tvB').scrollIntoView() }]};
+let guideAt = '', guideQ = '', book = null; const SHOW = {'choose-your-home-country': ['Choose your home country', () => openOpt('home')], 'set-your-goal': ['Open Settings', () => show('settings')], 'add-the-countries-youve-been-to': ['Add countries', () => openAdd('c')], 'see-your-map': ['Open the map', () => show('home')], 'see-your-cities': ['Open Cities', () => { show('home'); setTab('cities') }], 'tick-off-unesco-sites-and-wonders': ['Open Collections', () => { show('home'); setTab('collections') }], 'check-your-badges': ['Open Badges', () => show('badges')], 'fill-your-a-to-z': ['Open A to Z', () => show('az')], 'see-your-totals': ['Open My totals', () => show('you')], 'add-a-trip': ['Open Trips', () => show('trips')], 'turn-on-renders': ['Open Trips', () => show('trips')], 'export-and-import-trips': ['Open Settings', () => show('settings')], 'choose-how-borders-are-counted': ['Open Settings', () => show('settings')], 'save-a-backup': ['Open Settings', () => show('settings')], 'where-the-facts-come-from': ['See all sources', () => openOpt('src')], 'read-the-travel-pages': ['See an example: Japan', () => { $('opt').hidden = true; page = ''; open('JP'); $('tvB').scrollIntoView() }]};
 const bookPages = () => book.flatMap(g => g.p.map(p => ({...p, g: g.g})));
 async function drawGuide() {
   const want = page; if (!book) { $('oT').textContent = 'How to use the app'; $('oS').textContent = ''; $('oB').innerHTML = ''; try { book = await (await fetch('data/guide.json')).json() } catch { $('oB').innerHTML = '<div class="card empty"><p>The guide could not be opened. Try again.</p></div>'; return } if (page !== want) return }
@@ -1152,7 +1176,7 @@ async function drawGuide() {
   if (page === 'guide' || !p) {
     $('oT').textContent = 'How to use the app'; $('oS').textContent = `${all.length} short pages. Tap one, or search.`;
     $('oB').innerHTML = '<input id="gq" type="search" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off" enterkeyhint="search"><div id="gi"></div>';
-    $('gq').oninput = guideList; guideList(); return;
+    $('gq').value = guideQ; $('gq').oninput = () => { guideQ = $('gq').value; guideList() }; guideList(); return;
   }
   const near = (n, word) => n ? `<button class="btn alt" data-gp="${n.id}"><small>${word}</small>${esc(n.t)}</button>` : '<span></span>';
   $('oT').textContent = p.t; $('oS').textContent = `${p.g}, page ${at + 1} of ${all.length}`;
@@ -1163,8 +1187,8 @@ function guideList() {
   const hit = p => !q || q.split(/\s+/).every(w => (words(p.t) + ' ' + words(p.h)).includes(w));
   $('gi').innerHTML = book.map(g => { const ps = g.p.filter(hit); n += ps.length; return ps.length ? `<div class="card sets"><h2>${esc(g.g)}</h2>${ps.map(p => `<button class="gl" data-gp="${p.id}"><b>${all.findIndex(x => x.id === p.id) + 1}</b><span>${esc(p.t)}</span><span class="chev" aria-hidden="true">›</span></button>`).join('')}</div>` : '' }).join('') || `<div class="card empty"><h2>Nothing found</h2><p>Try another word, such as badge, year or backup.</p></div>`;
 }
-const openGuide = id => { mark(); front('opt'); guideAt = id; page = id ? 'gp' : 'guide'; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
-const openOpt = p => { mark(); front('opt'); page = p; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
+const openGuide = id => { mark(); front('opt'); guideAt = id; if (!id) guideQ = ''; page = id ? 'gp' : 'guide'; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
+const openOpt = p => { mark(); if (p === 'guide' && !restoring) guideQ = ''; front('opt'); page = p; $('opt').hidden = false; $('opt').scrollTop = 0; drawOpt() };
 const pill = (attr, on, fl, name) => `<button ${attr} aria-pressed="${on}">${fl ? `<span aria-hidden="true">${fl}</span> ` : ''}${esc(name)}</button>`;
 function drawOpt() {
   const deep = !!trail.at(-1)?.opt; $('oX').textContent = deep ? '‹' : '×'; $('oX').setAttribute('aria-label', deep ? 'Back' : 'Close');
@@ -1410,7 +1434,7 @@ new MutationObserver(() => {
   for (let i = stack.length - 1; i >= 0; i--) if (stack[i].el.hidden) { back = stack[i]; stack.splice(i, 1) }
   WINDOWS.filter(el => !el.hidden && !stack.some(w => w.el === el)).forEach(el => { const at = document.activeElement, d = at?.dataset?.id; stack.push({el, at, key: at?.id ? '#' + at.id : d && `[data-id="${d}"]`}); el.inert = false; if (!el.contains(at)) el.focus({preventScroll: true}) });
   const top = stack[stack.length - 1]?.el, modal = top && (top !== $('sheet') || stack.length > 1);
-  [...document.body.children].forEach(e => { if (!['toast', 'warn'].includes(e.id) && e.tagName !== 'SCRIPT') e.inert = !!modal && e !== top && !(roomy.matches && (e.id === 'nav' && ['add', 'opt', 'col', 'stm', 'shr', 'psh', 'sheet'].includes(top.id) || e.id === 'map' && ['add', 'opt', 'col'].includes(top.id))) });
+  [...document.body.children].forEach(e => { if (!['toast', 'warn'].includes(e.id) && e.tagName !== 'SCRIPT') e.inert = !!modal && e !== top && !(roomy.matches && e.id === 'nav' && ['add', 'opt', 'col', 'stm', 'shr', 'psh', 'sheet'].includes(top.id) || (roomy.matches || ['open', 'table'].includes(lay.name)) && e.id === 'map' && ['add', 'opt', 'col'].includes(top.id)) });
   if (back) refind(back)?.focus({preventScroll: true});
   tellBack();
 }).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['hidden']});
@@ -1441,7 +1465,7 @@ function backToPlace() {
   trail.length = 0;
 }
 $('nav').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { if (LAYERS.some(k => !$(k).hidden)) mark(); close(); closePlace(); $('shr').hidden = true; LAYERS.forEach(k => $(k).hidden = true); page = ''; TR.close(); show(b.dataset.v); $(b.dataset.v).scrollTop = 0 } };
-wide.addEventListener('change', () => { setBig(false); show(view) });
+lay.on.push(() => { setBig(false); show(view); drawStamps() });
 function render() {
   const was = document.activeElement, box = was?.closest('[id]:not(button)'), key = was !== document.body && was?.tagName === 'BUTTON' && !was.id && Object.entries(was.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
   if (JSON.stringify(opts) !== built) rebuild(); drawHome(); drawBadges(); drawAz(); checkWon(); drawYou(); drawGoal(); drawList(); drawSheet(); drawOpt(); drawCol(); drawStamps(); TR.draw(); draw();
@@ -1505,7 +1529,7 @@ function markTrip(stops, year) {
   save(); render(); told(`Added ${listOf([[tally() - was[0], 'country', 'countries'], [towns.length - was[1], 'city', 'cities']].filter(a => a[0]).map(a => pl(...a))) || 'the places'} to your map`, undoOf(old));
 }
 const TR = Trips({$, esc, app: {
-  trips: () => trips, save: list => { if (blocked()) return; trips = list; save(); TR.draw() }, blocked, pref, toast, ask, plain, flag: medalOf, vis, pin, where, calm, mark: markTrip,
+  trips: () => trips, save: list => { if (blocked()) return false; trips = list; const ok = save(); TR.draw(); return ok }, saved: () => !unsaved && !stale, blocked, pref, toast, ask, plain, flag: medalOf, vis, pin, where, calm, mark: markTrip,
   fresh: (stops, year) => stops.some(s => byId[vis(s.c)] && (st(vis(s.c)) !== 'been' || year && year <= thisYear() && !rec(vis(s.c)).y?.includes(year)) || cityBy[s.id] && !towns.includes(s.id) || spotBy[s.id] && !seen.includes(s.id)),
   land: id => byId[id], lands: () => C, cities: () => T, spots: () => X.filter(p => !GONE.includes(p[0])), rank: t => T.indexOf(t), home: () => opts.home, mine: () => T.filter(t => towns.includes(t[0])),
   feats: () => feats, areaAt: ll => feats.find(f => f.id !== '__' && d3.geoContains(f, ll))?.id || '', borders: () => topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && vis(a.id) !== vis(b.id)).coordinates,
