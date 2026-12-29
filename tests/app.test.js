@@ -23,6 +23,7 @@ after(async () => { await browser?.close(); server?.close() });
 const file = (places = {}, more = {}) => JSON.stringify({ app: 'country-map', v: 4, places, towns: [], seen: [], goal: { n: 50, y: 2030, c: 'un' }, ...more });
 const big = file({ FR: { s: 'been', y: [2020], n: 'Paris' }, DE: { s: 'been' }, JP: { s: 'want', y: [YEAR + 1] } });
 
+const ABOUT_WON = /^(collection places can be been or want to go, lost wonders cannot|a new badge is announced once, after a restore it is not|badges climb from bronze to diamond|polar steps count what they pass, and tick from the badge)$/;
 async function app(t, stored = '', { width = 400, height = 860, hello = false } = {}) {
   const cx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), g = await cx.newPage(), errors = []; g.setDefaultTimeout(6000);
   g.on('pageerror', e => errors.push(e.message));
@@ -38,6 +39,8 @@ async function app(t, stored = '', { width = 400, height = 860, hello = false } 
   }, [stored, hello]);
   await g.goto(url); await g.waitForFunction(() => document.querySelector('#hb')?.children.length);
   t.after(async () => { await cx.close(); assert.deepEqual(errors, [], 'no script errors') });
+  // A new badge is announced after a moment. Tests that are not about it close it whenever it comes
+  if (!ABOUT_WON.test(t.name)) await g.addLocatorHandler(g.locator('#won'), () => g.evaluate(() => { appBack() }));
   const o = {
     g, saved: () => g.evaluate(() => JSON.parse(localStorage.main || '{}')), disk: (k, v) => g.evaluate(([k, v]) => { localStorage[k] = v ? '1' : '' }, [k, v]),
     restore: async (text, yes = true) => { await g.evaluate(x => { window.onBackup(x) }, text); await g.waitForTimeout(50); if (await g.isVisible('#ask')) await g.click(yes ? '#kY' : '#kN') },
@@ -75,7 +78,7 @@ test('restoring over an unreadable file sets it aside', async t => {
 });
 
 test('undo takes back only its own change', async t => {
-  const a = await app(t); await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => { appBack() })); await a.tick('DE'); await a.tick('FR'); await a.open('DE'); await a.g.fill('#nI', 'Berlin'); await a.g.click('#cX'); await a.g.click('#tU');
+  const a = await app(t); await a.tick('DE'); await a.tick('FR'); await a.open('DE'); await a.g.fill('#nI', 'Berlin'); await a.g.click('#cX'); await a.g.click('#tU');
   assert.deepEqual((await a.saved()).places, { DE: { s: 'been', n: 'Berlin' } });
 });
 
@@ -845,8 +848,6 @@ test('My totals belongs to the Map screen, and Back returns there', async t => {
 
 test('cities and places to add start with a country', async t => {
   const a = await app(t), g = a.g, heads = () => g.$$eval('#rows .land', l => l.map(e => e.dataset.g)), ticks = () => g.locator('#rows .row .tick').count(), now = async () => (await g.textContent('#landB')).trim(), pick = async (c, q) => { await g.click('#landB'); if (q) await g.fill('#q', q); await g.click(`#rows [data-g=${c}]`) };
-  // A new badge is announced after a moment; close it whenever it comes
-  await a.g.addLocatorHandler(a.g.locator('#won'), () => a.g.evaluate(() => { appBack() }));
   await a.add(); assert.equal(await g.isVisible('#landB'), false); await g.evaluate(() => { for (const c of ['US', 'JP', 'CA']) setStatus(c, 'been') }); await g.click('#kind [data-k=t]'); assert.deepEqual(await heads(), ['CA', 'JP', 'US']); assert.equal(await ticks(), 0);
   await g.click('#rows [data-g=CA]'); assert.match(await now(), /Canada/); assert.ok(await ticks() > 50); assert.match(await g.textContent('#rows'), /Vancouver/); await g.click('#rows .row .tick >> nth=0'); await g.evaluate(() => { appBack() }); assert.match(await g.textContent('#rows [data-g=CA]'), /1 of \d+ cities/);
   // The list of every country: a tick only on the ones you have been to, nothing that looks like an empty switch
