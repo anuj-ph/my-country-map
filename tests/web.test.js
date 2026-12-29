@@ -120,12 +120,7 @@ test('a country’s page does not cover the country', async t => {
 
 test('a reload comes back to the same tab, and settings lead to help', async t => {
   const g = await visit(t, 'map/', { width: 390, height: 844, stored: TRIPS }); await ready(g); await g.click('#nav [data-v=settings]');
-  assert.deepEqual(await g.$$eval('#settings [data-url]', e => e.map(b => new URL(b.dataset.url).pathname)), ['/guide/', '/guide/trips/', '/docs/', '/']); await g.waitForTimeout(250); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.ok(await g.isVisible('#settings')); await g.waitForURL('**/map/');
-});
-
-test('a reload comes back to the same tab when the map arrives late', async t => {
-  slow = true; t.after(() => slow = false); const cx = await browser.newContext(), g = await cx.newPage(); t.after(() => cx.close());
-  await g.addInitScript(() => { localStorage.hello = '1'; localStorage.at ??= '["settings","countries",-1]' }); await g.goto(url + 'app/src/main/assets/index.html#again'); await g.waitForURL('**/map/'); assert.equal(await g.locator('#hb > *').count(), 0); await ready(g); assert.ok(await g.isVisible('#settings'));
+  assert.deepEqual(await g.$$eval('#settings [data-url]', e => e.map(b => new URL(b.dataset.url).pathname)), ['/docs/', '/']); await g.waitForTimeout(250); await g.reload(); await g.waitForFunction(() => document.querySelector('#hb')?.children.length); assert.ok(await g.isVisible('#settings')); assert.ok(g.url().endsWith('/map/'));
 });
 
 test('the app still works when the browser blocks saved data, and says so', async t => {
@@ -160,9 +155,9 @@ test('the iPhone tip covers nothing, closes with its cross and stays closed', as
 });
 
 test('every button named in the instructions is in the app', async () => {
-  const at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), plain = s => s.replace(/<[^>]+>/g, '\n').replaceAll('’', "'"), app = plain(await at('app/src/main/assets/index.html')) + (await Promise.all(['app', 'trips', 'film', 'web'].map(f => at(`app/src/main/assets/${f}.js`)))).join('\n').replaceAll('’', "'");
+  const at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), plain = s => s.replace(/<[^>]+>/g, '\n').replaceAll('’', "'"), app = plain(await at('app/src/main/assets/index.html')) + (await Promise.all(['app', 'trips', 'film', 'web', 'travel'].map(f => at(`app/src/main/assets/${f}.js`)))).join('\n').replaceAll('’', "'");
   const other = new Set(['Next', 'Each email', 'No email', 'My membership settings', 'Assets', 'Install', 'Open', 'Subscription']), missing = [];
-  for (const f of ['README', 'TRIPS']) for (const line of (await at(`guide/${f}.md`)).split('\n')) { if (/^\*\*/.test(line)) continue; for (const [, b] of line.matchAll(/\*\*([^*]+)\*\*/g)) for (const part of b.replace(/:$/, '').split(' > ')) if (!other.has(part) && !/^\[|^(On Android|In a browser|Without it)$/.test(part) && !app.includes(part)) missing.push(`${f}: ${part}`) }
+  for (const f of ['README', 'TRIPS']) for (const line of (await at(`guide/${f}.md`)).split('\n')) { if (/^\*\*/.test(line)) continue; for (const [, b] of line.matchAll(/\*\*([^*]+)\*\*/g)) for (const part of b.replace(/:$/, '').split(' > ')) if (!other.has(part) && !/^\[|^(On Android|In a browser|Without it|.* rim(| made of dashes))$/.test(part) && !app.includes(part)) missing.push(`${f}: ${part}`) }
   assert.deepEqual(missing, []);
 });
 

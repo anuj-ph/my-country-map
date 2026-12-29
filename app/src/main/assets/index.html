@@ -6,8 +6,8 @@
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="app.css?6c921323">
-<script src="web.js?91ec05db"></script>
+<link rel="stylesheet" href="app.css?c73d030c">
+<script src="web.js?28c52670"></script>
 </head>
 <body>
 <noscript><p style="padding:20px">My Country Map needs JavaScript. Turn it on in your browser, then open this page again.</p></noscript>
@@ -86,8 +86,7 @@
     <button class="set" id="hiS2"><svg viewBox="0 0 24 24"><path d="M12 3l2.500 6.500L21 12l-6.500 2.500L12 21l-2.500-6.500L3 12l6.500-2.500z"/></svg><span>Welcome guide</span></button>
     <input type="file" id="bF" accept=".json,application/json" aria-label="Backup file" hidden></div>
   <div class="card sets"><h2>Help</h2>
-    <button class="set" data-url="https://mycountrymap.com/guide/"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><span>How to use the app</span></button>
-    <button class="set" data-url="https://mycountrymap.com/guide/trips/"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.500"/></svg><span>How to use Trips</span></button>
+    <button class="set" data-opt="guide"><svg viewBox="0 0 24 24"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><span>How to use the app</span></button>
     <button class="set" data-url="https://mycountrymap.com/docs/#report"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4zM12 8v3M12 13.5v.01"/></svg><span>Report a problem</span></button>
     <button class="set" data-url="https://mycountrymap.com/"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Website</span></button></div>
   <div class="card" id="phC" hidden><h2>Photos of places</h2><p class="sub" data-web="They load from Wikimedia and need internet.">They load from Wikimedia and need internet. Photos you have opened stay on this phone.</p>
@@ -122,6 +121,7 @@
   <div class="fld" id="cT"><span>Trips</span><div class="chips" id="cTr"></div></div>
   <button class="btn alt" id="rB"></button>
   <label class="fld" id="nW">Note<textarea id="nI" rows="2" maxlength="5000"></textarea></label>
+  <div id="tvB" hidden></div>
 </div>
 
 <div id="psh" role="dialog" tabindex="-1" aria-labelledby="qN" hidden>
@@ -251,13 +251,14 @@
 <script src="lib/topojson-client.min.js?25cd02ae"></script>
 <script src="names.js?a666f56b"></script>
 <script src="stamps.js?e406693d"></script>
-<script src="medals.js?50fc3c39"></script>
+<script src="medals.js?22016b0f"></script>
+<script src="travel.js?36b08595"></script>
 <script src="sights.js?9f36c50a"></script>
 <script src="film.js?ef9fcba2"></script>
 <script src="atlas.js?1280081f"></script>
 <script src="snaps.js?286a7278"></script>
-<script src="trips.js?bfc7337a"></script>
-<script src="app.js?b914a9d1"></script>
+<script src="trips.js?268d02c6"></script>
+<script src="app.js?d8adf751"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

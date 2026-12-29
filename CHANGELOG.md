@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.11-rc1
+
+- Everything in 5.4-rc1: travel pages, phrases, badges in place of flags, and the guide in the app
+- Trips are in the web app and the iPhone app too. Videos are made in the Android app
+
 ## 6.10
 
 - Everything in 5.3-rc3: the new badges with true metal edges and a star for each level, and an emerald badge for your home country
@@ -43,6 +48,14 @@
 - New instructions for Trips and Renders, with pictures. Open them from Settings, under How to use Trips
 - Trips are part of your backup and your Google backup, and of the text file. Photos and videos are not
 - Web app, fixed: on a slow connection, a reload could go back to the Map tab instead of the one that was open
+## 5.4-rc1
+
+- Every country page has a travel section below the note: capital, currency and languages, the best months to visit, major attractions, native animals, local food, useful phrases, practical facts and what to bring home. It works without internet
+- Tick off the sights you've seen, the animals you've spotted and the dishes you've tried
+- Phrases in over 100 languages. Four show first, and More opens the rest. Countries with several languages have a button for each
+- Badges replace flags all around the app. Want to go has its own badge, with a magenta rim made of dashes
+- A full guide in the app, with an index, a search box and short pages. Find it in Settings, How to use the app
+
 ## 5.3-rc3
 
 - Your home country has its own emerald badge, above every other level. Choose it in Settings, Home country

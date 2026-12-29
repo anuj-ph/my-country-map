@@ -113,7 +113,7 @@ $('tpV').onclick = async () => { const t = cur; if (app.pref('renders') !== 'on'
 function openStop(i) { at = i; $('tst').hidden = false; $('tst').scrollTop = 0; drawStop() }
 function drawStop() {
   const s = cur?.stops[at]; if (!s) { $('tst').hidden = true; return }
-  $('tsF').textContent = s.c ? app.flag(names.id(s.c)) : ''; if (document.activeElement !== $('tsN')) $('tsN').value = s.n; $('tsS').textContent = [`Stop ${at + 1} of ${cur.stops.length}`, names.name(s.c)].filter(Boolean).join(', ');
+  $('tsF').innerHTML = s.c ? app.flag(names.id(s.c)) : ''; if (document.activeElement !== $('tsN')) $('tsN').value = s.n; $('tsS').textContent = [`Stop ${at + 1} of ${cur.stops.length}`, names.name(s.c)].filter(Boolean).join(', ');
   $('tsW').hidden = !at; $('tsM').innerHTML = WAYS.map(w => `<button data-by="${w}" aria-pressed="${s.by === w}">${Film.iconSvg(w)}${Film.MODES[w]}</button>`).join('');
   $('tsU').disabled = at < 1; $('tsD').disabled = at > cur.stops.length - 2;
 }
