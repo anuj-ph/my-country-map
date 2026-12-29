@@ -14,9 +14,9 @@ An app for tracking where you've been, for Android and the web. No ads, no accou
 
 <p align="center">
   <img src="play-store/screenshot-1-map.png" width="24%" alt="Map">
-  <img src="play-store/screenshot-2-country.png" width="24%" alt="Country page">
-  <img src="play-store/screenshot-5-collections.png" width="24%" alt="Collections">
-  <img src="play-store/screenshot-6-passport.png" width="24%" alt="Passport booklet">
+  <img src="play-store/screenshot-2-badges.png" width="24%" alt="Badges">
+  <img src="play-store/screenshot-5-video.png" width="24%" alt="Trip video">
+  <img src="play-store/screenshot-3-stamps.png" width="24%" alt="Passport booklet">
 </p>
 
 ## Features

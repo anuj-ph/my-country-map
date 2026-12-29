@@ -33,7 +33,7 @@ Works offline, apart from photos of places and the sharper trip map. No ads, no 
 Not connected with UNESCO.
 
 **Category:** Travel & Local
-**Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-6`
+**Graphics:** `icon-512.png`, `feature-graphic-1024x500.png`, `screenshot-1` to `screenshot-8`
 
 # Form answers
 

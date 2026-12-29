@@ -30,8 +30,8 @@ Open it now and then. Google needs 12 people to stay in the test for 14 days bef
 
 <p align="center">
   <img src="play-store/screenshot-1-map.png" width="30%" alt="Map">
-  <img src="play-store/screenshot-6-passport.png" width="30%" alt="Passport">
-  <img src="play-store/screenshot-4-badges.png" width="30%" alt="Badges">
+  <img src="play-store/screenshot-3-stamps.png" width="30%" alt="Passport">
+  <img src="play-store/screenshot-2-badges.png" width="30%" alt="Badges">
 </p>
 
 New to the app? See the [guide with pictures](guide/README.md), and the one for [Trips and Renders](guide/TRIPS.md).
