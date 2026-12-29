@@ -65,3 +65,12 @@ test('Help opens the guide at the page for the screen it is on, and Back returns
     await nav('home'); await g.click('#hb [data-id=JP]'); await check(() => g.click('#sheet header .hq'), 'Add years, cities and notes', '#sheet'); await g.waitForSelector('.tvl .hq'); await check(() => g.click('.tvl .hq'), 'Read the travel pages', '#sheet');
   }
 });
+
+// Phones refuse a shader where an attribute, a uniform and a varying share a name. Computers let it pass, so it is checked here
+test('no name is used twice in the globe’s shaders', async t => {
+  const { g } = await app(t, 390, 844), clash = await g.evaluate(() => {
+    const out = [], made = [], P = WebGLRenderingContext.prototype, src = P.shaderSource, join = P.attachShader, link = P.linkProgram; P.shaderSource = function (s, t) { s.text = t; return src.call(this, s, t) }; P.attachShader = function (p, s) { (p.parts ??= []).push(s.text); return join.call(this, p, s) }; P.linkProgram = function (p) { made.push(p.parts); return link.call(this, p) };
+    Film.Globe()?.free(); const names = (kind, t) => new Set([...t.matchAll(new RegExp(`${kind}\\s+\\w+\\s+([^;]+);`, 'g'))].flatMap(m => m[1].split(',').map(n => n.trim().split('[')[0])));
+    for (const p of made) { const t = p.join('\n'), k = ['attribute', 'uniform', 'varying'].map(x => names(x, t)); for (const [a, b] of [[0, 1], [0, 2], [1, 2]]) for (const n of k[a]) if (k[b].has(n)) out.push(n) } return [made.length, out] });
+  assert.ok(clash[0] >= 5); assert.deepEqual(clash[1], []);
+});

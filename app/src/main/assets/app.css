@@ -286,7 +286,7 @@ body:has(#hi:not([hidden])) #nav{visibility:hidden}
 
 /* Unfolded, or a nearly square tablet: the map on one half, everything else on the other, and nothing across the fold */
 .open body{display:grid;grid-template:auto minmax(0,1fr)/var(--fx) var(--fr);justify-content:space-between}
-.open #map{grid-area:1/1/3/2;height:auto;min-height:0;margin:calc(var(--t,0px) + 12px) 12px calc(var(--b,0px) + 12px)}.open #top{grid-area:1/2;padding-inline:4px 14px}.open .page{grid-area:2/2;padding-inline:4px 14px}
+.open #map{grid-area:1/1/3/2;height:auto;min-height:0;margin:12px 12px calc(var(--b,0px) + 12px)}.open #top{grid-area:1/2;padding-inline:4px 14px}.open .page{grid-area:2/2;padding-inline:4px 14px}
 .open :is(#tabs,#tSeg){margin-inline:-4px -14px;padding-inline:4px 14px}.open #jump{margin-inline:-4px -14px;padding-inline:4px 14px}
 .open #nav{left:auto;right:12px;width:calc(var(--fr) - 14px)}.open #zoom{display:grid}.open #big{display:none!important}
 .open .full:not(#stm,#shr,#ply){left:auto;right:0;width:var(--fr);padding-inline:4px 14px}.open .full.over:not(#shr,#ply){border-left:1px solid var(--rule);padding-left:14px}
@@ -306,8 +306,8 @@ body:has(#hi:not([hidden])) #nav{visibility:hidden}
 .tall .mdls{grid-template-columns:repeat(4,minmax(0,1fr))}.tall :is(#sheet,#psh,.low,.sheet2){left:50%;right:auto;width:min(100% - 48px,600px);transform:translateX(-50%)}.tall :is(#sheet,#psh,.low,.sheet2){padding-inline:24px}.tall .full{padding-inline:24px}
 
 /* Half folded on a table: the picture stands above the fold, and what you touch lies below it */
-.table body{display:grid;grid-template:var(--fy) auto minmax(0,1fr)/minmax(0,1fr);align-content:space-between}
-.table #map{grid-area:1/1;height:auto;min-height:0;margin:calc(var(--t,0px) + 8px) 12px 10px}.table #top{grid-area:2/1;padding-top:6px;padding-bottom:4px}.table .page{grid-area:3/1;padding-bottom:calc(76px + var(--b,0px))}.table #top h1{font-size:20px}
+.table body{display:grid;grid-template:calc(var(--fy) - var(--y)) auto minmax(0,1fr)/minmax(0,1fr);align-content:space-between}
+.table #map{grid-area:1/1;height:auto;min-height:0;margin:8px 12px 10px}.table #top{grid-area:2/1;padding-top:6px;padding-bottom:4px}.table .page{grid-area:3/1;padding-bottom:calc(76px + var(--b,0px))}.table #top h1{font-size:20px}
 .table #zoom{display:grid}.table #big{display:none!important}.table :is(#mb,#zoom) button{width:44px;height:44px;font-size:13px}.table #zoom{grid-auto-flow:column;bottom:12px}
 .table :is(#tabs,#tSeg) svg{display:none}.table :is(#tabs,#tSeg) button{padding:4px 0 8px}
 .table #nav{padding:3px;bottom:calc(6px + var(--b,0px));left:50%;right:auto;width:min(100% - 24px,480px);transform:translateX(-50%)}.table #nav button{padding:4px 0 2px;min-height:44px;gap:0}.table #nav svg{width:20px;height:20px}
