@@ -131,15 +131,40 @@ actor PlaceBook {
     }
     private static func km(_ a: FoundPlace, _ b: FoundPlace) -> Double { Stop(name: "", lon: a.lon, lat: a.lat).km(to: Stop(name: "", lon: b.lon, lat: b.lat)) }
 
-    /// Finds places by name. "papaya beach el nido": the last words can say where.
-    func search(_ words: String) -> [FoundPlace] {
-        guard let b = open() else { return [] }
-        let all = seek(b, words), parts = PlaceBook.fold(words).split(separator: " ").map(String.init)
-        if all.contains(where: \.whole) || all.count > 3 || parts.count < 2 { return all.map(\.place) }
+    /// The app's own cities are not in the big file. They come first when well known, as in the web app.
+    private var towns: [(plain: String, place: FoundPlace)] = []
+    private func seekTowns(_ words: String, _ cities: [City], near: FoundPlace? = nil) -> [Hit] {
+        if towns.count != cities.count {
+            towns = cities.enumerated().map { i, c in (PlaceBook.fold(c.name), FoundPlace(id: -c.id, name: c.name, country: c.country, kind: c.region, lon: c.lon, lat: c.lat, weight: 115 - min(50, i / 30))) }
+        }
+        let q = PlaceBook.fold(words)
+        guard q.count >= 2 else { return [] }
+        var out: [Hit] = []
+        for t in towns {
+            var score = 0.0
+            if t.plain == q { score = 170 } else if q.count < 3 { continue } else if t.plain.hasPrefix(q) { score = 100 } else if t.plain.contains(" " + q) { score = 55 } else { continue }
+            let whole = score == 170
+            score += Double(t.place.weight)
+            if let near { let d = PlaceBook.km(t.place, near); if d > 120 { continue }; score += 60 * (1 - d / 120) }
+            out.append(Hit(place: t.place, score: score, whole: whole))
+        }
+        return Array(out.sorted { $0.score > $1.score }.prefix(14))
+    }
+
+    /// Finds places by name. "papaya beach el nido" or "santa cruz bolivia": the last words can say where. lands: plain country names and their codes.
+    func search(_ words: String, cities: [City] = [], lands: [String: String] = [:]) -> [FoundPlace] {
+        guard let b = open() else { return seekTowns(words, cities).map(\.place) }
+        func both(_ w: String, near: FoundPlace? = nil, limit: Int = 14) -> [Hit] { (seek(b, w, near: near, limit: limit) + seekTowns(w, cities, near: near)).sorted { $0.score > $1.score } }
+        let all = both(words), parts = PlaceBook.fold(words).split(separator: " ").map(String.init)
+        if all.contains(where: \.whole) || all.count > 3 || parts.count < 2 { return Array(all.map(\.place).prefix(20)) }
         for i in stride(from: parts.count - 1, to: 0, by: -1) {
-            guard let near = seek(b, parts[i...].joined(separator: " ")).first(where: \.whole)?.place else { continue }
-            let got = seek(b, parts[..<i].joined(separator: " "), near: near)
-            if !got.isEmpty { return got.map(\.place) + all.map(\.place).filter { p in !got.contains { $0.place.id == p.id } } }
+            let place = parts[i...].joined(separator: " ")
+            var name = Array(parts[..<i])
+            if name.count > 1, let last = name.last, ["in", "near", "at"].contains(last) { name.removeLast() }
+            let what = name.joined(separator: " ")
+            var got: [Hit] = []
+            if let land = lands[place] { got = both(what, limit: 400).filter { $0.place.country == land } } else if let near = both(place).first(where: \.whole)?.place { got = both(what, near: near) }
+            if !got.isEmpty { return Array((got.map(\.place) + all.map(\.place).filter { p in !got.contains { $0.place.id == p.id } }).prefix(20)) }
         }
         return all.map(\.place)
     }

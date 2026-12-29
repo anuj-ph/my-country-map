@@ -227,7 +227,7 @@ struct StopFinder: View {
                 try? await Task.sleep(for: .milliseconds(180))
                 if Task.isCancelled { return }
                 looks = true
-                let got = await PlaceBook.shared.search(words)
+                let got = await PlaceBook.shared.search(words, cities: store.atlas.cities, lands: Dictionary(store.atlas.countries.map { (PlaceBook.fold($0.name), $0.id) }, uniquingKeysWith: { a, _ in a }))
                 if !Task.isCancelled { found = got; looks = false }
             }
             .sheet(isPresented: $pins) { PinMap { onPick($0); pins = false; dismiss() } }

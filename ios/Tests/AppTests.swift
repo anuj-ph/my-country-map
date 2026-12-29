@@ -72,12 +72,14 @@ final class AppTests: XCTestCase {
     }
 
     func testTheBigPlaceListIsSearched() async {
-        let paris = await PlaceBook.shared.search("paris")
+        let paris = await PlaceBook.shared.search("paris", cities: atlas.cities)
         XCTAssertEqual(paris.first?.country, "FR")
-        let beach = await PlaceBook.shared.search("papaya beach el nido")
+        let beach = await PlaceBook.shared.search("papaya beach el nido", cities: atlas.cities)
         XCTAssertEqual(beach.first?.country, "PH")
         let accents = await PlaceBook.shared.search("sao paulo")
         XCTAssertEqual(accents.first?.country, "BR")
+        let named = await PlaceBook.shared.search("santa cruz bolivia", cities: atlas.cities, lands: ["bolivia": "BO"])
+        XCTAssertEqual(named.first?.country, "BO")
     }
 
     func testTravelPagesAndGuideAreRead() {
