@@ -336,7 +336,7 @@ test('A to Z has its own tab, and counts the UK nations when they are apart', as
   const a = await app(t, file({ XWA: { s: 'been' }, KE: { s: 'want' } }, { opts: { uk: 4 } })), g = a.g; await a.page('az'); assert.equal(await g.innerText('#ttl'), 'A to Z');
   assert.match(await g.innerText('#az .rank'), /1 of 25 letters\s+4 more for bronze/); assert.equal(await g.getAttribute('#abc [data-l=W]', 'class'), 'been'); assert.equal(await g.isDisabled('#abc [data-l=X]'), true);
   assert.equal(await g.locator('#az .part').count(), 24); assert.match(await g.innerText('#az .part[data-l=K]'), /^K\s+Kenya, /);
-  await g.click('#abc [data-l=W]'); assert.match(await g.innerText('#rows'), /Wales/); await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#abc'));
+  await g.click('#abc [data-l=W]'); assert.match(await g.textContent('#rows'), /Wales/); await g.evaluate(() => appBack()); assert.ok(await g.isVisible('#abc'));
   await g.click('#az .rank'); assert.ok(await g.isVisible('#oB .lvl')); await g.click('#oB .acts [data-b]'); assert.ok(await g.isVisible('#abc')); assert.equal(await g.isVisible('#opt'), false);
 });
 
@@ -891,7 +891,7 @@ test('A to Z lists the other countries of the letters already found', async t =>
   const a = await app(t, file({ OM: { s: 'been' }, FR: { s: 'been' }, FJ: { s: 'want' } })), g = a.g; await a.page('az');
   assert.match(await g.innerText('#azM'), /More in your letters\s+\d+ countr/); const rows = await g.$$eval('#azM .part', e => e.map(x => x.innerText.replace(/\s+/g, ' ')));
   assert.equal(rows.length, 1); assert.match(rows[0], /^F Fiji, Finland/); assert.doesNotMatch(rows[0], /France/); // Oman is the only O, so O is complete
-  await g.click('#azM [data-l=F]'); assert.match(await g.innerText('#rows'), /Finland/); await g.click('#rows [data-t=FI]'); await g.evaluate(() => appBack()); assert.doesNotMatch(await g.innerText('#azM'), /Finland/);
+  await g.click('#azM [data-l=F]'); assert.match(await g.textContent('#rows'), /Finland/); await g.click('#rows [data-t=FI]'); await g.evaluate(() => appBack()); assert.doesNotMatch(await g.innerText('#azM'), /Finland/);
 });
 
 test('the home country has its own badge above every level, without a number of visits', async t => {
