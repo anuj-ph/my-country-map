@@ -1,6 +1,6 @@
 # Trips and Renders
 
-**Trips** keeps where you went, when, and how you travelled. It works in the Android app, the web app and the iPhone app. **Renders** turns a trip into a video, and is only in the Android app.
+**Trips** keeps where you went, when, and how you travelled. It works in the Android app, the web app and the iPhone app. **Renders** turns a trip into a video, in the Android app and the web app.
 
 The numbers in each list match the purple numbers in the picture below it. The trips shown are made up. This is part of [How to use My Country Map](README.md).
 
@@ -94,7 +94,7 @@ For a place that isn't in the search, such as a friend's house or a quiet bay.
 
 ### Turn on Renders
 
-This part is only in the Android app. Tap **Trips**, then **Renders**.
+This part is in the Android app and the web app. Tap **Trips**, then **Renders**.
 
 1. Tap **Turn on renders** to use it.
 2. Tap **No thanks** to hide the tab.
@@ -111,11 +111,13 @@ You need a trip with at least two stops. Tap **+** on the **Renders** tab and pi
 2. Pick **Portrait** for phones and stories, or **Landscape** for a TV or computer.
 3. Pick a speed, from 0.5x to 8x. Higher is faster and makes a shorter video.
 4. Pick a colour for the line.
-5. Tap **Render video**. You can use other apps while you wait.
+5. Tap **Render video**. In the Android app you can use other apps while you wait. In a browser, keep the page open.
 
 <img src="images/trips-8-render.png" width="280" alt="A trip ready to render">
 
 There are two steps: the app downloads a high-resolution map of your route, then renders the video. It shows how far it is. On slow internet the download can take a while: wait, or tap **Use the standard map**. The map is kept on your phone for a while, so another video of that trip starts sooner.
+
+In a browser, use the newest Chrome, Edge or Safari. A computer is quicker than a phone. Your trip and photos aren't uploaded: the video is made on your own device.
 
 The first time, Android asks to show notifications. If you allow it, one shows the progress, with **Stop**, and another tells you when the video is ready. Don't swipe the app away from recent apps, because that stops the video.
 
@@ -141,7 +143,9 @@ Photos are copied into the app without their location. Your own photos aren't ch
 Finished videos stay on the **Renders** tab.
 
 1. Tap **+** to make another.
-2. Tap a video to open it. Then tap **Watch**, share it, save it to your phone or tap **Delete video**.
+2. Tap a video to open it. Then tap **Watch**, share it, save it or tap **Delete video**.
+
+In a browser, save the videos you want to keep. Clearing your browsing data removes them.
 
 <img src="images/17-renders.png" width="280" alt="The Renders tab with two trip videos">
 
@@ -169,7 +173,7 @@ In the web app the button says **Export trips**. Save the videos you want to kee
 
 ### Questions about trips
 
-**I can't see Renders.** It's only in the Android app. If you hid it, go to **Settings > Renders** and tap **On**.
+**I can't see Renders.** It isn't in the iPhone app yet, but the web app has it. If you hid it, go to **Settings > Renders** and tap **On**.
 
 **It takes long to start.** The app is downloading the map, and a long trip can need several hundred pictures. Use Wi-Fi if you can. You can also turn off **Sharper map** and skip the download.
 

@@ -1,7 +1,7 @@
-// The Trips tab. Trips is what you type: names, years, stops and how you got to each. Renders turns a trip into a video, only in the Android app
+// The Trips tab. Trips is what you type: names, years, stops and how you got to each. Renders turns a trip into a video, on this device
 // and only if wanted. app.js passes in what it shares
 window.Trips = ({$, esc, app}) => {
-const WAYS = Object.keys(Film.MODES), LINES = [['#ff5436', 'Coral'], ['#ffc93c', 'Yellow'], ['#5fe0c8', 'Mint'], ['#ffffff', 'White']], SPEEDS = ['0.5', '1', '2', '4', '8'], native = window.Android;
+const WAYS = Object.keys(Film.MODES), LINES = [['#ff5436', 'Coral'], ['#ffc93c', 'Yellow'], ['#5fe0c8', 'Mint'], ['#ffffff', 'White']], SPEEDS = ['0.5', '1', '2', '4', '8'], native = window.Android, rec = native || window.Studio;
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, pl = (n, w, s = w + 's') => `${n.toLocaleString('en')} ${n === 1 ? w : s}`, num = n => Math.round(n).toLocaleString('en');
 const PIN = 'M12 21.500S5 14.500 5 9.500a7 7 0 0 1 14 0c0 5-7 12-7 12zM12 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5', CAM = 'M4 7.500h3.500L9 5h6l1.500 2.500H20v11H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7', PLAY = 'M8 5l11 7-11 7z', HOLD = 'M8 5v14M16 5v14', AGAIN = 'M20 12a8 8 0 1 1-2.500-5.800M20 4v4.500h-4.500';
 const list = () => app.trips(), find = id => list().find(t => t.id === id), title = t => t.name || 'My trip', yearOf = v => { const y = Math.round(+v); return y >= 1900 && y <= 2100 ? y : 0 }, newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -45,7 +45,7 @@ const routes = t => { tell(); return Promise.all(t.stops.slice(1).map((s, i) => 
 const credit = (id, g) => { const t = g?.close2 ? 'Map: NASA. Sentinel-2 cloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 and 2017)' : 'Map: NASA'; if ($(id).textContent !== t) $(id).textContent = t };
 
 // The tab
-const canRender = () => !!native && app.pref('renders') !== 'off', ready = () => list().filter(t => t.stops.length > 1); let pane = 'trips';
+const canRender = () => app.pref('renders') !== 'off', ready = () => list().filter(t => t.stops.length > 1); let pane = 'trips';
 const line1 = t => { const s = t.stops; return s.length ? s.length === 1 ? s[0].n : s[0].n === s[s.length - 1].n && s.length > 2 ? `${s[0].n} and back, by way of ${s[Math.floor(s.length / 2)].n}` : `${s[0].n} to ${s[s.length - 1].n}` : 'No stops yet' };
 const flags = t => [...new Set(t.stops.map(s => names.id(s.c)).filter(Boolean))].map(c => app.flag(c)).filter(Boolean).slice(0, 12).join(' ');
 const byDate = ts => [...ts].sort((a, b) => (b.from || b.to || String(b.y || '')).localeCompare(a.from || a.to || String(a.y || '')));
@@ -55,7 +55,7 @@ function draw() {
   // Newest first, by date
   $('tL').innerHTML = byDate(ts).map(t => `<div class="swipe"><span aria-hidden="true">Delete</span><button class="card my trip" data-trip="${esc(t.id)}"><span class="ch"><h2>${esc(title(t))}</h2></span>${when(t) && `<strong>${when(t)}</strong>`}<span class="sub">${esc(line1(t))}${t.stops.length ? `, ${pl(t.stops.length, 'stop')}` : ''}</span>${flags(t) && `<span class="flags" aria-hidden="true">${flags(t)}</span>`}</button></div>`).join('')
     || `<div class="card empty"><h2>Keep your trips</h2><p>Name a trip, add its dates and your stops in order. Your trips are part of your backup.</p></div>`;
-  $('tNew').lastChild.textContent = 'Add your first trip'; $('tNew').hidden = !!ts.length; $('tWeb').hidden = !!native;
+  $('tNew').lastChild.textContent = 'Add your first trip'; $('tNew').hidden = !!ts.length;
   if (!$('trips').hidden) { if (pane === 'renders') drawRenders(); setTimeout(tidy, 3000) } if (cur) { if (find(cur.id)) { cur = find(cur.id); if (!$('trp').hidden) drawTrip(); if (!$('ply').hidden) drawShots() } else shut() }
 }
 $('tSeg').onclick = e => { const p = e.target.closest('button')?.dataset.p; if (p) { pane = p; draw(); $('trips').scrollTop = 0 } };
@@ -87,7 +87,7 @@ let slid = false, held = 0;
   const end = go => e => { if (!card || !e.isPrimary) return; clearTimeout(hold); const c = card, yes = go && slid && far(); card = null; if (slid) drop(c, !yes || app.blocked()) }; $('tL').addEventListener('pointerup', end(true)); $('tL').addEventListener('pointercancel', end(false)); $('tL').addEventListener('contextmenu', e => { if (e.target.closest('.trip')) e.preventDefault() });
 }
 async function askDelete(t) {
-  const pics = t.stops.flatMap(s => s.pics || []); if (app.blocked() || !await app.ask(`Delete ${title(t)}?`, ['The trip and its stops are removed.', ...(pics.length ? ['Its photos are removed from this app. Your own copies are not touched.'] : []), ...(native && rendersOf(t.id).length ? ['Videos you made of it stay in Renders.'] : [])], 'Delete')) return;
+  const pics = t.stops.flatMap(s => s.pics || []); if (app.blocked() || !await app.ask(`Delete ${title(t)}?`, ['The trip and its stops are removed.', ...(pics.length ? ['Its photos are removed from this app. Your own copies are not touched.'] : []), ...(rendersOf(t.id).length ? ['Videos you made of it stay in Renders.'] : [])], 'Delete')) return;
   app.save(list().filter(o => o.id !== t.id)); shut(); sweep(pics);
 }
 function remove(id) {
@@ -208,22 +208,28 @@ $('tnX').onclick = () => back(); $('tnI').onclick = () => pinBoard.zoom(.6); $('
 $('tnA').onclick = () => { const [l, p] = spot(), id = app.areaAt([l, p]) || ''; addStop({n: $('tnN').value.trim().slice(0, 60) || app.land(id)?.name || 'At sea', at: [+l.toFixed(3), +p.toFixed(3)], c: id, id: ''}) };
 
 // Renders: the videos made so far, kept by the app until deleted
-const ABOUT = ['Play a trip across a satellite globe with your photos, and make a video of it.', 'Videos are made and kept on this phone. The map loads sharper pictures from the internet, which you can turn off.'];
-let vids = [], shown = null;
-const allRenders = () => { try { return JSON.parse(native.renders()).filter(v => v && typeof v.id === 'string').sort((a, b) => b.t - a.t) } catch { return [] } }, rendersOf = id => allRenders().filter(v => v.trip === id);
+const ABOUT = ['Play a trip across a satellite globe with your photos, and make a video of it.', 'Videos are made and kept on this device. The map loads sharper pictures from the internet, which you can turn off.'];
+let vids = [], shown = null; const still0 = id => native ? 'render/' + id : rec.picture(id);
+const allRenders = () => { try { return JSON.parse(rec.renders()).filter(v => v && typeof v.id === 'string').sort((a, b) => b.t - a.t) } catch { return [] } }, rendersOf = id => allRenders().filter(v => v.trip === id);
 const mb = n => `${Math.max(1, Math.round(n / 1e6)).toLocaleString('en')}\u00a0MB`, day = v => new Date(v.t).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}), about = v => `${clock(v.s)}, ${mb(v.b)}`;
 function drawRenders() {
-  const on = app.pref('renders') === 'on'; $('rnI').hidden = on; $('rnO').hidden = !on; if (!on) return; vids = allRenders(); const none = !ready().length; $('rnA').hidden = none || !!vids.length; $('rnF').hidden = !vids.length; $('rnF').innerHTML = `<div class="card"><b class="fig">${vids.length}</b><span>${vids.length === 1 ? 'video' : 'videos'}</span></div><div class="card"><b class="fig">${Math.max(1, Math.round(vids.reduce((n, v) => n + v.b, 0) / 1e6))}</b><span>MB on this phone</span></div>`;
-  $('rnL').innerHTML = vids.map((v, i) => `<button data-v="${i}"><img alt="" src="render/${esc(v.id)}"><span>${esc(String(v.n))}<small>${day(v)}</small><small>${about(v)}</small></span></button>`).join('');
+  const on = app.pref('renders') === 'on'; $('rnI').hidden = on; $('rnO').hidden = !on; if (!on) return; vids = allRenders(); const none = !ready().length; $('rnA').hidden = none || !!vids.length; $('rnF').hidden = !vids.length; $('rnF').innerHTML = `<div class="card"><b class="fig">${vids.length}</b><span>${vids.length === 1 ? 'video' : 'videos'}</span></div><div class="card"><b class="fig">${Math.max(1, Math.round(vids.reduce((n, v) => n + v.b, 0) / 1e6))}</b><span>MB on this device</span></div>`;
+  $('rnL').innerHTML = vids.map((v, i) => `<button data-v="${i}"><img alt="" src="${esc(still0(v.id))}"><span>${esc(String(v.n))}<small>${day(v)}</small><small>${about(v)}</small></span></button>`).join('');
   $('rnE').textContent = vids.length ? 'Videos are not part of a backup.' : none ? 'Add a trip with at least two stops first. Then make a video of it here.' : 'Pick a trip, add photos if you like, and make a video. It stays here until you delete it.';
 }
 $('rnY').onclick = () => { app.pref('renders', 'on'); draw() }; $('rnN').onclick = () => { app.pref('renders', 'off'); draw(); app.toast('Renders is hidden. You can turn it on in Settings.') };
 const newRender = $('rnA').onclick = () => { const ts = ready(); if (ts.length === 1) return openFilm(ts[0].id); $('rpL').innerHTML = ts.map(t => `<button class="item" data-trip="${esc(t.id)}"><span></span><span>${esc(title(t))}<small>${esc([when(t), line1(t)].filter(Boolean).join(', '))}</small></span></button>`).join(''); $('rpk').hidden = false };
 $('rpL').onclick = e => { const id = e.target.closest('[data-trip]')?.dataset.trip; if (id) { $('rpk').hidden = true; openFilm(id) } };
 $('rnL').onclick = e => { const v = vids[e.target.closest('[data-v]')?.dataset.v]; if (v) openRender(v) };
-function openRender(v) { shown = v; $('rsT').textContent = v.n; $('rsS').textContent = `${day(v)}, ${about(v)}, no sound`; $('rsI').src = 'render/' + v.id; $('rsP').classList.toggle('lying', !!v.w); $('rsh').hidden = false }
-$('rsW').onclick = $('rsP').onclick = () => native.watchRender(shown.id); $('rsF').onclick = () => native.shareRender(shown.id); $('rsD').onclick = () => native.saveRender(shown.id);
-$('rsZ').onclick = async () => { const v = shown; if (!await app.ask('Delete this video?', ['It is removed from this app. Copies you saved or shared are not touched, and your trip stays.'], 'Delete')) return; native.dropRender(v.id); $('rsh').hidden = true; draw(); app.toast('Video deleted') };
+function openRender(v) { shown = v; $('rsT').textContent = v.n; $('rsS').textContent = `${day(v)}, ${about(v)}, no sound`; $('rsI').src = still0(v.id); unwatch(); $('rsP').classList.toggle('lying', !!v.w); $('rsh').hidden = false }
+// In a browser the video plays right there, in place of its picture
+let link = ''; function unwatch() { $('rsV').pause(); $('rsV').removeAttribute('src'); $('rsV').load(); if (link) URL.revokeObjectURL(link); link = ''; $('rsV').hidden = true; $('rsP').hidden = $('rsW').hidden = false }
+const fileOf = async v => { try { const b = await rec.file(v.id); if (b) return b } catch {} app.toast('This video is no longer in this browser.') };
+async function watch(v) { if (native) return native.watchRender(v.id); const b = await fileOf(v); if (!b || shown !== v || $('rsh').hidden) return; unwatch(); const e = $('rsV'); e.classList.toggle('lying', !!v.w); e.src = link = URL.createObjectURL(b); e.hidden = false; $('rsP').hidden = $('rsW').hidden = true; e.focus({preventScroll: true}); e.play().catch(() => {}) }
+const share = async v => { if (native) return native.shareRender(v.id); const b = await fileOf(v); if (b) app.give(b, v.n + '.mp4') }, saveVid = async v => { if (native) return native.saveRender(v.id); const b = await fileOf(v); if (b) app.keep(b, v.n + '.mp4') };
+if (!native) { new MutationObserver(() => { if ($('rsh').hidden) unwatch() }).observe($('rsh'), {attributeFilter: ['hidden']}); rec.ready.then(() => draw()); if (!app.canShare(new File([''], 'a.mp4', {type: 'video/mp4'}))) { $('rsF').hidden = $('plD').hidden = true; $('plF').lastChild.textContent = 'Save video' } }
+$('rsW').onclick = $('rsP').onclick = () => watch(shown); $('rsF').onclick = () => share(shown); $('rsD').onclick = () => saveVid(shown);
+$('rsZ').onclick = async () => { const v = shown; if (!await app.ask('Delete this video?', ['It is removed from this app. Copies you saved or shared are not touched, and your trip stays.'], 'Delete')) return; rec.dropRender(v.id); $('rsh').hidden = true; draw(); app.toast('Video deleted') };
 for (const [k, x] of [['rpk', 'rpX'], ['rsh', 'rsX']]) { $(x).onclick = () => back(); $(k).onclick = e => { if (e.target === $(k)) back() } }
 
 // The photos of one stop, only used in videos
@@ -235,7 +241,7 @@ function drawPics() {
   $('tqP').innerHTML = p.map((id, j) => `<span><img alt="Photo ${j + 1}" data-pic="${esc(id)}"><button data-off="${j}" aria-label="Remove photo ${j + 1}">×</button></span>`).join('') + (p.length < 12 ? `<button class="addp" data-add="1">${svg(CAM)}Add photos</button>` : ''); showPics($('tqP'));
 }
 $('tqX').onclick = () => back();
-$('tqP').onclick = e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.add) { if (!app.blocked()) { aim(); native.pickPhotos() } } else if (d.off) { const p = [...cur.stops[at].pics], [id] = p.splice(+d.off, 1); if (edit(at, {pics: p})) { fresh = true; drawPics(); sweep([id]) } } };
+$('tqP').onclick = e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.add) { if (!app.blocked()) { aim(); if (native) native.pickPhotos(); else $('tqF').click() } } else if (d.off) { const p = [...cur.stops[at].pics], [id] = p.splice(+d.off, 1); if (edit(at, {pics: p})) { fresh = true; drawPics(); sweep([id]) } } };
 // Remembers which stop the photos are for, as the phone can take a while or even restart the app behind its photo picker
 const aim = () => { const p = cur?.stops[at]; try { localStorage.aim = JSON.stringify({t: cur.id, i: at, n: p.n, at: p.at}) } catch {} };
 const aimed = () => { try { const a = JSON.parse(localStorage.aim), t = find(a.t), is = s => s && s.at[0] === a.at[0] && s.at[1] === a.at[1], i = is(t?.stops[a.i]) ? a.i : t ? t.stops.findIndex(is) : -1; return i < 0 ? null : [a.t, i] } catch { return null } };
@@ -245,6 +251,7 @@ async function take(blobs, missed = 0) {
   const now = aimed(); if (!now) return dropPics(ids); if (ids.length) app.save(list().map(x => x.id === t ? {...x, stops: x.stops.map((s, j) => j === now[1] ? {...s, pics: [...(s.pics || []), ...ids].slice(0, 12)} : s)} : x)); if (ids.length && !$('ply').hidden) { fresh = true; if ($('tph').hidden) redo(); else drawPics() }
   app.toast(bad ? `${pl(bad, 'photo')} could not be added.` : blobs.length > room ? 'A stop can have up to 12 photos.' : `${pl(ids.length, 'photo')} added`);
 }
+$('tqF').onchange = async () => { const l = [...$('tqF').files]; $('tqF').value = ''; if (l.length) await take(l.map(f => async () => f)) };
 window.onPhotos = async (n, batch, missed) => { await take(Array.from({length: n}, (_, i) => async () => { const r = await fetch(`picked/${batch}/${i}`); if (!r.ok) throw 0; return r.blob() }), missed); native.donePhotos(batch) };
 
 // Watching it and making the video
@@ -292,12 +299,12 @@ async function getMaps(want, job) {
   $('plKs').hidden = false; $('plKs').onclick = () => { job.skip = true; skip() }; say(); const tick = setInterval(say, 300);
   await Promise.race([Promise.all(Array.from({length: 6}, one)), off]); clearInterval(tick); $('plKs').hidden = true; $('plI').textContent = keep(); job.less = have.size < all.length; return new Set(have);
 }
-const keep = () => native.canNote() ? 'You can use other apps. We’ll notify you.' : 'You can use other apps while you wait.';
+const keep = () => !native ? 'Keep this page open until it’s done.' : native.canNote() ? 'You can use other apps. We’ll notify you.' : 'You can use other apps while you wait.';
 // The notification that stays while a video is made. At most one change a second, as Android drops more
-let rang = 0; const phone = (text, p, first) => { const n = Date.now(); if (!first && n - rang < 1000) return; rang = n; native.renderNote(text, Math.round(p)) }; window.onStopRender = () => { if (making) making.off = true };
+let rang = 0; const phone = (text, p, first) => { const n = Date.now(); if (!first && n - rang < 1000) return; rang = n; rec.renderNote(text, Math.round(p)) }; window.onStopRender = () => { if (making) making.off = true };
 $('plV').onclick = async () => {
-  if (!film || making) return; const job = making = {off: false}; pause(); let set = await Film.recorder(null, wideOf()).catch(() => null); if (job.off || !film || $('ply').hidden) { making = null; return state() } if (!set) { making = null; state(); return app.toast('This phone can’t record video yet. Update Android System WebView in the Play Store, then try again.') }
-  let f = film; const g = globe, rate = speedOf(), t = cur; let from = 0, step = ''; now = 0; still(); state(); $('plA').firstElementChild.style.width = 0; $('plE').textContent = ''; $('plK').textContent = 'Preparing your video…'; native.keepOn(true); native.fileStart(true); phone('Preparing', -1, true); let bad = '';
+  if (!film || making) return; const job = making = {off: false}; pause(); let set = await Film.recorder(null, wideOf()).catch(() => null); if (job.off || !film || $('ply').hidden) { making = null; return state() } if (!set) { making = null; state(); return app.toast(native ? 'This phone can’t record video yet. Update Android System WebView in the Play Store, then try again.' : 'This browser can’t make videos. Try the newest Chrome, Edge or Safari.') }
+  let f = film; const g = globe, rate = speedOf(), t = cur; let from = 0, step = ''; now = 0; still(); state(); $('plA').firstElementChild.style.width = 0; $('plE').textContent = ''; $('plK').textContent = 'Preparing your video…'; rec.keepOn(true); rec.fileStart(true); phone('Preparing', -1, true); let bad = '', once = false;
   function show(p) { const s = (performance.now() - from) / 1000, left = p > .04 ? s / p - s : 0; $('plA').firstElementChild.style.width = p * 100 + '%'; $('plE').textContent = step; $('plK').textContent = `Rendering your video, ${Math.floor(p * 100)}%`; $('plI').textContent = soon(left) + keep(); phone(`${step ? step + ': r' : 'R'}endering, ${Math.floor(p * 100)}%${left > 5 ? '. ' + soon(left).trim() : ''}`, p * 100) }
   let said = 0; try {
     if (f.plain) { const near = await filmOf(t); if (job.off || film !== f) near.close(); else { f.close(); film = f = near } } // the last try used the standard map
@@ -305,17 +312,17 @@ $('plV').onclick = async () => {
       g.retry(); const want = await f.wants(set.width, set.height, rate, () => job.off); if (want.size && !job.off) { step = 'Step 2 of 2'; g.only = await getMaps(want, job); g.retry();
         // Without the close-up pictures the camera stays further out, where the standard map is still sharp
         if (job.less && g.only.size < want.size * (f.small && !job.skip ? .3 : .9) && !job.off) { g.plain = job.plain = true; const wide = await filmOf(t); if (job.off || film !== f) wide.close(); else { f.close(); film = f = wide } } } from = performance.now(); rang = 0; show(0);
-      try { size = await Film.record(f, set, {rate, stopped: () => job.off || globe?.lost, progress: p => { if (performance.now() - said > 250) { said = performance.now(); show(p); now = p * f.length; px.setTransform(1, 0, 0, 1, 0, 0); px.globalAlpha = 1; px.drawImage(job.cv, 0, 0, $('plC').width, $('plC').height) } }, canvas: c => job.cv = c, put: async b => { if (!native.filePart(true, b64(b))) throw Error('space') }}); break }
+      try { size = await Film.record(f, set, {rate, stopped: () => job.off || globe?.lost, progress: p => { if (performance.now() - said > 250) { said = performance.now(); show(p); now = p * f.length; px.setTransform(1, 0, 0, 1, 0, 0); px.globalAlpha = 1; px.drawImage(job.cv, 0, 0, $('plC').width, $('plC').height) } }, canvas: c => job.cv = c, put: async b => { if (!rec.filePart(true, native ? b64(b) : b)) throw Error('space') }}); break }
       // The phone's video recorder refused this size or stopped answering. A smaller one nearly always works
-      catch (e) { if (job.off) break; set = e.message === 'coder' && !globe?.lost ? await Film.recorder(set).catch(() => null) : null; if (!set) throw e; native.fileStart(true) }
+      catch (e) { if (job.off) break; set = e.message === 'coder' && !globe?.lost ? await Film.recorder(set).catch(() => null) : null; if (!set) throw e; rec.fileStart(true) }
     }
-    if (size) { const v = {id: newId(), trip: t.id, n: fileName(t), t: Date.now(), s: f.secs(f.length, rate), b: size, ...(set.width > set.height ? {w: 1} : {})}; if (!native.keepRender(v.id, JSON.stringify(v), poster(job.cv))) throw Error('space'); made = v } else if (!job.off) app.toast(bad = 'The phone stopped the drawing. Keep the app open and try again.'); if (globe?.lost) setTimeout(revive, 400);
-    if (made) app.toast(job.plain ? 'Your video is ready. It uses the standard map.' : 'Your video is ready, and kept in Renders');
+    if (size) { const v = {id: newId(), trip: t.id, n: fileName(t), t: Date.now(), s: f.secs(f.length, rate), b: size, ...(set.width > set.height ? {w: 1} : {})}; const kept = await rec.keepRender(v.id, JSON.stringify(v), poster(job.cv)); if (!kept) throw Error('space'); once = kept === 'once'; made = v } else if (!job.off) app.toast(bad = 'The drawing was stopped. Keep the app open and try again.'); if (globe?.lost) setTimeout(revive, 400);
+    if (made) app.toast(once ? 'Your video is ready. Save it now, as this browser has no room to keep it.' : job.plain ? 'Your video is ready. It uses the standard map.' : 'Your video is ready, and kept in Renders');
   } catch (e) { app.toast(bad = e.message === 'space' ? 'There is not enough free space for the video.' : 'The video could not be made. Try again.') }
-  g.only = null; g.plain = false; native.renderEnd(made ? 'Your video is ready' : bad && 'The video was not made', made ? `${title(t)}. Tap to watch, save or share it.` : bad); native.keepOn(false); making = null; if (!made) now = 0; state(); $('plZ').textContent = made ? `${clock(made.s)}, ${mb(made.b)}, no sound. Kept in Renders.` : ''; if (film === f && !$('ply').hidden) { await f.ready(now, $('plC').width, $('plC').height); still() }
+  g.only = null; g.plain = false; rec.renderEnd(made ? 'Your video is ready' : bad && 'The video was not made', made ? `${title(t)}. Tap to watch, save or share it.` : bad); rec.keepOn(false); making = null; if (!made) now = 0; state(); $('plZ').textContent = made ? `${clock(made.s)}, ${mb(made.b)}, no sound.${once ? '' : ' Kept in Renders.'}` : ''; if (film === f && !$('ply').hidden) { await f.ready(now, $('plC').width, $('plC').height); still() }
 };
 $('plY').onclick = () => { if (making) making.off = true }; $('plX').onclick = () => back();
-$('plF').onclick = () => native.shareRender(made.id); $('plD').onclick = () => native.saveRender(made.id);
+$('plF').onclick = () => share(made); $('plD').onclick = () => saveVid(made);
 // A small picture for the list, from the last moment of the video: the whole route
 function poster(cv) { const k = document.createElement('canvas'); const wide = cv.width > cv.height; k.width = wide ? 640 : 360; k.height = wide ? 360 : 640; k.getContext('2d').drawImage(cv, 0, 0, k.width, k.height); return k.toDataURL('image/jpeg', .82).split(',')[1] }
 

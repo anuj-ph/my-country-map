@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'">
-<link rel="stylesheet" href="app.css?cff1db02">
-<script src="web.js?2b5b200d"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="app.css?fafa900e">
+<script src="web.js?0c49584e"></script>
 </head>
 <body>
 <noscript><p style="padding:20px">My Country Map needs JavaScript. Turn it on in your browser, then open this page again.</p></noscript>
@@ -45,10 +45,9 @@
   <button class="btn alt wide" id="tSn"><svg viewBox="0 0 24 24"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20v11H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7"/></svg>Trips from your photos</button>
   <div class="two" id="tFig"></div>
   <div id="tL"></div>
-  <p class="sub mid" id="tWeb" hidden>The Android app can also turn your trips into videos.</p>
   </div>
   <div id="tPb" hidden>
-    <div class="card" id="rnI"><h2>Turn trips into videos</h2><p>Play a trip across a satellite globe with your photos, and make a video of it.</p><p class="sub">Videos are made and kept on this phone. The map loads sharper pictures from the internet, which you can turn off. You can hide this tab, and bring it back in Settings.</p><div class="acts"><button class="btn alt" id="rnN">No thanks</button><button class="btn" id="rnY">Turn on renders</button></div></div>
+    <div class="card" id="rnI"><h2>Turn trips into videos</h2><p>Play a trip across a satellite globe with your photos, and make a video of it.</p><p class="sub">Videos are made and kept on this device. The map loads sharper pictures from the internet, which you can turn off. You can hide this tab, and bring it back in Settings.</p><div class="acts"><button class="btn alt" id="rnN">No thanks</button><button class="btn" id="rnY">Turn on renders</button></div></div>
     <div id="rnO" hidden><div class="two" id="rnF"></div><button class="btn wide" id="rnA"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New render</button><div id="rnL"></div><p class="sub mid" id="rnE"></p></div>
   </div>
 </main>
@@ -94,7 +93,7 @@
     <button class="set" data-url="https://mycountrymap.com/"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Website</span></button></div>
   <div class="card" id="phC" hidden><h2>Photos of places</h2><p class="sub" data-web="They load from Wikimedia and need internet.">They load from Wikimedia and need internet. Photos you have opened stay on this phone.</p>
     <div class="seg" id="phS"><button data-v="on">On</button><button data-v="off">Off</button></div><button class="btn alt" id="phX" hidden></button></div>
-  <div class="card" id="rnC" hidden><h2>Renders</h2><p class="sub">Makes videos of your trips on this phone. Off hides the Renders tab in Trips, and keeps the videos you made.</p>
+  <div class="card" id="rnC"><h2>Renders</h2><p class="sub">Makes videos of your trips on this device. Off hides the Renders tab in Trips, and keeps the videos you made.</p>
     <div class="seg" id="rnS"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
   <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. Passport covers and place icons are drawn for this app. Country list from mledoze/countries (ODbL). UNESCO World Heritage sites match the list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p><button class="btn alt" data-opt="src">See all sources</button></div>
 </main>
@@ -231,7 +230,7 @@
 
 <div id="tph" class="low" role="dialog" tabindex="-1" aria-labelledby="tqN" hidden>
   <header><div><h2 id="tqN"></h2><p id="tqS"></p></div><button class="x" id="tqX" aria-label="Close">×</button></header>
-  <div id="tqP"></div>
+  <div id="tqP"></div><input type="file" id="tqF" accept="image/*" multiple aria-label="Photos" hidden>
 </div>
 
 <div class="behind" id="rpk" tabindex="-1" hidden><div class="sheet2" role="dialog" aria-modal="true" aria-labelledby="rpT">
@@ -241,8 +240,9 @@
 
 <div class="behind" id="rsh" tabindex="-1" hidden><div class="sheet2" role="dialog" aria-modal="true" aria-labelledby="rsT">
   <div class="line"><div><h2 id="rsT"></h2><p class="sub" id="rsS"></p></div><button class="x" id="rsX" aria-label="Close">×</button></div>
+  <video id="rsV" controls playsinline hidden aria-label="The video"></video>
   <button id="rsP" aria-label="Watch"><img id="rsI" alt=""><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
-  <div class="send"><button class="rnd" id="rsD" aria-label="Save to phone"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="rnd" id="rsF" aria-label="Share video"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button><button class="btn" id="rsW"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Watch</button></div>
+  <div class="send"><button class="rnd" id="rsD" aria-label="Save video"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="rnd" id="rsF" aria-label="Share video"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button><button class="btn" id="rsW"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Watch</button></div>
   <button class="btn alt wide" id="rsZ">Delete video</button>
 </div></div>
 <div class="veil" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="kT" aria-describedby="kB" tabindex="-1" hidden><div class="card"><h2 id="kT"></h2><div id="kB"></div><div class="acts"><button class="btn alt" id="kN">Cancel</button><button class="btn" id="kY"></button></div></div></div>
@@ -261,8 +261,8 @@
 <script src="film.js?79cf1543"></script>
 <script src="atlas.js?1280081f"></script>
 <script src="snaps.js?286a7278"></script>
-<script src="trips.js?f0add933"></script>
-<script src="app.js?93e4527a"></script>
+<script src="trips.js?fe30e467"></script>
+<script src="app.js?c248919e"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

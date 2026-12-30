@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.22-rc1
+
+- **Trip videos in the web app.** Play a trip, add photos and render a video in your browser, then watch, share or save it. The video is made on your own device and nothing is uploaded. It needs the newest Chrome, Edge or Safari
+
 ## 6.21-rc1
 
 - Country pages no longer show the best months. One bar can't be right for a whole country, so it moves to cities

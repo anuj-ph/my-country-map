@@ -70,7 +70,7 @@ If you earn a badge, tap **Close** to carry on.
 - **Map:** your map, with your countries, cities and collections under it
 - **Badges:** your level, the countries you know best, every badge and your passport
 - **A to Z:** a country for each letter
-- **Trips:** your trips with dates and stops, and videos of them in the Android app
+- **Trips:** your trips with dates and stops, and videos of them
 - **Settings:** your goal, borders, backup and this guide
 
 At the top, the arrow makes a picture to share, **?** opens this guide at the page for the screen you're on, and **+** adds a country, city or place.

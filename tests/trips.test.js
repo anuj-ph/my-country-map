@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
-// Trips: routes, stops, backups and trip files. Renders, only in the Android app: photos, playing, and the videos it keeps
+// Trips: routes, stops, backups and trip files. Renders, in the Android app and the browser: photos, playing, and the videos it keeps
 const ASSETS = new URL('../app/src/main/assets/', import.meta.url), TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', woff2: 'font/woff2', webp: 'image/webp' };
 let server, browser, url; const PIC = await readFile(new URL('../play-store/icon-512.png', import.meta.url));
 before(async () => {
@@ -103,11 +103,27 @@ test('a render is a complete MP4 of the whole trip, and stays in the app until i
   await g.reload(); await a.tab(); await g.click('#tSeg [data-p=renders]'); await g.click('#rnL [data-v]'); assert.match(await g.innerText('#rsh'), /Trip 2024/); await g.click('#rsP'); assert.deepEqual(await g.evaluate(() => did.at(-1)), ['watch', v.id]); await g.click('#rsZ'); await g.click('#kY'); assert.equal(await g.locator('#rnL [data-v]').count(), 0); assert.equal(await g.isVisible('#rsh'), false); assert.equal((await a.saved()).trips.length, 1, 'the trip stays');
 });
 
-test('Renders is only in the Android app, asks first, and can be hidden and brought back', async t => {
-  const T = file([{ id: 'a', name: 'Trip', stops: [PARIS, LYON] }]), web = await app(t, T); await web.tab(); assert.equal(await web.g.isVisible('#tSeg'), false); assert.ok(await web.g.isVisible('#tWeb')); await web.g.click('.trip'); assert.equal(await web.g.isVisible('#tpV'), false); await web.g.click('#tpX'); await web.g.click('#nav [data-v=settings]'); assert.equal(await web.g.isVisible('#rnC'), false);
-  const a = await app(t, T, { phone: true, renders: '' }), g = a.g; await a.tab(); assert.equal(await g.isVisible('#tWeb'), false); await g.click('#tSeg [data-p=renders]'); assert.ok(await g.isVisible('#rnI')); assert.equal(await g.isVisible('#rnA'), false); await g.click('#rnN'); assert.equal(await g.isVisible('#tSeg'), false); assert.ok(await g.isVisible('.trip')); await g.click('.trip'); assert.equal(await g.isVisible('#tpV'), false); await g.click('#tpX');
+test('Renders asks first, and can be hidden and brought back', async t => {
+  const T = file([{ id: 'a', name: 'Trip', stops: [PARIS, LYON] }]), web = await app(t, T); await web.tab(); await web.g.click('#tSeg [data-p=renders]'); assert.ok(await web.g.isVisible('#rnI'), 'the web app asks too'); await web.g.click('#rnN'); assert.equal(await web.g.isVisible('#tSeg'), false);
+  const a = await app(t, T, { phone: true, renders: '' }), g = a.g; await a.tab(); await g.click('#tSeg [data-p=renders]'); assert.ok(await g.isVisible('#rnI')); assert.equal(await g.isVisible('#rnA'), false); await g.click('#rnN'); assert.equal(await g.isVisible('#tSeg'), false); assert.ok(await g.isVisible('.trip')); await g.click('.trip'); assert.equal(await g.isVisible('#tpV'), false); await g.click('#tpX');
   await g.click('#nav [data-v=settings]'); assert.equal(await g.innerText('#rnS [aria-pressed=true]'), 'Off'); await g.click('#rnS [data-v=on]'); await a.tab(); await g.click('#tSeg [data-p=renders]'); assert.ok(await g.isVisible('#rnA'));
   const b = await app(t, T, { phone: true, renders: '' }); await b.tab(); await b.g.click('.trip'); await b.g.click('#tpV'); await b.g.click('#kN'); assert.equal(await b.g.isVisible('#ply'), false); await b.g.click('#tpV'); await b.g.click('#kY'); await b.g.waitForSelector('#ply'); assert.equal(await b.g.evaluate(() => localStorage.renders), 'on'); await b.g.click('#plX'); assert.ok(await b.g.isVisible('#trp'), 'back to the trip');
+});
+
+test('a browser makes a video with a photo in it, keeps it, plays it and saves it', async t => {
+  const a = await app(t, file([{ id: 'a', name: 'Trip', y: 2024, stops: [PARIS, LYON] }])), g = a.g; await g.evaluate(() => { localStorage.speed = '8' }); await a.tab(); await g.click('.trip'); await g.click('#tpV'); await g.click('#kY'); await g.waitForSelector('#plM', { state: 'hidden' });
+  await g.click('[data-shot="0"]'); const [pick] = await Promise.all([g.waitForEvent('filechooser'), g.click('#tqP [data-add]')]); await pick.setFiles([{ name: 'a.png', mimeType: 'image/png', buffer: PIC }]); await g.waitForSelector('#tqP img[src^=blob]'); await g.click('#tqX'); await g.waitForSelector('#plM', { state: 'hidden' });
+  await g.evaluate(() => { const was = Film.recorder; Film.recorder = async () => { const c = await was(); return c && { ...c, codec: 'avc1.42e01e', width: 180, height: 320, bitrate: 4e5 } } }); if (!await g.evaluate(async () => !!await Film.recorder())) return t.skip('this Chrome has no H.264');
+  await g.click('#plV'); await g.waitForFunction(() => /^\d+% /.test(document.title)); assert.match(await g.innerText('#plI'), /Keep this page open/); await g.waitForSelector('#plG:not([hidden])', { timeout: 120000 }); assert.doesNotMatch(await g.title(), /%/); assert.match(await g.innerText('#plZ'), /Kept in Renders/);
+  const [down] = await Promise.all([g.waitForEvent('download'), g.click('#plF')]); assert.equal(down.suggestedFilename(), 'Trip 2024.mp4'); const made = await readFile(await down.path()); assert.equal(made.toString('latin1', 4, 8), 'ftyp'); await g.click('#plX');
+  await g.reload(); await a.tab(); await g.click('#tSeg [data-p=renders]'); await g.waitForSelector('#rnL [data-v] img[src^="data:image/jpeg"]'); await g.click('#rnL [data-v]'); await g.click('#rsW'); await g.waitForFunction(() => rsV.videoWidth === 180 && rsV.currentTime > .1); assert.equal(await g.isVisible('#rsP'), false);
+  await g.evaluate(() => appBack()); assert.equal(await g.isVisible('#rsh'), false); assert.equal(await g.evaluate(() => rsV.hasAttribute('src')), false, 'it stops when closed'); await g.click('#rnL [data-v]'); await g.click('#rsZ'); await g.click('#kY'); assert.equal(await g.locator('#rnL [data-v]').count(), 0); await g.reload(); await a.tab(); await g.click('#tSeg [data-p=renders]'); assert.equal(await g.locator('#rnL [data-v]').count(), 0); assert.deepEqual(a.asked, [], 'nothing is sent anywhere');
+});
+
+test('a video still comes out when the browser has no room to keep it', async t => {
+  const a = await app(t, file([{ id: 'a', name: 'Trip', stops: [PARIS, LYON] }])), g = a.g; await g.evaluate(() => { localStorage.speed = '8'; localStorage.renders = 'on' }); await g.reload(); await a.render();
+  await g.evaluate(() => { const was = Film.recorder; Film.recorder = async () => { const c = await was(); return c && { ...c, codec: 'avc1.42e01e', width: 180, height: 320, bitrate: 4e5 } }; IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError') } }); if (!await g.evaluate(async () => !!await Film.recorder())) return t.skip('this Chrome has no H.264');
+  await g.click('#plV'); await g.waitForSelector('#plG:not([hidden])', { timeout: 120000 }); assert.match(await g.innerText('#tT'), /Save it now/); const [down] = await Promise.all([g.waitForEvent('download'), g.click('#plF')]); assert.equal(down.suggestedFilename(), 'Trip.mp4');
 });
 
 test('Renders asks which trip, and Back closes one window at a time', async t => {
@@ -268,7 +284,7 @@ test('a trip in the list is deleted by a swipe, with undo, or by holding it down
   await g.evaluate(() => { const real = setTimeout; window.noHold = true; window.setTimeout = (f, ms, ...r) => real(f, ms === 550 && window.noHold ? 1e8 : ms, ...r) });
   await drag('b', [-60, 0], 100); assert.deepEqual(await ids(), ['a', 'b', 'c'], 'a small push springs back'); assert.equal(await g.isVisible('#trp'), false); await drag('b', [20, -120]); await drag('b', [150, 0]); assert.deepEqual(await ids(), ['a', 'b', 'c'], 'scrolling and pushing right do nothing');
   await drag('b', [-240, 6]); await g.waitForFunction(() => JSON.parse(localStorage['country-map']).trips.length === 2).catch(async () => assert.fail('not deleted: ' + await g.evaluate(() => JSON.stringify([!ask.hidden, !trp.hidden, trips.scrollTop, trips.scrollHeight, ev.join(' ').slice(-2500)])))); assert.deepEqual(await ids(), ['a', 'c']); assert.equal(await g.isVisible('#trp'), false, 'the trip does not open'); assert.match(await g.innerText('#toast'), /Two deleted\s*Undo/); await g.click('#tU'); assert.deepEqual(await ids(), ['a', 'b', 'c'], 'back in its place'); await g.waitForSelector('.trip[data-trip=c]');
-  const hold = async id => { const b = await g.locator(`.trip[data-trip=${id}]`).boundingBox(); await touch('touchStart', b.x + 60, b.y + 30); await g.waitForTimeout(750); await touch('touchEnd'); await g.waitForSelector('#ask:not([hidden])') };
+  const hold = async id => { await g.locator(`.trip[data-trip=${id}]`).evaluate(e => e.scrollIntoView({ block: 'center' })); await g.waitForTimeout(200); const b = await g.locator(`.trip[data-trip=${id}]`).boundingBox(); await touch('touchStart', b.x + 60, b.y + 30); await g.waitForTimeout(750); await touch('touchEnd'); await g.waitForSelector('#ask:not([hidden])') };
   await g.evaluate(() => { window.noHold = false });
   await hold('c'); assert.match(await g.innerText('#ask'), /Delete Three\?/); await g.waitForTimeout(400); assert.ok(await g.isVisible('#ask'), 'letting go does not close it'); await g.click('#kN'); assert.deepEqual(await ids(), ['a', 'b', 'c']); await hold('c'); await g.click('#kY'); await g.waitForTimeout(200); assert.deepEqual(await ids(), ['a', 'b']);
   await g.locator('.trip').first().tap(); assert.ok(await g.isVisible('#trp'), 'a tap still opens it');
