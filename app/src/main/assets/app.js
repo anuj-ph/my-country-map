@@ -764,7 +764,7 @@ function drawCity() {
   for (const k of ['qP', 'qO', 'qD', 'qU', 'qyW', 'qcW']) $(k).hidden = true; $('qA').innerHTML = ''; $('qC').hidden = false;
   $('qF').innerHTML = medalOf(land.id); $('qN').textContent = t[1]; $('qS').textContent = [t[5], land.name].filter(Boolean).join(', '); press('qst', 's', on ? 'been' : ''); $('qst').children[1].hidden = true;
   const went = TR.at(pSel);
-  $('qC').innerHTML = City.html(pSel, {month: cMon, hot: ['US', 'LR', 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH'].includes(guess()),
+  $('qC').innerHTML = City.html(pSel, {month: cMon, lat: t[4], hot: ['US', 'LR', 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH'].includes(guess()),
     near: near.length ? near.map(([d, p]) => `<div class="tvr ${seen.includes(p[0]) ? 'been' : ''}"><button class="go" data-sp="${p[0]}"><span><u>${esc(p[1])}</u><small>${d < 3 ? 'In the city' : `About ${d < 10 ? Math.round(d) : Math.round(d / 5) * 5} km away`}</small></span></button><button class="tick" data-p="${p[0]}" aria-pressed="${seen.includes(p[0])}" aria-label="Been to ${esc(p[1])}"><i></i></button></div>`).join('') : '',
     trips: went.map(([id, n]) => `<button class="cland" data-trip="${esc(id)}"><span><strong>${esc(n)}</strong></span><span class="chev" aria-hidden="true">›</span></button>`).join(''),
     land: `<button class="tv cland" data-land="${land.id}"><span class="fl">${medalOf(land.id)}</span><span><strong>${esc(land.name)}</strong><small>Food, phrases, plugs and tipping</small></span><span class="chev" aria-hidden="true">›</span></button>`});
