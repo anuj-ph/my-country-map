@@ -5,6 +5,7 @@
 - **City pages.** Tap a city to see what it is known for, when to go, how to get there and World Heritage sites nearby.
 - **When to go, month by month.** Day and night temperatures, rain and daylight as ranges for each month, and usual crowds for over 300 well-known cities.
 - **Units follow your home country.** Homes in the USA see °F, inches and miles; Britain sees miles. Everyone else sees °C, mm and km. Trip videos and trip distances follow too.
+- **Trips from photos is gone.** The app no longer asks to read where photos were taken. You can still add photos to a trip video, and their location is removed as before.
 - **Getting there.** The nearest airport, a second large one close by, or the train, bus or drive where there is no airport.
 
 ## 6.22-rc1

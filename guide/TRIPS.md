@@ -24,20 +24,6 @@ Tap **Trips** at the bottom. For your first one, tap **Add your first trip**. Af
 
 Your newest trip is at the top of the list.
 
-### Trips from your photos
-
-The app can work out your trips from when and where your photos were taken. **No photo is ever uploaded to the internet.** Everything happens on your device.
-
-1. In **Trips**, tap **Trips from your photos**.
-2. Tap **Choose photos** and pick your photos. One a day is enough, and you can pick years of them at once.
-3. Untick any trip you don't want, then tap **Add**.
-
-<img src="images/trips-14-photos.png" width="280" alt="Trips found from photos, with a banner that says photos never leave the device">
-
-- On Android, press and hold one photo in the file list, then tap the others. If the app asks to see where they were taken, tap **Continue**, then allow it.
-- Pictures from chat apps and screenshots have no place saved, so they are left out. So are photos near your home.
-- Nearby photos become one stop, and more than five days without a photo starts another trip.
-
 ### Find a stop
 
 1. Type a city, island, beach or sight.

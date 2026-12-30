@@ -299,39 +299,6 @@ test('landing in another country lights up its land in the colour of the route, 
   assert.deepEqual(got.runs, ['FR', 'ES', 'ES+FR'], 'and all of them on the map at the end'); assert.ok(got.long > .5 && got.long < 1.2, String(got.long)); assert.ok(got.on[0][0] > got.off[0][0] + 40 && got.on[0][1] < got.off[0][1], JSON.stringify(got)); assert.deepEqual(got.on[1], got.off[1], 'Spain and the sea stay as they are');
 });
 
-// A small picture with a date and a place in it, as a camera writes them
-function shot(when, lat, lon, le = true) {
-  const b = Buffer.alloc(260), w2 = (v, o) => le ? b.writeUInt16LE(v, o) : b.writeUInt16BE(v, o), w4 = (v, o) => le ? b.writeUInt32LE(v, o) : b.writeUInt32BE(v, o), tag = (o, t, k, n, v) => { w2(t, o); w2(k, o + 2); w4(n, o + 4); typeof v === 'string' ? b.write(v, o + 8, 'latin1') : w4(v, o + 8) };
-  b.write(le ? 'II' : 'MM', 0, 'latin1'); w2(42, 2); w4(8, 4); w2(2, 8); tag(10, 0x8769, 4, 1, 40); tag(22, 0x8825, 4, 1, 80); w2(1, 40); tag(42, 0x9003, 2, 20, 60); b.write(when, 60, 'latin1');
-  if (lat !== undefined) { w2(4, 80); tag(82, 1, 2, 2, lat < 0 ? 'S' : 'N'); tag(94, 2, 5, 3, 140); tag(106, 3, 2, 2, lon < 0 ? 'W' : 'E'); tag(118, 4, 5, 3, 170); for (const [v, o] of [[Math.abs(lat), 140], [Math.abs(lon), 170]]) { const d = Math.floor(v), m = Math.floor((v - d) * 60); [d, 1, m, 1, Math.round(((v - d) * 60 - m) * 60000), 1000].forEach((x, i) => w4(x, o + i * 4)) } }
-  const head = Buffer.from([0xff, 0xd8, 0xff, 0xe1, 0, 0]); head.writeUInt16BE(b.length + 8, 4); return Buffer.concat([head, Buffer.from('Exif\0\0', 'latin1'), b, Buffer.from([0xff, 0xd9])]);
-}
-const roll = l => l.map(([d, lat, lon], i) => ({ name: `${i}.jpg`, mimeType: 'image/jpeg', buffer: shot(d, lat, lon, i % 2 === 0) }));
-
-test('photos become trips: nearby ones are one stop, a long gap starts another trip, and nothing is sent', async t => {
-  const a = await app(t), g = a.g, sent = []; g.on('request', r => { if (r.method() !== 'GET' || /googleapis|wikimedia|nasa|eox/.test(r.url())) sent.push(r.url()) }); await a.tab(); await g.click('#tSn'); assert.match(await g.innerText('#snB'), /never leave this device[\s\S]*No photo is ever uploaded to the internet/);
-  await g.setInputFiles('#snF', roll([['2025:03:01 09:00:00', 35.68, 139.69], ['2025:03:01 15:00:00', 35.70, 139.77], ['2025:03:03 10:00:00', 35.01, 135.77], ['2025:06:10 10:00:00', -33.86, 151.21], ['2025:06:12 10:00:00', -34.60, -58.38], ['2025:06:12 12:00:00'], ['no date', 10, 10]]));
-  await g.waitForSelector('#snR .tk', { timeout: 60000 }); assert.match(await g.innerText('#snR'), /2 trips found\s+2 photos had no date or place saved/); const rows = await g.$$eval('#snR .tk', e => e.map(x => x.innerText.replace(/\s+/g, ' ')));
-  assert.match(rows[0], /Australia and Argentina 10 to 12 Jun 2025, 2 stops, 2 photos/); assert.match(rows[1], /Tokyo and Kyoto 1 to 3 Mar 2025, 2 stops, 3 photos/); assert.deepEqual(await a.saved().then(s => s.trips || []), []);
-  await g.click('#snR .tk >> nth=0'); assert.equal(await g.innerText('#snP'), 'Add 1 trip'); await g.click('#snP'); const [trip] = (await a.saved()).trips; assert.equal((await a.saved()).trips.length, 1);
-  assert.deepEqual([trip.name, trip.from, trip.to, trip.stops.map(s => [s.n, s.c]), trip.photos], ['Tokyo and Kyoto', '2025-03-01', '2025-03-03', [['Tokyo', 'JP'], ['Kyoto', 'JP']], undefined]); assert.ok(trip.stops[1].by); assert.ok(await g.isVisible('#trp')); assert.deepEqual(sent, []);
-});
-
-test('photos near home are left out, but a long family visit stays in its trip', async t => {
-  const { g } = await app(t), got = await g.evaluate(() => { const l = []; for (let i = 0; i < 40; i++) l.push([new Date(Date.UTC(2024, 0, 3 + i * 9)).toISOString().slice(0, 19), -37.81, 144.96]); for (let i = 0; i < 12; i++) l.push([`2024-05-${String(10 + i).padStart(2, '0')}T10:00:00`, 23.02, 72.57]); for (let i = 0; i < 6; i++) l.push([`2022-05-0${1 + i}T10:00:00`, 23.02, 72.57]); const far = l.filter(p => p[1] > 0 || p[0] < '2024-05-10' || p[0] > '2024-05-22'); return {...Snaps.plan(far.map(Snaps.tidy)), all: far.length} });
-  assert.equal(got.home, got.all - 18); assert.deepEqual(got.trips.map(t => [t.from, t.to, t.stops.length]), [['2022-05-01', '2022-05-06', 1], ['2024-05-10', '2024-05-21', 1]]);
-});
-
-test('photo trips can be closed, and photos without a place say why', async t => {
-  const a = await app(t), g = a.g; await a.tab(); await g.click('#tSn'); await g.evaluate(() => onPlaces([['2025:03:01 09:00:00'], []])); await g.waitForSelector('#snR:not([hidden])'); assert.match(await g.innerText('#snR'), /No trips found[\s\S]*None of the 2 photos/); assert.equal(await g.innerText('#snP'), 'Choose other photos');
-  await g.evaluate(() => appBack()); assert.equal(await g.isVisible('#snp'), false); assert.ok(await g.isVisible('#tSn')); assert.deepEqual((await a.saved()).trips || [], []);
-});
-
-test('when the phone hides where photos were taken, the app explains before asking', async t => {
-  const a = await app(t), g = a.g; await a.tab(); await g.click('#tSn'); await g.evaluate(() => { window.onPlaces([[], []], true) }); await g.waitForSelector('#ask:not([hidden])'); assert.match(await g.innerText('#ask'), /only looks at the ones you pick[\s\S]*No photo is ever uploaded/);
-  await g.click('#kN'); await g.waitForSelector('#snR:not([hidden])'); assert.match(await g.innerText('#snR'), /No trips found/);
-});
-
 test('the video ends as a globe that opens into a flat map, close to a small trip and wide for a long one', async t => {
   const { g } = await app(t); const got = await g.evaluate(async () => {
     const out = {}; for (const [k, wide, stops] of [['isles', false, [[119.4, 11.19], [119.3167, 11.1556], [119.2833, 11.1667]]], ['world', false, [[174.8, -36.8], [139.7, 35.7], [2.35, 48.86], [-74, 40.7]]], ['lying', true, [[8.5, 47.4], [16.4, 48.2]]], ['pacific', false, [[151.2, -33.9], [-157.9, 21.3], [-118.2, 34]]]]) {

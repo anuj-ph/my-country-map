@@ -2,8 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Photos of places and the sharper map for trips, when turned on -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Works out trips from photos you pick: when and where each was taken, read on the phone only -->
-    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
     <!-- Makes a video while you use other apps, and says when it is ready -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

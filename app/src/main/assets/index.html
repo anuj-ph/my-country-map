@@ -6,8 +6,8 @@
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'">
-<link rel="stylesheet" href="app.css?19068514">
-<script src="web.js?04bc7d73"></script>
+<link rel="stylesheet" href="app.css?8598ba6c">
+<script src="web.js?d315ca5c"></script>
 </head>
 <body>
 <noscript><p style="padding:20px">My Country Map needs JavaScript. Turn it on in your browser, then open this page again.</p></noscript>
@@ -42,7 +42,7 @@
   <div id="tSeg" role="group" aria-label="Trips or renders" hidden><button data-p="trips"><svg viewBox="0 0 48 48"><path d="M9 38h22a7 7 0 0 0 0-14H18a7 7 0 0 1 0-14h20v5H18a2 2 0 0 0 0 4h13a12 12 0 0 1 0 24H9z" class="b"/><circle cx="10" cy="40" r="6" class="c"/><circle cx="38" cy="12" r="6" class="d"/></svg>Trips</button><button data-p="renders"><svg viewBox="0 0 48 48"><path d="M4 12h30v26H4z" class="b"/><path d="M34 22l10-7v20l-10-7z" class="d"/><path d="M14 18l12 7-12 7z" class="c"/></svg>Renders</button></div>
   <div id="tPa">
   <button class="btn wide" id="tNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New trip</button>
-  <button class="btn alt wide" id="tSn"><svg viewBox="0 0 24 24"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20v11H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7"/></svg>Trips from your photos</button>
+  
   <div class="two" id="tFig"></div>
   <div id="tL"></div>
   </div>
@@ -178,15 +178,6 @@
   <button class="btn wide" id="nwG">Add the first stop</button>
 </div></div>
 
-<div class="full over" id="snp" role="dialog" tabindex="-1" aria-labelledby="snT" hidden><div>
-  <div class="line"><h2 id="snT">Trips from your photos</h2><button class="x hq" data-help="trips-from-your-photos" aria-label="Help with this screen">?</button><button class="x" id="snX" aria-label="Close">×</button></div>
-  <div id="snB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg><strong>Your photos never leave this device</strong><p>No photo is ever uploaded to the internet. The app only reads when and where each one was taken, right here.</p></div>
-  <div id="snG" class="card"><h2>One photo a day is enough</h2><ol><li>Pick a photo from each day of your trip. You can pick years of photos at once.</li><li>The app reads their dates and places, and works out your trips.</li><li>Choose which trips to keep. You can change everything later.</li></ol></div>
-  <div id="snW" class="card" hidden><strong id="snE"></strong><p class="sub" id="snK"></p><div class="bar" id="snA"><i></i></div></div>
-  <div id="snR"></div>
-  <div class="send"><button class="btn wide" id="snP">Choose photos</button><input type="file" id="snF" accept="image/*" multiple hidden></div>
-</div></div>
-
 <div class="full over" id="trp" role="dialog" tabindex="-1" aria-label="Trip" hidden><div>
   <div class="line"><input id="tpN" maxlength="60" placeholder="Name this trip" aria-label="Trip name" autocomplete="off"><button class="x hq" data-help="check-your-stops" aria-label="Help with this screen">?</button><button class="x" id="tpX" aria-label="Close">×</button></div>
   <div class="dates"><label class="fld">Start date<input id="tpF" type="date" min="1900-01-01" max="2100-12-31"></label><label class="fld">End date<input id="tpT" type="date" max="2100-12-31"></label></div>
@@ -262,9 +253,8 @@
 <script src="sights.js?9f36c50a"></script>
 <script src="film.js?3987cb9f"></script>
 <script src="atlas.js?1280081f"></script>
-<script src="snaps.js?286a7278"></script>
-<script src="trips.js?3f5fad80"></script>
-<script src="app.js?7b325757"></script>
+<script src="trips.js?dd216eff"></script>
+<script src="app.js?f6eb5c16"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>
