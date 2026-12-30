@@ -515,6 +515,7 @@ cv.addEventListener('click', e => {
   if (moved >= 6 || pts.size || !feats.length) return;
   const [x, y] = at(e), pin = pinAt.map(([n, a, b]) => [n, Math.hypot(a - x, b - y)]).filter(p => p[1] <= (touched ? 12 : 8)).sort((a, b) => a[1] - b[1])[0];
   if (pin && tab === 'collections') return openPlace(seen[pin[0]]);
+  if (pin && tab === 'cities') return openCity(towns[pin[0]]);
   const id = pin ? cityBy[towns[pin[0]]].c : pick(x, y, touched); id ? open(id) : close();
 });
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -625,7 +626,7 @@ function goBack() {
 // False lets Android close the app
 window.appBack = () => {
   if (helping && $('ask').hidden) { const did = !$('opt').hidden && goBack(); if ($('opt').hidden) setHelp(false); if (did) return true }
-  if (!$('hi').hidden && $('ask').hidden) hiBack(); else if ($('shr').classList.contains('zoomed')) zoomPic(false); else if (!$('won').hidden) closeWon(); else if (!$('ask').hidden) answer(false); else if (TR.back()); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) closePlace(); else if (!$('sheet').hidden) close();
+  if (!$('hi').hidden && $('ask').hidden) hiBack(); else if ($('shr').classList.contains('zoomed')) zoomPic(false); else if (!$('won').hidden) closeWon(); else if (!$('ask').hidden) answer(false); else if (TR.back()); else if (!$('shr').hidden) $('shr').hidden = true; else if (!$('psh').hidden) goneBack(); else if (!$('sheet').hidden) close();
   else if (big && bigOwn && LAYERS.every(k => $(k).hidden)) setBig(false); else if (goBack()); else if (big) setBig(false); else if (view !== 'home') show('home'); else return false;
   return true;
 };
@@ -742,7 +743,7 @@ function showShot(path, name) {
 }
 $('qP').onclick = e => { const d = e.target.dataset; if (d.pics) setPics(d.pics); if (d.again) { $('qP').dataset.k = ''; drawInfo() } };
 $('qA').onclick = e => { const u = e.target.closest('[data-url]')?.dataset.url; if (u) web(u) };
-function setPics(v) { pref('pics', v); drawPics(); if (pSel) drawInfo() }
+function setPics(v) { pref('pics', v); drawPics(); if (pSel && !isCity()) drawInfo() }
 function drawPics() {
   press('rnS', 'v', pref('renders') === 'on' ? 'on' : 'off');
   const on = pics(); $('phC').hidden = !on; if (!on) return; press('phS', 'v', on === 'on' ? 'on' : 'off');
@@ -752,10 +753,30 @@ $('phS').onclick = e => { if (e.target.dataset.v) setPics(e.target.dataset.v) };
 $('rnS').onclick = e => { const v = e.target.dataset.v; if (v) { pref('renders', v); drawPics() } };
 $('phX').onclick = () => { native.clearPhotos(); drawPics(); toast('Saved photos cleared') };
 function openPlace(id) { pSel = id; $('qyI').value = ''; $('psh').hidden = false; $('psh').scrollTop = 0; drawPlace() }
-function closePlace() { pSel = null; $('psh').hidden = true; $('qP').dataset.k = '' }
+function closePlace() { pSel = null; fromCity = 0; $('psh').hidden = true; $('qP').dataset.k = '' }
+// A city's page uses the same sheet. A place opened from it goes back to it
+let cSel = 0, cMon = 0, fromCity = 0;
+const isCity = () => typeof pSel === 'number', goneBack = () => { const c = fromCity; closePlace(); if (c) openCity(c) };
+function openCity(id) { flushNote(); if (cSel !== id || $('psh').hidden) cMon = City.first(id); cSel = pSel = id; $('psh').hidden = false; $('psh').scrollTop = 0; $('qP').dataset.k = ''; drawPlace() }
+const far = (a, b) => d3.geoDistance(a, b) * 6371;
+function drawCity() {
+  const t = cityBy[pSel], land = byId[vis(t[2])] || byId[t[2]], on = towns.includes(pSel), at = [t[3], t[4]], near = X.filter(p => p[0][0] === 'u' && !GONE.includes(p[0])).map(p => [far(at, [p[3], p[4]]), p]).filter(a => a[0] <= 75).sort((a, b) => a[0] - b[0]).slice(0, 4);
+  for (const k of ['qP', 'qO', 'qD', 'qU', 'qyW', 'qcW']) $(k).hidden = true; $('qA').innerHTML = ''; $('qC').hidden = false;
+  $('qF').innerHTML = medalOf(land.id); $('qN').textContent = t[1]; $('qS').textContent = [t[5], land.name].filter(Boolean).join(', '); press('qst', 's', on ? 'been' : ''); $('qst').children[1].hidden = true;
+  const went = TR.at(pSel);
+  $('qC').innerHTML = City.html(pSel, {month: cMon, hot: ['US', 'LR', 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH'].includes(guess()),
+    near: near.length ? near.map(([d, p]) => `<div class="tvr ${seen.includes(p[0]) ? 'been' : ''}"><button class="go" data-sp="${p[0]}"><span><u>${esc(p[1])}</u><small>${d < 3 ? 'In the city' : `About ${d < 10 ? Math.round(d) : Math.round(d / 5) * 5} km away`}</small></span></button><button class="tick" data-p="${p[0]}" aria-pressed="${seen.includes(p[0])}" aria-label="Been to ${esc(p[1])}"><i></i></button></div>`).join('') : '',
+    trips: went.map(([id, n]) => `<button class="cland" data-trip="${esc(id)}"><span><strong>${esc(n)}</strong></span><span class="chev" aria-hidden="true">›</span></button>`).join(''),
+    land: `<button class="tv cland" data-land="${land.id}"><span class="fl">${medalOf(land.id)}</span><span><strong>${esc(land.name)}</strong><small>Food, phrases, plugs and tipping</small></span><span class="chev" aria-hidden="true">›</span></button>`});
+}
+$('qC').onclick = e => {
+  const d = e.target.closest('button')?.dataset; if (!d) return;
+  if (d.mo) { cMon = +d.mo; drawPlace(); $('qC').querySelector(`[data-mo="${d.mo}"]`).focus({preventScroll: true}) } else if (d.sp) { const c = pSel; openPlace(d.sp); fromCity = c } else if (d.p) flipSpot(d.p);
+  else if (d.land) { closePlace(); open(d.land, true) } else if (d.trip) { closePlace(); close(); LAYERS.forEach(k => $(k).hidden = true); page = ''; show('trips'); TR.open(d.trip) } else if ('src' in d) { closePlace(); close(); openOpt('src') }
+};
 const spotSt = id => seen.includes(id) ? 'been' : wish.includes(id) ? 'want' : '';
 function drawPlace() {
-  if (!pSel || $('psh').hidden) return;
+  if (!pSel || $('psh').hidden) return; if (isCity()) return drawCity(); $('qC').hidden = true; $('qst').children[1].hidden = false;
   const p = spotBy[pSel], s = spotSt(pSel), L = log[pSel] || {};
   $('qF').innerHTML = pin(p); $('qN').textContent = p[1]; $('qS').textContent = [kinds(p), where(p)].filter(Boolean).join(', '); $('qO').hidden = !p[10]; $('qO').textContent = p[10] ? 'UNESCO site: ' + p[10] : ''; drawInfo();
   $('qU').hidden = !p[7]; if (p[7]) $('qU').innerHTML = `<h3>Why UNESCO listed it</h3><ul>${[...p[7]].map(k => `<li>${WHY[k]} (${ROMAN[k]})</li>`).join('')}</ul><p>World Heritage since ${p[8]}</p>`;
@@ -765,8 +786,8 @@ function drawPlace() {
   $('qcC').innerHTML = p.c.map(c => `<button data-c="${c}" aria-pressed="${L.c === c}">${medalOf(c)} ${esc(byId[c].name)}</button>`).join('');
 }
 const setLog = (id, e) => { if (blocked()) return; if (e.y?.length || e.c) log[id] = e; else delete log[id]; save(); render(); drawPlace() };
-$('qX').onclick = closePlace;
-$('qst').onclick = e => { const s = e.target.dataset.s, cur = spotSt(pSel); if (s !== undefined && s !== cur) flipSpot(pSel, s || cur, true) };
+$('qX').onclick = goneBack;
+$('qst').onclick = e => { const s = e.target.dataset.s, cur = spotSt(pSel); if (isCity()) { if (s !== undefined && (s === 'been') !== towns.includes(pSel)) flipCity(pSel); return } if (s !== undefined && s !== cur) flipSpot(pSel, s || cur, true) };
 $('qyF').onsubmit = e => { e.preventDefault(); const y = +$('qyI').value, L = log[pSel] || {}; if (!(y >= 1900 && y <= 2100)) return toast('Enter a year between 1900 and 2100.');
   const plan = spotSt(pSel) === 'want'; if (plan ? y < thisYear() : y > thisYear()) return toast(plan ? 'That year has passed. Pick this year or later.' : 'That year has not come yet. Mark it as Want to go to plan it.');
   setLog(pSel, {...L, y: [...new Set([...(L.y || []), y])].sort()}); $('qyI').value = '' };
@@ -816,7 +837,7 @@ function drawList() {
     const pool = T.filter(t => (!cityIn || t.c === cityIn) && (!q || t.p.includes(q)));
     if (q) pool.sort((a, b) => b.p.startsWith(q) - a.p.startsWith(q));
     const mine = q ? [] : pool.filter(t => towns.includes(t[0])), rest = q ? pool : pool.filter(t => !towns.includes(t[0]) && (cityIn || st(t.c) === 'been'));
-    const line = t => row(towns.includes(t[0]) ? 'been' : '', towns.includes(t[0]), `data-c="${t[0]}"`, `data-c="${t[0]}"`, medalOf(t.c), t[1], [t[5], !cityIn && byId[t.c].name].filter(Boolean).join(', '), cityName(t[0]));
+    const line = t => row(towns.includes(t[0]) ? 'been' : '', towns.includes(t[0]), `data-ci="${t[0]}"`, `data-c="${t[0]}"`, medalOf(t.c), t[1], [t[5], !cityIn && byId[t.c].name].filter(Boolean).join(', '), cityName(t[0]));
     if (!q && !cityIn && landRows()) return;
     $('rows').innerHTML = (mine.length ? `<h3><span>Your cities</span><span>${mine.length}</span></h3>` + mine.map(line).join('') : '')
       + (rest.length ? `<h3><span>${q ? 'Matches' : cityIn ? 'Largest cities' : 'Largest cities in countries you’ve been to'}</span></h3>` + rest.slice(0, cityMax).map(line).join('') + (rest.length > cityMax ? `<button class="btn alt more" data-more="1">Show more (${(rest.length - cityMax).toLocaleString('en')} left)</button>` : '') : '')
@@ -845,7 +866,7 @@ $('rows').onclick = e => {
   const land = e.target.closest('[data-g]')?.dataset.g; if (land) { if (landPick) trail.pop(); openAdd(kind, land); return $('landB').focus({preventScroll: true}) }
   if (e.target.dataset.more) { const y = $('add').scrollTop; cityMax += 200; drawList(); $('add').scrollTop = y; return }
   const c = e.target.closest('[data-c]'), g = e.target.closest('[data-id]'), t = e.target.closest('[data-t]'), w = e.target.closest('[data-want]')?.dataset.want, y = $('add').scrollTop;
-  const d = e.target.closest('button')?.dataset || {}; if (d.sp) openPlace(d.sp); if (d.p) flipSpot(d.p); if (d.pw) flipSpot(d.pw, 'want');
+  const d = e.target.closest('button')?.dataset || {}; if (d.ci) openCity(+d.ci); if (d.sp) openPlace(d.sp); if (d.p) flipSpot(d.p); if (d.pw) flipSpot(d.pw, 'want');
   if (c) flipCity(+c.dataset.c); if (g) open(g.dataset.id, true); if (t) { const id = t.dataset.t; setStatus(id, st(id) === 'been' ? '' : 'been') } if (w) setStatus(w, st(w) === 'want' ? '' : 'want');
   $('add').scrollTop = y;
 };
@@ -901,7 +922,7 @@ $('hb').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.trip) { mark(); show('trips'); TR.open(d.trip) } else if (d.go === 'add') openAdd('c'); else if (d.go === 'uk') openAdd('c', '', 'united kingdom'); else if (d.go === 'city') openAdd('t'); else if (d.go) show(d.go);
   else if (d.j) $('hb').querySelector(`[data-g="${d.j}"]`).scrollIntoView({behavior: calm ? 'auto' : 'smooth'});
-  else if (d.s) openCol(d.s); else if (d.sp) openPlace(d.sp); else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want'); else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
+  else if (d.s) openCol(d.s); else if (d.sp) openPlace(d.sp); else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want'); else if (d.c) { openCity(+d.c); flyTo(cityBy[d.c].slice(3, 5)) } else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
 };
 
 // Passport booklet
@@ -1586,7 +1607,7 @@ async function start() {
   load();
   if (!locked && !pref('hello') && !Object.keys(places).length && !towns.length && !seen.length && !wish.length) hello();
   if (again) backToPlace(); else keepPlace();
-  native?.ready?.(); const got = await Promise.all([Medals.open(), Travel.open()]); if (got.some(Boolean)) render(); if (sel) drawTravel(); if (!$('hi').hidden && $('hiL')) hiList();
+  native?.ready?.(); const got = await Promise.all([Medals.open(), Travel.open(), City.open()]); if (got.some(Boolean)) render(); if (sel) drawTravel(); if (!$('hi').hidden && $('hiL')) hiList();
 }
 start();
 }
