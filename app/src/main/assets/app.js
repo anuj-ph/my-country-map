@@ -764,8 +764,8 @@ function drawCity() {
   for (const k of ['qP', 'qO', 'qD', 'qU', 'qyW', 'qcW']) $(k).hidden = true; $('qA').innerHTML = ''; $('qC').hidden = false;
   $('qF').innerHTML = medalOf(land.id); $('qN').textContent = t[1]; $('qS').textContent = [t[5], land.name].filter(Boolean).join(', '); press('qst', 's', on ? 'been' : ''); $('qst').children[1].hidden = true;
   const went = TR.at(pSel);
-  $('qC').innerHTML = City.html(pSel, {month: cMon, lat: t[4], hot: ['US', 'LR', 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH'].includes(opts.home || guess()),
-    near: near.length ? near.map(([d, p]) => `<div class="tvr ${seen.includes(p[0]) ? 'been' : ''}"><button class="go" data-sp="${p[0]}"><span><u>${esc(p[1])}</u><small>${d < 3 ? 'In the city' : `About ${d < 10 ? Math.round(d) : Math.round(d / 5) * 5} km away`}</small></span></button><button class="tick" data-p="${p[0]}" aria-pressed="${seen.includes(p[0])}" aria-label="Been to ${esc(p[1])}"><i></i></button></div>`).join('') : '',
+  $('qC').innerHTML = City.html(pSel, {month: cMon, lat: t[4], hot: Units.hot(),
+    near: near.length ? near.map(([d, p]) => `<div class="tvr ${seen.includes(p[0]) ? 'been' : ''}"><button class="go" data-sp="${p[0]}"><span><u>${esc(p[1])}</u><small>${d < 3 ? 'In the city' : `About ${Units.far(d, n => n < 10 ? Math.max(1, Math.round(n)) : Math.round(n / 5) * 5)} away`}</small></span></button><button class="tick" data-p="${p[0]}" aria-pressed="${seen.includes(p[0])}" aria-label="Been to ${esc(p[1])}"><i></i></button></div>`).join('') : '',
     trips: went.map(([id, n]) => `<button class="cland" data-trip="${esc(id)}"><span><strong>${esc(n)}</strong></span><span class="chev" aria-hidden="true">›</span></button>`).join(''),
     land: `<button class="tv cland" data-land="${land.id}"><span class="fl">${medalOf(land.id)}</span><span><strong>${esc(land.name)}</strong><small>Food, phrases, plugs and tipping</small></span><span class="chev" aria-hidden="true">›</span></button>`});
 }
@@ -1521,6 +1521,9 @@ function render() {
 // Welcome: home, a few choices, then the first countries
 let hiAt = 0, hiAdded = '', hiHome = '', hiBeen = true, hiGoal = null;
 const guess = () => { try { return new Intl.Locale(navigator.language).region } catch { return '' } };
+// Units go by the home country, or the phone's region when no home is set. Britain keeps °C but counts distance in miles
+const HOT = ['US', 'LR', 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH'], homeLand = () => opts.home || guess();
+window.Units = {hot: () => HOT.includes(homeLand()), miles: () => [...HOT, 'GB'].includes(homeLand()), far: (km, f = n => Math.round(n).toLocaleString('en')) => Units.miles() ? `${f(km / 1.609)}\u00a0mi` : `${f(km)}\u00a0km`};
 function hello() { hiAt = 0; hiAdded = ''; hiGoal = {n: goal.n, y: Math.max(goal.y, thisYear())}; hiHome = opts.home; hiBeen = !opts.home || st(opts.home) === 'been'; $('hi').hidden = false; drawHi() }
 function hiDone() { pref('hello', '1'); $('hi').hidden = true }
 function hiBack() { if (hiAt) { hiAt--; drawHi() } else hiDone() }

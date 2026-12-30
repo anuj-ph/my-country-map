@@ -25,7 +25,7 @@ const time = h => { const m = Math.round(h * 60); return m < 60 ? `about ${Math.
 const ART = {train: 'M7 3h10a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM5 11h14M8.5 14.5h.01M15.500 14.500h.01M8 18l-2 3M16 18l2 3', bus: 'M6 4h12a2 2 0 0 1 2 2v11H4V6a2 2 0 0 1 2-2zM4 11h16M7.500 17v2.500M16.500 17v2.500M7.500 14h.01M16.500 14h.01', car: 'M4 16v-4l2-5.500h12L20 12v4zM4 12h16M7 16v2.500M17 16v2.500M7.500 14h.01M16.500 14h.01', ferry: 'M4 15l1.500 4h13L20 15l-8-2.500zM6 14V9h12v5M10 9V5h4v4', plane: 'M3 13l7-2V5.500a2 2 0 0 1 4 0V11l7 2v2.500l-7-1.500v4l2 1.500V21l-4-1-4 1v-1.500l2-1.500v-4l-7 1.500z'};
 const VERB = {train: 'Train from', bus: 'Bus from', car: 'Drive from', ferry: 'Ferry from', plane: 'Fly from'};
 const lane = (k, a, b) => `<div class="cway"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ART[k]}"/></svg><span><strong>${esc(a)}</strong><small>${esc(b)}</small></span></div>`;
-const km = n => `about ${n < 10 ? Math.max(1, n) : Math.round(n / 5) * 5} km away`;
+const km = n => `about ${Units.far(n, n => n < 10 ? Math.max(1, Math.round(n)) : Math.round(n / 5) * 5)} away`;
 // month: the one picked. hot: temperatures in Fahrenheit. near: rows for places close by. land: the row that opens the country
 function html(id, {month, lat, hot, near, land, trips}) {
   const [known, way, air, w, W, crowd] = D.c[id] || ['', [], [], '', []], t = v => Math.round(hot ? v * 1.8 + 32 : v), U = hot ? 'F' : 'C';

@@ -377,5 +377,5 @@ test('a name still being typed survives a change in another tab and a reload, an
 });
 
 test('the way between two stops is read out with its distance', async t => {
-  const a = await app(t, file([{ id: 'a', name: 'Trip', stops: [PARIS, LYON] }])), g = a.g; await a.tab(); await g.click('.trip'); await g.waitForFunction(() => / km/.test(document.querySelector('.tleg').textContent)); const [seen, said] = await g.evaluate(() => { const e = document.querySelector('.tleg'); return [e.textContent.trim(), e.getAttribute('aria-label')] }); assert.ok(said.startsWith(seen), said); assert.match(said, /to Lyon\. Change/);
+  const a = await app(t, file([{ id: 'a', name: 'Trip', stops: [PARIS, LYON] }])), g = a.g; await a.tab(); await g.click('.trip'); await g.waitForFunction(() => /\s(km|mi)\b/.test(document.querySelector('.tleg').textContent)); const [seen, said] = await g.evaluate(() => { const e = document.querySelector('.tleg'); return [e.textContent.trim(), e.getAttribute('aria-label')] }); assert.ok(said.startsWith(seen), said); assert.match(said, /to Lyon\. Change/);
 });
