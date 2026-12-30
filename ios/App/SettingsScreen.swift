@@ -92,13 +92,19 @@ struct HomePicker: View {
 
     var body: some View {
         let home = store.travels.options.home
-        List(store.borders.shown.filter { search.isEmpty || $0.search.contains(search.plain) }) { c in
-            Button { store.setOptions { $0.home = home == c.id ? "" : c.id } } label: {
-                HStack { CountryBadge(id: c.id, size: 34); Text(c.name).foregroundStyle(Color.primary); Spacer(); if c.id == home { Image(systemName: "checkmark").foregroundStyle(Color.act) } }
-            }
+        // One country only, so these are radio buttons and not ticks
+        List {
+            Section {
+                ForEach(store.borders.shown.filter { search.isEmpty || $0.search.contains(search.plain) }) { c in
+                    Button { store.setOptions { $0.home = home == c.id ? "" : c.id } } label: {
+                        HStack { CountryBadge(id: c.id, size: 34); Text(c.name).foregroundStyle(Color.primary); Spacer(); Image(systemName: c.id == home ? "circle.inset.filled" : "circle").imageScale(.large).foregroundStyle(c.id == home ? Color.act : Color.secondary) }
+                    }
+                    .accessibilityAddTraits(c.id == home ? .isSelected : [])
+                }
+            } header: { Text("Select only one: the country you live in now.").textCase(nil) }
         }
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search countries")
-        .navigationTitle("Home country").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Where do you live?").navigationBarTitleDisplayMode(.inline)
     }
 }
 

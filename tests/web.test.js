@@ -140,7 +140,7 @@ test('the guide, privacy and licences are pages of the website with every link w
 });
 
 test('the guide finds topics by search, marks where you are, and old links to the trips guide still work', async t => {
-  const g = await visit(t, 'guide/'); const all = await g.locator('article:visible').count(); assert.ok(all >= 46); await g.fill('#find', 'passport'); const n = await g.locator('article:visible').count(); assert.ok(n > 0 && n < 12); assert.ok(await g.isVisible('#open-your-passport')); await g.fill('#find', 'qqqq'); assert.ok(await g.isVisible('#none')); await g.fill('#find', ''); assert.equal(await g.locator('article:visible').count(), all);
+  const g = await visit(t, 'guide/'); const all = await g.locator('article:visible').count(); assert.ok(all >= 45); await g.fill('#find', 'passport'); const n = await g.locator('article:visible').count(); assert.ok(n > 0 && n < 12); assert.ok(await g.isVisible('#open-your-passport')); await g.fill('#find', 'qqqq'); assert.ok(await g.isVisible('#none')); await g.fill('#find', ''); assert.equal(await g.locator('article:visible').count(), all);
   assert.deepEqual(await g.$$eval('article img', l => l.filter(i => !i.alt).length), 0); await g.goto(url + 'guide/trips/#make-a-video'); await g.waitForURL('**/guide/#make-a-video'); assert.ok(await g.isVisible('#make-a-video'));
 });
 

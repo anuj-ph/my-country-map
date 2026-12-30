@@ -87,7 +87,6 @@ final class AppTests: XCTestCase {
         for c in store().record.counted { XCTAssertGreaterThan(book.pages[c.id]?.food.count ?? 0, 2, c.name) }
         XCTAssertEqual(book.pages["IN"]?.speaks.count, 10)
         for l in book.languages.values { XCTAssertEqual(l.phrases.count, 40, l.name) }
-        XCTAssertEqual(TravelBook.best("222100000122"), "Best: November to March")
         XCTAssertEqual(TravelBook.slug("Ta’ameya & Phở"), "taameyaandpho")
         XCTAssertGreaterThan(GuidePage.all.count, 20)
     }

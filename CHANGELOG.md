@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.21-rc1
+
+- Country pages no longer show the best months. One bar can't be right for a whole country, so it moves to cities
+- **Where do you live?** now says to select only one, with radio buttons in place of ticks. It asks to mark your home as been only once you've picked it (#171)
+
 ## 6.20-rc1
 
 **Folding phones and tablets**

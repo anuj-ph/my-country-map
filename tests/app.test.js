@@ -669,7 +669,7 @@ test('labels keep to their buttons with larger text', async t => {
 
 test('the welcome guide sets home, choices and goal, once', async t => {
   const a = await app(t, '', { hello: true }), g = a.g; assert.equal(await g.innerText('#hiT'), 'Where do you live?');
-  await g.fill('#hiQ', 'austr'); await g.click('#hiL [data-home=AU]'); await g.click('#hiF'); assert.equal((await a.saved()).opts.home, 'AU'); assert.equal((await a.saved()).places.AU.s, 'been');
+  await g.fill('#hiQ', 'austr'); assert.match(await g.innerText('#hiS'), /Select only one/); assert.equal(await g.isVisible('#hiO'), false); await g.click('#hiL [data-home=AT]'); await g.click('#hiL [data-home=AU]'); assert.deepEqual(await g.$$eval('#hiL [role=radio][aria-checked=true]', l => l.map(e => e.dataset.home)), ['AU'], 'only one at a time'); assert.match(await g.innerText('#hiO'), /Also mark Australia as been/); await g.click('#hiF'); assert.equal((await a.saved()).opts.home, 'AU'); assert.equal((await a.saved()).places.AU.s, 'been');
   await g.click('#hi [data-v=all]'); await g.click('#hi [data-v=globe]'); await g.fill('#hiG', '900'); await g.click('#hiF'); assert.match(await a.toast(), /Pick a goal/);
   await g.fill('#hiG', '60'); await g.click('#hiF'); const s = await a.saved(); assert.deepEqual([s.goal.c, s.goal.n, s.prefs.mode], ['all', 60, 'globe']);
   await g.evaluate(() => appBack()); assert.equal(await g.innerText('#hiT'), 'A few choices'); await g.click('#hiF'); await g.click('#hi [data-do=add]'); assert.ok(await g.isVisible('#add'));
@@ -913,9 +913,9 @@ test('the home country has its own badge above every level, without a number of 
   await a.page('badges'); assert.deepEqual(await a.g.$$eval('#bb [data-cid]', e => e.map(x => x.dataset.cid)), ['CH', 'JP']);
 });
 
-test('a country page has facts, months, lists to tick and phrases under the note', async t => {
+test('a country page has facts, lists to tick and phrases under the note', async t => {
   const a = await app(t, file({ IN: { s: 'been' } }, { seen: ['u252'] })); await a.open('IN'); await a.g.waitForSelector('#tvB .tv');
-  const box = () => a.g.innerText('#tvB'); assert.match(await box(), /India, for travellers[\s\S]*New Delhi[\s\S]*INR[\s\S]*When to visit[\s\S]*Major attractions[\s\S]*Native animals[\s\S]*Local food[\s\S]*Say it[\s\S]*Good to know[\s\S]*Bring home/);
+  const box = () => a.g.innerText('#tvB'); assert.doesNotMatch(await box(), /When to visit/); assert.match(await box(), /India, for travellers[\s\S]*New Delhi[\s\S]*INR[\s\S]*Major attractions[\s\S]*Native animals[\s\S]*Local food[\s\S]*Say it[\s\S]*Good to know[\s\S]*Bring home/);
   assert.equal(await a.g.$eval('#nW', e => e.compareDocumentPosition(document.getElementById('tvB')) & 4), 4); // below the note
   assert.equal(await a.g.getAttribute('#tvB [data-ts=u252]', 'aria-pressed'), 'true'); // the Taj Mahal is already in the collections
   await a.g.click('#tvB [data-tk="IN.masaladosa"]'); assert.deepEqual((await a.saved()).tick, ['IN.masaladosa']); assert.match(await a.toast(), /Tried: Masala dosa/); await a.g.click('#toast button'); assert.equal((await a.saved()).tick, undefined);

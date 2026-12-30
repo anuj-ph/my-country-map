@@ -29,7 +29,7 @@ Mark where you've been, earn a badge for each country, keep your trips and read 
 
 - **Map:** globe or flat, 250 countries and territories
 - **Country badges:** one for every country, from Visitor on your first visit to Like a local at 15. Home gets its own in emerald, and places you want to go have a magenta rim
-- **Travel pages:** for every country, without internet. Capital, currency, languages, the best months to visit, sights, animals and food to tick off, plugs, tipping, emergency numbers and what to bring home
+- **Travel pages:** for every country, without internet. Capital, currency, languages, sights, animals and food to tick off, plugs, tipping, emergency numbers and what to bring home
 - **Phrases:** up to 40 in each of over 100 languages, with a button for each language where a country has several
 - **Cities:** 7,514 to pin
 - **Collections:** all 1,273 UNESCO World Heritage sites, also sorted into wildlife, nature, architecture and the ancient world, plus 21 wonders and steps to both poles. Each list names its source
@@ -60,4 +60,4 @@ Plain HTML, CSS and JavaScript in a small Java app.
 
 ## Data
 
-[Natural Earth](https://www.naturalearthdata.com), [NASA Blue Marble](https://www.earthdata.nasa.gov/gibs), [Sentinel-2 cloudless](https://s2maps.eu) by EOX, [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), [GeoNames](https://www.geonames.org), the SCAR gazetteer of Antarctica, [mledoze/countries](https://github.com/mledoze/countries) (ODbL) [Wikidata](https://www.wikidata.org) and the [World Bank climate portal](https://climateknowledgeportal.worldbank.org). The sources for the travel pages are listed in the app, under Settings. [Licences](app/src/main/assets/LICENSES.txt). Not connected with UNESCO.
+[Natural Earth](https://www.naturalearthdata.com), [NASA Blue Marble](https://www.earthdata.nasa.gov/gibs), [Sentinel-2 cloudless](https://s2maps.eu) by EOX, [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), [GeoNames](https://www.geonames.org), the SCAR gazetteer of Antarctica, [mledoze/countries](https://github.com/mledoze/countries) (ODbL) [Wikidata](https://www.wikidata.org). The sources for the travel pages are listed in the app, under Settings. [Licences](app/src/main/assets/LICENSES.txt). Not connected with UNESCO.

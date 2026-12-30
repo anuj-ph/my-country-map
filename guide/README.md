@@ -6,7 +6,7 @@ The numbers in each list match the purple numbers in the picture below it. The t
 
 **Your countries:** [Map](#see-your-map) · [Country page](#add-years-cities-and-notes) · [Visits](#set-how-many-times-youve-been) · [Want to go](#plan-a-country) · [What the rims mean](#what-the-badge-rims-mean) · [Undo a mistake](#undo-a-mistake)
 
-**Travel pages:** [Overview](#read-the-travel-pages) · [When to visit](#pick-the-best-months) · [Sights, animals and food](#tick-off-sights-animals-and-food) · [Phrases](#say-it-in-the-local-language) · [Good to know](#check-the-practical-facts) · [Sources](#where-the-facts-come-from)
+**Travel pages:** [Overview](#read-the-travel-pages) · [Sights, animals and food](#tick-off-sights-animals-and-food) · [Phrases](#say-it-in-the-local-language) · [Good to know](#check-the-practical-facts) · [Sources](#where-the-facts-come-from)
 
 **Cities and places:** [Cities](#see-your-cities) · [UNESCO sites and wonders](#tick-off-unesco-sites-and-wonders) · [About a place](#read-about-a-place) · [Polar steps](#follow-the-polar-steps)
 
@@ -27,7 +27,7 @@ When you join the testers group, change **Subscription** from **Each email** to 
 
 ### Choose your home country
 
-1. Tap the country you live in.
+1. Tap the one country you live in now. The countries you've been to come later.
 2. Tap **Next**.
 
 <img src="images/01-home-country.png" width="280" alt="Choosing New Zealand as the home country">
@@ -134,7 +134,6 @@ You see a country's badge wherever the app shows a country.
 Open any country and scroll below the note. You don't need internet.
 
 - **Vital facts:** capital, currency and official languages
-- **When to visit:** the best months
 - **Major attractions**, **Native animals** and **Local food:** lists to tick off
 - **Say it:** useful phrases
 - **Good to know:** plugs, tap water, tipping, driving side, calling code and emergency numbers
@@ -142,19 +141,12 @@ Open any country and scroll below the note. You don't need internet.
 
 A few small territories only have the vital facts.
 
-### Pick the best months
-
-1. The bar under **When to visit** has a block for each month: green is best, yellow is okay and grey is less good.
-2. The circles further down are for [ticking things off](#tick-off-sights-animals-and-food).
-
-<img src="images/17-travel-page.png" width="280" alt="When to visit and Major attractions on the page for Japan">
-
-It's worked out from the usual temperature and rain. Big countries differ from place to place, so the bar names the city it's based on. Storm seasons, such as hurricanes and typhoons, aren't counted, so check those yourself. Neither are school holidays and big festivals, which can make a good month busy.
-
 ### Tick off sights, animals and food
 
 1. Tap the circle beside a dish you've tried, an animal you've spotted or a sight you've seen.
 2. Tap it again to clear it.
+
+<img src="images/17-travel-page.png" width="280" alt="Major attractions and Native animals on the page for Japan, with Mount Fuji ticked">
 
 If a sight's name is underlined, tap it to read more. Those are also in your collections, so ticking one here ticks it there too. Your ticks are part of your backup.
 

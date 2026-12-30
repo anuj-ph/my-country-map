@@ -29,7 +29,6 @@ TRIPS
 
 TRAVEL PAGES FOR EVERY COUNTRY
 • Capital, currency and official languages
-• The best months to visit
 • Sights, animals and local food to tick off
 • Phrases in over 100 languages
 • Plugs, tap water, tipping and emergency numbers
