@@ -704,7 +704,7 @@ function drawCol() {
 }
 $('cr').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset, y = $('col').scrollTop;
-  if (b.id === 'more') { colMax += 100; drawCol() } else if (d.stp) flipStep(d.stp); else if (d.stw) flipStep(d.stw, 'want'); else if (d.cid) return open(d.cid); else if (d.set) return openCol(d.set); else if (d.sp) openPlace(d.sp); else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want');
+  if (b.id === 'more') { colMax += 100; drawCol() } else if (d.stp) flipStep(d.stp); else if (d.stw) flipStep(d.stw, 'want'); else if (d.cid) return open(d.cid); else if (d.set) return openCol(d.set); else if (d.sp) openPlace(d.sp); else if (d.p) flipSpot(d.p, 'been', true); else if (d.pw) flipSpot(d.pw, 'want');
   $('col').scrollTop = y;
 };
 $('cq').oninput = () => { colMax = 60; drawCol(); $('col').scrollTop = 0 };
@@ -770,7 +770,7 @@ function drawCity() {
 }
 $('qC').onclick = e => {
   const d = e.target.closest('button')?.dataset; if (!d) return;
-  if (d.mo) { cMon = +d.mo; drawPlace(); $('qC').querySelector(`[data-mo="${d.mo}"]`).focus({preventScroll: true}) } else if (d.sp) { const c = pSel; openPlace(d.sp); fromCity = c } else if (d.p) flipSpot(d.p);
+  if (d.mo) { cMon = +d.mo; drawPlace(); $('qC').querySelector(`[data-mo="${d.mo}"]`).focus({preventScroll: true}) } else if (d.sp) { const c = pSel; openPlace(d.sp); fromCity = c } else if (d.p) flipSpot(d.p, 'been', true);
   else if (d.land) { closePlace(); open(d.land, true) } else if (d.trip) { closePlace(); close(); LAYERS.forEach(k => $(k).hidden = true); page = ''; show('trips'); TR.open(d.trip) } else if ('src' in d) { closePlace(); close(); openOpt('src') }
 };
 const spotSt = id => seen.includes(id) ? 'been' : wish.includes(id) ? 'want' : '';
@@ -824,12 +824,19 @@ function landRows(q = '') {
   const been = part('Countries you’ve been to', ids.filter(mine)); if (!landPick && !been) return false;
   $('rows').innerHTML = landPick ? been + part('Other countries', ids.filter(c => !mine(c))) || '<p class="none">No country matches.</p>' : been + '<p class="none">For another country, pick it at the top.</p>'; return true;
 }
-$('landB').onclick = () => { if (landPick) return goBack(); mark(); landPick = true; $('q').value = ''; drawList(); $('add').scrollTop = 0 };
+// A plain drop-down of every country: the ones you have been to first
+$('landS').onchange = () => { openAdd(kind, $('landS').value); $('landS').focus({preventScroll: true}) };
+function landSelect() {
+  const [n, got] = landCount(), say = kind === 't' ? ['city', 'cities'] : ['place', 'places'], ids = Object.keys(n).sort((a, b) => inOrder(byId[a].name, byId[b].name)), mine = c => st(c) === 'been' || got[c];
+  const opt = c => `<option value="${c}">${esc(byId[c].name)} (${got[c] ? got[c] + ' of ' : ''}${pl(n[c], ...say)})</option>`, b = ids.filter(mine), o = ids.filter(c => !mine(c));
+  $('landS').innerHTML = '<option value="">All countries</option>' + (b.length ? `<optgroup label="Countries you’ve been to">${b.map(opt).join('')}</optgroup>` : '') + `<optgroup label="${b.length ? 'Other countries' : 'Countries'}">${o.map(opt).join('')}</optgroup>`; $('landS').value = cityIn || '';
+}
+let citySort = 'big'; // a country's cities: largest first, or A to Z
 const ICE = 'Antarctica, not counted as a country';
 function drawList() {
   if ($('add').hidden) return;
   press('kind', 'k', kind); press('filt', 'f', filt); press('sort', 'o', sort); $('filt').hidden = $('sort').hidden = kind !== 'c'; $('filt').classList.toggle('used', filt !== 'all'); $('add').querySelector('.fb').hidden = kind !== 'c';
-  $('landB').hidden = kind === 'c'; $('landB').setAttribute('aria-expanded', landPick); $('landB').firstElementChild.innerHTML = cityIn ? `${medalOf(cityIn)} ${esc(byId[cityIn].name)}` : 'Pick a country';
+  $('landB').hidden = kind === 'c'; $('landB').firstElementChild.innerHTML = cityIn ? `${medalOf(cityIn)} ${esc(byId[cityIn].name)}` : 'Pick a country'; if (kind !== 'c' && document.activeElement !== $('landS')) landSelect();
   const q = plain($('q').value.trim()); if (landPick) { $('q').placeholder = 'Search countries'; return void landRows(q) }
   if (kind === 't') {
     $('q').placeholder = cityIn ? `Search cities in ${byId[cityIn].name}` : `Search ${T.length.toLocaleString('en')} cities`;
@@ -838,8 +845,9 @@ function drawList() {
     const mine = q ? [] : pool.filter(t => towns.includes(t[0])), rest = q ? pool : pool.filter(t => !towns.includes(t[0]) && (cityIn || st(t.c) === 'been'));
     const line = t => row(towns.includes(t[0]) ? 'been' : '', towns.includes(t[0]), `data-ci="${t[0]}"`, `data-c="${t[0]}"`, medalOf(t.c), t[1], [t[5], !cityIn && byId[t.c].name].filter(Boolean).join(', '), cityName(t[0]));
     if (!q && !cityIn && landRows()) return;
+    if (cityIn && !q && citySort === 'az') rest.sort((a, b) => inOrder(a[1], b[1]));
     $('rows').innerHTML = (mine.length ? `<h3><span>Your cities</span><span>${mine.length}</span></h3>` + mine.map(line).join('') : '')
-      + (rest.length ? `<h3><span>${q ? 'Matches' : cityIn ? 'Largest cities' : 'Largest cities in countries you’ve been to'}</span></h3>` + rest.slice(0, cityMax).map(line).join('') + (rest.length > cityMax ? `<button class="btn alt more" data-more="1">Show more (${(rest.length - cityMax).toLocaleString('en')} left)</button>` : '') : '')
+      + (rest.length ? `<h3><span>${q ? 'Matches' : cityIn ? (citySort === 'az' ? 'Cities, A to Z' : 'Largest cities') : 'Largest cities in countries you’ve been to'}</span>${cityIn && !q ? `<span class="srt">${[['big', 'Largest'], ['az', 'A to Z']].map(([k, w]) => `<button data-cs="${k}" aria-pressed="${citySort === k}">${w}</button>`).join('')}</span>` : ''}</h3>` + rest.slice(0, cityMax).map(line).join('') + (rest.length > cityMax ? `<button class="btn alt more" data-more="1">Show more (${(rest.length - cityMax).toLocaleString('en')} left)</button>` : '') : '')
       || `<p class="none">${q ? 'No city matches. Smaller towns are not on the list, so try the nearest larger one.' : 'Pick a country, or search for a city.'}</p>`;
     return;
   }
@@ -862,10 +870,11 @@ function drawList() {
   }).join('') || '<p class="none">No countries match. Clear the search or pick another filter.</p>';
 }
 $('rows').onclick = e => {
-  const land = e.target.closest('[data-g]')?.dataset.g; if (land) { if (landPick) trail.pop(); openAdd(kind, land); return $('landB').focus({preventScroll: true}) }
+  const land = e.target.closest('[data-g]')?.dataset.g; if (land) { if (landPick) trail.pop(); openAdd(kind, land); return $('landS').focus({preventScroll: true}) }
+  const cs = e.target.closest('[data-cs]')?.dataset.cs; if (cs) { citySort = cs; drawList(); return }
   if (e.target.dataset.more) { const y = $('add').scrollTop; cityMax += 200; drawList(); $('add').scrollTop = y; return }
   const c = e.target.closest('[data-c]'), g = e.target.closest('[data-id]'), t = e.target.closest('[data-t]'), w = e.target.closest('[data-want]')?.dataset.want, y = $('add').scrollTop;
-  const d = e.target.closest('button')?.dataset || {}; if (d.ci) openCity(+d.ci); if (d.sp) openPlace(d.sp); if (d.p) flipSpot(d.p); if (d.pw) flipSpot(d.pw, 'want');
+  const d = e.target.closest('button')?.dataset || {}; if (d.ci) openCity(+d.ci); if (d.sp) openPlace(d.sp); if (d.p) flipSpot(d.p, 'been', true); if (d.pw) flipSpot(d.pw, 'want');
   if (c) flipCity(+c.dataset.c); if (g) open(g.dataset.id, true); if (t) { const id = t.dataset.t; setStatus(id, st(id) === 'been' ? '' : 'been') } if (w) setStatus(w, st(w) === 'want' ? '' : 'want');
   $('add').scrollTop = y;
 };
@@ -921,7 +930,7 @@ $('hb').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.trip) { mark(); show('trips'); TR.open(d.trip) } else if (d.go === 'add') openAdd('c'); else if (d.go === 'uk') openAdd('c', '', 'united kingdom'); else if (d.go === 'city') openAdd('t'); else if (d.go) show(d.go);
   else if (d.j) $('hb').querySelector(`[data-g="${d.j}"]`).scrollIntoView({behavior: calm ? 'auto' : 'smooth'});
-  else if (d.s) openCol(d.s); else if (d.sp) openPlace(d.sp); else if (d.p) flipSpot(d.p); else if (d.pw) flipSpot(d.pw, 'want'); else if (d.c) { openCity(+d.c); flyTo(cityBy[d.c].slice(3, 5)) } else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
+  else if (d.s) openCol(d.s); else if (d.sp) openPlace(d.sp); else if (d.p) flipSpot(d.p, 'been', true); else if (d.pw) flipSpot(d.pw, 'want'); else if (d.c) { openCity(+d.c); flyTo(cityBy[d.c].slice(3, 5)) } else if (d.id) { open(d.id); flyTo(d.c ? cityBy[d.c].slice(3, 5) : byId[d.id].ll) }
 };
 
 // Passport booklet

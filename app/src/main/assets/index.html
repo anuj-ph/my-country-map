@@ -6,7 +6,7 @@
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'">
-<link rel="stylesheet" href="app.css?8598ba6c">
+<link rel="stylesheet" href="app.css?7fc5fe01">
 <script src="web.js?d315ca5c"></script>
 </head>
 <body>
@@ -109,7 +109,7 @@
 <div class="full" id="add" role="dialog" tabindex="-1" aria-label="Add places" hidden><div>
   <div class="tools"><div class="line"><input id="q" type="search" aria-label="Search" autocomplete="off"><button class="x fb" aria-label="Filters" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button><button class="x" id="aX" aria-label="Close">×</button></div>
   <div class="seg" id="kind"><button data-k="c">Countries</button><button data-k="t">Cities</button><button data-k="p">Places</button></div>
-  <button id="landB" aria-expanded="false" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div id="landB" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="landS" aria-label="Country"></select></div>
   <div class="chips" id="filt"><button data-f="all">All</button><button data-f="been">Been</button><button data-f="want">Want to go</button><button data-f="not">Not yet</button></div></div>
   <div class="chips" id="sort" role="group" aria-label="Sort by"><span>Sort</span><button data-o="cont">By continent</button><button data-o="az">All A to Z</button></div>
   <div id="rows"></div></div></div>
@@ -254,7 +254,7 @@
 <script src="film.js?3987cb9f"></script>
 <script src="atlas.js?1280081f"></script>
 <script src="trips.js?dd216eff"></script>
-<script src="app.js?f6eb5c16"></script>
+<script src="app.js?e84af907"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>
