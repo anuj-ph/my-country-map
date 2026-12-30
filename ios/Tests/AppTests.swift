@@ -21,6 +21,15 @@ final class AppTests: XCTestCase {
         for site in atlas.sites { XCTAssertFalse(SVGPath.path(site.icon).isEmpty, site.name) }
     }
 
+    func testTotalsCanBeTurnedOff() throws {
+        let s = store(demo)
+        XCTAssertTrue(s.travels.options.showsTotals)
+        s.setOptions { $0.showsTotals = false }
+        XCTAssertFalse(try Travels.decode(s.travels.encoded(), atlas: atlas).travels.options.showsTotals)
+        s.setOptions { $0.showsTotals = true }
+        XCTAssertFalse(String(decoding: try s.travels.encoded(), as: UTF8.self).contains("nums"))
+    }
+
     /// The Android app's own answers for the same trips, recorded from it
     func testBadgesAndTotalsMatchAndroid() throws {
         let android = try JSONSerialization.jsonObject(with: file("android-results")) as! [String: [String: Any]]

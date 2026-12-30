@@ -246,14 +246,14 @@ test('a restored goal is cut to what counts', async t => {
 
 test('the country list sorts by continent or A to Z, and remembers', async t => {
   const a = await app(t), heads = () => a.g.locator('#rows h3').count(), names = () => a.g.$$eval('#rows .go > span:last-child', e => e.map(x => x.textContent));
-  await a.add(); assert.equal(await heads(), 6); await a.g.click('#sort [data-o=az]'); assert.equal(await heads(), 1);
-  const n = await names(); assert.equal(n.length, 195); assert.deepEqual(n, [...n].sort((x, y) => x.localeCompare(y)));
-  await a.g.reload(); await a.g.waitForSelector('#hb .card'); await a.add(); assert.equal(await heads(), 1); await a.g.click('#kind [data-k=t]'); assert.equal(await a.g.isVisible('#sort'), false);
+  await a.add(); assert.equal(await heads(), 7); await a.g.click('#sort [data-o=az]'); assert.equal(await heads(), 2);
+  const n = await names(); assert.equal(n.pop(), 'Antarctica'); assert.equal(n.length, 195); assert.deepEqual(n, [...n].sort((x, y) => x.localeCompare(y)));
+  await a.g.reload(); await a.g.waitForSelector('#hb .card'); await a.add(); assert.equal(await heads(), 2); await a.g.click('#kind [data-k=t]'); assert.equal(await a.g.isVisible('#sort'), false);
 });
 
 test('the list and search box follow the country count', async t => {
   const a = await app(t), n = () => a.g.locator('#rows .row').count(), hint = () => a.g.getAttribute('#q', 'placeholder'); await a.add();
-  assert.equal(await n(), 195); assert.match(await hint(), /195 UN/); await a.g.fill('#q', 'greenland'); assert.match(await a.g.innerText('#rows'), /Not in the UN count/); await a.g.click('#aX');
+  assert.equal(await n(), 196, 'the 195, and Antarctica to tick'); assert.match(await hint(), /195 UN/); await a.g.fill('#q', 'greenland'); assert.match(await a.g.innerText('#rows'), /Not in the UN count/); await a.g.click('#aX');
   await a.page('settings'); await a.g.click('[data-opt=count]'); await a.g.click('#oB [data-c=all]'); await a.g.click('#oX'); await a.add(); assert.equal(await n(), 250); assert.match(await hint(), /250/); await a.g.click('#aX');
   await a.g.click('[data-opt=uk]'); await a.g.click('#oB [data-uk="4"]'); await a.g.click('#oX'); await a.add(); assert.equal(await n(), 253); assert.match(await hint(), /253/); await a.g.click('#aX');
   await a.g.click('[data-opt=count]'); await a.g.click('#oB [data-c=un]'); await a.g.click('#oX'); await a.add(); assert.match(await hint(), /195 UN/); assert.equal(await a.g.isVisible('#rows [data-t=XSC]'), true);
@@ -669,13 +669,29 @@ test('labels keep to their buttons with larger text', async t => {
 
 test('the welcome guide sets home, choices and goal, once', async t => {
   const a = await app(t, '', { hello: true }), g = a.g; assert.equal(await g.innerText('#hiT'), 'Where do you live?');
-  await g.fill('#hiQ', 'austr'); assert.match(await g.innerText('#hiS'), /Select only one/); assert.equal(await g.isVisible('#hiO'), false); await g.click('#hiL [data-home=AT]'); await g.click('#hiL [data-home=AU]'); assert.deepEqual(await g.$$eval('#hiL [role=radio][aria-checked=true]', l => l.map(e => e.dataset.home)), ['AU'], 'only one at a time'); assert.match(await g.innerText('#hiO'), /Also mark Australia as been/); await g.click('#hiF'); assert.equal((await a.saved()).opts.home, 'AU'); assert.equal((await a.saved()).places.AU.s, 'been');
+  await g.fill('#hiQ', 'austr'); assert.match(await g.innerText('#hiS'), /Select only one/); assert.equal(await g.isVisible('#hiO'), false); await g.click('#hiL [data-home=AT]'); await g.click('#hiL [data-home=AU]'); assert.deepEqual(await g.$$eval('#hiL [role=radio][aria-checked=true]', l => l.map(e => e.dataset.home)), ['AU'], 'only one at a time'); assert.match(await g.innerText('#hiO'), /Also mark Australia as been/); await g.click('#hiF'); assert.equal(await g.innerText('#hiT'), 'Do you like to count countries?'); assert.equal(await g.getAttribute('[data-ct=on]', 'aria-checked'), 'true', 'totals are on unless turned off'); await g.click('#hiF'); assert.equal((await a.saved()).opts.home, 'AU'); assert.equal((await a.saved()).places.AU.s, 'been');
   await g.click('#hi [data-v=all]'); await g.click('#hi [data-v=globe]'); await g.fill('#hiG', '900'); await g.click('#hiF'); assert.match(await a.toast(), /Pick a goal/);
   await g.fill('#hiG', '60'); await g.click('#hiF'); const s = await a.saved(); assert.deepEqual([s.goal.c, s.goal.n, s.prefs.mode], ['all', 60, 'globe']);
-  await g.evaluate(() => appBack()); assert.equal(await g.innerText('#hiT'), 'A few choices'); await g.click('#hiF'); await g.click('#hi [data-do=add]'); assert.ok(await g.isVisible('#add'));
+  await g.evaluate(() => appBack()); assert.equal(await g.innerText('#hiT'), 'A few choices'); await g.click('#hiF'); await g.click('#hiI'); assert.equal((await a.saved()).places.AQ.s, 'been'); assert.equal(await g.getAttribute('#hiI', 'aria-pressed'), 'true'); await g.click('#hi [data-do=add]'); assert.ok(await g.isVisible('#add'));
   await g.reload(); await g.waitForSelector('#hb [data-id=AU]'); assert.equal(await g.isVisible('#hi'), false);
   const b = await app(t, '', { hello: true }); await b.g.click('#hiX'); await b.g.reload(); await b.g.waitForSelector('#hb .btn'); assert.equal(await b.g.isVisible('#hi'), false);
-  const c = await app(t, big, { hello: true }); assert.equal(await c.g.isVisible('#hi'), false); await c.page('settings'); await c.g.click('#hiS2'); await c.g.click('#hiF'); await c.g.click('#hiF'); await c.g.click('#hiF'); assert.deepEqual((await c.saved()).places.FR.y, [2020]);
+  const c = await app(t, big, { hello: true }); assert.equal(await c.g.isVisible('#hi'), false); await c.page('settings'); await c.g.click('#hiS2'); for (let i = 0; i < 4; i++) await c.g.click('#hiF'); assert.deepEqual((await c.saved()).places.FR.y, [2020]);
+});
+
+test('totals can be turned off, and come back with nothing lost', async t => {
+  const a = await app(t, big), g = a.g, seen = async () => (await g.innerText('body')).match(/\d+%|of 195|to go until|My totals|Your level|\d+ countries/g);
+  await a.page('home'); assert.ok(await seen()); const before = (await a.saved()).places; await a.page('settings'); await g.click('#ttS [data-v=off]'); assert.equal((await a.saved()).opts.nums, 0);
+  assert.equal(await g.isVisible('#gN'), false); assert.equal(await g.isVisible('[data-opt=count]'), false); for (const p of ['home', 'badges', 'trips']) { await a.page(p); assert.equal(await seen(), null, p) }
+  await a.page('home'); await g.click('#plus'); assert.doesNotMatch(await g.innerText('#rows'), /\d+ been/); await g.click('#aX');
+  await g.reload(); await g.waitForSelector('#hb .ch'); assert.equal(await seen(), null, 'kept after a restart'); await a.page('settings'); await g.click('#ttS [data-v=on]'); const s = await a.saved(); assert.deepEqual([s.places, 'nums' in s.opts], [before, false]); await a.page('home'); assert.ok(await seen());
+});
+
+test('Antarctica can be ticked in the list, adds a continent and a badge, and no country', async t => {
+  const a = await app(t, big), g = a.g, n = () => g.innerText('#hb .fig'), badge = async b => { await a.page('badges'); return g.getAttribute(`#bb .mdls [data-b="${b}"]`, 'aria-label') };
+  const [cold, conts] = [await badge('Antarctica'), await badge('Continents')]; assert.match(await g.getAttribute('#bb .mdls [data-b=Antarctica]', 'class'), /off/);
+  await a.page('home'); const was = await n(); await g.click('#plus'); assert.match(await g.innerText('#rows'), /Antarctica, not counted as a country/i);
+  await g.click('#rows [data-t=AQ]'); await g.click('#aX'); assert.equal((await a.saved()).places.AQ.s, 'been'); assert.equal(await n(), was);
+  assert.notEqual(await badge('Antarctica'), cold); assert.doesNotMatch(await g.getAttribute('#bb .mdls [data-b=Antarctica]', 'class') || '', /off/); assert.notEqual(await badge('Continents'), conts);
 });
 
 test('two UK notes are both kept', async t => {
@@ -719,7 +735,7 @@ test('display settings come back from the saved file alone', async t => {
 });
 
 test('the welcome guide keeps a goal while other choices change', async t => {
-  const { g } = await app(t, '', { hello: true }); await g.click('#hiF'); await g.fill('#hiG', '78'); await g.fill('#hiY', '2042'); for (const v of ['globe', 'all', 'flat']) await g.click(`#hi [data-v=${v}]`);
+  const { g } = await app(t, '', { hello: true }); await g.click('#hiF'); await g.click('#hiF'); await g.fill('#hiG', '78'); await g.fill('#hiY', '2042'); for (const v of ['globe', 'all', 'flat']) await g.click(`#hi [data-v=${v}]`);
   const at = () => Promise.all(['#hiG', '#hiY'].map(s => g.inputValue(s))); assert.deepEqual(await at(), ['78', '2042']); await g.click('#hiP'); await g.click('#hiF'); assert.deepEqual(await at(), ['78', '2042']);
 });
 
@@ -809,7 +825,7 @@ test('no photo is asked for until photos are on', async t => {
 });
 
 test('restoring from the welcome guide ends on the map', async t => {
-  const a = await app(t, '', { hello: true }), g = a.g; await g.waitForSelector('#hi:not([hidden])'); await g.click('#hiF'); await g.click('#hiF'); await g.click('#hiB [data-do=restore]');
+  const a = await app(t, '', { hello: true }), g = a.g; await g.waitForSelector('#hi:not([hidden])'); for (let i = 0; i < 3; i++) await g.click('#hiF'); await g.click('#hiB [data-do=restore]');
   assert.equal(await g.isVisible('#hi'), false); await a.restore(big); assert.equal(await g.isVisible('#home'), true); assert.equal(await g.isVisible('#settings'), false); assert.equal(await g.getAttribute('#nav [data-v=home]', 'aria-current'), 'true'); await g.waitForSelector('#hb [data-id=FR]');
 });
 

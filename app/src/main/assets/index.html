@@ -6,8 +6,8 @@
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'">
-<link rel="stylesheet" href="app.css?ee2f3ae9">
-<script src="web.js?6ce63949"></script>
+<link rel="stylesheet" href="app.css?cff1db02">
+<script src="web.js?2b5b200d"></script>
 </head>
 <body>
 <noscript><p style="padding:20px">My Country Map needs JavaScript. Turn it on in your browser, then open this page again.</p></noscript>
@@ -66,12 +66,14 @@
 </main>
 
 <main id="settings" class="page" hidden>
-  <div class="card"><h2>Your goal</h2><div class="form">
+  <div class="card"><h2>Count my countries</h2><p class="sub">Off hides your totals, goal and percentages, and keeps everything you added.</p>
+    <div class="seg" id="ttS" role="group" aria-label="Count my countries"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+  <div class="card num"><h2>Your goal</h2><div class="form">
     <label>Countries<input id="gN" type="number" inputmode="numeric" min="1" max="250"></label>
     <label>By end of<input id="gY" type="number" inputmode="numeric" min="2000" max="2100"></label></div></div>
   <div class="card sets"><h2>Countries and borders</h2>
     <button class="set" data-opt="home"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.500"/><circle cx="12" cy="10" r="3.500"/><path d="M8.500 10h7M9 17.500h6"/></svg><span>Home country</span><em id="vH"></em></button>
-    <button class="set" data-opt="count"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Country count</span><em id="vC"></em></button>
+    <button class="set num" data-opt="count"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Country count</span><em id="vC"></em></button>
     <button class="set" data-opt="cont"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Countries on two continents</span></button>
     <button class="set" data-opt="uk"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg><span>United Kingdom</span><em id="vU"></em></button>
     <button class="set" data-opt="dis"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9.500 10a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01"/></svg><span>Disputed territories</span></button></div>
@@ -256,11 +258,11 @@
 <script src="medals.js?c7987885"></script>
 <script src="travel.js?47312712"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="film.js?9045e11d"></script>
+<script src="film.js?79cf1543"></script>
 <script src="atlas.js?1280081f"></script>
 <script src="snaps.js?286a7278"></script>
-<script src="trips.js?0848acc0"></script>
-<script src="app.js?0cd7ad68"></script>
+<script src="trips.js?f0add933"></script>
+<script src="app.js?93e4527a"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

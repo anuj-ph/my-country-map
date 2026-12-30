@@ -23,7 +23,7 @@ enum WidgetPicture {
             try? r.uiImage?.pngData()?.write(to: WidgetFacts.map(dark: scheme == .dark), options: .atomic)
         }
         WidgetFacts(been: record.been.count, of: record.counted.count, goal: record.travels.goal.count, year: record.travels.goal.year, cities: record.travels.cities.count,
-                    level: record.badges.first { $0.id == "Countries" }?.current?.name ?? "").save()
+                    level: record.badges.first { $0.id == "Countries" }?.current?.name ?? "", totals: record.travels.options.showsTotals).save()
         WidgetCenter.shared.reloadAllTimelines()
     }
 }

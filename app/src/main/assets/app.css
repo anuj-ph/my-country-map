@@ -341,3 +341,5 @@ body:has(#hi:not([hidden])) #nav{visibility:hidden}
 @media(max-width:400px){#ply .opt{gap:8px}#ply .opt .seg button{font-size:.92em}#tpV svg{display:none}}
 /* Pick only one */
 .tk.one.been .tick i{background:none;border-color:var(--been)}.tk.one.been .tick i::after{width:14px;height:14px;border:0;border-radius:50%;background:var(--been);transform:none}#hiO[hidden]{display:none}
+.nocount .num{display:none!important}.nocount #tFig{grid-template-columns:1fr}
+.pv{width:46px;height:46px;border-radius:14px;background:var(--fill);display:grid;place-content:center;justify-items:center;gap:4px}.pv b{font-weight:800;font-size:18px;line-height:1}.pv i{width:28px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--been) 45%,var(--soft) 45%)}.pv svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}#hiN2 .tk{grid-template-columns:52px minmax(0,1fr) 46px;padding-block:12px}#hiB .tk:first-child{border:0}

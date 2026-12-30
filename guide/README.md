@@ -34,6 +34,15 @@ When you join the testers group, change **Subscription** from **Each email** to 
 
 Your home country gets its own emerald badge, above every other level. Moved? Change it in **Settings > Home country**.
 
+### Choose whether to count countries
+
+1. Tap **Yes, show my totals** or **No, just my map**.
+2. Tap **Next**.
+
+**No** hides your totals, goal and percentages. Your map, trips, passport and most badges stay, and nothing you've added is lost. Change it in **Settings > Count my countries**.
+
+<img src="images/03-count.png" width="280" alt="Choosing whether to count countries">
+
 ### Set your goal
 
 1. Choose what to count: 195 countries, or all territories.
@@ -49,6 +58,8 @@ You can change these later in **Settings**.
 1. Type a country's name.
 2. Tap the circle under **Been**. Planning a trip? Tap **Want** instead.
 3. Repeat for each country, then tap **×** to finish.
+
+**Antarctica** is at the end of the list. It isn't counted as a country, but it adds a continent and starts your Antarctica badge.
 
 If you earn a badge, tap **Close** to carry on.
 

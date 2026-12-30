@@ -25,6 +25,8 @@ struct Options: Equatable {
     var disputes: [String: String] = [:]
     var continents: [String: String] = [:]
     var home = ""
+    /// Off for people who would rather not count countries: no total, goal or share of the world
+    var showsTotals = true
 }
 
 /// Everything a person has entered. Saved in the same format as the Android app's backups.
@@ -81,7 +83,7 @@ extension Travels {
             },
             "towns": cities, "seen": seen, "wish": wish, "log": logs(log),
             "goal": ["n": goal.count, "y": goal.year, "c": goal.countsAll ? "all" : "un"] as [String: Any],
-            "opts": ["uk": options.ukNations ? 4 : 1, "d": options.disputes, "cont": options.continents, "home": options.home] as [String: Any],
+            "opts": ["uk": options.ukNations ? 4 : 1, "d": options.disputes, "cont": options.continents, "home": options.home].merging(options.showsTotals ? [:] : ["nums": 0]) { a, _ in a } as [String: Any],
             "prefs": prefs,
         ]
         if !ticks.isEmpty { root["tick"] = ticks }
@@ -148,6 +150,7 @@ extension Travels {
             // Aksai Chin used to follow Kashmir
             if t.options.disputes["_KM"] == "IN", picked["_KA"] == nil { t.options.disputes["_KA"] = "IN" }
             for (id, c) in o["cont"] as? [String: String] ?? [:] where atlas.rules.twoContinents[id]?.contains(c) == true { t.options.continents[id] = c }
+            if let n = o["nums"] as? NSNumber, n.intValue == 0 { t.options.showsTotals = false }
             if let h = o["home"] as? String, atlas.countryByID[h] != nil { t.options.home = h }
         }
         t.ticks = Array(unique((d["tick"] as? [String] ?? []).filter { $0.wholeMatch(of: /[A-Z]{2,3}\.[a-z0-9]{1,60}/) != nil }).prefix(5000))

@@ -6,11 +6,11 @@ struct BadgesScreen: View {
     @State private var showsAllCountries = false
 
     var body: some View {
-        let all = store.badges, me = all.first { $0.id == "Countries" }!
+        let all = store.badges.filter { store.travels.options.showsTotals || !["Countries", "Continents"].contains($0.id) }, me = all.first { $0.id == "Countries" }
         let next = all.filter { $0.next != nil && $0.count > 0 }.sorted { $0.fraction > $1.fraction }.prefix(2)
         NavigationStack(path: $path) {
             List {
-                Section {
+                if let me { Section {
                     NavigationLink(value: me) {
                         HStack(spacing: 18) {
                             Medal(badge: me).frame(width: 108)
@@ -22,7 +22,7 @@ struct BadgesScreen: View {
                             }
                         }
                     }
-                }
+                } }
                 if !next.isEmpty {
                     Section("Up next") {
                         ForEach(Array(next)) { b in

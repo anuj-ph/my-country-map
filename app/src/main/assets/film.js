@@ -554,7 +554,7 @@ const plate = (j, alpha) => {
         shade(0, tall ? .22 : .34, f); shade(1, tall ? .66 : .56, f);
         // The names of the places on the flat map, each where it covers no other
         if (now > end + lands - .5) for (const {j, t, dx, dy} of labels(x, W, H)) { const f = ease((now - end - lands + .35 - j / S.length * .5) / .35); if (f < .01) continue; const [a, b] = project(c, S[j].v); x.globalAlpha = f; x.font = `700 ${34 * q}px Overpass, "Segoe UI", sans-serif`; x.textAlign = 'left'; x.lineJoin = 'round'; x.lineWidth = 8 * q; x.strokeStyle = 'rgba(3,24,30,.88)'; x.strokeText(t, a + dx, b + dy); x.fillStyle = '#fff'; x.fillText(t, a + dx, b + dy); x.globalAlpha = 1 }
-        x.globalAlpha = f; heads(tall ? .105 : .14, 72); totals([many(S.length, 'stop'), ...(n > 1 ? [[fmt(n), 'countries']] : []), [fmt(total), 'km']], tall ? .835 : .835); brand(tall ? .92 : .945);
+        x.globalAlpha = f; heads(tall ? .105 : .14, 72); totals([many(S.length, 'stop'), ...(n > 1 && !document.documentElement.classList.contains('nocount') ? [[fmt(n), 'countries']] : []), [fmt(total), 'km']], tall ? .835 : .835); brand(tall ? .92 : .945);
         if (near) { const a = 'Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH', b = '(Contains modified Copernicus Sentinel data 2016 & 2017). NASA Blue Marble.'; if (tall) { big(a, .952, 21, 600, '#d5e6e6'); big(b, .965, 21, 600, '#d5e6e6') } else big(`${a} ${b}`, .982, 18, 600, '#d5e6e6', 1800) } x.globalAlpha = 1
       }
     }

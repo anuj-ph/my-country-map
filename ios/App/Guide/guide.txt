@@ -3,6 +3,8 @@
 Your home country gets its own emerald badge, above every other level, and its cover goes on your passport.
 1. On the **Map** tab, tap the gear at the top.
 1. Tap **Home country** and pick where you live.
+## Choose whether to count countries
+Turn off **Settings > Count my countries** to hide your totals, goal and percentages. Nothing you've added is lost.
 ## Add countries you've been to
 1. Tap the **Places** tab.
 1. Search for a country, or scroll to it.
