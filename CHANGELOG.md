@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.23-rc1
+
+- **City pages.** Tap a city to see what it is known for, when to go, how to get there and World Heritage sites nearby.
+- **When to go, month by month.** Day and night temperatures, rain and daylight as ranges for each month, and usual crowds for over 300 well-known cities.
+- **Units follow your home country.** Homes in the USA see °F, inches and miles; Britain sees miles. Everyone else sees °C, mm and km. Trip videos and trip distances follow too.
+- **Getting there.** The nearest airport, a second large one close by, or the train, bus or drive where there is no airport.
+
 ## 6.22-rc1
 
 - **Trip videos in the web app.** Play a trip, add photos and render a video in your browser, then watch, share or save it. The video is made on your own device and nothing is uploaded. It needs the newest Chrome, Edge or Safari
