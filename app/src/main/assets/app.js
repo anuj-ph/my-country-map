@@ -432,11 +432,7 @@ function clampFlat() {
   const w = W * fk, h = flat.h * fk;
   fx = Math.min(W * .5, Math.max(W * .5 - w, fx)); fy = Math.min(H * .5, Math.max(H * .5 - h, fy));
 }
-const TINY = 13; // px²: smaller gets a dot
-function dots(c, pos, scale, r, showWant) {
-  const f = c.area * scale * scale;
-  return f < TINY && pos && (showWant || st(c.id) !== 'want');
-}
+const TINY = 13; // px²: smaller is found by a tap close by
 function paint() {
   queued = false; if (!W || !feats.length) return;
   const dpr = Math.min(devicePixelRatio || 1, 2.5);
@@ -458,14 +454,13 @@ function paint() {
     const i = sel && flat.items.find(i => i.id === sel); if (i) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5 / fk; ctx.stroke(i.d) }
     ctx.restore();
   }
+  // Tiny countries keep their own shape and size. The few with no outline to draw are marked only while chosen
   small = [];
   for (const c of C) {
     if (c.area * scale * scale > TINY) continue;
     if (mode === 'globe' && d3.geoDistance(c.ll, [-rot[0], -rot[1]]) > 1.5) continue;
-    const q = P(c.ll), s = st(c.id), r = c.id === sel ? 7 : s ? 4.5 : 1.8 + Math.min(2, scale / 900);
-    small.push([c.id, q[0], q[1], r]);
-    ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = colour(c.id); ctx.fill();
-    if (s || c.id === sel) { ctx.strokeStyle = c.id === sel ? '#fff' : pal.line; ctx.lineWidth = c.id === sel ? 2.5 : 1.2; ctx.stroke() }
+    const q = P(c.ll); small.push([c.id, q[0], q[1]]);
+    if (c.id === sel && !c.area) { ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 7); ctx.fillStyle = colour(c.id); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke() }
   }
   const pins = tab === 'cities' ? towns.map(t => cityBy[t].slice(3, 5)) : tab === 'collections' ? seen.map(p => spotBy[p].slice(3, 5)) : [];
   pinAt = [];
@@ -476,13 +471,13 @@ function paint() {
 }
 let small = [], pinAt = [];
 function pick(x, y, touch) {
-  const near = reach => { let best = null, bd = 1e9; small.forEach(([id, a, b, r]) => { const d = Math.hypot(a - x, b - y); if (d <= reach(r) && d < bd) { bd = d; best = id } }); return best };
-  const dot = near(r => r + 1.5); if (dot) return dot;
+  const near = reach => { let best = null, bd = 1e9; small.forEach(([id, a, b]) => { const d = Math.hypot(a - x, b - y); if (d <= reach && d < bd) { bd = d; best = id } }); return best };
+  const tiny = near(4); if (tiny) return tiny;
   let ll;
   if (mode === 'globe') { if (Math.hypot(x - W / 2, y - H * .5) <= gR()) ll = globe().invert([x, y]) }
   else ll = flat.p.invert([(x - fx) / fk, (y - fy) / fk]);
   const f = ll && !isNaN(ll[0]) && feats.find(f => f.id !== '__' && d3.geoContains(f, ll));
-  return f ? f.id : near(() => touch ? 13 : 8); // open sea: the closest small island
+  return f ? f.id : near(touch ? 13 : 8); // open sea: the closest small island
 }
 function zoomBy(f, x = W / 2, y = H * .5) {
   before = null;
@@ -1506,7 +1501,6 @@ function drawCard(pics) {
   // Borders only, so seams inside a country never show
   x.beginPath(); gp(topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && vis(a.id) !== vis(b.id))); x.strokeStyle = L.sea; x.lineWidth = 1.2; x.stroke();
   const dot = (q, r, col, ring, lw) => { x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fillStyle = col; x.fill(); x.strokeStyle = ring; x.lineWidth = lw; x.stroke() };
-  C.forEach(c => { if (c.id !== 'AQ' && colr(c.id) !== L.land && c.area * p.scale() ** 2 < 40) dot(p(c.ll), 6, colr(c.id), L.sea, 1.5) });
   if ($('pC').checked) towns.forEach(t => dot(p(cityBy[t].slice(3, 5)), 6, '#fff', '#0c2b30', 3));
   x.restore();
   }

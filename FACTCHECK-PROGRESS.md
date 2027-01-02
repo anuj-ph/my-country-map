@@ -16,7 +16,6 @@ Independent check of every fact the app shows, on branch `fact-check-2` (started
 ## Rules from Anuj (every run must follow these)
 
 - No dots for tiny countries on the map or in shared pictures, for been, want to go or neither. An audit once took this for a bug and brought them back. Don't.
-- The fix is pull request #179 (branch `no-dots`). Before new work, merge main into this branch, and `no-dots` too if #179 is still open.
 - UNESCO sites and wonders are shown by their famous, well-known name (field 2 in `places.json`, e.g. "Taj Mahal", "Great Wall of China"), never by UNESCO's long official name, which can read oddly. The small line under the name (last field) was set to UNESCO's exact wording for 557 sites and put back the same day, because Anuj asked for that. Don't redo it unless he says so. Don't change a shown name unless it is wrong or misspelt; when you fix one, use the name most travellers know.
 - The fact check itself (every share above) was finished on 2 January 2027 and merged into main in pull request #178 (version 2.55). Don't redo it. This branch was brought level with main after the merge: new work goes in a new pull request from it. Later runs: only the lists below, and whatever new work the run asks for.
 
