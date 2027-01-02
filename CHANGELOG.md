@@ -1,8 +1,6 @@
 # Changelog
 
-## 6.12-rc1
-
-**Cities, maps and badges**
+## 6.30-rc1
 
 - **City pages.** Now about 5,900 cities say what they are known for. Tap a city to see what it is known for, when to go, how to get there and World Heritage sites nearby.
 - **When to go, month by month.** Day and night temperatures, rain and daylight as ranges for each month, and usual crowds for over 300 well-known cities.
@@ -18,16 +16,18 @@
 - **Trip videos** fly lower with the horizon in view, and at each stop the country lights up in white with a bright border, fading as you travel on. The map download notice sits at the bottom.
 - **Sources** now list where the weather, heights, airports and crowds on city pages come from.
 
-**Trip videos on the web**
+## 6.22-rc1
 
 - **Trip videos in the web app.** Play a trip, add photos and render a video in your browser, then watch, share or save it. The video is made on your own device and nothing is uploaded. It needs the newest Chrome, Edge or Safari
 
-**Counting countries**
+## 6.21-rc1
 
 - Country pages no longer show the best months. One bar can't be right for a whole country, so it moves to cities
 - **Where do you live?** now says to select only one, with radio buttons in place of ticks. It asks to mark your home as been only once you've picked it (#171)
 - **Do you like to count countries?** is a new step in the welcome guide. **No, just my map** hides totals, goals and percentages, and shows your latest trip and the countries you know best. Change it any time in Settings
 - **Antarctica** can be ticked in the welcome guide and the country list. It isn't counted as a country, but it adds a continent and its own badge
+
+## 6.20-rc1
 
 **Folding phones and tablets**
 
