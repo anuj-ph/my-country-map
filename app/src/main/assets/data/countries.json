@@ -230,7 +230,7 @@
 {"id":"TH","name":"Thailand","cont":"Asia","un":1,"ll":[101,15.1],"cap":"Bangkok","nat":"ประเทศไทย"},
 {"id":"TL","name":"Timor-Leste","cont":"Asia","un":1,"ll":[125.9,-8.8],"cap":"Dili"},
 {"id":"TG","name":"Togo","cont":"Africa","un":1,"ll":[1,8.5],"cap":"Lomé"},
-{"id":"TK","name":"Tokelau","cont":"Oceania","un":0,"ll":[-172,-9]},
+{"id":"TK","name":"Tokelau","cont":"Oceania","un":0,"ll":[-172,-9],"cap":""},
 {"id":"TO","name":"Tonga","cont":"Oceania","un":1,"ll":[-175.2,-21.2],"cap":"Nuku'alofa"},
 {"id":"XTR","name":"Transnistria","cont":"Europe","un":0,"ll":[29.6,46.9],"cap":"Tiraspol"},
 {"id":"TT","name":"Trinidad and Tobago","cont":"North America","un":1,"ll":[-61.3,10.4],"cap":"Port of Spain"},
