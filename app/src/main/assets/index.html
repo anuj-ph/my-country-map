@@ -6,7 +6,7 @@
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'">
-<link rel="stylesheet" href="app.css?7fc5fe01">
+<link rel="stylesheet" href="app.css?be5bca88">
 <script src="web.js?d315ca5c"></script>
 </head>
 <body>
@@ -20,7 +20,8 @@
   <canvas id="cv" role="img" aria-label="World map with the countries you have been to highlighted. Use the add button to change countries by keyboard."></canvas>
   <div id="key"><span><i style="background:var(--been)"></i>Been</span><span><i style="background:var(--want)"></i>Want to go</span></div>
   <div id="mb"><button id="big" aria-label="Full-screen map" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
-  <button id="mode" aria-label="Switch between globe and flat map"></button></div>
+  <button id="pass" aria-label="My passport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13c1-3-1-4-1-6a4 4 0 0 1 8 0c0 2-2 3-1 6M5 13h14v4H5zM5 21h14"/></svg></button></div>
+  <div id="mv"><button id="proj" aria-label="Switch the flat map between Equal Earth and Mercator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 12h18M9 5v14M15 5v14"/></svg></button><button id="mode" aria-label="Switch between globe and flat map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg></button></div>
   <div id="zoom"><button id="zfit" aria-label="Show the whole world, or go back to the larger map"><svg viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M7 12h10M9.500 9.500L7 12l2.500 2.500M14.500 9.500L17 12l-2.500 2.500"/></svg></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
   <div id="tip" hidden></div>
 </section>
@@ -67,6 +68,8 @@
 <main id="settings" class="page" hidden>
   <div class="card"><h2>Count my countries</h2><p class="sub">Off hides your totals, goal and percentages, and keeps everything you added.</p>
     <div class="seg" id="ttS" role="group" aria-label="Count my countries"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+  <div class="card"><h2>Map style</h2><p class="sub">The flat map can be Equal Earth, which keeps sizes true, or Mercator, the shape most maps use.</p>
+    <div class="seg" id="mapS" role="group" aria-label="Map style"><button data-v="ee">Equal Earth</button><button data-v="merc">Mercator</button><button data-v="globe">Globe</button></div></div>
   <div class="card num"><h2>Your goal</h2><div class="form">
     <label>Countries<input id="gN" type="number" inputmode="numeric" min="1" max="250"></label>
     <label>By end of<input id="gY" type="number" inputmode="numeric" min="2000" max="2100"></label></div></div>
@@ -240,7 +243,7 @@
 <div class="veil" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="kT" aria-describedby="kB" tabindex="-1" hidden><div class="card"><h2 id="kT"></h2><div id="kB"></div><div class="acts"><button class="btn alt" id="kN">Cancel</button><button class="btn" id="kY"></button></div></div></div>
 <div class="veil" id="won" role="dialog" aria-modal="true" aria-labelledby="wnT" aria-describedby="wnB" tabindex="-1" hidden><div class="card"><div id="wnM"></div><p class="sub">New badge</p><h2 id="wnT"></h2><p class="sub" id="wnB"></p><div class="acts"><button class="btn alt" id="wnX">Close</button><button class="btn" id="wnS">Share</button></div></div></div>
 <div id="warn" role="alert" hidden><p id="wT"></p><div class="acts"><button id="wA">Try again</button><button id="wR">Restore backup</button><button id="wD">Save the damaged file</button><button id="wN">Start empty</button></div></div>
-<div id="toast" role="status" hidden><span id="tT"></span><button id="tU">Undo</button></div>
+<div id="toast" role="status" hidden><span id="tT"></span><button id="tU">Undo</button><button id="tX" aria-label="Dismiss">×</button></div>
 
 <script src="lib/d3-array.min.js?468f7b9e"></script>
 <script src="lib/d3-geo.min.js?1ea4c960"></script>
@@ -249,12 +252,12 @@
 <script src="stamps.js?e406693d"></script>
 <script src="medals.js?c7987885"></script>
 <script src="travel.js?47312712"></script>
-<script src="city.js?c60e5703"></script>
+<script src="city.js?587f4d94"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="film.js?3987cb9f"></script>
+<script src="film.js?48b6672e"></script>
 <script src="atlas.js?1280081f"></script>
 <script src="trips.js?dd216eff"></script>
-<script src="app.js?e84af907"></script>
+<script src="app.js?02726bec"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

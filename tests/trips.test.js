@@ -290,13 +290,13 @@ test('a trip in the list is deleted by a swipe, with undo, or by holding it down
   await g.locator('.trip').first().tap(); assert.ok(await g.isVisible('#trp'), 'a tap still opens it');
 });
 
-test('landing in another country lights up its land in the colour of the route, for a moment and not at every stop', async t => {
+test('landing in another country lights up its land until the trip leaves it, and not again at every stop', async t => {
   const { g } = await app(t); const got = await g.evaluate(async () => {
     const G = Film.Globe(); G.sharp = false; const box = [[[-3, 43], [8, 43], [8, 50], [-3, 50], [-3, 43]]], borders = (id, g) => { if (!id) return null; if (!g.has(id)) g.shape(id, box); return id }, tints = [], was = G.draw; G.draw = (c, b, s, tint) => { tints.push(tint?.a > .05 ? tint.id : ''); return was(c, b, s, tint) };
     const f = await Film.make({ trip: { name: 'T', stops: [['ES', -3.7, 40.4], ['FR', 7.2, 43.9], ['FR', 2.3, 48.8], ['ES', -3.7, 40.4]].map(([c, x, y], i) => ({ name: 'S', ll: [x, y], c, by: i ? 'plane' : undefined, pics: [] })) }, globe: G, flags: new Map(), borders, photo: async () => null, names: { id: c => c, name: c => c }, line: '#ff0000' }); const cv = document.createElement('canvas'); cv.width = 108; cv.height = 192; const x = cv.getContext('2d'); for (let s = 0; s < f.end; s += 1 / 30) f.draw(x, s, 108, 192); f.draw(x, f.length, 108, 192); G.draw = was;
     const c = Film.camera(Film.vec([2, 46.5]), 900 / 6371, .5, 200, 300); await G.need(c); const pix = tint => { const k = document.createElement('canvas'); k.width = 200; k.height = 300; const y = k.getContext('2d'); y.drawImage(G.draw(c, [], undefined, tint), 0, 0); return [[100, 150], [100, 290], [4, 150]].map(([a, b]) => [...y.getImageData(a, b, 1, 1).data].slice(0, 3)) };
     const runs = tints.filter((v, i) => v && v !== tints[i - 1]); return { runs, long: tints.filter(v => v === 'FR').length / 30, off: pix(null), on: pix({ id: 'FR', col: [1, 0, 0], a: .5 }) } });
-  assert.deepEqual(got.runs, ['FR', 'ES', 'ES+FR'], 'and all of them on the map at the end'); assert.ok(got.long > .5 && got.long < 1.2, String(got.long)); assert.ok(got.on[0][0] > got.off[0][0] + 40 && got.on[0][1] < got.off[0][1], JSON.stringify(got)); assert.deepEqual(got.on[1], got.off[1], 'Spain and the sea stay as they are');
+  assert.deepEqual(got.runs, ['FR', 'ES', 'ES+FR'], 'and all of them on the map at the end'); assert.ok(got.long > 2 && got.long < 5, String(got.long)); assert.ok(got.on[0][0] > got.off[0][0] + 40 && got.on[0][1] < got.off[0][1], JSON.stringify(got)); assert.deepEqual(got.on[1], got.off[1], 'Spain and the sea stay as they are');
 });
 
 test('the video ends as a globe that opens into a flat map, close to a small trip and wide for a long one', async t => {

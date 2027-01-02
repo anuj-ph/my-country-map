@@ -731,11 +731,11 @@ test('places listed twice in old backups become one', async t => {
 
 test('display settings come back from the saved file alone', async t => {
   const a = await app(t); await a.restore(file({ FR: { s: 'been' } }, { v: 5, prefs: { mode: 'globe' } })); await a.g.evaluate(() => localStorage.removeItem('mode')); await a.g.reload(); await a.g.waitForSelector('#hb [data-id=FR]');
-  assert.equal(await a.g.innerText('#mode'), 'Flat');
+  assert.equal(await a.g.getAttribute('#mode', 'aria-pressed'), 'true', 'the globe is on');
 });
 
 test('the welcome guide keeps a goal while other choices change', async t => {
-  const { g } = await app(t, '', { hello: true }); await g.click('#hiF'); await g.click('#hiF'); await g.fill('#hiG', '78'); await g.fill('#hiY', '2042'); for (const v of ['globe', 'all', 'flat']) await g.click(`#hi [data-v=${v}]`);
+  const { g } = await app(t, '', { hello: true }); await g.click('#hiF'); await g.click('#hiF'); await g.fill('#hiG', '78'); await g.fill('#hiY', '2042'); for (const v of ['globe', 'all', 'merc']) await g.click(`#hi [data-v=${v}]`);
   const at = () => Promise.all(['#hiG', '#hiY'].map(s => g.inputValue(s))); assert.deepEqual(await at(), ['78', '2042']); await g.click('#hiP'); await g.click('#hiF'); assert.deepEqual(await at(), ['78', '2042']);
 });
 

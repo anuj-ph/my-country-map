@@ -19,7 +19,7 @@ const mer = y => Math.atanh(clamp(y, -.99627, .99627)), turnOf = r => r - 2 * Ma
 function bend(c, p, l = turnOf(Math.atan2(-p[2], p[0]) - c.L0), m = mer(p[1])) { const x = c.k0 * l, y = c.k0 * (m - c.m0), t = c.mo; return [0, 1, 2].map(i => mix(p[i], c.at[i] + c.E[i] * x + c.N[i] * y, t)) }
 function camera(at, w, fy, W, H, mo = 0, tilt = 1) {
   const [l] = geo(at), U = at, E = [-Math.sin(l * RAD), 0, -Math.cos(l * RAD)], N = unit([-U[1] * U[0], 1 - U[1] * U[1], -U[1] * U[2]]);
-  const d = w * 1.7, S = Math.min(W, H) * 1.7, a = mix(46, 20, ease((Math.log(w) + 2.2) / 3)) * RAD * tilt, sa = Math.sin(a), ca = Math.cos(a);
+  const d = w * 1.7, S = Math.min(W, H) * 1.7, a = mix(58, 30, ease((Math.log(w) + 2.2) / 3)) * RAD * tilt, sa = Math.sin(a), ca = Math.cos(a);
   return {at, w, S, d, E, N, W, H, mo, L0: l * RAD, m0: mer(at[1]), k0: Math.hypot(at[0], at[2]), cx: W / 2, cy: fy * H, F: add([0, 0, 0], [-U[0] * ca + N[0] * sa, -U[1] * ca + N[1] * sa, -U[2] * ca + N[2] * sa], 1), V: [N[0] * ca + U[0] * sa, N[1] * ca + U[1] * sa, N[2] * ca + U[2] * sa],
     C: [U[0] + d * (U[0] * ca - N[0] * sa), U[1] + d * (U[1] * ca - N[1] * sa), U[2] + d * (U[2] * ca - N[2] * sa)]};
 }
@@ -468,9 +468,10 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   for (let n = 0; n < frames; n++) { const lag = km(unit(X3.map(a => a[n])), P.map(a => a[n])); if (lag > 1 && n < end * FPS) Z[n] = Math.max(Z[n], Math.log(Math.min(lag / .14, 9000) / KM)) }
   const Zs = smooth(Z, 9), Ys = smooth(Y, 7);
   // Between two frames the camera is in between too, so every speed is smooth
-  // Landing in another country lights up its area for a moment, in the colour of the route
-  const col = [1, 3, 5].map(i => parseInt(line.slice(i, i + 2), 16) / 255), entered = S.flatMap((s, i) => { const id = names.id(s.c); return i && id && id !== names.id(S[i - 1].c) ? [{id, t: s.t0}] : [] });
-  const tintAt = now => { const e = entered.find(e => now > e.t - .3 && now < e.t + .85); return e && {id: e.id, col, a: .17 * ease((now - e.t + .3) / .3) * (1 - ease((now - e.t - .5) / .35))} };
+  // Landing in another country lights it up in white, and it stays lit until the trip leaves it
+  const col = [1, 3, 5].map(i => parseInt(line.slice(i, i + 2), 16) / 255), white = [1, 1, 1], entered = S.flatMap((s, i) => { const id = names.id(s.c); return i && id && id !== names.id(S[i - 1].c) ? [{id, t: s.t0, i}] : [] });
+  entered.forEach(e => { let j = e.i; while (j + 1 < S.length && names.id(S[j + 1].c) === e.id) j++; e.out = j + 1 < S.length ? S[j].t1 + .25 * (cut.find(c => c.leg === j)?.t1 - S[j].t1 || 0) : end });
+  const tintAt = now => { const e = entered.find(e => now > e.t - .3 && now < e.out + .35); return e && {id: e.id, col: white, a: .3 * ease((now - e.t + .3) / .3) * (1 - ease((now - e.out) / .35))} };
   // The flat map fades out towards the poles, further out when the route goes there
   const pole = [1, -1].map((d, i) => Math.max([.93, .86][i], Math.min(.995, Math.max(...S.map(s => d * s.v[1])) + .06)));
   const view = (now, W, H) => { const f = clamp(now * FPS, 0, frames - 1), n = Math.floor(f), m = Math.min(n + 1, frames - 1), at = a => mix(a[n], a[m], f - n); const mo = ease((now - end - opens) / (flat - opens)); return Object.assign(camera(unit(X3.map(at)), Math.exp(at(Zs)), at(Ys), W, H, mo, 1 - ease((now - end - opens * .6) / (flat - opens * .6))), {pole}) };
@@ -501,7 +502,7 @@ async function make({trip, globe, flags, borders, photo, names, stamps = new Map
   function draw(x, now, W, H, under) {
     now = clamp(now, 0, length); const c = view(now, W, H), q = Math.min(W, H) / 1080, tall = H >= W, i = cut.findIndex(e => now < e.t1), e = cut[i < 0 ? cut.length - 1 : i], done = now >= end, leg = e.leg, u = leg === undefined ? 1 : (now - e.t0) / (e.t1 - e.t0), here = leg === undefined ? e.stop : u > .5 ? leg + 1 : leg, calm = done ? 0 : 1;
     const away = clamp((Math.log(c.w * KM) - 6.2) / 2, 0, 1), edge = borders(names.id(S[here].c), globe), lines = clamp((c.w * KM - 45) / 90, 0, 1); // drawn too roughly to be seen from close
-    accent = TONES[line]?.[0] || line; const ids = done ? been.filter(id => borders(id, globe)) : [], all = ids.length && globe.join(ids), lit = ease((now - end - opens) / .8) * clamp((c.w * KM - 150) / 1200, 0, 1), tint = all ? {id: all, col, a: .42 * lit} : tintAt(now); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away) * lines, q > .65], ...(all ? [[all, .8 * lit, q > .65]] : []), ...(edge ? [[edge, .85 * lines * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .12, 1), q > .65]] : [])], undefined, tint && (all || borders(tint.id, globe)) ? tint : null); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
+    accent = TONES[line]?.[0] || line; const ids = done ? been.filter(id => borders(id, globe)) : [], all = ids.length && globe.join(ids), lit = ease((now - end - opens) / .8) * clamp((c.w * KM - 150) / 1200, 0, 1), tint = all ? {id: all, col, a: .42 * lit} : tintAt(now); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; const map = globe.draw(c, [['all', mix(.3, .2, away) * lines, q > .65], ...(all ? [[all, .8 * lit, q > .65]] : []), ...(edge ? [[edge, .85 * lines * calm * ease(leg === undefined ? 1 : Math.abs(u - .5) * 4) * clamp((c.w * KM - 280) / 700, .75, 1), q > .65]] : [])], undefined, tint && (all || borders(tint.id, globe)) ? tint : null); under ? x.clearRect(0, 0, W, H) : x.drawImage(map, 0, 0); if (globe.close2) near = true;
     const reach = leg === undefined ? e.stop : leg, run = leg === undefined ? 0 : legs[leg].km * go(u);
     // The way ahead as small white dots
     if (leg !== undefined) { const f = ease((now - e.t0) / .25) * ease((e.t1 - now) / .25); if (f > .01) { x.save(); x.beginPath(); trail(x, c, W, H, legs[leg], legs[leg].km); x.setLineDash([.1, 19 * q]); x.lineCap = 'round'; x.lineWidth = 7 * q; x.globalAlpha = .85 * f; x.strokeStyle = '#fff'; x.stroke(); x.restore() } }

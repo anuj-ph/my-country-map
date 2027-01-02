@@ -7,6 +7,14 @@
 - **Units follow your home country.** Homes in the USA see °F, inches and miles; Britain sees miles. Everyone else sees °C, mm and km. Trip videos and trip distances follow too.
 - **Trips from photos is gone.** The app no longer asks to read where photos were taken. You can still add photos to a trip video, and their location is removed as before.
 - **Getting there.** The nearest airport, a second large one close by, or the train, bus or drive where there is no airport.
+- **Map style.** Equal Earth, Mercator or Globe, in the welcome guide, in Settings and as two buttons at the bottom of the map. The passport button now sits on the map next to full screen, and My passport is below My totals.
+- **Want to go** countries are filled yellow with no dots. Greenland, the Faroe Islands, Svalbard and Åland take the colour of their country when you count UN countries.
+- **Ticks only tick.** Ticking a place in a city or country list no longer opens it. Closing a place you opened from a city goes back to the city.
+- **This month first.** City pages open on the current month, outlined, with a note to tap another month.
+- **New badges.** Lines crossed (Equator, Arctic and Antarctic Circles, date line, four hemispheres, furthest north and south) and Journeys (first trip, overland, by sea, longest trip, longest time away, around the world). A full letter in A to Z becomes a diamond.
+- **Notices** go sooner, and can be swiped away or closed with ×.
+- **Trip videos** fly lower with the horizon in view, and the country you're in stays lit in white with a bright border. The map download notice sits at the bottom.
+- **Sources** now list where the weather, heights, airports and crowds on city pages come from.
 
 ## 6.22-rc1
 
