@@ -19,7 +19,7 @@ const mer = y => Math.atanh(clamp(y, -.99627, .99627)), turnOf = r => r - 2 * Ma
 function bend(c, p, l = turnOf(Math.atan2(-p[2], p[0]) - c.L0), m = mer(p[1])) { const x = c.k0 * l, y = c.k0 * (m - c.m0), t = c.mo; return [0, 1, 2].map(i => mix(p[i], c.at[i] + c.E[i] * x + c.N[i] * y, t)) }
 function camera(at, w, fy, W, H, mo = 0, tilt = 1) {
   const [l] = geo(at), U = at, E = [-Math.sin(l * RAD), 0, -Math.cos(l * RAD)], N = unit([-U[1] * U[0], 1 - U[1] * U[1], -U[1] * U[2]]);
-  const d = w * 1.7, S = Math.min(W, H) * 1.7, a = mix(58, 30, ease((Math.log(w) + 2.2) / 3)) * RAD * tilt, sa = Math.sin(a), ca = Math.cos(a);
+  const d = w * 1.7, S = Math.min(W, H) * 1.7, a = mix(24, 10, ease((Math.log(w) + 2.2) / 3)) * RAD * tilt, sa = Math.sin(a), ca = Math.cos(a);
   return {at, w, S, d, E, N, W, H, mo, L0: l * RAD, m0: mer(at[1]), k0: Math.hypot(at[0], at[2]), cx: W / 2, cy: fy * H, F: add([0, 0, 0], [-U[0] * ca + N[0] * sa, -U[1] * ca + N[1] * sa, -U[2] * ca + N[2] * sa], 1), V: [N[0] * ca + U[0] * sa, N[1] * ca + U[1] * sa, N[2] * ca + U[2] * sa],
     C: [U[0] + d * (U[0] * ca - N[0] * sa), U[1] + d * (U[1] * ca - N[1] * sa), U[2] + d * (U[2] * ca - N[2] * sa)]};
 }
