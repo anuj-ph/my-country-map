@@ -61,7 +61,7 @@ KI|Kiribati|South Tarawa|Australian dollar (AUD)|+686|left|999|
 MH|Marshall Islands|Majuro|US dollar (USD)|+692|right|Police 625-8666, ambulance 625-4144|Numbers for Majuro
 FM|Micronesia|Palikir|US dollar (USD)|+691|right||
 PW|Palau|Ngerulmud|US dollar (USD)|+680|right|911|
-NR|Nauru|Yaren|Australian dollar (AUD)|+674|left|Police 110, ambulance 111|
+NR|Naoero|Yaren|Australian dollar (AUD)|+674|left|Police 110, ambulance 111|
 TV|Tuvalu|Funafuti|Australian dollar (AUD)|+688|left|Police 911, ambulance 999|
 NC|New Caledonia|Nouméa|CFP franc (XPF)|+687|right|Police 17, ambulance 15|
 PF|French Polynesia|Papeete|CFP franc (XPF)|+689|right|Police 17, ambulance 15|
