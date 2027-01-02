@@ -2,7 +2,7 @@
 
 # My Country Map
 
-Mark where you've been, earn a badge for each country, keep your trips and read up on where to go next. For Android and the web. No ads, no account, and your travels stay on your device. Works offline; only photos of places and the sharper trip map use the internet, and both can be turned off.
+Mark where you've been, earn a badge for each country, keep your trips and read up on where to go next. For Android and the web. No ads, no account, and your travels stay on your device. Works offline; only photos of places and the sharper map for trips and pins use the internet, and both can be turned off.
 
 **[Open the web app](https://mycountrymap.com/map/)**: works on a computer, iPhone or Android, with nothing to install. The website is [mycountrymap.com](https://mycountrymap.com/).
 
@@ -31,7 +31,7 @@ Mark where you've been, earn a badge for each country, keep your trips and read 
 - **Country badges:** one for every country, from Visitor on your first visit to Like a local at 15. Home gets its own in emerald, and places you want to go have a magenta rim
 - **Travel pages:** for every country, without internet. Capital, currency, languages, sights, animals and food to tick off, plugs, tipping, emergency numbers and what to bring home
 - **Phrases:** up to 40 in each of over 100 languages, with a button for each language where a country has several
-- **Cities:** 7,514 to pin, each with its own page: what it's known for, when to go month by month (day and night temperatures, rain, daylight and crowds), how to get there and World Heritage sites nearby. °F, inches and miles for homes in the USA
+- **Cities:** 7,514 to pin, each with its own page: when to go month by month (day and night temperatures, rain and daylight), how to get there and World Heritage sites nearby. About 6,500 say what they're known for, and about 330 well-known ones show crowds. °F, inches and miles for homes in the USA
 - **Collections:** all 1,273 UNESCO World Heritage sites, also sorted into wildlife, nature, architecture and the ancient world, plus 21 wonders and steps to both poles. Each list names its source
 - **Trips:** name, start and end date, stops from 700,000 places and how you got to each. Part of every backup
 - **Renders:** Android and web, and only if you want it. Plays a trip on a satellite globe with your photos, lighting up each country as you land, and makes an MP4 video of it that stays in the app. Cars, buses, bikes and trains follow real roads and railways, and boats go around land

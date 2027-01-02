@@ -37,7 +37,7 @@ QA|Qatar|Doha|Qatari riyal (QAR)|+974|right|999|
 SA|Saudi Arabia|Riyadh|Saudi riyal (SAR)|+966|right|911|Without a Saudi SIM, call 112
 SG|Singapore|Singapore|Singapore dollar (SGD)|+65|left|Police 999, ambulance 995|
 KR|South Korea|Seoul|South Korean won (KRW)|+82|right|Police 112, ambulance 119|
-LK|Sri Lanka|Colombo (commercial), Sri Jayawardenepura Kotte (legislative)|Sri Lankan rupee (LKR)|+94|left|Police 119, ambulance 110|Tourist police 011 242 1052
+LK|Sri Lanka|Colombo (commercial), Sri Jayawardenepura Kotte (legislative)|Sri Lankan rupee (LKR)|+94|left|Police 119, ambulance 1990|Tourist police 011 242 1052
 SY|Syria|Damascus|Syrian pound (SYP)|+963|right|Police 112, ambulance 110|
 TW|Taiwan|Taipei|New Taiwan dollar (TWD)|+886|right|Police 110, ambulance 119|
 TJ|Tajikistan|Dushanbe|Somoni (TJS)|+992|right|Police 102, ambulance 103|
@@ -198,7 +198,7 @@ GT|Guatemala|Guatemala City|Quetzal (GTQ)|+502|right|Police 110, ambulance 122|F
 GY|Guyana|Georgetown|Guyanese dollar (GYD)|+592|left|Police 911, ambulance 913|Fire 912
 HT|Haiti|Port-au-Prince|Gourde (HTG)|+509|right|Police 122, ambulance 116|Fire 115. Police also 114. Long delays
 HN|Honduras|Tegucigalpa|Lempira (HNL)|+504|right|911|
-JM|Jamaica|Kingston|Jamaican dollar (JMD)|+1876|left|Police 119, ambulance 110|Fire 110
+JM|Jamaica|Kingston|Jamaican dollar (JMD)|+1876|left|Police 119, ambulance 1990|Fire 110
 MX|Mexico|Mexico City|Mexican peso (MXN)|+52|right|911|
 NI|Nicaragua|Managua|Córdoba (NIO)|+505|right|Police 118, ambulance 128|Fire 115
 PA|Panama|Panama City|US dollar (USD), Balboa (PAB)|+507|right|911|Police also 104, fire 103
@@ -239,7 +239,7 @@ JE|Jersey|Saint Helier|Pound (GBP), Jersey pound (JEP)|+44|left|999|112 also wor
 YT|Mayotte|Mamoudzou|Euro (EUR)|+262|right|112|Police 17, ambulance 15, fire 18
 MS|Montserrat|Plymouth|Eastern Caribbean dollar (XCD)|+1664|left|911|999 also works. Plymouth is abandoned, offices are in Brades
 NU|Niue|Alofi|New Zealand dollar (NZD)|+683|left|Police 4333, ambulance 4202|Fire 4133
-NF|Norfolk Island|Kingston|Australian dollar (AUD)|+672|left||
+NF|Norfolk Island|Kingston|Australian dollar (AUD)|+672|left|000|
 XNC|Northern Cyprus|North Nicosia|Turkish lira (TRY)|+90|left|Police 155, ambulance 112|Fire 199
 MP|Northern Mariana Islands|Saipan|US dollar (USD)|+1670|right|911|
 PN|Pitcairn Islands|Adamstown|New Zealand dollar (NZD)|+64|left||

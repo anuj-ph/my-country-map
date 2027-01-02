@@ -1,5 +1,18 @@
 # Changelog
 
+## Next release
+
+- Following the UN and UNESCO: Palestine's capital shows as East Jerusalem (claimed), with Ramallah as the seat of government; Kosovo's medieval monuments count for both Kosovo and Serbia. Jerusalem's Old City stays listed under both Israel and Palestine.
+- Up to 25 native animals, now with birds, and 25 local dishes for 31 countries with the most wildlife and food, among them India, Brazil, Indonesia, Mexico, the United States and Australia. Long lists show 8 with Show all.
+- Country pages open as a full page.
+- Trip videos look down on the map more, like byAir.
+- Full letters climb from bronze to diamond as you go to a letter's countries.
+- Journeys badges show when you don't count countries.
+- Counting UN countries, every territory takes its country's colour, such as Greenland with Denmark.
+- Fixes from an independent audit: tiny countries you want to go to show as yellow dots again; notices can be swiped down to close, and Undo stays up longer; cities reached by boat or on foot show the right icon; flights to a local airstrip no longer say "no airport nearby"; the map buttons no longer cover the key in full screen.
+- Corrected city lines for Montpelier (Idaho), Rishikesh, McMurdo, Saint Helier, Gar and Courtenay.
+- The store listing, website and README no longer say every city has crowds and a known-for line.
+
 ## 2.48
 
 - Each release now has the Google Play file (.aab) beside the APK.

@@ -60,7 +60,7 @@ Please keep the app for 14 days and open it now and then. Here are some things t
 
 **Open your passport:** tap **Badges**, then **My passport**.
 
-<img src="../play-store/screenshot-6-passport.png" width="240" alt="A passport page with six stamps">
+<img src="../play-store/screenshot-3-stamps.png" width="240" alt="A passport page with six stamps">
 
 **Make a trip video:** tap **Trips**, then **Add your first trip**. Add two or more stops, then tap **Make a video**. There are [steps with pictures](TRIPS.md).
 

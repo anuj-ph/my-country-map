@@ -55,5 +55,7 @@ function medal(art, t, n) {
 }
 // One that stands alone, for a picture on a dark page
 const alone = (svg, css) => svg.replace('<svg class="mdl mbig"', '<svg width="1000" height="1000"').replace(/>/, `>${css}`);
-return {open, has, small, full, medal, mini, alone};
+// A small badge with a letter on it, for A to Z
+const letter = (ch, t) => { const l = TIERS[t]; return `<svg class="mdl" viewBox="0 0 100 100" aria-hidden="true"><path d="${RIM}" ${edged(l, 1.6)}/><circle cx="50" cy="50" r="39" ${ink(l)}/><circle cx="50" cy="50" r="37.500" ${paint(l, 'face')}/><text x="50" y="63" text-anchor="middle" font-size="38" font-weight="800" font-family="Overpass, sans-serif" style="fill:${LOOKS[l].mark || LOOKS[l].ink}">${ch}</text></svg>` };
+return {open, has, small, full, medal, mini, letter, alone};
 })();

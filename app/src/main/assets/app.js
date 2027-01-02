@@ -54,9 +54,9 @@ const st = id => rec(id)?.s || '';
 // A UK visit still counts as one country until its nations are picked
 const ukOnly = () => opts.uk === 4 && places.GB?.s === 'been' && !PARTS.some(id => places[id]?.s === 'been');
 const beenIn = cs => { const b = cs.filter(c => st(c.id) === 'been'); return ukOnly() && !b.includes(byId.GB) ? [...b, byId.GB] : b };
-// Greenland and a few other large or nearby territories with no status of their own take their country's colour on the map
-const OWNER = {GL: 'DK', FO: 'DK', SJ: 'NO', AX: 'FI'};
-const shown = id => ukOnly() && PARTS.includes(id) ? 'been' : st(id) || (OWNER[id] && st(OWNER[id]) === 'been' && goal.c !== 'all' ? 'been' : st(id));
+// Counting UN countries, a territory with no status of its own takes its country's colour on the map
+const OWNER = {'GL': 'DK', 'FO': 'DK', 'AX': 'FI', 'SJ': 'NO', 'BV': 'NO', 'PR': 'US', 'GU': 'US', 'VI': 'US', 'AS': 'US', 'MP': 'US', 'UM': 'US', 'GF': 'FR', 'GP': 'FR', 'MQ': 'FR', 'RE': 'FR', 'YT': 'FR', 'PM': 'FR', 'BL': 'FR', 'MF': 'FR', 'WF': 'FR', 'PF': 'FR', 'NC': 'FR', 'TF': 'FR', 'AW': 'NL', 'CW': 'NL', 'SX': 'NL', 'BQ': 'NL', 'NF': 'AU', 'CX': 'AU', 'CC': 'AU', 'HM': 'AU', 'CK': 'NZ', 'NU': 'NZ', 'TK': 'NZ', 'HK': 'CN', 'MO': 'CN', 'GI': 'GB', 'IM': 'GB', 'JE': 'GB', 'GG': 'GB', 'BM': 'GB', 'KY': 'GB', 'VG': 'GB', 'TC': 'GB', 'AI': 'GB', 'MS': 'GB', 'FK': 'GB', 'SH': 'GB', 'PN': 'GB', 'IO': 'GB', 'GS': 'GB'};
+const shown = id => ukOnly() && PARTS.includes(id) ? 'been' : st(id) || (OWNER[id] && goal.c !== 'all' ? st(OWNER[id]) : '');
 const percent = (n, of) => n < of ? Math.min(99, Math.round(n / of * 100)) : of ? 100 : 0;
 // The UN count always has one UK
 const isUN = c => c.un || c.id === 'VA' || c.id === 'PS';
@@ -393,7 +393,7 @@ let tTimer;
 function toast(t, undo) {
   clearTimeout(tTimer); $('tT').textContent = t; $('tU').hidden = !undo; $('toast').hidden = false;
   $('tU').onclick = () => { $('toast').hidden = true; undo() };
-  tTimer = setTimeout(hideToast, undo ? 4000 : 2500); $('toast').style.translate = $('toast').style.opacity = '';
+  tTimer = setTimeout(hideToast, undo ? 6000 : 2500); $('toast').style.translate = $('toast').style.opacity = '';
 }
 // The toast goes away with its ×, or by swiping it sideways or down
 const hideToast = () => { clearTimeout(tTimer); $('toast').hidden = true; $('toast').style.translate = $('toast').style.opacity = '' };
@@ -460,7 +460,7 @@ function paint() {
   }
   small = [];
   for (const c of C) {
-    if (c.area * scale * scale > TINY || shown(c.id) === 'want' && c.id !== sel) continue;
+    if (c.area * scale * scale > TINY) continue;
     if (mode === 'globe' && d3.geoDistance(c.ll, [-rot[0], -rot[1]]) > 1.5) continue;
     const q = P(c.ll), s = st(c.id), r = c.id === sel ? 7 : s ? 4.5 : 1.8 + Math.min(2, scale / 900);
     small.push([c.id, q[0], q[1], r]);
@@ -569,7 +569,7 @@ let noteTimer = 0, unfolded = '';
 // The newest few, with the rest one tap away
 const fold = (list, key, chip) => { const cut = list.length > 6 && !unfolded.includes(key) ? list.length - 5 : 0; return (cut ? `<button data-all="${key}">Show all ${list.length}</button>` : '') + list.slice(cut).map(chip).join('') };
 const unfold = e => { const k = e.target.dataset.all; if (k) { unfolded += k; drawSheet(); $(k + 'C').querySelector('button').focus({preventScroll: true}) } return k };
-function open(id, go) { flushNote(); unfolded = ''; if (id === 'GB' && opts.uk === 4) return openAdd('c', '', 'united kingdom'); sel = id; $('nI').value = noteFor(id); $('yI').value = ''; allSay = false; $('sheet').hidden = false; $('sheet').scrollTop = 0; $('sheet').classList.remove('tall'); drawSheet(); draw(); if (go) flyTo(byId[id].ll) }
+function open(id, go) { flushNote(); unfolded = ''; if (id === 'GB' && opts.uk === 4) return openAdd('c', '', 'united kingdom'); sel = id; $('nI').value = noteFor(id); $('yI').value = ''; allSay = false; $('sheet').hidden = false; $('sheet').classList.add('tall'); $('sheet').scrollTop = 0; drawSheet(); draw(); if (go) flyTo(byId[id].ll) }
 function close() { flushNote(); sel = null; $('sheet').hidden = true; if (before && mode === 'flat') [fx, fy, fk] = before; before = null; draw() }
 function flushNote() { if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; save() } }
 function drawSheet() {
@@ -597,11 +597,11 @@ function flipTick(k) { if (blocked()) return; const before = snap(), on = ticks.
 $('tvB').onclick = e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!d) return; const back = q => $('tvB').querySelector(q)?.focus({preventScroll: true});
   if (d.tk) { flipTick(d.tk); back(`[data-tk="${d.tk}"]`) } else if (d.ts) { flipSpot(d.ts, 'been', true); back(`[data-ts="${d.ts}"]`) } else if (d.tp) { mark(); openPlace(d.tp) }
-  else if (d.tl) { pref('say', JSON.stringify({...langs(), [sel]: d.tl})); drawTravel(); back(`[data-tl="${d.tl}"]`) } else if ('tm' in d) { allSay = !allSay; drawTravel(); back('[data-tm]'); if (!allSay) $('tvB').querySelector('[data-tm]').scrollIntoView({block: 'center'}) } else if ('tr' in d) openOpt('src');
+  else if (d.tl) { pref('say', JSON.stringify({...langs(), [sel]: d.tl})); drawTravel(); back(`[data-tl="${d.tl}"]`) } else if (d.tx) { const on = Travel.flip(d.tx); drawTravel(); back(`[data-tx="${d.tx}"]`); if (!on) $('tvB').querySelector(`[data-tx="${d.tx}"]`).scrollIntoView({block: 'center'}) } else if ('tm' in d) { allSay = !allSay; drawTravel(); back('[data-tm]'); if (!allSay) $('tvB').querySelector('[data-tm]').scrollIntoView({block: 'center'}) } else if ('tr' in d) openOpt('src');
 };
 $('cX').onclick = close;
 // Reading further down gives the page more of the screen
-$('sheet').addEventListener('scroll', () => { const y = $('sheet').scrollTop; if (y > 60 && Travel.has(sel)) $('sheet').classList.add('tall'); else if (y < 4) $('sheet').classList.remove('tall') }, {passive: true});
+// A country opens as a full page
 // Visits. A country counts once, then once for each year, until the person sets more
 const KNOW = [[1, 'Visitor'], [3, 'Regular'], [5, 'Go-to guide'], [10, 'Expert'], [15, 'Like a local'], [Infinity, 'Home']], HOME = 5; // home is above every number of visits
 const fewest = p => Math.max(1, p?.y?.length || 0), visits = id => st(id) === 'been' ? Math.max(fewest(rec(id)), rec(id).t || 0) : 0;
@@ -1113,7 +1113,7 @@ function feat() {
       ['Equator', FEAT.equator, !!(north && south), north && south ? 'North and south of it' : 'Go both sides of it'],
       ['Arctic Circle', FEAT.arctic, hi?.[1] >= 66.56, hi?.[1] >= 66.56 ? hi[2] : 'Go north of 66½°'],
       ['Antarctic Circle', FEAT.antarctic, lo?.[1] <= -66.56, lo?.[1] <= -66.56 ? lo[2] : 'Go south of 66½°'],
-      ['Date line', FEAT.date, !!dateline, dateline ? 'Crossed the Pacific' : 'Cross the Pacific'],
+      ['Date line', FEAT.date, !!dateline, dateline ? 'Been on both sides of it' : 'Go to places on both sides of it'],
       ['Four hemispheres', FEAT.four, !!(north && south && some(p => p[0] > 0) && some(p => p[0] < 0)), 'North, south, east and west'],
       ['Furthest north', FEAT.north, !!hi, hi ? `${hi[2]}, ${fLat(hi[1])}` : 'Tick a city or place'],
       ['Furthest south', FEAT.south, !!lo, lo ? `${lo[2]}, ${fLat(lo[1])}` : 'Tick a city or place']]],
@@ -1126,13 +1126,14 @@ function feat() {
       ['Around the world', FEAT.round, !!round, round ? tripName(round[0]) : 'One trip all the way round']]],
   ];
 }
-const featCards = () => feat().map(([h, list]) => `<div class="card"><div class="ch"><h2>${h}</h2><span>${list.filter(f => f[2]).length} of ${list.length}</span></div><div class="mdls feat">${list.map(([n, art, got, more]) => `<div class="${got ? '' : 'off'}" role="img" aria-label="${esc(n)}, ${got ? 'done' : 'not yet'}. ${esc(more)}">${Medals.mini(art, got ? 3 : 0)}<span>${esc(n)}<small>${esc(more)}</small></span></div>`).join('')}</div></div>`).join('');
-// A letter is full when every country starting with it is been: it gets a diamond
-const diamond = (l, got) => `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 3L57 30L30 57L3 30Z" fill="${got ? '#f2c14e' : 'none'}" stroke="${got ? '#b8862b' : 'currentColor'}" stroke-width="3" opacity="${got ? 1 : .35}"/><path d="M30 10L50 30L30 50L10 30Z" fill="none" stroke="${got ? '#fff6' : 'none'}" stroke-width="1.5"/><text x="30" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="${got ? '#3b2a06' : 'currentColor'}" opacity="${got ? 1 : .45}">${l}</text></svg>`;
+// Journeys are for people who don't count countries
+const featCards = () => feat().filter(([h]) => h !== 'Journeys' || !totals()).map(([h, list]) => `<div class="card"><div class="ch"><h2>${h}</h2><span>${list.filter(f => f[2]).length} of ${list.length}</span></div><div class="mdls feat">${list.map(([n, art, got, more]) => `<div class="${got ? '' : 'off'}" role="img" aria-label="${esc(n)}, ${got ? 'done' : 'not yet'}. ${esc(more)}">${Medals.mini(art, got ? 3 : 0)}<span>${esc(n)}<small>${esc(more)}</small></span></div>`).join('')}</div></div>`).join('');
+// Each letter climbs from bronze to diamond as its countries are been: quarters for four or more, thirds for three, halves for two
+const letterTier = (got, n) => { if (!got) return 0; const steps = Math.min(n, 4), k = Math.floor(got / n * steps + 1e-9); return k >= steps ? 6 : [0, 1, 2, 3].slice(4 - steps)[k] ?? 0 };
 function letterCard() {
   const az = azSet(), ls = letters(az).filter(l => l[1]).map(([l, n]) => { const cs = az.filter(c => c.p[0] === l.toLowerCase()), got = cs.filter(c => st(c.id) === 'been').length; return [l, n, got] });
   const full = ls.filter(l => l[2] === l[1]).length;
-  return `<div class="card"><div class="ch"><h2>Full letters</h2><span>${full} of ${ls.length}</span></div><p class="sub">Go to every country starting with a letter to turn it into a diamond.</p><div class="mdls feat dia">${ls.map(([l, n, got]) => `<div class="${got === n ? '' : 'off'}" role="img" aria-label="${l}, ${got} of ${n} countries">${diamond(l, got === n)}<span>${l}<small>${got} of ${n}</small></span></div>`).join('')}</div></div>`;
+  return `<div class="card"><div class="ch"><h2>Full letters</h2><span>${full} of ${ls.length}</span></div><p class="sub">Go to the countries of a letter to take it from bronze to diamond.</p><div class="mdls feat">${ls.map(([l, n, got]) => { const t = letterTier(got, n); return `<div class="${t ? '' : 'off'}" role="img" aria-label="${l}, ${got} of ${n} countries">${Medals.letter(l, t)}<span>${l}<small>${got} of ${n}</small></span></div>` }).join('')}</div></div>`;
 }
 function drawBadges() {
   countBadges();
