@@ -569,7 +569,7 @@ let noteTimer = 0, unfolded = '';
 // The newest few, with the rest one tap away
 const fold = (list, key, chip) => { const cut = list.length > 6 && !unfolded.includes(key) ? list.length - 5 : 0; return (cut ? `<button data-all="${key}">Show all ${list.length}</button>` : '') + list.slice(cut).map(chip).join('') };
 const unfold = e => { const k = e.target.dataset.all; if (k) { unfolded += k; drawSheet(); $(k + 'C').querySelector('button').focus({preventScroll: true}) } return k };
-function open(id, go) { flushNote(); unfolded = ''; if (id === 'GB' && opts.uk === 4) return openAdd('c', '', 'united kingdom'); sel = id; $('nI').value = noteFor(id); $('yI').value = ''; allSay = false; $('sheet').hidden = false; $('sheet').classList.add('tall'); $('sheet').scrollTop = 0; $('sheet').classList.remove('tall'); drawSheet(); draw(); if (go) flyTo(byId[id].ll) }
+function open(id, go) { flushNote(); unfolded = ''; if (id === 'GB' && opts.uk === 4) return openAdd('c', '', 'united kingdom'); sel = id; $('nI').value = noteFor(id); $('yI').value = ''; allSay = false; $('sheet').hidden = false; $('sheet').classList.add('tall'); $('sheet').scrollTop = 0; drawSheet(); draw(); if (go) flyTo(byId[id].ll) }
 function close() { flushNote(); sel = null; $('sheet').hidden = true; if (before && mode === 'flat') [fx, fy, fk] = before; before = null; draw() }
 function flushNote() { if (noteTimer) { clearTimeout(noteTimer); noteTimer = 0; save() } }
 function drawSheet() {
@@ -597,7 +597,7 @@ function flipTick(k) { if (blocked()) return; const before = snap(), on = ticks.
 $('tvB').onclick = e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!d) return; const back = q => $('tvB').querySelector(q)?.focus({preventScroll: true});
   if (d.tk) { flipTick(d.tk); back(`[data-tk="${d.tk}"]`) } else if (d.ts) { flipSpot(d.ts, 'been', true); back(`[data-ts="${d.ts}"]`) } else if (d.tp) { mark(); openPlace(d.tp) }
-  else if (d.tl) { pref('say', JSON.stringify({...langs(), [sel]: d.tl})); drawTravel(); back(`[data-tl="${d.tl}"]`) } else if ('tm' in d) { allSay = !allSay; drawTravel(); back('[data-tm]'); if (!allSay) $('tvB').querySelector('[data-tm]').scrollIntoView({block: 'center'}) } else if ('tr' in d) openOpt('src');
+  else if (d.tl) { pref('say', JSON.stringify({...langs(), [sel]: d.tl})); drawTravel(); back(`[data-tl="${d.tl}"]`) } else if (d.tx) { const on = Travel.flip(d.tx); drawTravel(); back(`[data-tx="${d.tx}"]`); if (!on) $('tvB').querySelector(`[data-tx="${d.tx}"]`).scrollIntoView({block: 'center'}) } else if ('tm' in d) { allSay = !allSay; drawTravel(); back('[data-tm]'); if (!allSay) $('tvB').querySelector('[data-tm]').scrollIntoView({block: 'center'}) } else if ('tr' in d) openOpt('src');
 };
 $('cX').onclick = close;
 // Reading further down gives the page more of the screen

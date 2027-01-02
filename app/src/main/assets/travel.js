@@ -15,7 +15,9 @@ const line = (id, [name, note, site], what, mark) => {
   const on = site ? mark.seen(site) : mark.ticked(key(id, name)), text = `<span>${site ? `<u>${esc(name)}</u>` : esc(name)}<small>${esc(note)}</small></span>`, attr = site ? `data-ts="${site}"` : `data-tk="${key(id, name)}"`;
   return `<div class="tvr ${on ? 'been' : ''}">${site ? `<button class="go" data-tp="${site}">${text}</button>` : `<div class="go">${text}</div>`}${dot(on, attr, name, what)}</div>`;
 };
-const list = (id, rows, what, done, title, mark) => sect(title, rows.map(r => line(id, r, what, mark)).join(''), `${rows.filter(r => r[2] ? mark.seen(r[2]) : mark.ticked(key(id, r[0]))).length} of ${rows.length} ${done}`);
+// Long lists show their first 8 until opened
+const wide = new Set(), SHORT = 8;
+const list = (id, rows, what, done, title, mark) => sect(title, (wide.has(title) || rows.length <= SHORT + 2 ? rows : rows.slice(0, SHORT)).map(r => line(id, r, what, mark)).join('') + (rows.length > SHORT + 2 ? `<button class="btn alt wide" data-tx="${title}" aria-expanded="${wide.has(title)}">${wide.has(title) ? 'Show less' : `Show all ${rows.length}`}</button>` : ''), `${rows.filter(r => r[2] ? mark.seen(r[2]) : mark.ticked(key(id, r[0]))).length} of ${rows.length} ${done}`);
 const say = (code, i) => { const p = D.l[code][i + 1]; return p ? `<div class="tvq"><span>${SAY[i]}</span><b lang="${code}" dir="auto">${esc(Array.isArray(p) ? p[0] : p)}</b>${Array.isArray(p) ? `<i>${esc(p[1])}</i>` : ''}</div>` : '' };
 const languages = id => (D.c[id].sp || []).filter(k => D.l[k]);
 function phrases(id, code, all) {
@@ -36,5 +38,6 @@ function html(c, mark, lang, all) {
 }
 // How many of a country's things are ticked, by kind
 const names = k => { const [id, s] = k.split('.'), t = D?.c[id]; for (const [kind, n] of [['see', 'Seen'], ['wild', 'Spotted'], ['eat', 'Tried']]) { const r = t?.[kind]?.find(x => slug(x[0]) === s); if (r) return [n, r[0], id] } return null };
-return {open, has, html, names, languages, slug};
+const flip = t => { if (wide.has(t)) wide.delete(t); else wide.add(t); return wide.has(t) };
+return {open, has, html, names, languages, slug, flip};
 })();

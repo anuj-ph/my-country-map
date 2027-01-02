@@ -2,6 +2,7 @@
 
 ## Next release
 
+- Up to 25 native animals, now with birds, and 25 local dishes for 31 countries with the most wildlife and food, among them India, Brazil, Indonesia, Mexico, the United States and Australia. Long lists show 8 with Show all.
 - Country pages open as a full page.
 - Trip videos look down on the map more, like byAir.
 - Full letters climb from bronze to diamond as you go to a letter's countries.
