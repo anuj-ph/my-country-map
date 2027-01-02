@@ -60,6 +60,11 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/download-artifact@v7
         with: { name: test-app-apk }
+      # Only builds of main are signed with the real key, so only they have a Google Play file
+      - uses: actions/download-artifact@v7
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        with: { name: google-play-aab }
       - name: Post the app as a direct download
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,7 +75,8 @@ jobs:
           APK="my-country-map-$VERSION-build-$GITHUB_RUN_NUMBER.apk"; TEST="${APK%.apk}-test.apk"
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             VERSION="v$VERSION"; mv app-candidate.apk "$APK"
-            gh release create "$VERSION" "$APK" --target "$COMMIT" --latest --title "$VERSION" --generate-notes
+            AAB="$(ls my-country-map-*.aab 2>/dev/null | head -1)"; [ -n "$AAB" ] || echo "::warning::No Google Play file, so the release has the APK only."
+            gh release create "$VERSION" "$APK" ${AAB:+"$AAB"} --target "$COMMIT" --latest --title "$VERSION" --generate-notes
           else
             # The build can outlast the pull request, whose test builds are removed when it closes.
             if [ -n "$PR" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" = "closed" ]; then echo "::notice::#$PR is closed, so no test build was posted."; exit 0; fi
