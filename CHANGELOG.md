@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.55
+
+- **A full fact check.** Every country, UNESCO site, phrase and city was read by independent checkers. About 80 country facts, 275 UNESCO summaries, 49 phrases and 650 city details are corrected, along with city names and dots on the map in the wrong place.
+- **About 3,700 more animals and dishes.** Every country page now has a fuller list, up to 25 of each, such as 22 dishes for Madagascar and 25 animals for Bolivia.
+- **Getting there** no longer shows airfields that airlines don't use, and shows the train, bus or drive instead.
+- Nauru is now Naoero, its new name since summer 2026. Old names of countries and cities still work in search.
+- Punjabi for Pakistan is written in the Pakistani script.
+- Following the UN and UNESCO: Palestine's capital shows as East Jerusalem (claimed), with Ramallah as the seat of government; Kosovo's medieval monuments count for both Kosovo and Serbia. Jerusalem's Old City stays listed under both Israel and Palestine.
+- Up to 25 native animals, now with birds, and 25 local dishes for 31 countries with the most wildlife and food, among them India, Brazil, Indonesia, Mexico, the United States and Australia. Long lists show 8 with Show all.
+- Country pages open as a full page.
+- Trip videos look down on the map more, like byAir.
+- Full letters climb from bronze to diamond as you go to a letter's countries.
+- Journeys badges show when you don't count countries.
+- Counting UN countries, every territory takes its country's colour, such as Greenland with Denmark.
+- Fixes from an independent audit: tiny countries you want to go to show as yellow dots again; notices can be swiped down to close, and Undo stays up longer; cities reached by boat or on foot show the right icon; flights to a local airstrip no longer say "no airport nearby"; the map buttons no longer cover the key in full screen.
+- Corrected city lines for Montpelier (Idaho), Rishikesh, McMurdo, Saint Helier, Gar and Courtenay.
+- The store listing, website and README no longer say every city has crowds and a known-for line.
+
 ## 2.48
 
 - Each release now has the Google Play file (.aab) beside the APK.

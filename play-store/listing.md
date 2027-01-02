@@ -11,7 +11,7 @@ See everywhere you've been on one map. Earn a badge for each country, fill a pas
 YOUR MAP
 • Equal Earth, Mercator or a globe, with 250 countries and territories
 • Mark countries as Been or Want to go, with visits, years and notes
-• 7,514 cities to pin, each with a page: what it's known for, when to go, weather and crowds by month, and how to get there
+• 7,514 cities to pin, each with a page: the weather month by month and how to get there. Most say what they're known for, and well-known ones show crowds
 • Set a goal, such as 50 countries by 2030, and watch it fill
 
 BADGES AND STAMPS
@@ -39,7 +39,7 @@ WORLD HERITAGE AND WONDERS
 • Steps to the North and South Poles
 
 YOURS TO KEEP
-• Works offline. Only photos of places and the sharper map for trips use the internet, and you can turn both off
+• Works offline. Only photos of places and the sharper map for trips and pins use the internet, and you can turn both off
 • Save and restore a backup whenever you like
 • Share your map or your A to Z as a picture
 • Choose how disputed areas and the UK appear
@@ -56,6 +56,6 @@ Facts such as emergency numbers can change, so check official travel advice befo
 - **App access:** all functions available without special access
 - **Ads:** no
 - **Data safety:** the app sends none of the user's travels anywhere. With photos on, a photo request reaches Wikimedia and carries the IP address, like opening a web page. Playing or making a trip video, or placing a pin, with the sharper map on asks NASA and EOX for map pictures of that area, also with the IP address. Photos added to a trip video, and the videos, stay on the phone. Check Google's current wording before answering "no data collected"; the privacy policy describes it
-- **Foreground service (from version 6):** data sync. It keeps making a trip video, which the user starts by tapping Render video, while they use other apps. A notification shows the progress and has a Stop button. Google asks for a short screen recording of this
+- **Foreground service:** data sync. It keeps making a trip video, which the user starts by tapping Render video, while they use other apps. A notification shows the progress and has a Stop button. Google asks for a short screen recording of this
 - **Content rating:** no violence, sexual content, gambling, user interaction or location sharing
 - **Target audience:** 18 and over is simplest; including children brings extra rules

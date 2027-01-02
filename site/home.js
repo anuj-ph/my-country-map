@@ -56,7 +56,7 @@ function drawDots() {
 }
 
 (async () => {
-  const {topo, stamps, flags, sites: all} = await (await fetch('site/globe.json?bac3f16a')).json(), shapes = topo.objects.g.geometries, gone = shapes.filter(s => TRIPS.includes(visible(s.id)));
+  const {topo, stamps, flags, sites: all} = await (await fetch('site/globe.json?2042c646')).json(), shapes = topo.objects.g.geometries, gone = shapes.filter(s => TRIPS.includes(visible(s.id)));
   await Medals.open(flags); $('tiers').innerHTML = TIERS.map(([c, l, name, how]) => `<li>${l === 'want' ? Medals.small(c, l) : Medals.full(c, l, name)}<strong>${name}</strong><span>${how}</span></li>`).join('');
   document.querySelectorAll('.leaf').forEach((l, i) => l.innerHTML = stamps.slice(i * 6, i * 6 + 6).map(stamp).join(''));
   land = solid(topojson.merge(topo, shapes), 1e-7); been = solid(topojson.merge(topo, gone), 1e-7); lines = topojson.mesh(topo, topo.objects.g, (a, b) => a !== b && visible(a.id) !== visible(b.id));
