@@ -394,6 +394,14 @@ test('been and want to go have their own circles', async t => {
   await a.tick('FR'); assert.deepEqual(await on(), [true, false]); await a.tick('FR'); assert.deepEqual(await on(), [false, false]); assert.deepEqual((await a.saved()).places, {});
 });
 
+// Anuj's choice, asked for twice: a tiny country keeps its own shape and size
+test('tiny countries are never drawn as dots, and a tap still finds them', async t => {
+  const a = await app(t, file({ MV: { s: 'been' }, SG: { s: 'been' }, MT: { s: 'want' }, BB: { s: 'want' }, TV: { s: 'want' } })), g = a.g;
+  await g.evaluate(() => { window.arcs = 0; const was = CanvasRenderingContext2D.prototype.arc; CanvasRenderingContext2D.prototype.arc = function (...q) { if (this.canvas.id === 'cv') window.arcs++; return was.apply(this, q) } });
+  for (let i = 0; i < 2; i++) { await g.click('#mode'); await g.waitForTimeout(400); assert.equal(await g.evaluate(() => arcs), 0) }
+  await tapAt(a, [73.2, 3.2]); assert.match(await g.innerText('#sheet'), /Maldives/);
+});
+
 test('one finger moves the globe and the flat map up and down', async t => {
   const a = await app(t, big), g = a.g, c = await g.context().newCDPSession(g), touch = (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y }] : [] }), at = () => g.evaluate(() => xyOf([78, 22]));
   for (const m of ['globe', 'flat']) {

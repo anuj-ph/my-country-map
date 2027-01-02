@@ -1,5 +1,9 @@
 # Changelog
 
+## Next release
+
+- **No more dots on the map.** Tiny countries keep their own shape and size, whether you have been, want to go or neither. Zoom in to see them, or tap where they are. Pictures you share follow too.
+
 ## 2.55
 
 - **A full fact check.** Every country, UNESCO site, phrase and city was read by independent checkers. About 80 country facts, 275 UNESCO summaries, 49 phrases and 650 city details are corrected, along with city names and dots on the map in the wrong place.
