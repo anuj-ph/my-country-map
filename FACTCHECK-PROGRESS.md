@@ -16,7 +16,7 @@ Independent check of every fact the app shows, on branch `fact-check-2` (started
 ## Rules from Anuj (every run must follow these)
 
 - UNESCO sites and wonders are shown by their famous, well-known name (field 2 in `places.json`, e.g. "Taj Mahal", "Great Wall of China"), never by UNESCO's long official name, which can read oddly. The small line under the name (last field) was set to UNESCO's exact wording for 557 sites and put back the same day, because Anuj asked for that. Don't redo it unless he says so. Don't change a shown name unless it is wrong or misspelt; when you fix one, use the name most travellers know.
-- The first run ran out of usage on 2 January at 3pm Manila time. Its table above may be out of date: check the branch's commits before redoing a share.
+- The fact check itself (every share above) was finished on 2 January 2027, in pull request #178. Don't redo it. Later runs: only the lists below, and whatever new work the run asks for.
 
 ## How the work is split
 
@@ -34,6 +34,10 @@ Cities: ci1 United States, ci2 Canada, Mexico, Central America and the Caribbean
 - "Banaue and Batad Rice Terraces": UNESCO lists Batad and Bangaan, not the terraces at Banaue town.
 - Peć in Kosovo is written Pec, without its accent. Peja is the Albanian name.
 - Port Burwell and Ennadai in Canada have no people now.
+
+## How sure this is
+
+The UNESCO list, city positions, calling codes, currencies, emergency numbers and plugs were compared with outside data. Most other fixes, and nearly all the new animals and dishes, rest on the checkers' own knowledge, with about 90 look-ups on doubtful or changing facts. Each new animal and dish was read by a second checker.
 
 ## Look at again
 
