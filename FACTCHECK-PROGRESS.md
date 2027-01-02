@@ -13,6 +13,11 @@ Independent check of every fact the app shows, on branch `fact-check-2` (started
 | ph1 to ph3 | Phrases | no | |
 | ci1 to ci8 | Cities: known for, getting there, names | no | |
 
+## Rules from Anuj (every run must follow these)
+
+- UNESCO sites and wonders are shown by their famous, well-known name (field 2 in `places.json`, e.g. "Taj Mahal", "Great Wall of China"), never by UNESCO's long official name, which can read oddly. The official name belongs only in the last field. Don't change a shown name unless it is wrong or misspelt; when you fix one, use the name most travellers know.
+- The first run ran out of usage on 2 January at 3pm Manila time. Its table above may be out of date: check the branch's commits before redoing a share.
+
 ## How the work is split
 
 Countries: ct1 Middle East and Central Asia, ct2 South and East Asia, ct3 Oceania, Antarctica and the small Caribbean islands, ct4 Europe A to L, ct5 Europe M to Z, ct6 North and East Africa, ct7 West and Southern Africa, ct8 the Americas.
