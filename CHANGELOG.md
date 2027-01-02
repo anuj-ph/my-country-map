@@ -1,6 +1,9 @@
 # Changelog
 
-## 6.30-rc1
+## Next release
+
+From now on the version number follows the build number: build 239 is version 2.39.
+
 
 - **City pages.** Now about 5,900 cities say what they are known for. Tap a city to see what it is known for, when to go, how to get there and World Heritage sites nearby.
 - **When to go, month by month.** Day and night temperatures, rain and daylight as ranges for each month, and usual crowds for over 300 well-known cities.
