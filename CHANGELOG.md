@@ -1,5 +1,11 @@
 # Changelog
 
+## Next release
+
+- Fixes from an independent audit: tiny countries you want to go to show as yellow dots again; notices can be swiped down to close, and Undo stays up longer; cities reached by boat or on foot show the right icon; flights to a local airstrip no longer say "no airport nearby"; the map buttons no longer cover the key in full screen.
+- Corrected city lines for Montpelier (Idaho), Rishikesh, McMurdo, Saint Helier, Gar and Courtenay.
+- The store listing, website and README no longer say every city has crowds and a known-for line.
+
 ## 2.48
 
 - Each release now has the Google Play file (.aab) beside the APK.

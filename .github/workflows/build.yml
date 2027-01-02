@@ -5,7 +5,8 @@ on:
     paths-ignore: ['ios/**', '.github/workflows/ios.yml']
   push:
     branches: [main]
-    paths-ignore: ['ios/**', '.github/workflows/ios.yml']
+    # Changes to the website, store pictures or notes alone make no new release
+    paths-ignore: ['ios/**', '.github/workflows/ios.yml', '**.md', 'play-store/**', 'docs/**', 'site/**', 'index.html', '404.html', 'sitemap.xml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -76,7 +77,9 @@ jobs:
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             VERSION="v$VERSION"; mv app-candidate.apk "$APK"
             AAB="$(ls my-country-map-*.aab 2>/dev/null | head -1)"; [ -n "$AAB" ] || echo "::warning::No Google Play file, so the release has the APK only."
-            gh release create "$VERSION" "$APK" ${AAB:+"$AAB"} --target "$COMMIT" --latest --title "$VERSION" --generate-notes
+            # A re-run keeps its build number, so it fills in the release it already made
+            if gh release view "$VERSION" > /dev/null 2>&1; then gh release upload "$VERSION" "$APK" ${AAB:+"$AAB"} --clobber
+            else gh release create "$VERSION" "$APK" ${AAB:+"$AAB"} --target "$COMMIT" --latest --title "$VERSION" --generate-notes; fi
           else
             # The build can outlast the pull request, whose test builds are removed when it closes.
             if [ -n "$PR" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" = "closed" ]; then echo "::notice::#$PR is closed, so no test build was posted."; exit 0; fi

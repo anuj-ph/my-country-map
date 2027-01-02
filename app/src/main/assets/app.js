@@ -393,7 +393,7 @@ let tTimer;
 function toast(t, undo) {
   clearTimeout(tTimer); $('tT').textContent = t; $('tU').hidden = !undo; $('toast').hidden = false;
   $('tU').onclick = () => { $('toast').hidden = true; undo() };
-  tTimer = setTimeout(hideToast, undo ? 4000 : 2500); $('toast').style.translate = $('toast').style.opacity = '';
+  tTimer = setTimeout(hideToast, undo ? 6000 : 2500); $('toast').style.translate = $('toast').style.opacity = '';
 }
 // The toast goes away with its ×, or by swiping it sideways or down
 const hideToast = () => { clearTimeout(tTimer); $('toast').hidden = true; $('toast').style.translate = $('toast').style.opacity = '' };
@@ -460,7 +460,7 @@ function paint() {
   }
   small = [];
   for (const c of C) {
-    if (c.area * scale * scale > TINY || shown(c.id) === 'want' && c.id !== sel) continue;
+    if (c.area * scale * scale > TINY) continue;
     if (mode === 'globe' && d3.geoDistance(c.ll, [-rot[0], -rot[1]]) > 1.5) continue;
     const q = P(c.ll), s = st(c.id), r = c.id === sel ? 7 : s ? 4.5 : 1.8 + Math.min(2, scale / 900);
     small.push([c.id, q[0], q[1], r]);
@@ -1113,7 +1113,7 @@ function feat() {
       ['Equator', FEAT.equator, !!(north && south), north && south ? 'North and south of it' : 'Go both sides of it'],
       ['Arctic Circle', FEAT.arctic, hi?.[1] >= 66.56, hi?.[1] >= 66.56 ? hi[2] : 'Go north of 66½°'],
       ['Antarctic Circle', FEAT.antarctic, lo?.[1] <= -66.56, lo?.[1] <= -66.56 ? lo[2] : 'Go south of 66½°'],
-      ['Date line', FEAT.date, !!dateline, dateline ? 'Crossed the Pacific' : 'Cross the Pacific'],
+      ['Date line', FEAT.date, !!dateline, dateline ? 'Been on both sides of it' : 'Go to places on both sides of it'],
       ['Four hemispheres', FEAT.four, !!(north && south && some(p => p[0] > 0) && some(p => p[0] < 0)), 'North, south, east and west'],
       ['Furthest north', FEAT.north, !!hi, hi ? `${hi[2]}, ${fLat(hi[1])}` : 'Tick a city or place'],
       ['Furthest south', FEAT.south, !!lo, lo ? `${lo[2]}, ${fLat(lo[1])}` : 'Tick a city or place']]],
