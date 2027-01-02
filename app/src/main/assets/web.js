@@ -7,7 +7,7 @@ if (!window.Android) {
 
   // The page moves to a short address once loaded, so files are found from here
   // The codes change with each file's contents, so an update never mixes old and new data. Filled in by tests/hash.mjs
-  const CODES = {'data/countries.json': '822c9646', 'data/world.json': '49f82dcc', 'data/cities.json': 'a33c6eb2', 'data/places.json': 'cf5d48d7', 'data/info.json': '2d4f8cff', 'data/flags.json': '5e779354', 'data/flags-wide.json': 'fcd91fca', 'data/travel.json': '70f3a23d', 'data/cityinfo.json': '487547a0', 'data/guide.json': 'e5ac463c'};
+  const CODES = {'data/countries.json': '822c9646', 'data/world.json': '49f82dcc', 'data/cities.json': 'c92873f3', 'data/places.json': '9ff0eec0', 'data/info.json': '2d4f8cff', 'data/flags.json': '5e779354', 'data/flags-wide.json': 'fcd91fca', 'data/travel.json': '70f3a23d', 'data/cityinfo.json': '663162a1', 'data/guide.json': 'e5ac463c'};
   const get = window.fetch;
   window.fetch = (u, o) => get(typeof u === 'string' ? new URL(CODES[u] ? `${u}?${CODES[u]}` : u, here) : u, CODES[u] ? o : {cache: 'no-cache', ...o});
 
