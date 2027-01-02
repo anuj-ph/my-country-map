@@ -13,7 +13,7 @@
 - **This month first.** City pages open on the current month, outlined, with a note to tap another month.
 - **New badges.** Lines crossed (Equator, Arctic and Antarctic Circles, date line, four hemispheres, furthest north and south) and Journeys (first trip, overland, by sea, longest trip, longest time away, around the world). A full letter in A to Z becomes a diamond.
 - **Notices** go sooner, and can be swiped away or closed with ×.
-- **Trip videos** fly lower with the horizon in view, and the country you're in stays lit in white with a bright border. The map download notice sits at the bottom.
+- **Trip videos** fly lower with the horizon in view, and at each stop the country lights up in white with a bright border, fading as you travel on. The map download notice sits at the bottom.
 - **Sources** now list where the weather, heights, airports and crowds on city pages come from.
 
 ## 6.22-rc1
