@@ -134,7 +134,7 @@
 {"id":"MG","name":"Madagascar","cont":"Africa","un":1,"ll":[46.7,-19.3],"cap":"Antananarivo","nat":"Madagasikara"},
 {"id":"MW","name":"Malawi","cont":"Africa","un":1,"ll":[34.3,-13.2],"cap":"Lilongwe","nat":"Malaŵi"},
 {"id":"MY","name":"Malaysia","cont":"Asia","un":1,"ll":[114.7,3.6],"cap":"Kuala Lumpur"},
-{"id":"MV","name":"Maldives","cont":"Asia","un":1,"ll":[73.4,3.2],"cap":"Malé","nat":"ދިވެހިރާއްޖޭގެ"},
+{"id":"MV","name":"Maldives","cont":"Asia","un":1,"ll":[73.4,3.2],"cap":"Malé","nat":"ދިވެހިރާއްޖެ"},
 {"id":"ML","name":"Mali","cont":"Africa","un":1,"ll":[-3.6,17.3],"cap":"Bamako"},
 {"id":"MT","name":"Malta","cont":"Europe","un":1,"ll":[14.4,35.9],"cap":"Valletta"},
 {"id":"MH","name":"Marshall Islands","cont":"Oceania","un":1,"ll":[169.6,5.8],"cap":"Majuro","nat":"M̧ajeļ"},
