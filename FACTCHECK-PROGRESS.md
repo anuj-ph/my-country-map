@@ -24,13 +24,13 @@ Countries: ct1 Middle East and Central Asia, ct2 South and East Asia, ct3 Oceani
 Places (`places.json`) in four equal parts, phrases (`phrases.txt`) in three equal parts, in file order.
 Cities: ci1 United States, ci2 Canada, Mexico, Central America and the Caribbean, ci3 South America, ci4 Europe, ci5 Russia, the Middle East and Central Asia, ci6 East Asia, Oceania and Antarctica, ci7 South and South-East Asia, ci8 Africa.
 
+## Decided by Anuj on 2 January 2027
+
+- City names after official renaming stay as they now are: Manas, Konaev, Chhatrapati Sambhajinagar, Komani, Nxuba, Maletswai and Winnie Mandela. Gaya, Rajahmundry and Graaff-Reinet keep their famous names.
+- Leave as they are, and don't ask again: tap water in the Gulf and elsewhere, no Kurdish phrases for Türkiye and Syria, and Colombo as Sri Lanka's only capital shown.
+
 ## For Anuj to decide
 
-- City names after official renaming: the app now says Manas (Jalal-Abad), Konaev (Kapchagay), Chhatrapati Sambhajinagar (Aurangabad), and Komani, Nxuba, Maletswai and Winnie Mandela in South Africa. Kept famous: Gaya, Rajahmundry, Graaff-Reinet.
-- "UNESCO site" line: 557 of them are shorter or older than UNESCO's own wording.
-- Kurdish phrases are Sorani, so they now show only for Iraq and Iran. Türkiye and Syria need Kurmanji.
-- Tap water in Bahrain, Kuwait, Saudi Arabia, the Emirates, Serbia, Macau and South Africa says bottled, though city water is treated. Qatar says safe.
-- Sri Lanka shows only Colombo as capital. The law-making capital is Sri Jayawardenepura Kotte.
 - "Banaue and Batad Rice Terraces": UNESCO lists Batad and Bangaan, not the terraces at Banaue town.
 - Peć in Kosovo is written Pec, without its accent. Peja is the Albanian name.
 - Port Burwell and Ennadai in Canada have no people now.
