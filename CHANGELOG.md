@@ -1,6 +1,6 @@
 # Changelog
 
-## Next release
+## 2.55
 
 - **A full fact check.** Every country, UNESCO site, phrase and city was read by independent checkers. About 80 country facts, 275 UNESCO summaries, 49 phrases and 650 city details are corrected, along with city names and dots on the map in the wrong place.
 - **About 3,700 more animals and dishes.** Every country page now has a fuller list, up to 25 of each, such as 22 dishes for Madagascar and 25 animals for Bolivia.
