@@ -7,8 +7,9 @@ Independent check of every fact the app shows, on branch `fact-check-2` (started
 | Share | What | Done | Fixes |
 |---|---|---|---|
 | base | UNESCO list and GeoNames compared by script | yes | 557 official names, 3 criteria, 12 site positions, 56 city positions, 106 city names |
-| ct1 to ct8 | Countries: facts, sights, animals, food, and more animals and dishes | no | |
-| un1 to un4 | UNESCO shown names and summaries | no | |
+| ct1 to ct8 | Countries: facts, sights, animals, food, and more animals and dishes | yes | 82 fixes, 3,702 new animals and dishes, Nauru renamed Naoero |
+| un1 to un4 | UNESCO shown names and summaries | yes | 274, nearly all summaries |
+| rv1 to rv3 | Second read of the new animals and dishes: rv1 Asia and Oceania, rv2 Europe and the Americas, rv3 Africa | no | |
 | ph1 to ph3 | Phrases | no | |
 | ci1 to ci8 | Cities: known for, getting there, names | no | |
 
