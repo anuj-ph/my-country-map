@@ -53,11 +53,12 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String HOST = "app.local";
-    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7, NOTIFY = 8, PLACES = 9,
-            MAX_PHOTOS = 12, MAX_BACKUP = 4 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024, MAX_TRIP = 250 * 1024 * 1024;
+    private static final int SAVE = 1, OPEN = 2, PICTURE = 3, VIDEO = 4, PHOTOS = 5, TRIP = 6, OPEN_TRIP = 7, NOTIFY = 8,
+            MAX_PHOTOS = 12, MAX_BACKUP = 40 * 1024 * 1024, MAX_PHOTO = 6 * 1024 * 1024, MAX_TRIP = 250 * 1024 * 1024;
     private static final long PHOTO_SPACE = 100_000_000L, MAP_SPACE = 60_000_000L, NEAR_SPACE = 100_000_000L;
 
     private Page web;
+    private Fold fold;
     private volatile int top, bottom;
     private boolean ready, backOn, rendering, stale;
     private android.content.res.Configuration config;
@@ -86,6 +87,7 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        fold = Fold.watch(this, this::sendFold);
 
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -144,6 +146,15 @@ public class MainActivity extends Activity {
                 + "document.documentElement.style.setProperty('--b','" + Math.round(bottom / d) + "px')");
     }
 
+    // Where the screen folds, in the page's own measure. half: standing half open, such as on a table
+    private void sendFold() {
+        if (fold == null || web == null) return;
+        android.graphics.Rect r = fold.at;
+        float d = getResources().getDisplayMetrics().density;
+        int l = ((View) web.getParent()).getPaddingLeft();
+        js("window.onFold&&onFold(" + (r == null ? "0,0,0,0,false" : Math.round((r.left - l) / d) + "," + Math.round(r.top / d) + "," + Math.round(r.width() / d) + "," + Math.round(r.height() / d) + "," + fold.half) + ")");
+    }
+
     private void js(String code) { if (web != null && !isDestroyed()) web.evaluateJavascript(code, null); }
 
     // Holds messages until the page can take them, such as a backup picked before a restart
@@ -164,6 +175,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (now == this) now = null;
+        if (fold != null) fold.stop();
         if (rendering) RenderService.end(this, null, null);
         if (web != null) web.destroy();
         super.onDestroy();
@@ -213,7 +225,7 @@ public class MainActivity extends Activity {
         }
 
         @Override
-        public void onPageFinished(WebView v, String url) { sendInsets(); }
+        public void onPageFinished(WebView v, String url) { sendInsets(); sendFold(); }
 
         private String type(String p) {
             if (p.endsWith(".html")) return "text/html";
@@ -273,7 +285,7 @@ public class MainActivity extends Activity {
 
     // Copies left over from last time, such as after the app was closed halfway
     private void tidy() {
-        File[] old = getCacheDir().listFiles(f -> f.getName().matches("picked-.*\\.jpg|trip-in\\.json|trip\\.json") && f.lastModified() < System.currentTimeMillis() - 24 * 60 * 60 * 1000L);
+        File[] old = getCacheDir().listFiles(f -> f.getName().matches("picked-.*\\.jpg|trip-in\\.json|trip\\.json|export\\.txt|saved\\.png") && f.lastModified() < System.currentTimeMillis() - 24 * 60 * 60 * 1000L);
         if (old != null) for (File f : old) f.delete();
         PictureProvider.render(this, "new", ".part").delete(); // a video that was never finished
     }
@@ -467,16 +479,6 @@ public class MainActivity extends Activity {
             pick(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PHOTOS);
         }
 
-        // Photos to work out trips from. Only their dates and places are read. Files, not the photo picker, as that hides where photos were taken
-        @JavascriptInterface
-        public void pickPlaces() { runOnUiThread(MainActivity.this::choosePlaces); }
-
-        // Some phones hide where photos were taken until this is allowed. The page explains it first
-        @JavascriptInterface
-        public void allowPlaces() {
-            runOnUiThread(() -> { if (Build.VERSION.SDK_INT >= 29) requestPermissions(new String[]{android.Manifest.permission.ACCESS_MEDIA_LOCATION}, PLACES); });
-        }
-
         // The page has its own copies now
         @JavascriptInterface
         public void donePhotos(String batch) {
@@ -631,45 +633,6 @@ public class MainActivity extends Activity {
         protected void onWindowVisibilityChanged(int v) { seen = v; super.onWindowVisibilityChanged(busy ? View.VISIBLE : v); }
     }
 
-    private volatile List<Uri> places; // the photos picked last, to read again once their places may be seen
-
-    private void choosePlaces() {
-        try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), PLACES); }
-        catch (ActivityNotFoundException e) { note("No file app was found on this phone."); }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int code, String[] names, int[] results) {
-        super.onRequestPermissionsResult(code, names, results);
-        List<Uri> again = places;
-        if (code == PLACES && again != null) new Thread(() -> readPlaces(again)).start();
-    }
-
-    // When and where each photo was taken. The photos themselves are not kept, copied or sent
-    private void readPlaces(List<Uri> from) {
-        send("window.onPlaceStart(" + from.size() + ")");
-        org.json.JSONArray all = new org.json.JSONArray();
-        int done = 0, found = 0;
-        boolean asked = places == from;
-        places = from;
-        for (Uri u : from) {
-            org.json.JSONArray one = new org.json.JSONArray();
-            try (InputStream in = getContentResolver().openInputStream(u)) {
-                if (in != null) {
-                    android.media.ExifInterface e = new android.media.ExifInterface(in);
-                    String when = e.getAttribute(android.media.ExifInterface.TAG_DATETIME_ORIGINAL);
-                    if (when == null) when = e.getAttribute(android.media.ExifInterface.TAG_DATETIME);
-                    float[] at = new float[2];
-                    if (when != null && e.getLatLong(at) && (at[0] != 0 || at[1] != 0) && ++found > 0) one.put(when).put(Float.toString(at[0])).put(Float.toString(at[1]));
-                }
-            } catch (IOException | RuntimeException e) { /* counted as a photo without a place */ }
-            all.put(one);
-            if (++done % 10 == 0) { String step = "window.onPlaceStep(" + done + "," + from.size() + ")"; runOnUiThread(() -> { if (now != null) now.js(step); }); }
-        }
-        boolean hidden = found == 0 && !asked && Build.VERSION.SDK_INT >= 29 && checkSelfPermission(android.Manifest.permission.ACCESS_MEDIA_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED;
-        send("window.onPlaces(" + all + "," + hidden + ")");
-    }
-
     static void stopRender() { if (now != null) now.js("window.onStopRender&&onStopRender()"); }
 
     @Override
@@ -698,15 +661,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
-        if (result == RESULT_OK && data != null && (code == PHOTOS || code == PLACES)) {
+        if (result == RESULT_OK && data != null && code == PHOTOS) {
             List<Uri> all = new ArrayList<>();
             ClipData many = data.getClipData();
             if (many != null) for (int i = 0; i < many.getItemCount(); i++) all.add(many.getItemAt(i).getUri());
             else if (data.getData() != null) all.add(data.getData());
-            if (!all.isEmpty()) new Thread(() -> { if (code == PLACES) readPlaces(all); else take(all); }).start();
+            if (!all.isEmpty()) new Thread(() -> take(all)).start();
             return;
         }
-        if (result != RESULT_OK || data == null || data.getData() == null) return;
+        if (result != RESULT_OK || data == null || data.getData() == null) {
+            if (code == SAVE) export().delete(); else if (code == TRIP) PictureProvider.file(this, PictureProvider.TRIP).delete();
+            return;
+        }
         Uri u = data.getData();
         new Thread(() -> transfer(code, u)).start();
     }

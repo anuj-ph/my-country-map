@@ -64,7 +64,7 @@ struct PlacesScreen: View {
                     let some = list.filter { store.borders.continent($0) == k }
                     if !some.isEmpty {
                         Section { ForEach(some) { CountryRow(country: $0) } } header: {
-                            HStack { Text(k); Spacer(); Text("\(some.filter { store.record.status($0.id) == .been }.count) been").monospacedDigit() }
+                            HStack { Text(k); Spacer(); if store.travels.options.showsTotals { Text("\(some.filter { store.record.status($0.id) == .been }.count) been").monospacedDigit() } }
                         }
                     }
                 }

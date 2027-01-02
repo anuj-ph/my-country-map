@@ -133,10 +133,15 @@ test('a map that does not load offers to try again', async t => {
 });
 
 test('the guide, privacy and licences are pages of the website with every link working', async t => {
-  for (const p of ['guide/', 'guide/trips/', 'privacy/', 'licences/', 'docs/', '']) {
+  for (const p of ['guide/', 'privacy/', 'licences/', 'docs/', '']) {
     const g = await visit(t, p), links = await g.$$eval('a[href]', e => e.map(a => a.href).filter(h => h.startsWith(location.origin)));
     for (const l of new Set(links)) { const [to, id] = l.split('#'), r = await g.request.get(to); assert.ok(r.ok(), `${p}: ${l}`); if (id && !['report'].includes(id)) assert.match(await r.text(), new RegExp(`id="${decodeURIComponent(id)}"`), l) }
   }
+});
+
+test('the guide finds topics by search, marks where you are, and old links to the trips guide still work', async t => {
+  const g = await visit(t, 'guide/'); const all = await g.locator('article:visible').count(); assert.ok(all >= 45); await g.fill('#find', 'passport'); const n = await g.locator('article:visible').count(); assert.ok(n > 0 && n < 12); assert.ok(await g.isVisible('#open-your-passport')); await g.fill('#find', 'qqqq'); assert.ok(await g.isVisible('#none')); await g.fill('#find', ''); assert.equal(await g.locator('article:visible').count(), all);
+  assert.deepEqual(await g.$$eval('article img', l => l.filter(i => !i.alt).length), 0); await g.goto(url + 'guide/trips/#make-a-video'); await g.waitForURL('**/guide/#make-a-video'); assert.ok(await g.isVisible('#make-a-video'));
 });
 
 test('an open web app moves to a new version by itself, but not while something is open', async t => {
@@ -155,7 +160,7 @@ test('the iPhone tip covers nothing, closes with its cross and stays closed', as
 });
 
 test('every button named in the instructions is in the app', async () => {
-  const at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), plain = s => s.replace(/<[^>]+>/g, '\n').replaceAll('’', "'"), app = plain(await at('app/src/main/assets/index.html')) + (await Promise.all(['app', 'trips', 'film', 'web', 'travel'].map(f => at(`app/src/main/assets/${f}.js`)))).join('\n').replaceAll('’', "'");
+  const at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), plain = s => s.replace(/<[^>]+>/g, '\n').replaceAll('’', "'"), app = plain(await at('app/src/main/assets/index.html')) + (await Promise.all(['app', 'trips', 'film', 'web', 'travel', 'city'].map(f => at(`app/src/main/assets/${f}.js`)))).join('\n').replaceAll('’', "'");
   const other = new Set(['Next', 'Each email', 'No email', 'My membership settings', 'Assets', 'Install', 'Open', 'Subscription']), missing = [];
   for (const f of ['README', 'TRIPS']) for (const line of (await at(`guide/${f}.md`)).split('\n')) { if (/^\*\*/.test(line)) continue; for (const [, b] of line.matchAll(/\*\*([^*]+)\*\*/g)) for (const part of b.replace(/:$/, '').split(' > ')) if (!other.has(part) && !/^\[|^(On Android|In a browser|Without it|.* rim(| made of dashes))$/.test(part) && !app.includes(part)) missing.push(`${f}: ${part}`) }
   assert.deepEqual(missing, []);

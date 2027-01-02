@@ -14,14 +14,12 @@ The map for pins and trip videos can use a sharper satellite map from NASA and, 
 
 The place search in Trips works on your device. What you type is not sent anywhere.
 
-Trips from your photos reads when and where each photo you pick was taken, on your device, to work out your trips. The photos are not copied, kept or uploaded. If Android hides where they were taken, the app asks to see it.
-
-Trip videos are only in the Android app, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. Making a video shows a notification with its progress, and one when it is ready, if you allow notifications. Nothing in them leaves your phone. Neither is part of a backup, but trips you export have their photos with them.
+Trip videos are made on your device, and only if you turn them on. Photos you add to one are copied into the app, made smaller and without their location. They stay on your device until you remove them, and the videos you make stay until you delete them. In the Android app, making a video shows a notification with its progress, and one when it is ready, if you allow notifications. Neither photos nor videos are uploaded. Neither is part of a backup, but trips you export have their photos with them.
 
 Backups, exported trips, text files, pictures and videos leave the app only when you save or share them.
 
 To delete your data, clear the app’s storage or uninstall it. Manage any Android backup in your Google account.
 
-In a browser, your travels stay in that browser on that device. To delete them, along with any photos it kept, clear the browser’s data for this site. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.
+In a browser, your travels stay in that browser on that device. To delete them, along with any photos and videos it kept, clear the browser’s data for this site. The website runs on GitHub Pages, so GitHub sees your IP address when you open it, under its own privacy policy.
 
-Questions: write to ortspoon211@gmail.com.
+Questions: write to mycountrymap@gmail.com.

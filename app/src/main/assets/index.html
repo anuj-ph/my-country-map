@@ -5,21 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My Country Map</title>
 <link rel="canonical" href="https://mycountrymap.com/map/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; style-src 'self' 'unsafe-inline'">
-<link rel="stylesheet" href="app.css?3a13f9f9">
-<script src="web.js?28c52670"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; img-src 'self' data: blob: https://upload.wikimedia.org; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="app.css?be5bca88">
+<script src="web.js?1b291306"></script>
 </head>
 <body>
 <noscript><p style="padding:20px">My Country Map needs JavaScript. Turn it on in your browser, then open this page again.</p></noscript>
 <header id="top"><h1 id="ttl">My Country Map</h1>
   <button class="rnd" id="pic" aria-label="Share a picture of your map"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button>
+  <button class="rnd" data-help="" id="hlp" aria-label="Help with this screen">?</button>
   <button class="rnd hot" id="plus" aria-label="Add a country, city or place"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
 
 <section id="map" aria-label="World map">
   <canvas id="cv" role="img" aria-label="World map with the countries you have been to highlighted. Use the add button to change countries by keyboard."></canvas>
   <div id="key"><span><i style="background:var(--been)"></i>Been</span><span><i style="background:var(--want)"></i>Want to go</span></div>
   <div id="mb"><button id="big" aria-label="Full-screen map" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
-  <button id="mode" aria-label="Switch between globe and flat map"></button></div>
+  <button id="pass" aria-label="My passport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13c1-3-1-4-1-6a4 4 0 0 1 8 0c0 2-2 3-1 6M5 13h14v4H5zM5 21h14"/></svg></button></div>
+  <div id="mv"><button id="proj" aria-label="Switch the flat map between Equal Earth and Mercator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 12h18M9 5v14M15 5v14"/></svg></button><button id="mode" aria-label="Switch between globe and flat map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg></button></div>
   <div id="zoom"><button id="zfit" aria-label="Show the whole world, or go back to the larger map"><svg viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M7 12h10M9.500 9.500L7 12l2.500 2.500M14.500 9.500L17 12l-2.500 2.500"/></svg></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
   <div id="tip" hidden></div>
 </section>
@@ -41,13 +43,12 @@
   <div id="tSeg" role="group" aria-label="Trips or renders" hidden><button data-p="trips"><svg viewBox="0 0 48 48"><path d="M9 38h22a7 7 0 0 0 0-14H18a7 7 0 0 1 0-14h20v5H18a2 2 0 0 0 0 4h13a12 12 0 0 1 0 24H9z" class="b"/><circle cx="10" cy="40" r="6" class="c"/><circle cx="38" cy="12" r="6" class="d"/></svg>Trips</button><button data-p="renders"><svg viewBox="0 0 48 48"><path d="M4 12h30v26H4z" class="b"/><path d="M34 22l10-7v20l-10-7z" class="d"/><path d="M14 18l12 7-12 7z" class="c"/></svg>Renders</button></div>
   <div id="tPa">
   <button class="btn wide" id="tNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New trip</button>
-  <button class="btn alt wide" id="tSn"><svg viewBox="0 0 24 24"><path d="M4 7.500h3.500L9 5h6l1.500 2.500H20v11H4zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7"/></svg>Trips from your photos</button>
+  
   <div class="two" id="tFig"></div>
   <div id="tL"></div>
-  <p class="sub mid" id="tWeb" hidden>The Android app can also turn your trips into videos.</p>
   </div>
   <div id="tPb" hidden>
-    <div class="card" id="rnI"><h2>Turn trips into videos</h2><p>Play a trip across a satellite globe with your photos, and make a video of it.</p><p class="sub">Videos are made and kept on this phone. The map loads sharper pictures from the internet, which you can turn off. You can hide this tab, and bring it back in Settings.</p><div class="acts"><button class="btn alt" id="rnN">No thanks</button><button class="btn" id="rnY">Turn on renders</button></div></div>
+    <div class="card" id="rnI"><h2>Turn trips into videos</h2><p>Play a trip across a satellite globe with your photos, and make a video of it.</p><p class="sub">Videos are made and kept on this device. The map loads sharper pictures from the internet, which you can turn off. You can hide this tab, and bring it back in Settings.</p><div class="acts"><button class="btn alt" id="rnN">No thanks</button><button class="btn" id="rnY">Turn on renders</button></div></div>
     <div id="rnO" hidden><div class="two" id="rnF"></div><button class="btn wide" id="rnA"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New render</button><div id="rnL"></div><p class="sub mid" id="rnE"></p></div>
   </div>
 </main>
@@ -65,12 +66,16 @@
 </main>
 
 <main id="settings" class="page" hidden>
-  <div class="card"><h2>Your goal</h2><div class="form">
+  <div class="card"><h2>Count my countries</h2><p class="sub">Off hides your totals, goal and percentages, and keeps everything you added.</p>
+    <div class="seg" id="ttS" role="group" aria-label="Count my countries"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+  <div class="card"><h2>Map style</h2><p class="sub">The flat map can be Equal Earth, which keeps sizes true, or Mercator, the shape most maps use.</p>
+    <div class="seg" id="mapS" role="group" aria-label="Map style"><button data-v="ee">Equal Earth</button><button data-v="merc">Mercator</button><button data-v="globe">Globe</button></div></div>
+  <div class="card num"><h2>Your goal</h2><div class="form">
     <label>Countries<input id="gN" type="number" inputmode="numeric" min="1" max="250"></label>
     <label>By end of<input id="gY" type="number" inputmode="numeric" min="2000" max="2100"></label></div></div>
   <div class="card sets"><h2>Countries and borders</h2>
     <button class="set" data-opt="home"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.500"/><circle cx="12" cy="10" r="3.500"/><path d="M8.500 10h7M9 17.500h6"/></svg><span>Home country</span><em id="vH"></em></button>
-    <button class="set" data-opt="count"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Country count</span><em id="vC"></em></button>
+    <button class="set num" data-opt="count"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Country count</span><em id="vC"></em></button>
     <button class="set" data-opt="cont"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><span>Countries on two continents</span></button>
     <button class="set" data-opt="uk"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg><span>United Kingdom</span><em id="vU"></em></button>
     <button class="set" data-opt="dis"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9.500 10a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 17v.01"/></svg><span>Disputed territories</span></button></div>
@@ -91,7 +96,7 @@
     <button class="set" data-url="https://mycountrymap.com/"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c-6 6-6 12 0 18M12 3c6 6 6 12 0 18"/></svg><span>Website</span></button></div>
   <div class="card" id="phC" hidden><h2>Photos of places</h2><p class="sub" data-web="They load from Wikimedia and need internet.">They load from Wikimedia and need internet. Photos you have opened stay on this phone.</p>
     <div class="seg" id="phS"><button data-v="on">On</button><button data-v="off">Off</button></div><button class="btn alt" id="phX" hidden></button></div>
-  <div class="card" id="rnC" hidden><h2>Renders</h2><p class="sub">Makes videos of your trips on this phone. Off hides the Renders tab in Trips, and keeps the videos you made.</p>
+  <div class="card" id="rnC"><h2>Renders</h2><p class="sub">Makes videos of your trips on this device. Off hides the Renders tab in Trips, and keeps the videos you made.</p>
     <div class="seg" id="rnS"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
   <div class="card"><h2>About the map</h2><p class="sub">Map shapes and cities are from Natural Earth. Passport covers and place icons are drawn for this app. Country list from mledoze/countries (ODbL). UNESCO World Heritage sites match the list of July 2026; pins for sites spread over several places are approximate. This app is not connected with UNESCO.</p><button class="btn alt" data-opt="src">See all sources</button></div>
 </main>
@@ -107,13 +112,13 @@
 <div class="full" id="add" role="dialog" tabindex="-1" aria-label="Add places" hidden><div>
   <div class="tools"><div class="line"><input id="q" type="search" aria-label="Search" autocomplete="off"><button class="x fb" aria-label="Filters" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button><button class="x" id="aX" aria-label="Close">×</button></div>
   <div class="seg" id="kind"><button data-k="c">Countries</button><button data-k="t">Cities</button><button data-k="p">Places</button></div>
-  <button id="landB" aria-expanded="false" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div id="landB" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select id="landS" aria-label="Country"></select></div>
   <div class="chips" id="filt"><button data-f="all">All</button><button data-f="been">Been</button><button data-f="want">Want to go</button><button data-f="not">Not yet</button></div></div>
   <div class="chips" id="sort" role="group" aria-label="Sort by"><span>Sort</span><button data-o="cont">By continent</button><button data-o="az">All A to Z</button></div>
   <div id="rows"></div></div></div>
 
 <div id="sheet" role="dialog" tabindex="-1" aria-labelledby="cN" hidden>
-  <header><span class="fl" id="cF"></span><div><h2 id="cN"></h2><p id="cS"></p></div><button class="x" id="cX" aria-label="Close">×</button></header>
+  <header><span class="fl" id="cF"></span><div><h2 id="cN"></h2><p id="cS"></p></div><button class="x hq" data-help="add-years-cities-and-notes" aria-label="Help with this screen">?</button><button class="x" id="cX" aria-label="Close">×</button></header>
   <div class="seg" id="st"><button data-s="been">Been</button><button data-s="want">Want to go</button><button data-s="">Not yet</button></div>
   <div id="viW" hidden><div id="viM"></div><div><strong id="viL"></strong><small id="viT"></small><div id="viS" role="group" aria-label="Visits"><button id="viD" aria-label="One visit fewer">−</button><span aria-live="polite"><b id="viN"></b> <span id="viP"></span></span><button id="viU" aria-label="One visit more">+</button></div></div></div>
   <div class="fld" id="yW"><span id="yL">Years</span><div class="chips"><span class="chips" id="yC"></span><form id="yF"><input id="yI" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Add a year"><button class="btn alt">Add</button></form></div></div>
@@ -130,6 +135,7 @@
   <p id="qD" hidden></p>
   <div class="seg" id="qst"><button data-s="been">Been</button><button data-s="want">Want to go</button><button data-s="">Not yet</button></div>
   <div class="fld" id="qyW"><span id="qyL">Years</span><div class="chips"><span class="chips" id="qyC"></span><form id="qyF"><input id="qyI" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Add a year"><button class="btn alt">Add</button></form></div></div>
+  <div id="qC" hidden></div>
   <div class="fld" id="qcW"><span>Where you saw it</span><div class="chips" id="qcC"></div></div>
   <div id="qU" hidden></div>
   <div id="qA"></div>
@@ -144,7 +150,7 @@
   <div id="cr"></div></div></div>
 
 <div class="full" id="stm" role="dialog" tabindex="-1" aria-labelledby="stT" hidden><div>
-  <div class="tools"><div class="line"><div><h2 id="stT">My passport</h2><p class="sub" id="sc"></p></div><button class="x" id="sx" aria-label="Close">×</button></div>
+  <div class="tools"><div class="line"><div><h2 id="stT">My passport</h2><p class="sub" id="sc"></p></div><button class="x hq" data-help="open-your-passport" aria-label="Help with this screen">?</button><button class="x" id="sx" aria-label="Close">×</button></div>
   <input id="sq" type="search" placeholder="Find or add a stamp" aria-label="Find or add a stamp" autocomplete="off"></div>
   <svg width="0" height="0" aria-hidden="true"><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".9" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -6 4.500" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
   <div id="bk"></div><div id="bn"><button class="x" id="bL" aria-label="Previous page">‹</button><span id="bp" aria-live="polite"></span><button class="x" id="bR" aria-label="Next page">›</button></div>
@@ -154,7 +160,7 @@
   <div class="tools"><div class="line"><h2 id="oT"></h2><button class="x" id="oX" aria-label="Back">×</button></div><p class="sub" id="oS"></p></div><div id="oB"></div></div></div>
 
 <div class="full over" id="shr" role="dialog" tabindex="-1" aria-labelledby="pT" hidden><div>
-  <div class="line"><h2 id="pT">Share my map</h2><button class="x" id="pX" aria-label="Close">×</button></div>
+  <div class="line"><h2 id="pT">Share my map</h2><button class="x hq" data-help="share-your-map" aria-label="Help with this screen">?</button><button class="x" id="pX" aria-label="Close">×</button></div>
   <button id="pZ" aria-label="See the picture larger"><img id="pimg" alt="Your map card"></button>
   <div class="opt"><span>Colour</span><div id="sw" role="group" aria-label="Card colour"><button data-w="light" aria-label="Light"></button><button data-w="dark" aria-label="Dark"></button><button data-w="coral" aria-label="Coral"></button></div></div>
   <div class="opt onmap"><span>Map</span><div class="seg" id="pP" role="group" aria-label="Map shape"><button data-p="ee">Equal Earth</button><button data-p="merc">Mercator</button></div></div>
@@ -175,17 +181,8 @@
   <button class="btn wide" id="nwG">Add the first stop</button>
 </div></div>
 
-<div class="full over" id="snp" role="dialog" tabindex="-1" aria-labelledby="snT" hidden><div>
-  <div class="line"><h2 id="snT">Trips from your photos</h2><button class="x" id="snX" aria-label="Close">×</button></div>
-  <div id="snB"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg><strong>Your photos never leave this device</strong><p>No photo is ever uploaded to the internet. The app only reads when and where each one was taken, right here.</p></div>
-  <div id="snG" class="card"><h2>One photo a day is enough</h2><ol><li>Pick a photo from each day of your trip. You can pick years of photos at once.</li><li>The app reads their dates and places, and works out your trips.</li><li>Choose which trips to keep. You can change everything later.</li></ol></div>
-  <div id="snW" class="card" hidden><strong id="snE"></strong><p class="sub" id="snK"></p><div class="bar" id="snA"><i></i></div></div>
-  <div id="snR"></div>
-  <div class="send"><button class="btn wide" id="snP">Choose photos</button><input type="file" id="snF" accept="image/*" multiple hidden></div>
-</div></div>
-
 <div class="full over" id="trp" role="dialog" tabindex="-1" aria-label="Trip" hidden><div>
-  <div class="line"><input id="tpN" maxlength="60" placeholder="Name this trip" aria-label="Trip name" autocomplete="off"><button class="x" id="tpX" aria-label="Close">×</button></div>
+  <div class="line"><input id="tpN" maxlength="60" placeholder="Name this trip" aria-label="Trip name" autocomplete="off"><button class="x hq" data-help="check-your-stops" aria-label="Help with this screen">?</button><button class="x" id="tpX" aria-label="Close">×</button></div>
   <div class="dates"><label class="fld">Start date<input id="tpF" type="date" min="1900-01-01" max="2100-12-31"></label><label class="fld">End date<input id="tpT" type="date" max="2100-12-31"></label></div>
   <p class="sub" id="tpS"></p>
   <div id="tpL"></div>
@@ -214,12 +211,13 @@
   <div class="send"><button class="btn" id="tnA">Add this stop</button></div></div></div>
 
 <div class="full over" id="ply" role="dialog" tabindex="-1" aria-labelledby="plT" hidden><div>
-  <div class="line"><h2 id="plT"></h2><button class="x" id="plX" aria-label="Close">×</button></div>
+  <div class="line"><h2 id="plT"></h2><button class="x hq" data-help="make-a-video" aria-label="Help with this screen">?</button><button class="x" id="plX" aria-label="Close">×</button></div>
   <div id="plQ"><div id="plU"><canvas id="plC" width="720" height="1280" role="img" aria-label="The trip playing on a globe"></canvas></div><p id="plM" role="status" hidden></p></div>
   <div id="plB"><button class="rnd" id="plP"></button><input type="range" id="plR" min="0" max="10" value="0" aria-label="Position"><span id="plN"></span></div>
   <div id="plW" hidden><p id="plE" class="sub"></p><p id="plK" role="status"></p><span class="bar" id="plA"><i></i></span><p class="sub" id="plI"></p><div id="plAc"><button class="btn alt" id="plY">Stop</button><button class="btn alt" id="plKs" hidden>Use the standard map</button></div></div>
   <div id="plG" hidden><p class="sub mid" id="plZ"></p><div class="send"><button class="rnd" id="plD" aria-label="Save video"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="btn" id="plF"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>Share video</button></div></div>
-  <div id="plO"><div class="opt"><span>Speed</span><div class="seg" id="plS" role="group" aria-label="Speed"></div></div>
+  <div id="plO"><div class="opt"><span>Shape</span><div class="seg" id="plSh" role="group" aria-label="Shape"><button data-sh="tall">Portrait</button><button data-sh="wide">Landscape</button></div></div>
+  <div class="opt"><span>Speed</span><div class="seg" id="plS" role="group" aria-label="Speed"></div></div>
   <div class="opt"><span>Line</span><div id="plL" role="group" aria-label="Line colour"></div></div>
   <label class="opt"><span>Sharper map<small>Loads satellite pictures from NASA and, close up, EOX. Uses internet</small></span><input type="checkbox" id="plH" role="switch"></label>
   <h3>Photos in the video</h3><div id="plJ"></div></div>
@@ -227,7 +225,7 @@
 
 <div id="tph" class="low" role="dialog" tabindex="-1" aria-labelledby="tqN" hidden>
   <header><div><h2 id="tqN"></h2><p id="tqS"></p></div><button class="x" id="tqX" aria-label="Close">×</button></header>
-  <div id="tqP"></div>
+  <div id="tqP"></div><input type="file" id="tqF" accept="image/*" multiple aria-label="Photos" hidden>
 </div>
 
 <div class="behind" id="rpk" tabindex="-1" hidden><div class="sheet2" role="dialog" aria-modal="true" aria-labelledby="rpT">
@@ -237,14 +235,15 @@
 
 <div class="behind" id="rsh" tabindex="-1" hidden><div class="sheet2" role="dialog" aria-modal="true" aria-labelledby="rsT">
   <div class="line"><div><h2 id="rsT"></h2><p class="sub" id="rsS"></p></div><button class="x" id="rsX" aria-label="Close">×</button></div>
+  <video id="rsV" controls playsinline hidden aria-label="The video"></video>
   <button id="rsP" aria-label="Watch"><img id="rsI" alt=""><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
-  <div class="send"><button class="rnd" id="rsD" aria-label="Save to phone"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="rnd" id="rsF" aria-label="Share video"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button><button class="btn" id="rsW"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Watch</button></div>
+  <div class="send"><button class="rnd" id="rsD" aria-label="Save video"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 15v5h14v-5"/></svg></button><button class="rnd" id="rsF" aria-label="Share video"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg></button><button class="btn" id="rsW"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>Watch</button></div>
   <button class="btn alt wide" id="rsZ">Delete video</button>
 </div></div>
 <div class="veil" id="ask" role="alertdialog" aria-modal="true" aria-labelledby="kT" aria-describedby="kB" tabindex="-1" hidden><div class="card"><h2 id="kT"></h2><div id="kB"></div><div class="acts"><button class="btn alt" id="kN">Cancel</button><button class="btn" id="kY"></button></div></div></div>
 <div class="veil" id="won" role="dialog" aria-modal="true" aria-labelledby="wnT" aria-describedby="wnB" tabindex="-1" hidden><div class="card"><div id="wnM"></div><p class="sub">New badge</p><h2 id="wnT"></h2><p class="sub" id="wnB"></p><div class="acts"><button class="btn alt" id="wnX">Close</button><button class="btn" id="wnS">Share</button></div></div></div>
 <div id="warn" role="alert" hidden><p id="wT"></p><div class="acts"><button id="wA">Try again</button><button id="wR">Restore backup</button><button id="wD">Save the damaged file</button><button id="wN">Start empty</button></div></div>
-<div id="toast" role="status" hidden><span id="tT"></span><button id="tU">Undo</button></div>
+<div id="toast" role="status" hidden><span id="tT"></span><button id="tU">Undo</button><button id="tX" aria-label="Dismiss">×</button></div>
 
 <script src="lib/d3-array.min.js?468f7b9e"></script>
 <script src="lib/d3-geo.min.js?1ea4c960"></script>
@@ -252,13 +251,13 @@
 <script src="names.js?a666f56b"></script>
 <script src="stamps.js?e406693d"></script>
 <script src="medals.js?c7987885"></script>
-<script src="travel.js?36b08595"></script>
+<script src="travel.js?47312712"></script>
+<script src="city.js?587f4d94"></script>
 <script src="sights.js?9f36c50a"></script>
-<script src="film.js?ef9fcba2"></script>
+<script src="film.js?5d527380"></script>
 <script src="atlas.js?1280081f"></script>
-<script src="snaps.js?286a7278"></script>
-<script src="trips.js?268d02c6"></script>
-<script src="app.js?d8adf751"></script>
+<script src="trips.js?dd216eff"></script>
+<script src="app.js?02726bec"></script>
 <script src="old.js?4a5ea614"></script>
 </body>
 </html>

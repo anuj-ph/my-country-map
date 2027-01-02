@@ -26,14 +26,13 @@ async function globe() {
 export async function linked() {
   const out = { 'site/globe.json': await globe(), [APP + 'data/guide.json']: inApp(String(await read('guide/README.md')), String(await read('guide/TRIPS.md'))) }, sum = async f => out[f] ? code(out[f]) : code(await read(f));
   const relink = async (page, folder, files, up = '') => { let s = String(out[page] ?? await read(page)); for (const f of files) s = s.replace(new RegExp(`(["'])${(up + f).replace(/\./g, '\\.')}(\\?[0-9a-f]{8})?(["'])`, 'g'), `$1${up}${f}?${await sum(folder + f)}$3`); out[page] = s };
-  const lib = ['lib/d3-array.min.js', 'lib/d3-geo.min.js', 'lib/topojson-client.min.js'], data = ['countries', 'world', 'cities', 'places', 'info', 'flags', 'flags-wide', 'travel', 'guide'].map(f => `data/${f}.json`);
+  const lib = ['lib/d3-array.min.js', 'lib/d3-geo.min.js', 'lib/topojson-client.min.js'], data = ['countries', 'world', 'cities', 'places', 'info', 'flags', 'flags-wide', 'travel', 'cityinfo', 'guide'].map(f => `data/${f}.json`);
   out[APP + 'web.js'] = String(await read(APP + 'web.js')).replace(/const CODES = \{.*?\}/s, `const CODES = {${(await Promise.all(data.map(async f => `'${f}': '${await sum(APP + f)}'`))).join(', ')}}`);
   await relink('site/home.js', '', ['site/globe.json']);
-  const site = ['site/home.css', 'site/home.js', 'site/globe.json'], app = ['app.css', 'web.js', 'names.js', 'stamps.js', 'medals.js', 'travel.js', 'sights.js', 'film.js', 'atlas.js', 'snaps.js', 'trips.js', 'app.js', 'old.js', ...lib, ...data];
+  const site = ['site/home.css', 'site/home.js', 'site/globe.json'], app = ['app.css', 'web.js', 'names.js', 'stamps.js', 'medals.js', 'travel.js', 'city.js', 'sights.js', 'film.js', 'atlas.js', 'trips.js', 'app.js', 'old.js', ...lib, ...data];
   await relink('index.html', '', [...site, APP + 'stamps.js', APP + 'medals.js', ...lib.map(f => APP + f)]);
   Object.assign(out, pages({ guide: String(await read('guide/README.md')), trips: String(await read('guide/TRIPS.md')), privacy: String(await read('PRIVACY.md')), licences: String(await read(APP + 'LICENSES.txt')) }));
   for (const f of ['guide/index.html', 'privacy/index.html', 'licences/index.html', 'docs/index.html']) await relink(f, '', ['site/home.css'], '../');
-  await relink('guide/trips/index.html', '', ['site/home.css'], '../../');
   await relink('404.html', '', ['site/home.css'], '/');
   await relink(APP + 'index.html', APP, app);
   await relink('sw.js', '', site); await relink('sw.js', APP, app);

@@ -7,7 +7,7 @@ if (!window.Android) {
 
   // The page moves to a short address once loaded, so files are found from here
   // The codes change with each file's contents, so an update never mixes old and new data. Filled in by tests/hash.mjs
-  const CODES = {'data/countries.json': '5320c263', 'data/world.json': '49f82dcc', 'data/cities.json': '7f779c85', 'data/places.json': 'd0041884', 'data/info.json': '2d4f8cff', 'data/flags.json': '5e779354', 'data/flags-wide.json': 'fcd91fca', 'data/travel.json': 'c369688e', 'data/guide.json': 'd570bd6c'};
+  const CODES = {'data/countries.json': '5320c263', 'data/world.json': '49f82dcc', 'data/cities.json': '7f779c85', 'data/places.json': 'd0041884', 'data/info.json': '2d4f8cff', 'data/flags.json': '5e779354', 'data/flags-wide.json': 'fcd91fca', 'data/travel.json': '1618f786', 'data/cityinfo.json': 'a604fad3', 'data/guide.json': 'e5ac463c'};
   const get = window.fetch;
   window.fetch = (u, o) => get(typeof u === 'string' ? new URL(CODES[u] ? `${u}?${CODES[u]}` : u, here) : u, CODES[u] ? o : {cache: 'no-cache', ...o});
 
@@ -31,6 +31,30 @@ if (!window.Android) {
   const px = g.getImageData(0, 0, 40, 30).data; let colour = false;
   for (let i = 0; i < px.length; i += 4) if (px[i + 3] && Math.abs(px[i] - px[i + 1]) > 40) { colour = true; break }
   if (!colour) add('style', {textContent: `@font-face{font-family:Flags;src:url(${new URL('lib/flags.woff2', here)});unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E0063,U+E0065,U+E0067,U+E006C,U+E006E,U+E0073-E0074,U+E0077,U+E007F}body{font-family:Flags,Overpass,"Segoe UI",system-ui,sans-serif}`});
+
+  // Keeps the videos people make in this browser's own storage. Has the same calls as the Android app, where these go to the phone's files
+  window.Studio = (() => {
+    let parts = [], all = [], lock = null, on = false, name = ''; const memory = new Map();
+    const db = () => new Promise((ok, no) => { const q = indexedDB.open('trip-videos', 1); q.onupgradeneeded = () => q.result.createObjectStore('v', {keyPath: 'id'}); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) });
+    let open = null; const store = async (mode, f) => { const d = await (open ??= db().catch(e => { open = null; throw e })); return new Promise((ok, no) => { const t = d.transaction('v', mode), r = f(t.objectStore('v')); t.oncomplete = () => ok(r?.result); t.onabort = t.onerror = () => no(t.error) }) };
+    const awake = async () => { if (on && !document.hidden) try { lock = await navigator.wakeLock.request('screen'); if (!on) lock.release() } catch {} }, stay = e => { e.preventDefault(); e.returnValue = '' };
+    document.addEventListener('visibilitychange', awake);
+    return {
+      ready: store('readonly', s => s.getAll()).then(l => { all = l.map(v => ({about: v.about, pic: v.pic})) }).catch(() => {}),
+      renders: () => JSON.stringify(all.map(v => v.about)), picture: id => all.find(v => v.about.id === id)?.pic || '',
+      file: async id => memory.get(id) || (await store('readonly', s => s.get(id)))?.b,
+      fileStart() { parts = [] }, filePart(video, b) { parts.push(new Blob([b])); return true }, // the browser moves large ones out of memory
+      // Without room to keep it, the video can still be saved until the page is closed
+      async keepRender(id, about, pic) {
+        const v = {id, about: JSON.parse(about), pic: 'data:image/jpeg;base64,' + pic, b: new Blob(parts, {type: 'video/mp4'})}; parts = [];
+        try { navigator.storage?.persist?.().catch(() => {}); await store('readwrite', s => { s.put(v) }) } catch { memory.set(id, v.b) }
+        all.push({about: v.about, pic: v.pic}); return memory.has(id) ? 'once' : true;
+      },
+      dropRender(id) { all = all.filter(v => v.about.id !== id); memory.delete(id); store('readwrite', s => { s.delete(id) }).catch(() => {}) },
+      canNote: () => false, renderNote(text, p) { name ||= document.title; document.title = p >= 0 ? `${p}% ${name}` : name }, renderEnd() { document.title = name || document.title; name = '' },
+      keepOn(v) { on = v; if (v) { awake(); addEventListener('beforeunload', stay) } else { lock?.release().catch(() => {}); lock = null; removeEventListener('beforeunload', stay) } },
+    };
+  })();
 
   addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-web]').forEach(p => p.textContent = p.dataset.web));
   if (hosted) {

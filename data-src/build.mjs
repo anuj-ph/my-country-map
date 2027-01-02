@@ -13,7 +13,6 @@ export function make() {
     const link = name => { const s = slug(name), hit = sites.find(p => p[2].includes(id) && slug(p[1]) === s); return hit ? hit[0] : same[id + '.' + name] || (unlinked.push(id + '.' + name), '') };
     Object.assign(c[id] ??= {}, {of: of.split('/'), sp: sp ? sp.split(' ') : [], pl: pl.trim().split(' ').join(', '), v, w, tip, see: pairs(see).map(([n, d]) => { const k = link(n); return k ? [n, d, k] : [n, d] }), wild: pairs(wild), eat: pairs(eat), buy});
   }
-  for (const [id, place, w] of lines('when.txt')) if (c[id]) Object.assign(c[id], {wh: w, wp: place});
   const l = Object.fromEntries(lines('phrases.txt').map(([k, n, ...p]) => [k, [n, ...p.map(x => x === '-' ? 0 : x.includes('~') ? x.split('~') : x)]]));
   return {out: JSON.stringify({c, l}), unlinked};
 }

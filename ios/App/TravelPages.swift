@@ -5,7 +5,7 @@ final class TravelBook {
     static let shared = TravelBook()
     struct Thing: Identifiable { let key, name, note, site: String; var id: String { key } }
     struct Page {
-        let currency, calling, side, emergency, note, languages, languagesNote, plugs, volts, water, tipping, home, months, monthsPlace: String
+        let currency, calling, side, emergency, note, languages, languagesNote, plugs, volts, water, tipping, home: String
         let speaks: [String]
         let sights, animals, food: [Thing]
     }
@@ -20,7 +20,7 @@ final class TravelBook {
             func text(_ k: String) -> String { raw[k] as? String ?? "" }
             func things(_ k: String) -> [Thing] { (raw[k] as? [[String]] ?? []).map { Thing(key: "\(id).\(TravelBook.slug($0[0]))", name: $0[0], note: $0.count > 1 ? $0[1] : "", site: $0.count > 2 ? $0[2] : "") } }
             let of = raw["of"] as? [String] ?? []
-            pages[id] = Page(currency: text("cur"), calling: text("call"), side: text("side"), emergency: text("sos"), note: text("note"), languages: of.first ?? "", languagesNote: of.count > 1 ? of[1] : "", plugs: text("pl"), volts: text("v"), water: text("w"), tipping: text("tip"), home: text("buy"), months: text("wh"), monthsPlace: text("wp"),
+            pages[id] = Page(currency: text("cur"), calling: text("call"), side: text("side"), emergency: text("sos"), note: text("note"), languages: of.first ?? "", languagesNote: of.count > 1 ? of[1] : "", plugs: text("pl"), volts: text("v"), water: text("w"), tipping: text("tip"), home: text("buy"),
                              speaks: raw["sp"] as? [String] ?? [], sights: things("see"), animals: things("wild"), food: things("eat"))
         }
         for (code, raw) in root["l"] as? [String: [Any]] ?? [:] {
@@ -42,22 +42,6 @@ final class TravelBook {
     static let says = ["Hello", "Thank you", "Delicious", "Cheers", "Goodbye", "Please", "Yes", "No", "Excuse me", "Sorry", "Good morning", "Good night", "How are you?", "My name is…", "Nice to meet you", "Do you speak English?", "I don’t understand", "Please write it down", "Where is…?", "Toilet", "Train station", "Airport", "Left", "Right", "Please stop here", "Please take me here", "Water", "The menu, please", "The bill, please", "I don’t eat meat", "Not spicy", "I’m allergic to…", "How much is it?", "Too expensive", "I’ll take this one", "Can I pay by card?", "Help!", "Please call a doctor", "Please call the police", "I’m lost"]
     static let groups: [(name: String, range: Range<Int>)] = [("", 0..<4), ("Basics", 4..<12), ("Talking", 12..<18), ("Getting around", 18..<26), ("Eating", 26..<32), ("Shopping", 32..<36), ("Emergencies", 36..<40)]
     static let tips = ["n": "Not expected", "r": "Round up the bill", "s": "Small tips welcome", "t": "About 10%, if you like", "10": "About 10%", "15": "About 15%", "u": "15 to 20%", "i": "Often on the bill"]
-
-    /// "Best: April to May and October"
-    static func best(_ w: String) -> String {
-        let on = w.map { $0 == "2" }, names = DateFormatter().standaloneMonthSymbols ?? []
-        guard on.count == 12, names.count == 12, on.contains(true) else { return "" }
-        if !on.contains(false) { return "Good all year" }
-        let start = (0..<12).first { on[$0] && !on[($0 + 11) % 12] }!
-        var runs: [(Int, Int)] = []
-        for k in 0..<12 {
-            let i = (start + k) % 12
-            guard on[i] else { continue }
-            if let last = runs.last, (last.1 + 1) % 12 == i { runs[runs.count - 1].1 = i } else { runs.append((i, i)) }
-        }
-        let words = runs.map { a, b in a == b ? names[a] : "\(names[a]) \((a + 1) % 12 == b ? "and" : "to") \(names[b])" }
-        return "Best: " + (words.count > 1 ? words.dropLast().joined(separator: ", ") + " and " + words.last! : words[0])
-    }
 }
 
 /// The sections under the note on a country's page
@@ -74,7 +58,6 @@ struct TravelSections: View {
                 fact("Currency", p.currency)
                 fact(p.languages.contains(",") ? "Official languages" : "Official language", p.languages, p.languagesNote)
             } header: { Text("Vital facts") }
-            if p.months.count == 12 { months(p) }
             things("Major attractions", "seen", p.sights)
             things("Native animals", "spotted", p.animals)
             things(country.id == "AQ" ? "On board" : "Local food", "tried", p.food)
@@ -95,28 +78,6 @@ struct TravelSections: View {
     @ViewBuilder private func fact(_ name: String, _ value: String, _ more: String = "") -> some View {
         if !value.isEmpty {
             LabeledContent(name) { VStack(alignment: .trailing, spacing: 2) { Text(value).foregroundStyle(Color.primary); if !more.isEmpty { Text(more).font(.footnote).foregroundStyle(.secondary) } }.multilineTextAlignment(.trailing) }
-        }
-    }
-
-    private func months(_ p: TravelBook.Page) -> some View {
-        let rate = Array(p.months), names = DateFormatter().standaloneMonthSymbols ?? []
-        return Section {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 3) {
-                    ForEach(0..<12, id: \.self) { i in
-                        VStack(spacing: 4) {
-                            RoundedRectangle(cornerRadius: 7).fill(rate[i] == "2" ? Color(hex: "#2fbf87") : rate[i] == "1" ? Color(hex: "#ffc93c") : Color(.tertiarySystemFill)).frame(height: 28)
-                            Text(names.count == 12 ? String(names[i].prefix(1)) : "").font(.caption2).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .accessibilityHidden(true)
-                Text(TravelBook.best(p.months))
-                Text("Green is best, yellow is okay and grey is less good.").font(.footnote).foregroundStyle(.secondary)
-            }
-            .padding(.vertical, 4)
-        } header: { Text("When to visit") } footer: {
-            Text(country.id == "AQ" ? "The months ships sail there." : "By usual temperature and rain\(p.monthsPlace.isEmpty || p.monthsPlace == "whole country" ? " across the country" : " in \(p.monthsPlace)"), 1991 to 2020. Storm seasons and holidays aren’t counted. Data: World Bank climate portal and Wikipedia.")
         }
     }
 

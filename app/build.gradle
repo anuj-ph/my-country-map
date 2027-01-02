@@ -11,8 +11,10 @@ android {
         minSdk 28
         targetSdk 36
         manifestPlaceholders = [label: '@string/app_name']
-        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
-        versionName '6.11-rc1'
+        // The version follows the build number: build 239 is version 2.39, build 1005 is 10.05
+        def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionCode build
+        versionName "${build.intdiv(100)}.${String.format('%02d', build % 100)}"
     }
     signingConfigs {
         // Not secret: lets test builds update each other

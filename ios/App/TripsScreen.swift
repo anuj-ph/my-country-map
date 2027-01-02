@@ -38,7 +38,7 @@ struct TripsScreen: View {
                         .swipeActions { Button("Delete", role: .destructive) { store.deleteTrip(t.id) } }
                     }
                 }
-                Section { Button("My totals", systemImage: "chart.line.uptrend.xyaxis") { showsTotals = true } }
+                if store.travels.options.showsTotals { Section { Button("My totals", systemImage: "chart.line.uptrend.xyaxis") { showsTotals = true } } }
             }
             .navigationTitle("Trips")
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("New trip", systemImage: "plus") { adds = true } } }

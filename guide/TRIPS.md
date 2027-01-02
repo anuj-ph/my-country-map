@@ -1,10 +1,10 @@
 # Trips and Renders
 
-**Trips** keeps where you went, when, and how you travelled. It works in the Android app, the web app and the iPhone app. **Renders** turns a trip into a video, and is only in the Android app.
+**Trips** keeps where you went, when, and how you travelled. It works in the Android app, the web app and the iPhone app. **Renders** turns a trip into a video, in the Android app and the web app.
 
 The numbers in each list match the purple numbers in the picture below it. The trips shown are made up. This is part of [How to use My Country Map](README.md).
 
-**Trips:** [Add a trip](#add-a-trip) · [From your photos](#trips-from-your-photos) · [Find a stop](#find-a-stop) · [Your stops](#check-your-stops) · [Change a stop](#change-a-stop) · [Drop a pin](#put-a-pin-on-the-map) · [Your countries](#see-trips-on-your-countries)
+**Trips:** [Add a trip](#add-a-trip) · [Find a stop](#find-a-stop) · [Your stops](#check-your-stops) · [Change a stop](#change-a-stop) · [Drop a pin](#put-a-pin-on-the-map) · [Your countries](#see-trips-on-your-countries)
 
 **Renders:** [Turn it on](#turn-on-renders) · [Make a video](#make-a-video) · [Add photos](#add-photos) · [Your videos](#find-your-videos)
 
@@ -23,20 +23,6 @@ Tap **Trips** at the bottom. For your first one, tap **Add your first trip**. Af
 <img src="images/trips-1-new.png" width="280" alt="The New trip sheet with a name and dates">
 
 Your newest trip is at the top of the list.
-
-### Trips from your photos
-
-The app can work out your trips from when and where your photos were taken. **No photo is ever uploaded to the internet.** Everything happens on your device.
-
-1. In **Trips**, tap **Trips from your photos**.
-2. Tap **Choose photos** and pick your photos. One a day is enough, and you can pick years of them at once.
-3. Untick any trip you don't want, then tap **Add**.
-
-<img src="images/trips-14-photos.png" width="280" alt="Trips found from photos, with a banner that says photos never leave the device">
-
-- On Android, press and hold one photo in the file list, then tap the others. If the app asks to see where they were taken, tap **Continue**, then allow it.
-- Pictures from chat apps and screenshots have no place saved, so they are left out. So are photos near your home.
-- Nearby photos become one stop, and more than five days without a photo starts another trip.
 
 ### Find a stop
 
@@ -94,7 +80,7 @@ For a place that isn't in the search, such as a friend's house or a quiet bay.
 
 ### Turn on Renders
 
-This part is only in the Android app. Tap **Trips**, then **Renders**.
+This part is in the Android app and the web app. Tap **Trips**, then **Renders**.
 
 1. Tap **Turn on renders** to use it.
 2. Tap **No thanks** to hide the tab.
@@ -108,19 +94,24 @@ Changed your mind? Go to **Settings > Renders** and tap **On** or **Off**. Turni
 You need a trip with at least two stops. Tap **+** on the **Renders** tab and pick a trip, or open a trip and tap **Make a video**.
 
 1. Tap here to play or pause, and drag the bar to move through the trip.
-2. Pick a speed, from 0.5x to 8x. Higher is faster and makes a shorter video.
-3. Pick a colour for the line.
-4. Tap **Render video**. You can use other apps while you wait.
+2. Pick **Portrait** for phones and stories, or **Landscape** for a TV or computer.
+3. Pick a speed, from 0.5x to 8x. Higher is faster and makes a shorter video.
+4. Pick a colour for the line.
+5. Tap **Render video**. In the Android app you can use other apps while you wait. In a browser, keep the page open.
 
 <img src="images/trips-8-render.png" width="280" alt="A trip ready to render">
 
 There are two steps: the app downloads a high-resolution map of your route, then renders the video. It shows how far it is. On slow internet the download can take a while: wait, or tap **Use the standard map**. The map is kept on your phone for a while, so another video of that trip starts sooner.
 
+In a browser, use the newest Chrome, Edge or Safari. A computer is quicker than a phone. Your trip and photos aren't uploaded: the video is made on your own device.
+
 The first time, Android asks to show notifications. If you allow it, one shows the progress, with **Stop**, and another tells you when the video is ready. Don't swipe the app away from recent apps, because that stops the video.
 
 The zoom fits the trip by itself. A small area, such as a day of island hopping, is shown from much closer than a trip across countries.
 
-Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop, with the total at the end. The first time you reach a new country, its passport stamp appears. The country lights up for a moment each time you land in a different one.
+At the end, the earth opens into a flat map with your whole route, the names of your stops and your totals. The ending plays at the same pace at every speed.
+
+Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop. The first time you reach a new country, its passport stamp appears. The camera flies low, with the horizon ahead. At each stop the country lights up in white with a bright border, and fades as you travel on.
 
 ### Add photos
 
@@ -138,7 +129,9 @@ Photos are copied into the app without their location. Your own photos aren't ch
 Finished videos stay on the **Renders** tab.
 
 1. Tap **+** to make another.
-2. Tap a video to open it. Then tap **Watch**, share it, save it to your phone or tap **Delete video**.
+2. Tap a video to open it. Then tap **Watch**, share it, save it or tap **Delete video**.
+
+In a browser, save the videos you want to keep. Clearing your browsing data removes them.
 
 <img src="images/17-renders.png" width="280" alt="The Renders tab with two trip videos">
 
@@ -148,7 +141,7 @@ Videos are 1080 × 1920, the right shape for Instagram, TikTok and WhatsApp stat
 
 ### Export and import trips
 
-Trips are part of your normal [backup](README.md#save-a-backup). Photos and videos are not. Export your trips to keep the photos too, or to move them to another phone.
+Trips are part of your normal [backup](README.md#save-a-backup). Photos and videos are not. Export your trips to keep the photos too, or to move them to another phone. You can keep up to 200 trips.
 
 1. Tap **Settings** at the bottom.
 2. Tap **Export trips with photos** and choose where to keep the file.
@@ -166,7 +159,7 @@ In the web app the button says **Export trips**. Save the videos you want to kee
 
 ### Questions about trips
 
-**I can't see Renders.** It's only in the Android app. If you hid it, go to **Settings > Renders** and tap **On**.
+**I can't see Renders.** It isn't in the iPhone app yet, but the web app has it. If you hid it, go to **Settings > Renders** and tap **On**.
 
 **It takes long to start.** The app is downloading the map, and a long trip can need several hundred pictures. Use Wi-Fi if you can. You can also turn off **Sharper map** and skip the download.
 

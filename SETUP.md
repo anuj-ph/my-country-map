@@ -2,13 +2,11 @@
 
 ## Release
 
-1. Branch, raise `versionName` in `app/build.gradle`, add to `CHANGELOG.md`.
+1. Branch, and add to `CHANGELOG.md` under **Next release**.
 2. Open a pull request. It runs the tests and posts a test app under **Releases**.
-3. Try the test app. It installs beside the others as **Country Map … test**, with its own data. Then merge. That posts the release and removes the pull request's test apps.
+3. Try the test app. It installs beside the others as **Country Map … test**, with its own data. Then merge. That posts the release and removes the pull request's test apps. Rename **Next release** in `CHANGELOG.md` to the version it got.
 
-Merging without a new version makes no release.
-
-For a release candidate, end the version with `-rc1`, `-rc2` and so on. Only fixes go in after the first one.
+The version follows the build number, so every build has its own: build 239 is 2.39 and build 1005 is 10.05. Google Play only checks the build number, which always goes up.
 
 ## Tests
 

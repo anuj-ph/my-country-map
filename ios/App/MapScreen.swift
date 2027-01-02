@@ -43,7 +43,7 @@ struct MapScreen: View {
             .font(.title3.weight(.semibold)).foregroundStyle(.primary)
             .background(.regularMaterial, in: Capsule())
 
-            Button { showsTotals = true } label: {
+            if store.travels.options.showsTotals { Button { showsTotals = true } label: {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: "\(been)").font(.system(size: 40, weight: .heavy, design: .rounded)).foregroundStyle(Color.count).contentTransition(.numericText())
@@ -62,7 +62,7 @@ struct MapScreen: View {
                 .padding(18)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plain) }
         }
         .padding(.horizontal, 14).padding(.bottom, 14)
         .animation(.snappy, value: been)

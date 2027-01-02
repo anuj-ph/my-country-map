@@ -47,16 +47,16 @@ struct ShareCard: View {
         let back = look == .coral ? Color(hex: "#ff5436") : look == .dark ? Color(hex: "#08191d") : Color(hex: "#eef3f2"), ink = look == .light ? Color(hex: "#0c2b30") : .white
         let ends = Set(been.map { record.borders.continent($0) }).count
         VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            if !record.travels.options.showsTotals { Text("Where I’ve been").font(.system(size: 40, weight: .heavy, design: .rounded)) } else { HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(verbatim: "\(been.count)").font(.system(size: 76, weight: .heavy, design: .rounded))
                 Text(been.count == 1 ? "country" : "countries").font(.system(size: 26, weight: .bold, design: .rounded))
-            }
+            } }
             FlatMapPicture(record: record).frame(height: 156)
-            HStack {
+            if record.travels.options.showsTotals { HStack {
                 fact((Double(been.count) / Double(max(1, of))).formatted(.percent.precision(.fractionLength(0))), "of the world"); Spacer()
                 fact("\(ends)", ends == 1 ? "continent" : "continents"); Spacer()
                 fact("\(record.travels.cities.count)", record.travels.cities.count == 1 ? "city" : "cities")
-            }
+            } }
             if below == .flags { FlowRow(spacing: 5) { ForEach(all) { Text($0.flag).font(.system(size: all.count > 60 ? 18 : 26)) } } }
             if below == .stamps {
                 VStack { LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 18) { ForEach(Array(all.prefix(12))) { Stamp(country: $0) } } }.padding(14).background(Color(hex: "#f7f1e1"), in: RoundedRectangle(cornerRadius: 16))

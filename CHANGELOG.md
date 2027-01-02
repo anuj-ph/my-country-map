@@ -1,5 +1,74 @@
 # Changelog
 
+## 2.43
+
+From now on the version number follows the build number: build 239 is version 2.39.
+
+
+- **City pages.** Now about 5,900 cities say what they are known for. Tap a city to see what it is known for, when to go, how to get there and World Heritage sites nearby.
+- **When to go, month by month.** Day and night temperatures, rain and daylight as ranges for each month, and usual crowds for over 300 well-known cities.
+- **Units follow your home country.** Homes in the USA see °F, inches and miles; Britain sees miles. Everyone else sees °C, mm and km. Trip videos and trip distances follow too.
+- **Trips from photos is gone.** The app no longer asks to read where photos were taken. You can still add photos to a trip video, and their location is removed as before.
+- **Getting there.** The nearest airport, a second large one close by, or the train, bus or drive where there is no airport.
+- **Map style.** Equal Earth, Mercator or Globe, in the welcome guide, in Settings and as two buttons at the bottom of the map. The passport button now sits on the map next to full screen, and My passport is below My totals.
+- **Want to go** countries are filled yellow with no dots. Greenland, the Faroe Islands, Svalbard and Åland take the colour of their country when you count UN countries.
+- **Ticks only tick.** Ticking a place in a city or country list no longer opens it. Closing a place you opened from a city goes back to the city.
+- **This month first.** City pages open on the current month, outlined, with a note to tap another month.
+- **New badges.** Lines crossed (Equator, Arctic and Antarctic Circles, date line, four hemispheres, furthest north and south) and Journeys (first trip, overland, by sea, longest trip, longest time away, around the world). A full letter in A to Z becomes a diamond.
+- **Notices** go sooner, and can be swiped away or closed with ×.
+- **Trip videos** fly lower with the horizon in view, and at each stop the country lights up in white with a bright border, fading as you travel on. The map download notice sits at the bottom.
+- **Sources** now list where the weather, heights, airports and crowds on city pages come from.
+
+## 6.22-rc1
+
+- **Trip videos in the web app.** Play a trip, add photos and render a video in your browser, then watch, share or save it. The video is made on your own device and nothing is uploaded. It needs the newest Chrome, Edge or Safari
+
+## 6.21-rc1
+
+- Country pages no longer show the best months. One bar can't be right for a whole country, so it moves to cities
+- **Where do you live?** now says to select only one, with radio buttons in place of ticks. It asks to mark your home as been only once you've picked it (#171)
+- **Do you like to count countries?** is a new step in the welcome guide. **No, just my map** hides totals, goals and percentages, and shows your latest trip and the countries you know best. Change it any time in Settings
+- **Antarctica** can be ticked in the welcome guide and the country list. It isn't counted as a country, but it adds a continent and its own badge
+
+## 6.20-rc1
+
+**Folding phones and tablets**
+
+- On an open folding phone the map stays on one half and everything else opens on the other, with nothing across the fold
+- Your passport lies open like a real one, two pages at a time, with its spine on the fold
+- Half folded on a table, the map or video stands up and you tap below it
+- Tablets held upright have a larger map, countries in two columns and windows that no longer stretch across the screen
+- Folding, turning or adding a keyboard keeps what you had open
+
+**Videos**
+
+- A new ending: the earth opens into a flat map with your whole route, the names of your stops, the countries you visited and your totals. A small trip ends close up, a long one shows the continents
+- Pick Portrait or Landscape
+- The ending plays at the same pace at every speed, so it can be read
+
+**Guide**
+
+- The guide on the website is new: one page with an index, search and each picture beside its steps
+- A help button beside Share opens the guide at the page for the screen you're on. It is on country pages, your passport, trips and videos too
+- In the app, Back from a guide page returns to your search
+
+**Your trips are safer**
+
+- An import that would take you over 200 trips is stopped before anything changes. Before, older trips could be lost
+- If there is no space while a trip is replaced, the old trip and its photos stay as they were
+- Large backups open again on Android. Files over 4 MB were refused
+- A photo missing from this device is mentioned before you export
+- A name still being typed is kept when another tab saves, or the page reloads
+- A new trip keeps what you typed if you go back
+- Moving the start date moves the end date too, in place of clearing it
+- On iPhone, a file that can't be read is never taken for a first start
+
+**Fixed**
+
+- With larger text or on small screens, some dates, tabs, badge names and hints were cut off or ran over each other
+- The way between two stops is read out with its distance
+- Questions now go to mycountrymap@gmail.com
+
 ## 6.11-rc1
 
 - Everything in 5.4-rc1: travel pages, phrases, badges in place of flags, and the guide in the app

@@ -3,6 +3,8 @@
 Your home country gets its own emerald badge, above every other level, and its cover goes on your passport.
 1. On the **Map** tab, tap the gear at the top.
 1. Tap **Home country** and pick where you live.
+## Choose whether to count countries
+Turn off **Settings > Count my countries** to hide your totals, goal and percentages. Nothing you've added is lost.
 ## Add countries you've been to
 1. Tap the **Places** tab.
 1. Search for a country, or scroll to it.
@@ -38,13 +40,10 @@ Tap **Undo** in the message that shows after a change. You can also tap a circle
 ## Read the travel pages
 Open any country and scroll below the note. You don't need internet.
 - **Vital facts:** capital, currency and official languages
-- **When to visit:** the best months
 - **Major attractions**, **Native animals** and **Local food:** lists to tick off
 - **Say it:** useful phrases
 - **Good to know:** plugs, tap water, tipping, driving side, calling code and emergency numbers
 - **Bring home:** what's worth buying
-## Pick the best months
-Green is best, yellow is okay and grey is less good. It's worked out from the usual temperature and rain. Big countries differ from place to place, so it says which city it's based on. School holidays and big festivals aren't counted.
 ## Tick off sights, animals and food
 Tap the circle beside a dish you've tried, an animal you've spotted or a sight you've seen. Some sights are also in your collections, so ticking one ticks both.
 ## Say it in the local language

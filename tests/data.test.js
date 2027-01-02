@@ -58,7 +58,7 @@ test('the travel pages are complete and match their lists', async () => {
   const { c, l } = JSON.parse(text), at = f => readFile(new URL(`../app/src/main/assets/data/${f}.json`, import.meta.url)).then(JSON.parse), [lands, sites] = await Promise.all([at('countries'), at('places')]);
   for (const x of lands) {
     const t = c[x.id]; assert.ok(t, x.name); if (!x.un) continue;
-    assert.match(t.cur, /\([A-Z]{3}\)$/, x.name); assert.match(t.call, /^\+\d/, x.name); assert.ok(t.see.length >= 3 && t.wild.length >= 3 && t.eat.length >= 3 && t.buy, x.name); assert.match(t.wh, /^[012]{12}$/, x.name); assert.match(t.wh, /2/, x.name); assert.match(t.pl, /^[A-O](, [A-O])*$/, x.name); assert.ok(['T', 'B'].includes(t.w), x.name);
+    assert.match(t.cur, /\([A-Z]{3}\)$/, x.name); assert.match(t.call, /^\+\d/, x.name); assert.ok(t.see.length >= 3 && t.wild.length >= 3 && t.eat.length >= 3 && t.buy, x.name); assert.equal(t.wh, undefined); assert.match(t.pl, /^[A-O](, [A-O])*$/, x.name); assert.ok(['T', 'B'].includes(t.w), x.name);
     for (const k of t.sp) assert.ok(l[k], `${x.name} ${k}`); for (const [, , s] of t.see) if (s) assert.ok(sites.find(p => p[0] === s).p === undefined && sites.find(p => p[0] === s)[2].includes(x.id), `${x.name} ${s}`);
   }
   for (const [k, p] of Object.entries(l)) { assert.equal(p.length, 41, k); for (const i of [1, 2]) assert.ok(p[i], `${k} ${i}`); for (const w of p.slice(1)) if (Array.isArray(w)) assert.match(w[1], /[a-zA-Z0-9]/, `${k} ${w}`) }

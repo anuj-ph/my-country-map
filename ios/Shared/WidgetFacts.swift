@@ -4,6 +4,8 @@ import Foundation
 struct WidgetFacts: Codable {
     var been = 0, of = 195, goal = 50, year = 2030, cities = 0
     var level = ""
+    /// Missing in files saved by older versions, which always showed the numbers
+    var totals: Bool?
 
     static var folder: URL { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.anujph.countrymap") ?? URL.documentsDirectory }
     static func map(dark: Bool) -> URL { folder.appending(path: dark ? "map-dark.png" : "map-light.png") }

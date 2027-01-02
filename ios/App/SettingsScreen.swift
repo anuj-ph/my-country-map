@@ -24,6 +24,7 @@ struct SettingsScreen: View {
                 Section {
                     NavigationLink { PhotoFinder() } label: { Label("Find countries in your photos", systemImage: "photo.on.rectangle.angled") }
                 }
+                Section { TotalsSwitch() } footer: { Text("Off hides your totals, goal and percentages, and keeps everything you added.") }
                 Section("Countries and borders") {
                     NavigationLink { HomePicker() } label: { LabeledContent("Home country", value: o.home.isEmpty ? "Not set" : store.name(o.home)) }
                     Picker("Country count", selection: Binding(get: { store.travels.goal.countsAll }, set: { v in store.setGoal { $0.countsAll = v } })) {
@@ -86,19 +87,30 @@ struct RestoreButton: View {
     }
 }
 
+struct TotalsSwitch: View {
+    @Environment(Store.self) private var store
+    var body: some View { Toggle("Count my countries", isOn: Binding(get: { store.travels.options.showsTotals }, set: { v in store.setOptions { $0.showsTotals = v } })) }
+}
+
 struct HomePicker: View {
     @Environment(Store.self) private var store
     @State private var search = ""
 
     var body: some View {
         let home = store.travels.options.home
-        List(store.borders.shown.filter { search.isEmpty || $0.search.contains(search.plain) }) { c in
-            Button { store.setOptions { $0.home = home == c.id ? "" : c.id } } label: {
-                HStack { CountryBadge(id: c.id, size: 34); Text(c.name).foregroundStyle(Color.primary); Spacer(); if c.id == home { Image(systemName: "checkmark").foregroundStyle(Color.act) } }
-            }
+        // One country only, so these are radio buttons and not ticks
+        List {
+            Section {
+                ForEach(store.borders.shown.filter { $0.id != "AQ" && (search.isEmpty || $0.search.contains(search.plain)) }) { c in
+                    Button { store.setOptions { $0.home = home == c.id ? "" : c.id } } label: {
+                        HStack { CountryBadge(id: c.id, size: 34); Text(c.name).foregroundStyle(Color.primary); Spacer(); Image(systemName: c.id == home ? "circle.inset.filled" : "circle").imageScale(.large).foregroundStyle(c.id == home ? Color.act : Color.secondary) }
+                    }
+                    .accessibilityAddTraits(c.id == home ? .isSelected : [])
+                }
+            } header: { Text("Select only one: the country you live in now.").textCase(nil) }
         }
         .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search countries")
-        .navigationTitle("Home country").navigationBarTitleDisplayMode(.inline)
+        .navigationTitle("Where do you live?").navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -184,6 +196,7 @@ struct Welcome: View {
                 }
                 .frame(maxWidth: .infinity).listRowBackground(Color.clear)
                 Section { NavigationLink { HomePicker() } label: { LabeledContent { Text(store.travels.options.home.isEmpty ? "Choose" : store.name(store.travels.options.home)) } label: { Label("Where do you live?", systemImage: "house") } } }
+                Section { TotalsSwitch() } footer: { Text("Some travellers love it, others would rather not. You can change it any time in Settings.") }
                 Section {
                     NavigationLink { PhotoFinder(onDone: { dismiss() }) } label: { Label("Find countries in my photos", systemImage: "photo.on.rectangle.angled") }
                     RestoreButton { dismiss() }
