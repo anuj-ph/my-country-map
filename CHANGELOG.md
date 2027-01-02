@@ -1,6 +1,6 @@
 # Changelog
 
-## Next release
+## 2.57
 
 - **No more dots on the map.** Tiny countries keep their own shape and size, whether you have been, want to go or neither. Zoom in to see them, or tap where they are. Pictures you share follow too.
 
