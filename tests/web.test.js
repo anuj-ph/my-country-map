@@ -160,7 +160,7 @@ test('the iPhone tip covers nothing, closes with its cross and stays closed', as
 });
 
 test('every button named in the instructions is in the app', async () => {
-  const at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), plain = s => s.replace(/<[^>]+>/g, '\n').replaceAll('’', "'"), app = plain(await at('app/src/main/assets/index.html')) + (await Promise.all(['app', 'trips', 'film', 'web', 'travel'].map(f => at(`app/src/main/assets/${f}.js`)))).join('\n').replaceAll('’', "'");
+  const at = f => readFile(new URL('../' + f, import.meta.url), 'utf8'), plain = s => s.replace(/<[^>]+>/g, '\n').replaceAll('’', "'"), app = plain(await at('app/src/main/assets/index.html')) + (await Promise.all(['app', 'trips', 'film', 'web', 'travel', 'city'].map(f => at(`app/src/main/assets/${f}.js`)))).join('\n').replaceAll('’', "'");
   const other = new Set(['Next', 'Each email', 'No email', 'My membership settings', 'Assets', 'Install', 'Open', 'Subscription']), missing = [];
   for (const f of ['README', 'TRIPS']) for (const line of (await at(`guide/${f}.md`)).split('\n')) { if (/^\*\*/.test(line)) continue; for (const [, b] of line.matchAll(/\*\*([^*]+)\*\*/g)) for (const part of b.replace(/:$/, '').split(' > ')) if (!other.has(part) && !/^\[|^(On Android|In a browser|Without it|.* rim(| made of dashes))$/.test(part) && !app.includes(part)) missing.push(`${f}: ${part}`) }
   assert.deepEqual(missing, []);

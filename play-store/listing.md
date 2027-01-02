@@ -9,23 +9,22 @@ Map the countries you've been to. Earn badges, collect stamps and log your trips
 See everywhere you've been on one map. Earn a badge for each country, fill a passport with stamps, keep your trips and read up on where to go next. No ads, no account, and we never receive your travels.
 
 YOUR MAP
-• Globe or flat map with 250 countries and territories
+• Equal Earth, Mercator or a globe, with 250 countries and territories
 • Mark countries as Been or Want to go, with visits, years and notes
-• 7,514 cities to pin
+• 7,514 cities to pin, each with a page: what it's known for, when to go, weather and crowds by month, and how to get there
 • Set a goal, such as 50 countries by 2030, and watch it fill
 
 BADGES AND STAMPS
 • A badge for every country, from bronze on your first visit to diamond at 15
 • An emerald badge for home, and a magenta rim for places you want to go
 • A passport booklet with a stamp for every country
-• More badges for continents, cities, wonders and both poles
-• An A to Z to fill, with a country for each letter
+• More badges for continents, cities, wonders and both poles, the lines you cross and the journeys you make
+• An A to Z to fill, with a country for each letter, and a diamond for every full letter
 
 TRIPS
 • Add your stops in order, with dates and how you got to each
 • Search 700,000 cities, islands, beaches and sights, or drop a pin
-• Or pick your photos and let the app work out your trips. Photos are never uploaded
-• Turn a trip into a video on a satellite globe, with your own photos
+• Turn a trip into a video on a satellite globe, with your own photos. Photos are never uploaded
 
 TRAVEL PAGES FOR EVERY COUNTRY
 • Capital, currency and official languages

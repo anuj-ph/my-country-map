@@ -4,7 +4,7 @@
 
 The numbers in each list match the purple numbers in the picture below it. The trips shown are made up. This is part of [How to use My Country Map](README.md).
 
-**Trips:** [Add a trip](#add-a-trip) · [From your photos](#trips-from-your-photos) · [Find a stop](#find-a-stop) · [Your stops](#check-your-stops) · [Change a stop](#change-a-stop) · [Drop a pin](#put-a-pin-on-the-map) · [Your countries](#see-trips-on-your-countries)
+**Trips:** [Add a trip](#add-a-trip) · [Find a stop](#find-a-stop) · [Your stops](#check-your-stops) · [Change a stop](#change-a-stop) · [Drop a pin](#put-a-pin-on-the-map) · [Your countries](#see-trips-on-your-countries)
 
 **Renders:** [Turn it on](#turn-on-renders) · [Make a video](#make-a-video) · [Add photos](#add-photos) · [Your videos](#find-your-videos)
 
@@ -111,7 +111,7 @@ The zoom fits the trip by itself. A small area, such as a day of island hopping,
 
 At the end, the earth opens into a flat map with your whole route, the names of your stops and your totals. The ending plays at the same pace at every speed.
 
-Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop. The first time you reach a new country, its passport stamp appears. The country lights up for a moment each time you land in a different one.
+Planes move quickest, then trains, cars and boats. Cars, buses, bikes and trains follow real roads and railways. The kilometres show at each stop. The first time you reach a new country, its passport stamp appears. The camera flies low, with the horizon ahead. At each stop the country lights up in white with a bright border, and fades as you travel on.
 
 ### Add photos
 

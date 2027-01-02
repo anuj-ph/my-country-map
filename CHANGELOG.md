@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.42
+## 2.43
 
 From now on the version number follows the build number: build 239 is version 2.39.
 

@@ -8,11 +8,11 @@ The numbers in each list match the purple numbers in the picture below it. The t
 
 **Travel pages:** [Overview](#read-the-travel-pages) · [Sights, animals and food](#tick-off-sights-animals-and-food) · [Phrases](#say-it-in-the-local-language) · [Good to know](#check-the-practical-facts) · [Sources](#where-the-facts-come-from)
 
-**Cities and places:** [Cities](#see-your-cities) · [UNESCO sites and wonders](#tick-off-unesco-sites-and-wonders) · [About a place](#read-about-a-place) · [Polar steps](#follow-the-polar-steps)
+**Cities and places:** [Cities](#see-your-cities) · [A city's page](#read-about-a-city) · [UNESCO sites and wonders](#tick-off-unesco-sites-and-wonders) · [About a place](#read-about-a-place) · [Polar steps](#follow-the-polar-steps)
 
 **Badges and keepsakes:** [Badges](#check-your-badges) · [Levels](#climb-the-levels) · [A to Z](#fill-your-a-to-z) · [Passport](#open-your-passport) · [My totals](#see-your-totals) · [Share](#share-your-map)
 
-**Trips and Renders:** [Add a trip](TRIPS.md#add-a-trip) · [From your photos](TRIPS.md#trips-from-your-photos) · [Make a video](TRIPS.md#make-a-video) · [All about trips](TRIPS.md)
+**Trips and Renders:** [Add a trip](TRIPS.md#add-a-trip) · [Make a video](TRIPS.md#make-a-video) · [All about trips](TRIPS.md)
 
 **Settings:** [Borders](#choose-how-borders-are-counted) · [Backup](#save-a-backup) · [Privacy](#who-can-see-your-travels) · [Questions](#common-questions)
 
@@ -46,10 +46,11 @@ Your home country gets its own emerald badge, above every other level. Moved? Ch
 ### Set your goal
 
 1. Choose what to count: 195 countries, or all territories.
-2. Type how many countries you want to visit, and by which year.
-3. Tap **Next**.
+2. Choose a map style: **Equal Earth**, **Mercator** or **Globe**.
+3. Type how many countries you want to visit, and by which year.
+4. Tap **Next**.
 
-You can change these later in **Settings**.
+You can change these later in **Settings**. Equal Earth keeps every country its true size. Mercator is the shape most maps use.
 
 <img src="images/02-choices.png" width="280" alt="Choosing what to count and a travel goal">
 
@@ -73,6 +74,8 @@ If you earn a badge, tap **Close** to carry on.
 - **Trips:** your trips with dates and stops, and videos of them
 - **Settings:** your goal, borders, backup and this guide
 
+Notices show at the top for a moment. Swipe one away or tap **×** to close it sooner.
+
 At the top, the arrow makes a picture to share, **?** opens this guide at the page for the screen you're on, and **+** adds a country, city or place.
 
 On an open folding phone or a tablet, the map stays on one side and everything else opens beside it. Half folded on a table, the map stands up and you tap below it.
@@ -81,11 +84,11 @@ On an open folding phone or a tablet, the map stays on one side and everything e
 
 ### See your map
 
-Countries you've been to are orange. Ones you want to visit are yellow.
+Countries you've been to are orange. Ones you want to visit are yellow. Greenland takes Denmark's colour when you count 195 countries.
 
 1. Tap **+** to add more.
-2. Tap the square to see the map full screen.
-3. Tap **Globe** to switch to a globe.
+2. Tap the square to see the map full screen, or the stamp to open your passport.
+3. At the bottom of the map, tap the grid to switch between Equal Earth and Mercator, or the globe to see a globe.
 
 <img src="images/05-map.png" width="280" alt="The map with visited countries filled in">
 
@@ -193,6 +196,19 @@ Found a mistake? [Report a problem](https://mycountrymap.com/docs/#report) and n
 
 <img src="images/07-cities.png" width="280" alt="The Cities tab">
 
+### Read about a city
+
+Tap a city in your list to open its page.
+
+1. The months under When to go open on this month, outlined. Tap another month to see it.
+2. Under the months are the day and night temperatures, rain, daylight and, for well-known cities, how busy it usually is.
+3. **Getting there** names the nearest airports, or the train, bus or drive where there is no airport.
+4. Tick a site under **World Heritage nearby** to mark it as been. Tap its name to read about it, and **×** brings you back to the city.
+
+<img src="images/19-city.png" width="280" alt="The page for Kyoto with When to go">
+
+Homes in the USA see °F, inches and miles. Britain sees miles. **See the sources** lists where the weather, airports and crowds come from.
+
 ### Tick off UNESCO sites and wonders
 
 1. On the map screen, tap **Collections**.
@@ -226,11 +242,13 @@ In **Collections**, **Antarctica** and **The Arctic** are steps from easy to har
 
 1. Tap **Badges** at the bottom.
 2. **Countries you know best** shows your home country and those you have been to three times or more.
-3. Tap **My passport** to open your passport.
+3. Tap **My passport** to open your passport. It's also a button on the map, and a card under **My totals**.
 
 <img src="images/11-badges.png" width="280" alt="The Badges screen">
 
 Tap any badge to see its levels and what's left.
+
+**Lines crossed** counts the Equator, the Arctic and Antarctic Circles, the date line, all four hemispheres and your furthest north and south. **Journeys** counts your first trip, going overland or by sea, your longest trip and time away, and going around the world. Both go by your cities, places and trips.
 
 ### Climb the levels
 
@@ -244,6 +262,8 @@ Visit a country for each letter of the alphabet.
 2. Tap a letter to see its countries. Letters you have are orange, and ones you plan are yellow.
 3. **More in your letters** lists the other countries for the letters you already have.
 4. Tap **Share my A to Z** to make a picture of it.
+
+Go to every country starting with one letter and it becomes a diamond under **Full letters** on the **Badges** screen.
 
 <img src="images/16-a-to-z.png" width="280" alt="The A to Z screen with 14 of 24 letters">
 
