@@ -1,6 +1,6 @@
 # Changelog
 
-## Next release
+## 2.46
 
 - **About 700 more cities** say what they're known for, among them Darjeeling, Hội An, Zermatt, Wadi Musa by Petra and Machu Picchu. 6,494 of the 7,514 cities now have a line. Famous places without an airport say how to get there.
 
